@@ -11,13 +11,14 @@ parseServerEnv({
   EDGE_AUTH_TOKEN: process.env.EDGE_AUTH_TOKEN,
 })
 
-// Scripts load only from the app. Next writes its bootstrap inline, so inline scripts stay allowed (a
-// nonce would force every page to render per request); the dev server also evaluates code. Plugins,
-// a foreign <base> and forms posting elsewhere are refused. Another site may not frame the app: a
-// framed page could trick a signed-in player into a click that joins, leaves or ends a Squad.
-// Images and connections are left open: covers, avatars and the API live on other origins.
+// Scripts load only from the app and Cloudflare Web Analytics (which loads its beacon from
+// static.cloudflareinsights.com). Next writes its bootstrap inline, so inline scripts stay allowed
+// (a nonce would force every page to render per request); the dev server also evaluates code.
+// Plugins, a foreign <base> and forms posting elsewhere are refused. Another site may not frame the
+// app: a framed page could trick a signed-in player into a click that joins, leaves or ends a
+// Squad. Images and connections are left open: covers, avatars and the API live on other origins.
 const CONTENT_SECURITY_POLICY = [
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

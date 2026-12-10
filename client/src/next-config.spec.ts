@@ -68,7 +68,7 @@ describe('next.config startup validation', () => {
     )
   })
 
-  it('lets scripts load only from the app, and no plugin, base or foreign form target', async () => {
+  it('lets scripts load only from the app and Cloudflare Web Analytics, and no plugin, base or foreign form target', async () => {
     const config = (await loadConfig('http://squadzr-api:3000')).default
     const rules = (await config.headers?.()) ?? []
 
@@ -76,7 +76,7 @@ describe('next.config startup validation', () => {
       .find((rule) => rule.source === '/:path*')
       ?.headers.find((header) => header.key === 'Content-Security-Policy')?.value
     expect(policy?.split('; ')).toEqual([
-      "script-src 'self' 'unsafe-inline'",
+      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
@@ -93,6 +93,8 @@ describe('next.config startup validation', () => {
     const policy = rules
       .find((rule) => rule.source === '/:path*')
       ?.headers.find((header) => header.key === 'Content-Security-Policy')?.value
-    expect(policy).toContain("script-src 'self' 'unsafe-inline' 'unsafe-eval'")
+    expect(policy).toContain(
+      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com 'unsafe-eval'"
+    )
   })
 })
