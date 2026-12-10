@@ -326,12 +326,12 @@
         {
           "id": "account",
           "question": "Preciso criar uma conta?",
-          "answer": "Não — você entra apenas com sua conta do Discord, sem formulário nem senha extra. Seu avatar e nome de usuário do Discord viram sua identidade no Squadzr."
+          "answer": "Não é preciso criar uma conta separada: você entra com o Discord, sem formulário nem senha extra. Seu avatar e nome de usuário do Discord viram sua identidade no Squadzr."
         },
         {
           "id": "squad-limit",
           "question": "Quantos squads posso criar?",
-          "answer": "Você pode criar um squad aberto por vez e participar de até três squads abertos ao mesmo tempo, contando o que você criou. Quando um squad fecha ou é encerrado, a vaga volta a ficar livre."
+          "answer": "Você pode criar um squad aberto por vez e participar de até três squads abertos ao mesmo tempo, contando o que você criou. Quando um squad completa ou é encerrado, a vaga volta a ficar livre."
         },
         {
           "id": "discord-link",
@@ -341,7 +341,7 @@
         {
           "id": "host-leaves",
           "question": "O que acontece se o dono sair?",
-          "answer": "O squad aberto é encerrado e todos os membros são removidos. Membros comuns podem sair de um squad aberto sem afetá-lo, e depois que o time fecha, não é mais possível sair."
+          "answer": "Se o dono sair por conta própria, o squad aberto é encerrado e todos os membros são removidos. Se outro squad do dono completar, ele sai automaticamente dos squads abertos e o membro mais antigo vira o novo dono. Membros comuns podem sair de um squad aberto sem afetá-lo; depois que o time fecha, não é mais possível sair."
         },
         {
           "id": "player-count",
