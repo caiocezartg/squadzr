@@ -21,6 +21,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SessionDto } from '@squadzr/schemas'
 import LandingPage, { metadata } from '@/app/(landing)/page'
 import { NARROW_QUERY } from '@/components/ds/use-media-query'
+import { FAQSection } from '@/components/landing/faq-section'
 import { HowItWorks } from '@/components/landing/how-it-works'
 import { stepAt } from '@/components/landing/how-it-works-stage'
 import { PopularGames } from '@/components/landing/popular-games'
@@ -29,6 +30,7 @@ import { MotionProvider } from '@/components/ui/motion-provider'
 import { mockMediaQuery } from './media-query'
 import type { PopularGame } from '@/types'
 import { gameLol, popularGames } from './fixtures'
+import en from '@/locales/en.json'
 import { httpOk, onHttp } from './http-router'
 import { EnglishIntlProvider } from './intl'
 import { fakeSession, signInAsFakeUser } from './stubs'
@@ -112,15 +114,75 @@ describe('landing server HTML', () => {
     expect(cs2).toHaveAttribute('data-open', 'false')
   })
 
-  it('renders the eight FAQ items as collapsed accordion triggers', async () => {
+  it('renders the eight FAQ items as collapsed accordion triggers with answers in the server HTML', async () => {
     await showServerHtml()
     const faq = within(document.getElementById('faq') as HTMLElement)
     const triggers = faq.getAllByRole('button')
+    const panels = document.querySelectorAll('#faq [role="region"][aria-labelledby]')
 
     expect(faq.getByRole('heading', { level: 2 })).toHaveTextContent('Got questions?')
     expect(triggers).toHaveLength(8)
     expect(triggers[0]).toHaveTextContent('Is Squadzr free?')
     for (const trigger of triggers) expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    expect(panels).toHaveLength(8)
+    for (const panel of panels) expect(panel).toHaveAttribute('hidden')
+    for (const item of en.landing.faq.items) {
+      expect(faq.getByText(item.answer)).toBeInTheDocument()
+    }
+  })
+
+  it('mounts closed FAQ panels with hidden="until-found" and toggles them open on click', () => {
+    render(
+      <EnglishIntlProvider>
+        <FAQSection />
+      </EnglishIntlProvider>
+    )
+
+    const triggers = screen.getAllByRole('button')
+    const panels = document.querySelectorAll('#faq [role="region"][aria-labelledby]')
+
+    expect(panels).toHaveLength(8)
+    for (const panel of panels) expect(panel).toHaveAttribute('hidden', 'until-found')
+
+    fireEvent.click(triggers[0]!)
+    expect(triggers[0]).toHaveAttribute('aria-expanded', 'true')
+    expect(panels[0]).not.toHaveAttribute('hidden')
+  })
+
+  it('renders one JSON-LD script with WebSite, Organization, WebApplication and the locale FAQ entries', async () => {
+    await showServerHtml()
+    const scripts = document.querySelectorAll('script[type="application/ld+json"]')
+
+    expect(scripts).toHaveLength(1)
+    const raw = scripts[0]?.textContent ?? ''
+    expect(raw).not.toContain('<')
+
+    const parsed = JSON.parse(raw) as {
+      '@context': string
+      '@graph': Array<Record<string, unknown>>
+    }
+    expect(parsed['@context']).toBe('https://schema.org')
+    expect(parsed['@graph'].map((node) => node['@type'])).toEqual([
+      'WebSite',
+      'Organization',
+      'WebApplication',
+      'FAQPage',
+    ])
+
+    const faqPage = parsed['@graph'].find((node) => node['@type'] === 'FAQPage') as {
+      mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>
+    }
+    expect(faqPage.mainEntity).toEqual(
+      en.landing.faq.items.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      }))
+    )
   })
 
   it('ends with the call to explore squads', async () => {
@@ -189,9 +251,19 @@ describe('landing server HTML', () => {
   it('keeps the hero squad and the solo life out of the accessibility tree, and has no code field', async () => {
     await showServerHtml()
     const section = within(hero())
+    const heading = section.getByRole('heading', { level: 1 })
 
-    // The struck word is read once, not letter by letter.
-    expect(section.getAllByText('solo')).toHaveLength(1)
+    // The struck word is read once via sr-only, while each animated letter is aria-hidden.
+    const srOnlySolo = section.getAllByText('solo')
+    expect(srOnlySolo).toHaveLength(1)
+    expect(srOnlySolo[0]).toHaveClass('sr-only')
+    const struckContainer = srOnlySolo[0]!.parentElement as HTMLElement
+    const hiddenLetters = [...struckContainer.querySelectorAll('span[aria-hidden="true"]')]
+      .map((el) => el.textContent)
+      .filter((text) => text !== '')
+    expect(hiddenLetters).toEqual(['s', 'o', 'l', 'o'])
+    expect(heading).toHaveAccessibleName('Stop playing solo Build your squad')
+
     for (const decoration of ['solo queue', 'duo invite', 'YOU', 'mia.f', 'luiza']) {
       expect(section.getByText(decoration).closest('[aria-hidden="true"]')).not.toBeNull()
     }

@@ -321,42 +321,42 @@
         {
           "id": "free",
           "question": "Is Squadzr free?",
-          "answer": "Yes, 100% free. No credit card required, no premium plans. Just sign in with your Discord account and start playing."
+          "answer": "Yes, Squadzr is 100% free. There are no credit cards or paid plans — just sign in with Discord and start playing."
         },
         {
           "id": "account",
           "question": "Do I need to create an account?",
-          "answer": "You sign in with your Discord account in one click — no forms, no extra passwords. Your Discord avatar and username are your identity on Squadzr."
+          "answer": "No — you sign in with Discord only, with no form or extra password. Your Discord avatar and username become your identity on Squadzr."
         },
         {
           "id": "squad-limit",
           "question": "How many squads can I create?",
-          "answer": "There is no limit. You can create as many squads as you want, for any game available on the platform."
+          "answer": "You can host one open squad at a time and be in up to three open squads in total, including the one you host. Once a squad fills up or closes, that slot frees up again."
         },
         {
           "id": "discord-link",
           "question": "When is the Discord link shared?",
-          "answer": "The Discord server invite is shared as soon as the squad reaches its max player count. When the last slot is filled, all members get access to the invite link."
+          "answer": "As soon as the squad fills up and reaches its max player count. Until then the invite stays locked, and once the last slot is taken, every member gets access to the Discord voice call link."
         },
         {
           "id": "host-leaves",
           "question": "What happens if the host leaves?",
-          "answer": "If the squad creator leaves, the squad is closed and all members are removed. Regular members can leave without affecting the squad."
+          "answer": "The open squad is closed and all members are removed. Regular members can leave an open squad without affecting it, and once a squad is full, leaving is locked."
         },
         {
           "id": "player-count",
           "question": "Can I choose the number of players?",
-          "answer": "Yes. By default, the player count matches the selected game's max players, but you can customize it from 2 to 40 when creating a squad."
+          "answer": "Yes, anywhere from 2 to 40 players. By default, the squad uses the selected game's max player count, and you can adjust it when creating a squad."
         },
         {
           "id": "supported-games",
           "question": "What games are supported?",
-          "answer": "Squadzr supports a growing catalog of popular multiplayer games, and the list is constantly updated."
+          "answer": "Counter-Strike 2, League of Legends, Valorant, Fortnite, Dota 2, Minecraft, and many other multiplayer games. The catalog comes from IGDB and keeps growing."
         },
         {
           "id": "join-by-code",
           "question": "Can I join a squad by code?",
-          "answer": "Yes. Every squad has a unique 6-character code that can be shared. Just enter the code to join the squad directly."
+          "answer": "Yes — every squad has a unique 6-character code you can share. Just enter the code or open its link to join the squad directly."
         }
       ]
     },

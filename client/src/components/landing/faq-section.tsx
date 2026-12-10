@@ -31,7 +31,10 @@ export function FAQSection() {
           <p className="text-text-3 max-w-85 text-base/[1.6]">{t('subtitle')}</p>
         </div>
 
-        <Accordion.Root className="flex min-w-0 flex-col gap-1 lg:flex-[2_1_560px]">
+        <Accordion.Root
+          hiddenUntilFound
+          className="flex min-w-0 flex-col gap-1 lg:flex-[2_1_560px]"
+        >
           {items.map((item, index) => (
             <Accordion.Item
               key={item.id}

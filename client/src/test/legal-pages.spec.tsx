@@ -44,6 +44,18 @@ function renderIn(locale: Locale, element: ReactNode): string {
   )
 }
 
+function parsePageJsonLd(html: string): {
+  '@context': string
+  '@graph': Array<Record<string, unknown>>
+} {
+  const matches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  expect(matches).toHaveLength(1)
+  return JSON.parse(matches[0]![1]!) as {
+    '@context': string
+    '@graph': Array<Record<string, unknown>>
+  }
+}
+
 beforeEach(() => {
   requestLocale = 'en'
 })
@@ -79,6 +91,21 @@ describe('privacy policy page', () => {
 
     requestLocale = 'pt-BR'
     expect(await privacyMetadata()).toMatchObject({ title: 'Política de Privacidade' })
+  })
+
+  it('renders one JSON-LD script with WebSite and Organization in the rendered locale', () => {
+    const enGraph = parsePageJsonLd(renderIn('en', <PrivacyPage />))
+    expect(enGraph['@context']).toBe('https://schema.org')
+    expect(enGraph['@graph'].map((node) => node['@type'])).toEqual(['WebSite', 'Organization'])
+    expect(enGraph['@graph'][0]).toMatchObject({ '@type': 'WebSite', inLanguage: 'en' })
+    expect(enGraph['@graph'][1]).toMatchObject({
+      '@type': 'Organization',
+      logo: 'https://squadzr.app/squadzr-logo.svg',
+      sameAs: [],
+    })
+
+    const ptGraph = parsePageJsonLd(renderIn('pt-BR', <PrivacyPage />))
+    expect(ptGraph['@graph'][0]).toMatchObject({ '@type': 'WebSite', inLanguage: 'pt-BR' })
   })
 })
 
@@ -137,5 +164,15 @@ describe('terms of use page', () => {
 
     requestLocale = 'pt-BR'
     expect(await termsMetadata()).toMatchObject({ title: 'Termos de Uso' })
+  })
+
+  it('renders one JSON-LD script with WebSite and Organization in the rendered locale', () => {
+    const enGraph = parsePageJsonLd(renderIn('en', <TermsPage />))
+    expect(enGraph['@context']).toBe('https://schema.org')
+    expect(enGraph['@graph'].map((node) => node['@type'])).toEqual(['WebSite', 'Organization'])
+    expect(enGraph['@graph'][0]).toMatchObject({ '@type': 'WebSite', inLanguage: 'en' })
+
+    const ptGraph = parsePageJsonLd(renderIn('pt-BR', <TermsPage />))
+    expect(ptGraph['@graph'][0]).toMatchObject({ '@type': 'WebSite', inLanguage: 'pt-BR' })
   })
 })
