@@ -68,8 +68,8 @@ describe('board', () => {
     const cached = queryClient.getQueryData<RoomsResponse>(['squads'])
 
     expect(cached?.rooms).toHaveLength(boardSquads.rooms.length)
+    // The mocked board still sends a `discordLink` key; the public contract must drop it whatever its value.
     expect(JSON.stringify(cached)).not.toContain('discordLink')
-    expect(JSON.stringify(cached)).not.toContain(openSquad.discordLink)
   })
 
   it('rejects a join response that breaks the contract instead of entering the lobby', async () => {

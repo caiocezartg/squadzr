@@ -120,7 +120,8 @@ describe('GET /api/rooms/:code', () => {
     })
   })
 
-  it('stops returning the invite and the roster once the member leaves', async () => {
+  // An Open Squad never carries the invite (see the GET /api/rooms/my tests), so leaving can only drop the roster.
+  it('stops returning the roster once the member leaves', async () => {
     const [member] = await signInMany(server, 1)
     const room = await createRoom(server, host, { gameId })
     await joinAll(server, room.code, [member!])
@@ -133,7 +134,6 @@ describe('GET /api/rooms/:code', () => {
     const response = await get(server, `/api/rooms/${room.code}`, member)
 
     expect(response.json()).not.toHaveProperty('players')
-    expect(response.body).not.toContain(DISCORD_INVITE)
   })
 })
 

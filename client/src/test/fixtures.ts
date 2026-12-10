@@ -113,7 +113,8 @@ export const openSquad: Squad = {
   gameId: gameLol.id,
   game: gameLolSummary,
   maxPlayers: 5,
-  discordLink: 'https://discord.gg/open',
+  // The API withholds the invite until the Squad is Ready (#208).
+  discordLink: null,
   discordCall: { name: 'Open call' },
   tags: ['ranked', 'chill'],
   language: 'en',
