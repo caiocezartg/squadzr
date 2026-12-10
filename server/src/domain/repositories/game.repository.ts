@@ -1,4 +1,4 @@
-import type { Game, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
+import type { Game, PopularGame, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
 
 export interface SearchGamesInput {
   /** The player's text; empty, absent or only punctuation lists the Featured Games first, then by popularity. */
@@ -10,6 +10,13 @@ export interface SearchGamesInput {
 export interface FindPopularGamesInput {
   /** The maximum number of games to return. */
   readonly limit: number
+  /** The instant the Open Room window is measured from. */
+  readonly now: Date
+}
+
+export interface FindGameBySlugInput {
+  /** The exact lowercase slug to look up. */
+  readonly slug: string
   /** The instant the Open Room window is measured from. */
   readonly now: Date
 }
@@ -32,6 +39,12 @@ export interface IGameRepository {
    * popularity and name, with their Open Squad count and most used tags.
    */
   findPopular(input: FindPopularGamesInput): Promise<PopularGames>
+  /**
+   * Every Game sharing `slug` (slotted by popularity descending, then id
+   * ascending), each with its Open Squad count and most used tags. Slugs are
+   * not unique and may include delisted rows; the caller picks the Listed Game.
+   */
+  findBySlug(input: FindGameBySlugInput): Promise<PopularGame[]>
   /** How many Games are listed right now. */
   countListed(): Promise<number>
   /** Inserts or updates an imported game by its IGDB id. Slugs are not unique. */

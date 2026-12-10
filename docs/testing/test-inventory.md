@@ -30,6 +30,8 @@ inventory (see the equivalence proof below).
 | `og`                         | `og:unit`            | `node`      | `src/**/*.spec.{ts,tsx}`         | 5      | 46    |
 | `@squadzr/typescript-config` | —                    | —           | —                                | —      | —     |
 
+Issue #210 (Find a Listed Game by slug: `GET /api/games/slug/:slug`) adds `get-game-by-slug.use-case.spec.ts` to `server:unit` (6 tests: found with Open Squad count and top tags, tie-break by highest popularity then lowest id, delisted skipped when a Listed Game shares the slug, delisted-only slug and unknown slug throwing `GameNotFoundError`), adds `game-by-slug-http.test.ts` (14 tests: 200 with Open Squad count and top three tags excluding expired and Ready Squads, zero open squads, trimmed slug, popularity and id tie-breaks ignoring delisted games, 404 `GAME_NOT_FOUND` for delisted-only and unknown slugs, 400 `VALIDATION_ERROR` for invalid slugs, and `/api/games/:id` still working) and extends `games-postgres.test.ts` (4 tests for `DrizzleGameRepository.findBySlug` and `games_slug_idx`) and `server-lifecycle.test.ts` (18 migrations with `0017_games_slug_idx.sql`) in `server:integration`, and extends `contracts.spec.ts` in `schemas:unit` (12 tests for `gameSlugParamSchema` and `gameBySlugResponseSchema`); the rows above are not recounted.
+
 Issue #189 (Read the invite's Voice Call and check it from the form) adds `voice-call.spec.ts` to `server:unit` (the helper counts a voice or a
 stage channel as a Voice Call, and refuses any other channel and none) and extends the Discord suites; the rows above are not recounted.
 `discord-api-invite-preview-provider.spec.ts` covers the channel mapping (type 2 voice, 13 stage, any other other, and a missing, null,

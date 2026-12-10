@@ -1,7 +1,8 @@
 import { normalizeSearchText } from '@squadzr/schemas'
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
-import type { Game, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
+import type { Game, PopularGame, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
 import type {
+  FindGameBySlugInput,
   FindPopularGamesInput,
   IGameRepository,
   SearchGamesInput,
@@ -76,6 +77,36 @@ function rankTopTags(roomTags: readonly (readonly string[])[]): string[] {
     .map(([tag]) => tag)
 }
 
+/**
+ * Aggregates valid Open Squads per Game into a subquery shared by `findPopular`
+ * and `findBySlug`. JSON keeps each Open Squad's tag array; PostgreSQL's
+ * `array_agg` refuses empty arrays and mixed dimensionalities.
+ */
+function buildOpenSquadsSubquery(executor: DatabaseExecutor, now: Date) {
+  return executor
+    .select({
+      gameId: rooms.gameId,
+      openSquadCount: sql<number>`count(*)`.mapWith(Number).as('open_squad_count'),
+      roomTags: sql<string[][]>`jsonb_agg(${rooms.tags})`.as('room_tags'),
+    })
+    .from(rooms)
+    .where(validOpenRoomCondition(now))
+    .groupBy(rooms.gameId)
+    .as('open_squads')
+}
+
+function mapPopularGameRow(row: {
+  game: GameRow
+  openSquadCount: number
+  roomTags: string[][]
+}): PopularGame {
+  return {
+    game: mapRowToEntity(row.game),
+    openSquadCount: row.openSquadCount,
+    topTags: rankTopTags(row.roomTags),
+  }
+}
+
 export function mapRowToEntity(row: GameRow): Game {
   return {
     id: row.id,
@@ -147,18 +178,7 @@ export class DrizzleGameRepository implements IGameRepository {
   async findPopular({ limit, now }: FindPopularGamesInput): Promise<PopularGames> {
     // Aggregate first, over the Open Rooms only: a Game with no Open Squad
     // never enters this grouping, and the LEFT JOIN below gives it a zero count.
-    // JSON keeps each Open Squad's tag array; PostgreSQL's array_agg refuses
-    // empty arrays and mixed dimensionalities.
-    const openSquads = this.executor
-      .select({
-        gameId: rooms.gameId,
-        openSquadCount: sql<number>`count(*)`.mapWith(Number).as('open_squad_count'),
-        roomTags: sql<string[][]>`jsonb_agg(${rooms.tags})`.as('room_tags'),
-      })
-      .from(rooms)
-      .where(validOpenRoomCondition(now))
-      .groupBy(rooms.gameId)
-      .as('open_squads')
+    const openSquads = buildOpenSquadsSubquery(this.executor, now)
 
     const openSquadCount = sql<number>`coalesce(${openSquads.openSquadCount}, 0)`.mapWith(Number)
     // One cheap count over the catalog, not a window over every aggregated Game.
@@ -188,12 +208,26 @@ export class DrizzleGameRepository implements IGameRepository {
 
     return {
       totalGames: result[0]?.totalGames ?? 0,
-      games: result.map((row) => ({
-        game: mapRowToEntity(row.game),
-        openSquadCount: row.openSquadCount,
-        topTags: rankTopTags(row.roomTags),
-      })),
+      games: result.map(mapPopularGameRow),
     }
+  }
+
+  async findBySlug({ slug, now }: FindGameBySlugInput): Promise<PopularGame[]> {
+    const openSquads = buildOpenSquadsSubquery(this.executor, now)
+    const openSquadCount = sql<number>`coalesce(${openSquads.openSquadCount}, 0)`.mapWith(Number)
+
+    const result = await this.executor
+      .select({
+        game: games,
+        openSquadCount,
+        roomTags: sql<string[][]>`coalesce(${openSquads.roomTags}, '[]'::jsonb)`,
+      })
+      .from(games)
+      .leftJoin(openSquads, eq(openSquads.gameId, games.id))
+      .where(eq(games.slug, slug))
+      .orderBy(desc(games.popularity), asc(games.id))
+
+    return result.map(mapPopularGameRow)
   }
 
   async upsertByIgdbId(input: UpsertGameInput): Promise<Game> {

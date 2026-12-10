@@ -8,8 +8,10 @@ import {
   createRoomResponseSchema,
   discordPreviewResponseSchema,
   errorResponseSchema as errorResponse,
+  gameBySlugResponseSchema,
   gameIdParamSchema,
   gameResponseSchema,
+  gameSlugParamSchema,
   gamesQuerySchema,
   gamesResponseSchema,
   joinRoomResponseSchema,
@@ -59,6 +61,22 @@ export async function roomRoutes(fastify: FastifyInstance): Promise<void> {
       },
     },
     handler: gameController.popular.bind(gameController),
+  })
+
+  app.get('/api/games/slug/:slug', {
+    schema: {
+      tags: ['Games'],
+      summary: 'Get a Listed Game by slug',
+      description:
+        'Returns the Listed Game matching the slug with its Open Squad count right now and up to three most used tags. When several Listed Games share a slug, the one with the highest popularity wins, breaking ties by lowest ID. An unknown or delisted-only slug answers 404.',
+      params: gameSlugParamSchema,
+      response: {
+        200: gameBySlugResponseSchema,
+        400: errorResponse,
+        404: errorResponse,
+      },
+    },
+    handler: gameController.getBySlug.bind(gameController),
   })
 
   app.get('/api/games/:id', {
