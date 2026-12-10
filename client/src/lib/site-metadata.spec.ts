@@ -5,6 +5,7 @@ import {
   ROOT_METADATA,
   SITE_DESCRIPTION,
   SITE_TITLE,
+  SQUADS_METADATA,
 } from './site-metadata'
 
 const image = {
@@ -50,9 +51,18 @@ describe('the default metadata', () => {
     expect(ROOT_METADATA).toMatchObject(DEFAULT_PREVIEW)
   })
 
+  it('gives the landing an absolute title so the root template never doubles the app name', () => {
+    expect(LANDING_METADATA.title).toEqual({ absolute: SITE_TITLE })
+  })
+
   it('declares og:url only on the landing, so an inheriting page never claims its address', () => {
     expect(DEFAULT_PREVIEW.openGraph).not.toHaveProperty('url')
-    expect(LANDING_METADATA.title).toBe(SITE_TITLE)
     expect(LANDING_METADATA.openGraph).toEqual({ ...DEFAULT_PREVIEW.openGraph, url: '/' })
+  })
+
+  it('declares query-free canonicals on the landing and on the Squad Board', () => {
+    expect(LANDING_METADATA.alternates).toEqual({ canonical: '/' })
+    expect(SQUADS_METADATA.title).toBe('Squads')
+    expect(SQUADS_METADATA.alternates).toEqual({ canonical: '/squads' })
   })
 })
