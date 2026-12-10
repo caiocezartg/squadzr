@@ -198,6 +198,8 @@ export function squadsForPagination(): RoomsResponse {
   return { rooms: squads }
 }
 
+export const LOBBY_DISCORD_LINK = 'https://discord.gg/lobby'
+
 export const lobbySquad: Squad = {
   id: 'aaaaaaaa-0000-4000-8000-000000000004',
   code: 'LOBBY1',
@@ -206,7 +208,7 @@ export const lobbySquad: Squad = {
   gameId: gameLol.id,
   game: gameLolSummary,
   maxPlayers: 3,
-  discordLink: 'https://discord.gg/lobby',
+  discordLink: null,
   discordCall: { name: 'Squad call' },
   tags: ['squad'],
   language: 'en',
@@ -243,7 +245,7 @@ export const createdSquad: Squad = {
   gameId: gameLol.id,
   game: gameLolSummary,
   maxPlayers: 5,
-  discordLink: 'https://discord.gg/created',
+  discordLink: null,
   discordCall: { name: 'Created call' },
   tags: ['ranked'],
   language: 'pt-br',
@@ -285,7 +287,7 @@ export function lobbySnapshot(overrides: Partial<LobbySnapshot> = {}): LobbySnap
 
 /** Snapshot of a full room whose last Membership made it ready. */
 export function readyLobbySnapshot(overrides: Partial<LobbySnapshot> = {}): LobbySnapshot {
-  return lobbySnapshot({
+  const base = lobbySnapshot({
     readyAt: new Date().toISOString(),
     presence: [
       { playerId: hostPlayer.id, online: true, offlineSince: null },
@@ -293,6 +295,10 @@ export function readyLobbySnapshot(overrides: Partial<LobbySnapshot> = {}): Lobb
     ],
     ...overrides,
   })
+  return {
+    ...base,
+    room: overrides.room ?? { ...base.room, discordLink: LOBBY_DISCORD_LINK },
+  }
 }
 
 /** A `room_ready` notification: the one with a Discord invite and the roster. */
@@ -310,7 +316,7 @@ export const squadReadyNotification: RoomReadyNotification = {
     roomName: lobbySquad.name,
     gameName: gameLol.name,
     players: [{ name: hostPlayer.name, image: hostPlayer.image }],
-    discordLink: lobbySquad.discordLink,
+    discordLink: LOBBY_DISCORD_LINK,
   },
   readAt: null,
   createdAt: hoursAgo(0),

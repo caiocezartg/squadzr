@@ -24,6 +24,7 @@ import { httpError, httpOk, onHttp } from './http-router'
 import { mockMediaQuery } from './media-query'
 import { settleNavigation } from './navigation'
 import {
+  LOBBY_DISCORD_LINK,
   boardSquads,
   guestPlayer,
   hostPlayer,
@@ -704,7 +705,10 @@ describe('squad lobby — full reload of a full squad', () => {
         return httpError(404, { message: 'Squad not found', error: 'ROOM_NOT_FOUND' })
       }
       // HTTP still carries no ready indicator at all.
-      return httpOk({ room: lobbySquad, players: fullRoster })
+      return httpOk({
+        room: { ...lobbySquad, discordLink: LOBBY_DISCORD_LINK },
+        players: fullRoster,
+      })
     })
   }
 
@@ -727,7 +731,12 @@ describe('squad lobby — full reload of a full squad', () => {
     sendFromServer({
       type: 'room_snapshot',
       payload: lobbySnapshot({
-        room: { ...lobbySquad, memberCount: fullRoster.length, isMember: true },
+        room: {
+          ...lobbySquad,
+          discordLink: LOBBY_DISCORD_LINK,
+          memberCount: fullRoster.length,
+          isMember: true,
+        },
         players: fullRoster,
         readyAt: new Date().toISOString(),
         presence: fullRoster.map((player) => ({

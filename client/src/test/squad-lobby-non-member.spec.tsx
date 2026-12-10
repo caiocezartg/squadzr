@@ -8,7 +8,14 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockMediaQuery } from './media-query'
-import { guestPlayer, hostPlayer, lobbySquad, lobbySnapshot, readyLobbySnapshot } from './fixtures'
+import {
+  LOBBY_DISCORD_LINK,
+  guestPlayer,
+  hostPlayer,
+  lobbySquad,
+  lobbySnapshot,
+  readyLobbySnapshot,
+} from './fixtures'
 import { createTestQueryClient, renderSquadsFlow } from './harness'
 import { expectLockedInvite } from './locked-invite'
 import { squadQueryKey } from '@/features/lobby/squad-details'
@@ -345,7 +352,12 @@ describe('the Lobby for a signed-in non-member', () => {
       sendFromServer({
         type: 'room_snapshot',
         payload: readyLobbySnapshot({
-          room: { ...lobbySquad, memberCount: roster.length, isMember: true },
+          room: {
+            ...lobbySquad,
+            discordLink: LOBBY_DISCORD_LINK,
+            memberCount: roster.length,
+            isMember: true,
+          },
           players: roster,
         }),
       })

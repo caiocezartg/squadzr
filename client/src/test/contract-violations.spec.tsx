@@ -12,7 +12,14 @@ import { screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderSquadsFlow } from './harness'
 import { httpOk, onHttp } from './http-router'
-import { boardSquads, lobbySquad, lobbySquadResponse, lobbySnapshot, openSquad } from './fixtures'
+import {
+  LOBBY_DISCORD_LINK,
+  boardSquads,
+  lobbySquad,
+  lobbySquadResponse,
+  lobbySnapshot,
+  openSquad,
+} from './fixtures'
 import { openLatestWebSocket, sendFromServer } from './ws-flows'
 import { toastStore } from './stubs'
 import type { PublicSquad, RoomsResponse } from '@/types'
@@ -149,7 +156,9 @@ describe('lobby', () => {
 
   it('refuses a non-member response that carries the invite, and shows nothing of it', async () => {
     // The public projection never holds the invite: a response that does is not the public projection.
-    onHttp('GET', '/api/rooms/:code', () => httpOk({ room: lobbySquad }))
+    onHttp('GET', '/api/rooms/:code', () =>
+      httpOk({ room: { ...lobbySquad, discordLink: LOBBY_DISCORD_LINK } })
+    )
     renderSquadsFlow('/squads/LOBBY1', {
       user: { id: 'user-7', name: 'Outsider', email: 'outsider@squadzr.test', image: null },
     })

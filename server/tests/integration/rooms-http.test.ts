@@ -80,11 +80,12 @@ describe('POST /api/rooms', () => {
       hostId: host.id,
       gameId,
       maxPlayers: 4,
-      discordLink: DISCORD_INVITE,
+      discordLink: null,
       discordCall: { name: 'Squad call' },
       tags: ['ranked', 'eu'],
       language: 'en',
     })
+    expect(response.body).not.toContain(DISCORD_INVITE)
     expect(room['code']).toMatch(/^[A-Z0-9]{6}$/)
     expect(await countMembers(server, String(room['id']))).toBe(1)
   })
