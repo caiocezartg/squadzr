@@ -224,7 +224,7 @@ export class DrizzleGameRepository implements IGameRepository {
       })
       .from(games)
       .leftJoin(openSquads, eq(openSquads.gameId, games.id))
-      .where(eq(games.slug, slug))
+      .where(and(eq(games.listed, true), eq(games.slug, slug)))
       .orderBy(desc(games.popularity), asc(games.id))
 
     return result.map(mapPopularGameRow)

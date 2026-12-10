@@ -40,9 +40,9 @@ export interface IGameRepository {
    */
   findPopular(input: FindPopularGamesInput): Promise<PopularGames>
   /**
-   * Every Game sharing `slug` (slotted by popularity descending, then id
+   * The Listed Games sharing `slug` (sorted by popularity descending, then id
    * ascending), each with its Open Squad count and most used tags. Slugs are
-   * not unique and may include delisted rows; the caller picks the Listed Game.
+   * not unique, so several Listed Games may match; the caller picks one.
    */
   findBySlug(input: FindGameBySlugInput): Promise<PopularGame[]>
   /** How many Games are listed right now. */

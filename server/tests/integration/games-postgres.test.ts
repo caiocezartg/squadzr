@@ -276,7 +276,7 @@ describe('DrizzleGameRepository.findBySlug', () => {
     }
   })
 
-  it('returns all games sharing a slug ordered by popularity descending then id ascending', async () => {
+  it('returns the Listed games sharing a slug ordered by popularity descending then id ascending', async () => {
     const low = await repository.upsertByIgdbId({
       ...LOL,
       igdbId: 101,
@@ -310,8 +310,8 @@ describe('DrizzleGameRepository.findBySlug', () => {
     const results = await repository.findBySlug({ slug: 'shared-slug', now: NOW })
 
     const tiedIds = [tiedA.id, tiedB.id].sort()
-    expect(results.map((entry) => entry.game.id)).toEqual([high.id, ...tiedIds, low.id])
-    expect(results.at(-1)?.game.listed).toBe(false)
+    expect(results.map((entry) => entry.game.id)).toEqual([high.id, ...tiedIds])
+    expect(results.every((entry) => entry.game.listed)).toBe(true)
   })
 
   it('returns an empty list when no game matches the slug', async () => {
