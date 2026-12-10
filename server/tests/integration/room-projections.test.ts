@@ -5,7 +5,11 @@ import {
   roomsResponseSchema,
   userResponseSchema,
 } from '@squadzr/schemas'
-import { roomCreatedMessageSchema, wsServerMessageSchema } from '@squadzr/schemas/ws'
+import {
+  roomCreatedMessageSchema,
+  roomSnapshotMessageSchema,
+  wsServerMessageSchema,
+} from '@squadzr/schemas/ws'
 import { signIn, signInMany, type TestUser } from '@test/harness/auth'
 import { DISCORD_INVITE, createRoom, get, insertGame, joinAll } from '@test/harness/rooms'
 import {
@@ -63,17 +67,24 @@ describe('GET /api/rooms', () => {
 })
 
 describe('GET /api/rooms/:code', () => {
-  it('returns the invite and the roster to an authenticated member', async () => {
+  it('returns the roster and Voice Call without the invite to host and member of an Open Squad', async () => {
     const [member] = await signInMany(server, 1)
-    const room = await createRoom(server, host, { gameId })
+    const room = await createRoom(server, host, { gameId, maxPlayers: 3 })
     await joinAll(server, room.code, [member!])
 
-    const response = await get(server, `/api/rooms/${room.code}`, member)
+    for (const viewer of [host, member!]) {
+      const response = await get(server, `/api/rooms/${room.code}`, viewer)
 
-    expect(response.statusCode).toBe(200)
-    const body = roomLobbyResponseSchema.parse(response.json())
-    expect(body.room).toMatchObject({ id: room.id, discordLink: DISCORD_INVITE })
-    expect(body.players.map((player) => player.id).sort()).toEqual([host.id, member!.id].sort())
+      expect(response.statusCode).toBe(200)
+      const body = roomLobbyResponseSchema.parse(response.json())
+      expect(body.room).toMatchObject({
+        id: room.id,
+        discordLink: null,
+        discordCall: { name: 'Squad call' },
+      })
+      expect(response.body).not.toContain(DISCORD_INVITE)
+      expect(body.players.map((player) => player.id).sort()).toEqual([host.id, member!.id].sort())
+    }
   })
 
   it('answers an authenticated non-member with the public projection only', async () => {
@@ -109,7 +120,8 @@ describe('GET /api/rooms/:code', () => {
     })
   })
 
-  it('stops returning the invite and the roster once the member leaves', async () => {
+  // An Open Squad never carries the invite (see the GET /api/rooms/my tests), so leaving can only drop the roster.
+  it('stops returning the roster once the member leaves', async () => {
     const [member] = await signInMany(server, 1)
     const room = await createRoom(server, host, { gameId })
     await joinAll(server, room.code, [member!])
@@ -122,18 +134,39 @@ describe('GET /api/rooms/:code', () => {
     const response = await get(server, `/api/rooms/${room.code}`, member)
 
     expect(response.json()).not.toHaveProperty('players')
-    expect(response.body).not.toContain(DISCORD_INVITE)
   })
 })
 
 describe('GET /api/rooms/my', () => {
-  it('keeps the invite on the rooms the caller is a member of', async () => {
-    const room = await createRoom(server, host, { gameId })
+  it('withholds the invite on Open Squads for host and member, and carries it once Ready', async () => {
+    const [member] = await signInMany(server, 1)
+    const openRoom = await createRoom(server, host, { gameId, maxPlayers: 3 })
+    await joinAll(server, openRoom.code, [member!])
 
-    const response = await get(server, '/api/rooms/my', host)
+    const openAsHost = await get(server, '/api/rooms/my', host)
+    const openAsMember = await get(server, '/api/rooms/my', member!)
 
-    const body = myRoomsResponseSchema.parse(response.json())
-    expect(body.hosted).toMatchObject([{ id: room.id, discordLink: DISCORD_INVITE }])
+    expect(myRoomsResponseSchema.parse(openAsHost.json()).hosted).toMatchObject([
+      { id: openRoom.id, discordLink: null, discordCall: { name: 'Squad call' } },
+    ])
+    expect(openAsHost.body).not.toContain(DISCORD_INVITE)
+    expect(myRoomsResponseSchema.parse(openAsMember.json()).joined).toMatchObject([
+      { id: openRoom.id, discordLink: null, discordCall: { name: 'Squad call' } },
+    ])
+    expect(openAsMember.body).not.toContain(DISCORD_INVITE)
+
+    const [third] = await signInMany(server, 1)
+    await joinAll(server, openRoom.code, [third!])
+
+    const readyAsHost = await get(server, '/api/rooms/my', host)
+    const readyAsMember = await get(server, '/api/rooms/my', member!)
+
+    expect(myRoomsResponseSchema.parse(readyAsHost.json()).hosted).toMatchObject([
+      { id: openRoom.id, discordLink: DISCORD_INVITE, discordCall: { name: 'Squad call' } },
+    ])
+    expect(myRoomsResponseSchema.parse(readyAsMember.json()).joined).toMatchObject([
+      { id: openRoom.id, discordLink: DISCORD_INVITE, discordCall: { name: 'Squad call' } },
+    ])
   })
 })
 
@@ -212,5 +245,61 @@ describe('realtime', () => {
     for (const message of received) {
       expect(wsServerMessageSchema.safeParse(message).success, message.type).toBe(true)
     }
+  })
+
+  it('keeps the invite out of open-squad snapshots and delivers it once the last join fills the squad', async () => {
+    const [existingMember, lastMember] = await signInMany(server, 2)
+    const room = await createRoom(server, host, { gameId, maxPlayers: 3 })
+    await joinAll(server, room.code, [existingMember!])
+
+    const hostSocket = await open(server, host)
+    const existingSocket = await open(server, existingMember!)
+    const openHostSnapshot = roomSnapshotMessageSchema.parse(
+      await joinRoomChannel(hostSocket, room.code)
+    )
+    const openMemberSnapshot = roomSnapshotMessageSchema.parse(
+      await joinRoomChannel(existingSocket, room.code)
+    )
+    // Consume the presence_updated frame caused by existingMember subscribing.
+    expect((await hostSocket.next()).type).toBe('presence_updated')
+
+    for (const snapshot of [openHostSnapshot, openMemberSnapshot]) {
+      expect(snapshot.payload.readyAt).toBeNull()
+      expect(snapshot.payload.room.discordLink).toBeNull()
+      expect(snapshot.payload.room.discordCall).toEqual({ name: 'Squad call' })
+      expect(JSON.stringify(snapshot)).not.toContain(DISCORD_INVITE)
+    }
+
+    // The final join fills the squad: existing subscribers get the Ready snapshot and notification,
+    // and the joining member gets the Ready snapshot when they subscribe.
+    await joinAll(server, room.code, [lastMember!])
+
+    for (const socket of [hostSocket, existingSocket]) {
+      const frames = [await socket.next(), await socket.next()]
+      const readySnapshot = roomSnapshotMessageSchema.parse(
+        frames.find((frame) => frame.type === 'room_snapshot')
+      )
+      expect(readySnapshot.payload.readyAt).toEqual(expect.any(String))
+      expect(readySnapshot.payload.room.discordLink).toBe(DISCORD_INVITE)
+      expect(readySnapshot.payload.room.discordCall).toEqual({ name: 'Squad call' })
+      const notification = frames.find((frame) => frame.type === 'notification')
+      expect(notification).toMatchObject({
+        type: 'notification',
+        payload: {
+          notification: {
+            type: 'room_ready',
+            payload: { discordLink: DISCORD_INVITE },
+          },
+        },
+      })
+    }
+
+    const lastMemberSocket = await open(server, lastMember!)
+    const lastMemberSnapshot = roomSnapshotMessageSchema.parse(
+      await joinRoomChannel(lastMemberSocket, room.code)
+    )
+    expect(lastMemberSnapshot.payload.readyAt).toEqual(expect.any(String))
+    expect(lastMemberSnapshot.payload.room.discordLink).toBe(DISCORD_INVITE)
+    expect(lastMemberSnapshot.payload.room.discordCall).toEqual({ name: 'Squad call' })
   })
 })

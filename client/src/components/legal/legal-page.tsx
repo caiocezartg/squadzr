@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { AppLink } from '@/components/layout/app-link'
 import { LanguageToggle } from '@/components/layout/language-toggle'
+import { PublicPageJsonLd } from '@/components/seo/json-ld'
 import type { LegalDocumentKind } from './legal'
 import { LegalDocument } from './legal-document'
 
@@ -13,6 +14,7 @@ export function LegalPage({ kind }: { readonly kind: LegalDocumentKind }) {
 
   return (
     <>
+      <PublicPageJsonLd />
       <header className="shadow-[inset_0_-1px_0_var(--color-line)]">
         <div className="mx-auto flex max-w-310 items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <AppLink

@@ -291,7 +291,7 @@
         },
         {
           "title": "Encontre ou crie um squad",
-          "description": "Busque por jogo, idioma ou tag. Não achou? Crie o seu com o link de convite do seu servidor."
+          "description": "Busque por jogo, idioma ou tag. Não achou? Crie o seu com o link de convite de uma call do Discord."
         },
         {
           "title": "Feche o time e jogue",
@@ -321,42 +321,42 @@
         {
           "id": "free",
           "question": "O Squadzr é gratuito?",
-          "answer": "Sim, 100% gratuito. Sem cartão de crédito, sem planos premium. Basta entrar com sua conta do Discord e começar a jogar."
+          "answer": "Sim, o Squadzr é 100% gratuito. Sem cartão de crédito e sem planos pagos — basta entrar com o Discord e começar a jogar."
         },
         {
           "id": "account",
           "question": "Preciso criar uma conta?",
-          "answer": "Você entra com sua conta do Discord com um clique — sem formulários, sem senhas extras. Seu avatar e nome de usuário do Discord são sua identidade no Squadzr."
+          "answer": "Não é preciso criar uma conta separada: você entra com o Discord, sem formulário nem senha extra. Seu avatar e nome de usuário do Discord viram sua identidade no Squadzr."
         },
         {
           "id": "squad-limit",
           "question": "Quantos squads posso criar?",
-          "answer": "Sem limite. Você pode criar quantos squads quiser, para qualquer jogo disponível na plataforma."
+          "answer": "Você pode criar um squad aberto por vez e participar de até três squads abertos ao mesmo tempo, contando o que você criou. Quando um squad completa ou é encerrado, a vaga volta a ficar livre."
         },
         {
           "id": "discord-link",
           "question": "Quando o link do Discord é compartilhado?",
-          "answer": "O convite do servidor Discord é compartilhado assim que o squad atinge o número máximo de jogadores. Quando a última vaga é preenchida, todos os membros recebem acesso ao link."
+          "answer": "Assim que o squad completa o número máximo de jogadores. Até lá o convite fica bloqueado, e quando a última vaga é preenchida, todos os membros recebem acesso ao link da call no Discord."
         },
         {
           "id": "host-leaves",
           "question": "O que acontece se o dono sair?",
-          "answer": "Se o criador do squad sair, o squad é encerrado e todos os membros são removidos. Membros comuns podem sair sem afetar o squad."
+          "answer": "Se o dono sair por conta própria, o squad aberto é encerrado e todos os membros são removidos. Se outro squad do dono completar, ele sai automaticamente dos squads abertos e o membro mais antigo vira o novo dono. Membros comuns podem sair de um squad aberto sem afetá-lo; depois que o time fecha, não é mais possível sair."
         },
         {
           "id": "player-count",
           "question": "Posso escolher o número de jogadores?",
-          "answer": "Sim. Por padrão, o número de jogadores corresponde ao máximo do jogo selecionado, mas você pode personalizar de 2 a 40 ao criar um squad."
+          "answer": "Sim, de 2 a 40 jogadores. Por padrão, o squad usa o número máximo de jogadores do jogo escolhido, mas você pode personalizar esse limite ao criar um squad."
         },
         {
           "id": "supported-games",
           "question": "Quais jogos são suportados?",
-          "answer": "O Squadzr oferece um catálogo crescente de jogos multiplayer populares, e a lista é constantemente atualizada."
+          "answer": "Counter-Strike 2, League of Legends, Valorant, Fortnite, Dota 2, Minecraft e vários outros jogos multiplayer. O catálogo vem do IGDB e continua crescendo."
         },
         {
           "id": "join-by-code",
           "question": "Posso entrar em um squad por código?",
-          "answer": "Sim. Cada squad tem um código único de 6 caracteres que pode ser compartilhado. Basta digitar o código para entrar no squad diretamente."
+          "answer": "Sim — cada squad tem um código único de 6 caracteres que pode ser compartilhado. Basta digitar o código ou abrir o link para entrar no squad diretamente."
         }
       ]
     },
