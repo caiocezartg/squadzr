@@ -608,7 +608,7 @@ describe('landing how it works', () => {
     expect(stepTitles(cards)).toEqual(STEP_TITLES)
     expect(
       within(cards).getByText(
-        "Search by game, language or tag. Nothing there? Create yours with your server's invite link."
+        'Search by game, language or tag. Nothing there? Create yours with a Discord voice call invite link.'
       )
     ).toBeInTheDocument()
     // The cards' mockups are in their final state: none of them is an animated one.
