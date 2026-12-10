@@ -7,6 +7,8 @@ import * as schema from '@infrastructure/database/schema'
 import { games } from '@infrastructure/database/schema'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
 import { FakeClock } from '@test/harness/clock'
+import { signIn } from '@test/harness/auth'
+import { createRoom, setRoomLifecycle } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
 // CCC-89: the Catalog Import identifies a game by its IGDB id. upsertByIgdbId
@@ -224,5 +226,103 @@ describe('DrizzleGameRepository.search', () => {
     ])
 
     expect(await readThreshold()).toBe('0.9')
+  })
+})
+
+describe('DrizzleGameRepository.findBySlug', () => {
+  const NOW = new Date('2031-06-01T12:00:00.000Z')
+  const DAY_MS = 24 * 60 * 60_000
+
+  it('finds games by slug with their Open Squad count and top three tags', async () => {
+    const pinned = await buildTestServer({}, { clock: new FakeClock(NOW) })
+    try {
+      const repo = new DrizzleGameRepository(pinned.app.db, pinned.app.clock)
+      const game = await repo.upsertByIgdbId({ ...LOL, slug: 'league-of-legends' })
+
+      const openSquad = async (tags: string[]) => {
+        const host = await signIn(pinned, 'Host')
+        return createRoom(pinned, host, { gameId: game.id, tags, platform: 'pc' })
+      }
+
+      await openSquad(['ranked', 'chill'])
+      await openSquad(['ranked', 'casual'])
+      await openSquad(['chill', 'casual'])
+      await openSquad(['ranked', 'ranked', 'duo'])
+
+      const expired = await openSquad(['zzz'])
+      await setRoomLifecycle(pinned, expired.id, {
+        createdAt: new Date(NOW.getTime() - 2 * DAY_MS),
+        lastActivityAt: new Date(NOW.getTime() - DAY_MS - 1),
+        readyAt: null,
+      })
+
+      const ready = await openSquad(['aaa'])
+      await setRoomLifecycle(pinned, ready.id, {
+        createdAt: new Date(NOW.getTime() - 60_000),
+        lastActivityAt: new Date(NOW.getTime() - 30_000),
+        readyAt: new Date(NOW.getTime() - 10_000),
+      })
+
+      const results = await repo.findBySlug({ slug: 'league-of-legends', now: NOW })
+
+      expect(results).toHaveLength(1)
+      expect(results[0]).toEqual({
+        game,
+        openSquadCount: 4,
+        topTags: ['ranked', 'casual', 'chill'],
+      })
+    } finally {
+      await pinned.close()
+    }
+  })
+
+  it('returns the Listed games sharing a slug ordered by popularity descending then id ascending', async () => {
+    const low = await repository.upsertByIgdbId({
+      ...LOL,
+      igdbId: 101,
+      name: 'Low',
+      slug: 'shared-slug',
+      popularity: 10,
+    })
+    const high = await repository.upsertByIgdbId({
+      ...LOL,
+      igdbId: 102,
+      name: 'High',
+      slug: 'shared-slug',
+      popularity: 500,
+    })
+    const tiedA = await repository.upsertByIgdbId({
+      ...LOL,
+      igdbId: 103,
+      name: 'Tied A',
+      slug: 'shared-slug',
+      popularity: 200,
+    })
+    const tiedB = await repository.upsertByIgdbId({
+      ...LOL,
+      igdbId: 104,
+      name: 'Tied B',
+      slug: 'shared-slug',
+      popularity: 200,
+    })
+    await repository.delistByIgdbIds([low.igdbId!])
+
+    const results = await repository.findBySlug({ slug: 'shared-slug', now: NOW })
+
+    const tiedIds = [tiedA.id, tiedB.id].sort()
+    expect(results.map((entry) => entry.game.id)).toEqual([high.id, ...tiedIds])
+    expect(results.every((entry) => entry.game.listed)).toBe(true)
+  })
+
+  it('returns an empty list when no game matches the slug', async () => {
+    expect(await repository.findBySlug({ slug: 'unknown-slug', now: NOW })).toEqual([])
+  })
+
+  it('indexes games.slug so lookups do not require a sequential scan', async () => {
+    const indexes = await server.app.db.execute<{ indexname: string }>(
+      sql`SELECT indexname FROM pg_indexes WHERE tablename = 'games' AND indexname = 'games_slug_idx'`
+    )
+
+    expect(indexes.rows).toHaveLength(1)
   })
 })

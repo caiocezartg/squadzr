@@ -120,6 +120,13 @@
       "when": 1794869468648,
       "tag": "0016_squad_voice_call",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796938177386,
+      "tag": "0017_games_slug_idx",
+      "breakpoints": true
     }
   ]
 }

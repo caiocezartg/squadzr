@@ -107,8 +107,9 @@ describe('PostgreSQL 16 harness', () => {
     // #121 adds 0013 (Activity Samples);
     // #122 adds 0014 (Catalog Import Runs);
     // #179 adds 0015 (Squad Chat messages);
-    // #190 adds 0016 (the Squad Voice Call).
-    expect(Number(migrations.rows[0]?.total)).toBe(17)
+    // #190 adds 0016 (the Squad Voice Call);
+    // #210 adds 0017 (the games.slug index).
+    expect(Number(migrations.rows[0]?.total)).toBe(18)
     expect(gameCount?.total).toBe(0)
   })
 
