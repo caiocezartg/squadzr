@@ -48,12 +48,23 @@ export const DEFAULT_PREVIEW = {
 } satisfies Metadata
 
 /**
- * The landing's own metadata. Only the landing declares `og:url`: a page that inherits the default preview
- * must not claim the landing's address, which Facebook and LinkedIn read as the canonical one.
+ * The landing's own metadata. Using an absolute title keeps the root template from doubling the app
+ * name. Only the landing declares `og:url`: a page that inherits the default preview must not claim
+ * the landing's address, which Facebook and LinkedIn read as the canonical one.
  */
 export const LANDING_METADATA = {
-  title: SITE_TITLE,
+  title: { absolute: SITE_TITLE },
+  alternates: { canonical: '/' },
   openGraph: { ...DEFAULT_PREVIEW.openGraph, url: '/' },
+} satisfies Metadata
+
+/**
+ * The Squad Board's metadata. The root template adds the app name to the title, and the canonical
+ * drops query variants such as `?search=` and `?create=1`.
+ */
+export const SQUADS_METADATA = {
+  title: 'Squads',
+  alternates: { canonical: '/squads' },
 } satisfies Metadata
 
 /** The root layout's metadata: the base URL, the title template, the default preview and the icons. */

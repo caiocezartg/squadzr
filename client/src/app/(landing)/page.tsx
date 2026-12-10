@@ -11,7 +11,6 @@ import { MotionProvider } from '@/components/ui/motion-provider'
 import { loadPopularGames } from '@/lib/server/games'
 import { LANDING_METADATA } from '@/lib/site-metadata'
 
-// The root layout's title template does not reach a page at its own level, so the landing names the app itself.
 export const metadata: Metadata = LANDING_METADATA
 
 /**
