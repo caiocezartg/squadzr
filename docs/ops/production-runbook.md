@@ -103,8 +103,9 @@ Every minute a Dokploy server schedule runs
 `bash /home/projects/squadzr/ops/hostinger/verified-image.sh <API_SERVICE>`. It tags
 the healthy initial task or completed release as `squadzr-api:verified` and keeps one
 `squadzr-api:previous`. The import uses the verified image. Tags share local layers.
-Avoid pruning all unused images. A fresh host has no fallback until this check runs.
-Let the schedule record the image before the next promotion.
+Dokploy's nightly cleanup can remove the unused previous image. Check that it exists
+before manual rollback. Otherwise revert through a PR. A fresh host has no fallback
+until the schedule records its first healthy image. Avoid releasing during cleanup.
 
 Swarm handles rollout failure first. After `rollback_completed` or `rollback_paused`,
 the job pins the service to `:verified` so a late failure or reboot cannot reuse a
@@ -162,8 +163,9 @@ first, or the bug comes back.
 ## Backup and restore
 
 Dokploy runs `games-import` at **04:00 UTC** and `db-backup` at **06:00 UTC** each day.
-Use **Schedules** for a manual run. The two jobs share a lock with edge token
-rotation. Over SSH, choose the job you need.
+Use **Schedules** for a manual run. The backup schedule rebuilds its image when
+cleanup has removed it. The two jobs share a lock with edge token rotation. Over SSH,
+choose the job you need.
 
 ```sh
 cd /home/projects/squadzr
