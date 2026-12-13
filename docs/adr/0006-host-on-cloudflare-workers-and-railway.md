@@ -5,6 +5,8 @@ supersedes: 0002
 
 # Host the client on Cloudflare Workers and the API on Railway
 
+> [ADR 0007](0007-host-backend-on-hostinger.md) replaces the API hosting, release and tunnel details below. The Worker and edge decisions still apply.
+
 The Next.js client runs on a Cloudflare Worker at `squadzr.app`. The single Fastify instance and PostgreSQL run on Railway, in one `production` environment, and the API is reached at `api.squadzr.app` through Cloudflare's proxy and a Cloudflare Tunnel: the API has no public address on Railway. Vercel is no longer used, and there is no staging environment. This supersedes [ADR 0002](0002-keep-vercel-and-railway-hosting.md).
 
 We decided eight things:

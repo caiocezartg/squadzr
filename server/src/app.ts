@@ -207,7 +207,10 @@ export async function buildApp({
       ? createCatalogImportExecutor(fastify.db, fastify.clock, manualImportSource, fastify.log)
       : null,
   })
-  await registerRoutes(fastify, { discord: { rateLimit: discordInviteRateLimit } })
+  await registerRoutes(fastify, {
+    revision: env.SQUADZR_REVISION,
+    discord: { rateLimit: discordInviteRateLimit },
+  })
 
   return fastify
 }

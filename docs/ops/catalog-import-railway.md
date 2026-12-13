@@ -1,5 +1,9 @@
 # Catalog Import on Railway
 
+> This describes the temporary Railway standby. The live catalog, database, API and tunnel
+> moved to Hostinger on 2026-12-11. Follow the [production runbook](production-runbook.md)
+> before changing any routing, credentials or data. The two databases diverge after cutover.
+
 The Catalog Import runs as the `games-import` cron service of the `squadzr` Railway project, in the
 `production` environment. One run a day brings the hosted Game Catalog in line with IGDB. The API
 runs next to it as the `api` service and owns the schema migrations (see "The `api` service").
