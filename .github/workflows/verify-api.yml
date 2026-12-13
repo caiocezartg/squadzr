@@ -1,0 +1,45 @@
+# Read-only verification. Dokploy receives the push directly from GitHub.
+name: Verify API
+
+on:
+  push:
+    branches: [main]
+    # Keep in sync with the Application's Watch Paths.
+    paths:
+      - 'server/**'
+      - 'packages/**'
+      - 'ops/hostinger/Dockerfile*'
+      - 'package.json'
+      - 'bun.lock'
+      - 'bunfig.toml'
+      - 'client/package.json'
+      - 'og/package.json'
+
+permissions: {}
+
+concurrency:
+  group: verify-api
+  cancel-in-progress: true
+
+jobs:
+  verify-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Wait for the promoted revision to pass the Swarm update window
+        run: |
+          api=https://api.squadzr.app
+          ready() {
+            curl -fsS --max-time 5 -o /dev/null -w '%header{x-squadzr-revision}' "$api/health/ready" | grep -Fxq "$GITHUB_SHA"
+          }
+          for _ in {1..80}; do
+            if ready; then
+              sleep 65
+              ready
+              curl -fsS --max-time 10 "$api/api/games?limit=1" -o /dev/null
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Check GitHub webhook deliveries, Dokploy deployments and Swarm rollback status."
+          exit 1

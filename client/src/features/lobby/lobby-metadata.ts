@@ -17,11 +17,18 @@ import ptBR from '@/locales/pt-BR.json'
 import { publicSquadSource } from './server-squad-source'
 import { readSquadDetails } from './squad-details'
 
+/** Lobbies are short-lived and private to their members, so search engines never index them. */
+const NOINDEX_ROBOTS: Metadata['robots'] = { index: false, follow: true }
+
 /**
  * The metadata of a page with no Squad to preview: a missing, Ready or expired Squad, or a failed read.
  * It shows the landing's preview, never Squad details.
  */
-const GENERIC_METADATA: Metadata = { title: { absolute: SITE_TITLE }, ...DEFAULT_PREVIEW }
+const GENERIC_METADATA: Metadata = {
+  title: { absolute: SITE_TITLE },
+  robots: NOINDEX_ROBOTS,
+  ...DEFAULT_PREVIEW,
+}
 
 /**
  * The invite preview of a Squad link. The Squad and its game come from the public projection, read
@@ -66,6 +73,7 @@ function invitePreview(squad: PublicRoomDto): Metadata {
   return {
     title,
     description,
+    robots: NOINDEX_ROBOTS,
     openGraph: {
       ...SITE_OPEN_GRAPH,
       url: lobbyHref(squad.code),

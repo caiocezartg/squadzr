@@ -701,8 +701,8 @@ describe('landing how it works', () => {
 })
 
 describe('landing page', () => {
-  it('has its own title, with the app name', () => {
-    expect(metadata.title).toBe('Squadzr — Find your gaming squad')
+  it('has its own absolute title, so the root template never doubles the app name', () => {
+    expect(metadata.title).toEqual({ absolute: 'Squadzr — Find your gaming squad' })
   })
 
   it('has no route-level loading state, so a cached landing never flashes a skeleton', () => {

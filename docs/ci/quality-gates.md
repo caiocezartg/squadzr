@@ -2,8 +2,7 @@
 
 Repository-owned GitHub Actions checks (CCC-30). They run from a clean checkout on every pull
 request into `development` or `main` (including an existing pull request retargeted
-to one of them, via the `edited` event), on pushes to those branches, and on manual dispatch. **CI
-never deploys.**
+to one of them, via the `edited` event) and on manual dispatch. **CI never deploys.**
 
 ## Branch model
 
@@ -25,7 +24,7 @@ not be renamed without updating `.github/rulesets/*.json` and the live rulesets 
 | `unit-tests`        | `CI`                                            | `bun run test` (every Vitest unit project through Turbo)                             | `development`, `main` |
 | `integration-tests` | `CI`                                            | `bun run test:integration` in `server/` against a PostgreSQL 16 service              | `development`, `main` |
 | `build`             | `CI`                                            | `bun run build` (client and server production builds)                                | `development`, `main` |
-| `ops-check`         | `CI`                                            | `shellcheck` on `ops/db-backup/backup.sh` and `docker build` of its Dockerfile       | `development`, `main` |
+| `ops-check`         | `CI`                                            | ShellCheck, Compose validation, backup build, API image startup and readiness       | `development`, `main` |
 | `promotion-source`  | `Promotion` (`.github/workflows/promotion.yml`) | Fails any pull request into `main` whose head is not this repository's `development` | `main`                |
 
 All checks are produced by the GitHub Actions app (`integration_id` 15368), which the rulesets pin
@@ -59,8 +58,8 @@ whose exact definitions are versioned in `.github/rulesets/`:
 
 | Ruleset                           | File                                | Target        | Rules                                                                                                                                                                    |
 | --------------------------------- | ----------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `development: integration branch` | `.github/rulesets/development.json` | `development` | Require a pull request (0 approvals); require the six `CI` checks; require the branch to be up to date before merging; block force pushes and deletion; no bypass actors |
-| `main: release-only promotion`    | `.github/rulesets/main.json`        | `main`        | Require a pull request (0 approvals, merge commits only); require the six `CI` checks plus `promotion-source`; block force pushes and deletion; no bypass actors         |
+| `development: integration branch` | `.github/rulesets/development.json` | `development` | Require a pull request (0 approvals); require the seven `CI` checks; require the branch to be up to date before merging; block force pushes and deletion; no bypass actors |
+| `main: release-only promotion`    | `.github/rulesets/main.json`        | `main`        | Require a pull request (0 approvals, merge commits only); require the seven `CI` checks plus `promotion-source`; block force pushes and deletion; no bypass actors         |
 
 `bypass_actors` is empty on purpose: repository admins cannot merge a pull request with a failing or
 pending required check. `main` does not require "up to date" because promotion merge commits exist
@@ -98,29 +97,25 @@ Documentation alone does not satisfy CCC-30. After applying the rulesets:
 To verify the `main` promotion rule, open a pull request from any other branch into `main` and
 confirm `promotion-source` fails and merging is blocked.
 
-## Deployment link (Cloudflare Workers / Railway)
+## Deployment link (Cloudflare Workers and Hostinger)
 
-CI never deploys; each host deploys on its own trigger, and both wait for CI on `main`
-([ADR 0006](../adr/0006-host-on-cloudflare-workers-and-railway.md)). `development` is the pre-test
-branch and deploys nothing.
+[ADR 0008](../adr/0008-deploy-api-with-dokploy-application.md) moves the gate to the promotion
+pull request. GitHub tests its proposed merge with `main`. The two protected branches have no
+direct pushes or bypass actors. Keep the rulesets and `promotion-source` active. A change that
+allows direct pushes to `main` would also allow an unchecked release.
 
-| Host               | Service                                                  | Production trigger                                                                                                                                                                                                          |
-| ------------------ | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Cloudflare Workers | Client, Worker `squadzr-web` at `https://squadzr.app`    | `.github/workflows/deploy-client.yml`: runs when the `CI` workflow succeeds on a push to `main` and deploys the commit CI tested. A failing `CI` run deploys nothing. Workers Builds is not used (it does not wait for CI). |
-| Railway            | `api` and `games-import` in the `production` environment | Railway's "Wait for CI" on the branch `main`, limited by watch patterns (`docs/ops/catalog-import-railway.md`).                                                                                                             |
+- Pull requests into `development` and `main` run the same seven CI gates. Promoting to `main`
+  additionally requires `promotion-source`. Merging into `development` deploys nothing.
+- After promotion, `deploy-client.yml` builds the pushed commit and publishes both Cloudflare
+  Workers. It requires `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`, as described in
+  [the Worker guide](../ops/client-on-cloudflare-workers.md).
+- GitHub also delivers the push to Dokploy. Its Git provider checks `main` and Watch Paths,
+  clones the current branch tip and builds the API. A later green promotion may supersede an
+  earlier one before cloning. Keep the paths in `verify-api.yml` and Dokploy identical.
+- `Verify API` only reads production. It waits for the push SHA in the readiness header and
+  verifies it again after the update window, then checks a protected database read. If a
+  delivery goes missing, the job fails even when the old revision is still responding.
+- Post-merge jobs cannot be required PR checks. CI can also be run by hand without deploying.
 
-Consequences:
-
-- Merging a promotion pull request into `main` is what puts a version online. The `main` ruleset ensures
-  that merge only happens after every required check passes, and the deploy workflow checks again that the
-  push's `CI` run succeeded.
-- The deploy workflow is not a required check and must not become one of the stable names above: it runs
-  after the merge.
-- It needs two repository secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
-  (`docs/ops/client-on-cloudflare-workers.md`).
-- There is one hosted environment, `production`.
-- The `api` service owns the database migrations. Its pre-deploy command runs them before the new
-  container starts, a failed migration stops that deploy, and `games-import` has no pre-deploy command
-  (`docs/ops/catalog-import-railway.md`, "Migrations").
-
-How to roll back a deploy and what to do when one fails: `docs/ops/production-runbook.md`.
+The only live environment is production. Railway is a disconnected standby with an independent
+database. For recovery see the [production runbook](../ops/production-runbook.md).

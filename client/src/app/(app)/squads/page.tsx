@@ -3,11 +3,9 @@ import { HydrationBoundary } from '@tanstack/react-query'
 import { SquadBoardPage, prefetchSquadBoard } from '@/features/squad-board/page'
 import { prefetchRoute } from '@/lib/query-client'
 import { getRequestViewer } from '@/lib/server/viewer'
+import { SQUADS_METADATA } from '@/lib/site-metadata'
 
-// The root layout's title template adds the app name.
-export const metadata: Metadata = {
-  title: 'Squads',
-}
+export const metadata: Metadata = SQUADS_METADATA
 
 /**
  * The Squad Board. The viewer's squads are read on the server and handed to the browser through the

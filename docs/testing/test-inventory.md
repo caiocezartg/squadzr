@@ -30,6 +30,8 @@ inventory (see the equivalence proof below).
 | `og`                         | `og:unit`            | `node`      | `src/**/*.spec.{ts,tsx}`         | 5      | 46    |
 | `@squadzr/typescript-config` | —                    | —           | —                                | —      | —     |
 
+Issue #207 (Crawl and index basics) adds `robots.spec.ts` (allows `*` on `/`, disallows `/admin` and `/api`, names `https://squadzr.app/sitemap.xml`) and `sitemap.spec.ts` (lists `/`, `/privacy`, `/terms` as absolute URLs on `SITE_URL` and excludes `/squads`, `/admin` and query URLs) to `client:unit`, and extends `site-metadata.spec.ts` (absolute landing title and query-free canonicals for `/` and `/squads`) and `lobby-metadata.spec.ts` (`robots: { index: false, follow: true }` on both the invite preview and the generic fallback); the rows above are not recounted.
+
 Issue #189 (Read the invite's Voice Call and check it from the form) adds `voice-call.spec.ts` to `server:unit` (the helper counts a voice or a
 stage channel as a Voice Call, and refuses any other channel and none) and extends the Discord suites; the rows above are not recounted.
 `discord-api-invite-preview-provider.spec.ts` covers the channel mapping (type 2 voice, 13 stage, any other other, and a missing, null,

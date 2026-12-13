@@ -38,8 +38,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** The landing's preview, never Squad details. */
-const GENERIC = { title: { absolute: SITE_TITLE }, ...DEFAULT_PREVIEW }
+/** The landing's preview, never Squad details, and never indexed. */
+const GENERIC = {
+  title: { absolute: SITE_TITLE },
+  robots: { index: false, follow: true },
+  ...DEFAULT_PREVIEW,
+}
 
 describe('lobbyMetadata', () => {
   it('gives an Open Squad the full invite preview: its title, its copy and its slots image', async () => {
@@ -56,6 +60,7 @@ describe('lobbyMetadata', () => {
     }
     expect(metadata.title).toBe('Squad ready check · League of Legends')
     expect(metadata.description).toBe('2 of 3 spots left · English · #squad')
+    expect(metadata.robots).toEqual({ index: false, follow: true })
     expect(metadata.openGraph).toEqual({
       siteName: 'Squadzr',
       type: 'website',

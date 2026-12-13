@@ -10,9 +10,10 @@ const SECRET_CODE = 's3cr3t-oauth-code'
 const SECRET_STATE = 's3cr3t-oauth-state'
 const CALLBACK_URL = `/api/auth/callback/discord?code=${SECRET_CODE}&state=${SECRET_STATE}`
 
-function logEnv(): Env {
+function logEnv(revision?: string): Env {
   return parseEnv({
     NODE_ENV: 'production',
+    SQUADZR_REVISION: revision,
     // `trace` so the no-leak assertion covers every level the logger can emit.
     LOG_LEVEL: 'trace',
     // Never connected: this spec only exercises database-free routes.
@@ -60,6 +61,25 @@ function expectNoQueryLeakIn(text: string): void {
     expect(text).not.toContain(leak)
   }
 }
+
+describe('deployment revision', () => {
+  it('only adds the deployed commit to health responses', async () => {
+    const revision = 'ab'.repeat(20)
+    const app = await buildApp({ env: logEnv(revision), logger: false })
+    try {
+      const health = await app.inject('/health')
+      const other = await app.inject('/missing')
+      expect(health.headers['x-squadzr-revision']).toBe(revision)
+      expect(other.headers['x-squadzr-revision']).toBeUndefined()
+    } finally {
+      await app.close()
+    }
+  })
+
+  it('rejects malformed revisions before they can become response headers', () => {
+    expect(() => logEnv('main')).toThrow('SQUADZR_REVISION')
+  })
+})
 
 describe('server request log (defaultLogger serializer)', () => {
   let capture: { app: FastifyInstance; lines: CapturedLine[] } | undefined
