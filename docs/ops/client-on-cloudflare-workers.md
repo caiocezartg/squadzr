@@ -1,9 +1,9 @@
 # The client on Cloudflare Workers
 
 The Next.js client runs as the Worker `squadzr-web` at `https://squadzr.app`, built with
-[vinext](https://github.com/cloudflare/vinext). The API runs on Railway at `https://api.squadzr.app`
-(`docs/ops/catalog-import-railway.md`). The decision and its consequences are in
-[ADR 0006](../adr/0006-host-on-cloudflare-workers-and-railway.md). A second, small Worker, `squadzr-og`,
+[vinext](https://github.com/cloudflare/vinext). The API runs on Hostinger at `https://api.squadzr.app`.
+See [ADR 0006](../adr/0006-host-on-cloudflare-workers-and-railway.md) and
+[ADR 0007](../adr/0007-host-backend-on-hostinger.md). A second, small Worker, `squadzr-og`,
 renders the link preview image of Squad invites on `squadzr.app/og/*` (see "The Squad invite image").
 
 ## What is in the repository
@@ -20,15 +20,12 @@ renders the link preview image of Squad invites on `squadzr.app/og/*` (see "The 
 
 ## Deploys
 
-GitHub runs a `workflow_run` workflow as it is on the default branch (`main`), so the first deploy happens
-only after the promotion pull request that brings `deploy-client.yml` into `main`; until then merging to
-`development` deploys nothing.
-
-A push to `main` runs the CI workflow; when it succeeds, `Deploy client` builds the commit CI tested
-with `NEXT_PUBLIC_API_URL=https://api.squadzr.app` and deploys it to the Worker, then deploys
-`squadzr-og` from `og/` (`bun run deploy`). A failing CI run, a push
-to `development` and a pull request deploy nothing. `main` only receives promotion pull requests, so a
-deploy is a merged promotion.
+The `main` ruleset requires CI on the promotion pull request from `development`.
+After merge, `Deploy client` checks out the exact push SHA, builds with
+`NEXT_PUBLIC_API_URL=https://api.squadzr.app`, deploys the web Worker and then
+`squadzr-og` from `og/` (`bun run deploy`), and checks the public site. Pull requests,
+manual CI and pushes to `development` deploy nothing. See
+[ADR 0008](../adr/0008-deploy-api-with-dokploy-application.md).
 
 The workflow needs two repository secrets (Settings → Secrets and variables → Actions):
 
@@ -147,7 +144,7 @@ Images are not optimized: `next/image` renders Discord avatars as a plain `<img>
 
 ## The edge secret
 
-The secret is one value in four places, and the four change together:
+While Railway is on standby, the following five places share one value.
 
 1. the **Transform Rule** on `api.squadzr.app` (Cloudflare, `http_request_late_transform`), which writes it
    in the `x-squadzr-edge-auth` request header on everything sent to the API;
@@ -156,11 +153,11 @@ The secret is one value in four places, and the four change together:
    flag fills from the Worker's bindings);
 3. the **Worker secret** `EDGE_AUTH_TOKEN` on `squadzr-og`, which the image Worker sends on its game reads
    (`og/src/game-source.ts`);
-4. the Railway variable `EDGE_AUTH_TOKEN` on `api` (a `preserve()`d variable in `.railway/railway.ts`),
-   which turns the origin lock on.
+4. `EDGE_AUTH_TOKEN` in `secrets/api.env` on the VPS, which enables the origin lock,
+5. the Railway variable `EDGE_AUTH_TOKEN` on the standby `api`.
 
-The value is at least 32 visible ASCII characters (both sides validate it with Zod). To rotate it, generate
-a new random value without echoing it and update the four places back to back. Until the last one is
+The value is at least 32 visible ASCII characters (both sides validate it with Zod).
+Use the [rotation procedure](production-runbook.md#the-edge-token). Until the last update is
 done, some requests carry the old value and are refused with 403 `EDGE_AUTH_REQUIRED`, so do it when
 nobody is online and open `https://squadzr.app` afterwards. The value never goes in a commit, an issue, a
 log or a chat. Never pass the value on a command line (`--text <value>` lands in the shell history and the
@@ -185,12 +182,10 @@ These live in the `squadzr.app` zone (Free plan), outside this repository:
 - **Transform Rule** on `api.squadzr.app`: see "The edge secret". It also sets `x-squadzr-worker-zone` to
   the zone of the Worker that made the request (empty, so removed, for a request no Worker made; our own Workers
   were observed with it empty in November 2026, and the WAF rule allows empty and `squadzr.app` only).
-- **DNS for the API.** `api.squadzr.app` is a proxied CNAME to the Cloudflare Tunnel `squadzr-api`
-  (`<tunnel id>.cfargotunnel.com`), not to a Railway domain. The tunnel, its token and its ingress rule are
-  described in `docs/ops/catalog-import-railway.md`, "The tunnel", with how to rotate the token and how to roll
-  back to a public Railway domain. The Workers keep calling `https://api.squadzr.app`: the rules below apply to
-  tunnel traffic as they did to the public domain, and a Worker's subrequest still carries `x-real-ip` as the
-  visitor's `CF-Connecting-IP`.
+- **DNS for the API.** `api.squadzr.app` is a proxied CNAME to the Cloudflare Tunnel `squadzr-hostinger`
+  (`<tunnel id>.cfargotunnel.com`). The [production runbook](production-runbook.md#the-tunnel) covers
+  the ingress and token. Both Workers keep calling `https://api.squadzr.app`. A Worker subrequest
+  still carries `x-real-ip` as the visitor's `CF-Connecting-IP`.
 - **Rate limiting rule** (the one the Free plan allows): sign-in and OAuth callback of `api.squadzr.app`,
   5 requests per 10 seconds per IP. Every other route is limited by the API itself, per visitor
   (`docs/ops/catalog-import-railway.md`, "Abuse limits").
