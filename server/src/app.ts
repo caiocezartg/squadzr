@@ -111,6 +111,26 @@ export function defaultLogger(env: Env): FastifyLoggerOptions {
   }
 }
 
+// Fastify stops routing new requests before preClose. Wait only for ordinary HTTP
+// responses here, since upgrades are drained separately by the WebSocket plugin.
+function drainHttpRequests(fastify: FastifyInstance): void {
+  const pending = new Set<Promise<void>>()
+  fastify.server.on('request', (request, response) => {
+    const { promise, resolve } = Promise.withResolvers<void>()
+    pending.add(promise)
+    const finish = () => {
+      pending.delete(promise)
+      resolve()
+    }
+    // Bun can emit only the request's aborted event when the peer disconnects.
+    request.once('aborted', finish)
+    response.once('close', finish)
+  })
+  fastify.addHook('preClose', async () => {
+    await Promise.all(pending)
+  })
+}
+
 /**
  * Composition root: builds a fully wired Fastify instance without listening.
  * Every instance owns its database pool, WebSocket server and timers, and
@@ -125,6 +145,9 @@ export async function buildApp({
   catalogSource,
 }: BuildAppOptions): Promise<FastifyInstance> {
   const fastify = Fastify({
+    // Bun 1.3.8 can leave HTTP close pending after a server-initiated WebSocket
+    // close. Release the remaining connections only after the preClose hooks drain.
+    forceCloseConnections: true,
     trustProxy: env.TRUST_PROXY_HOPS === 0 ? false : env.TRUST_PROXY_HOPS,
     // The router refuses a longer parameter (404) before a route schema sees it, which
     // would hide the schemas' own bounds (a user id is at most 255 characters).
@@ -132,6 +155,7 @@ export async function buildApp({
     logger: logger ?? defaultLogger(env),
   })
 
+  drainHttpRequests(fastify)
   fastify.decorate('clock', clock ?? new SystemClock())
   fastify.decorate(
     'discordPreviews',
@@ -175,6 +199,14 @@ export async function buildApp({
   })
 
   await fastify.register(websocket, {
+    // Start the closing handshakes, then advance to realtime.shutdown exactly
+    // once. A peer that never acknowledges the close must not block the drain.
+    preClose(done) {
+      const server = fastify.websocketServer
+      for (const client of server.clients) client.close()
+      server.close()
+      done()
+    },
     options: {
       maxPayload: WS_MAX_PAYLOAD_BYTES,
     },

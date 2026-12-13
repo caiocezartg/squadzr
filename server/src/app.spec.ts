@@ -1,4 +1,5 @@
 import { Writable } from 'node:stream'
+import { setImmediate } from 'node:timers/promises'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildApp, defaultLogger } from './app'
 import type { FastifyInstance } from 'fastify'
@@ -61,6 +62,33 @@ function expectNoQueryLeakIn(text: string): void {
     expect(text).not.toContain(leak)
   }
 }
+
+describe('rolling shutdown', () => {
+  it('finishes an in-flight HTTP response before closing the listener', async () => {
+    const app = await buildApp({ env: logEnv(), logger: false })
+    const started = Promise.withResolvers<void>()
+    const release = Promise.withResolvers<void>()
+    app.get('/in-flight', async () => {
+      started.resolve()
+      await release.promise
+      return 'finished'
+    })
+
+    const address = await app.listen({ host: '127.0.0.1', port: 0 })
+    try {
+      const response = fetch(`${address}/in-flight`).then((result) => result.text())
+      await started.promise
+      await Promise.all([
+        app.close(),
+        setImmediate().then(() => release.resolve()),
+        expect(response).resolves.toBe('finished'),
+      ])
+    } finally {
+      release.resolve()
+      await app.close()
+    }
+  })
+})
 
 describe('deployment revision', () => {
   it('only adds the deployed commit to health responses', async () => {
