@@ -25,4 +25,5 @@ RUN --mount=type=bind,target=/source \
 
 USER bun
 WORKDIR /app/server
+LABEL app.squadzr.service="api"
 CMD ["sh", "-ec", "bun --env-file=/run/secrets/api.env src/interface/scripts/migrate.ts && exec bun --env-file=/run/secrets/api.env --env-file=/app/revision.env src/index.ts"]
