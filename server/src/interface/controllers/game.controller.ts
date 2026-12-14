@@ -1,14 +1,21 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
-import type { gameIdParamSchema, gamesQuerySchema, popularGamesQuerySchema } from '@squadzr/schemas'
+import type {
+  gameIdParamSchema,
+  gameSlugParamSchema,
+  gamesQuerySchema,
+  popularGamesQuerySchema,
+} from '@squadzr/schemas'
 import type { IListGamesUseCase } from '@application/use-cases/game/list-games.use-case'
 import type { IGetGameUseCase } from '@application/use-cases/game/get-game.use-case'
+import type { IGetGameBySlugUseCase } from '@application/use-cases/game/get-game-by-slug.use-case'
 import type { IGetPopularGamesUseCase } from '@application/use-cases/game/get-popular-games.use-case'
-import { toGameDto } from '@application/projections'
+import { toGameDto, toPopularGameDto } from '@application/projections'
 import type { z } from 'zod'
 
 export interface GameControllerDeps {
   readonly listGamesUseCase: IListGamesUseCase
   readonly getGameUseCase: IGetGameUseCase
+  readonly getGameBySlugUseCase: IGetGameBySlugUseCase
   readonly getPopularGamesUseCase: IGetPopularGamesUseCase
 }
 
@@ -36,6 +43,15 @@ export class GameController {
     await reply.send({ game: toGameDto(result.game) })
   }
 
+  async getBySlug(
+    request: FastifyRequest<{ Params: z.infer<typeof gameSlugParamSchema> }>,
+    reply: FastifyReply
+  ): Promise<void> {
+    const result = await this.deps.getGameBySlugUseCase.execute({ slug: request.params.slug })
+
+    await reply.send({ game: toPopularGameDto(result.game) })
+  }
+
   async popular(
     request: FastifyRequest<{ Querystring: z.infer<typeof popularGamesQuerySchema> }>,
     reply: FastifyReply
@@ -46,11 +62,7 @@ export class GameController {
 
     await reply.send({
       totalGames: result.totalGames,
-      games: result.games.map(({ game, openSquadCount, topTags }) => ({
-        game: toGameDto(game),
-        openSquadCount,
-        topTags,
-      })),
+      games: result.games.map(toPopularGameDto),
     })
   }
 }

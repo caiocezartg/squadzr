@@ -1,5 +1,5 @@
-import type { GameDto, GameSummaryDto } from '@squadzr/schemas'
-import type { Game, GameSummary } from '@domain/entities/game.entity'
+import type { GameDto, GameSummaryDto, PopularGameDto } from '@squadzr/schemas'
+import type { Game, GameSummary, PopularGame } from '@domain/entities/game.entity'
 
 /**
  * The domain `thumbnailUrl` travels as the contract's `coverThumbUrl`; both
@@ -27,5 +27,13 @@ export function toGameDto(game: Game): GameDto {
     maxPlayers: game.maxPlayers,
     createdAt: game.createdAt.toISOString(),
     updatedAt: game.updatedAt.toISOString(),
+  }
+}
+
+export function toPopularGameDto({ game, openSquadCount, topTags }: PopularGame): PopularGameDto {
+  return {
+    game: toGameDto(game),
+    openSquadCount,
+    topTags: [...topTags],
   }
 }

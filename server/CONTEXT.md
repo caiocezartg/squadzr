@@ -81,7 +81,7 @@ The set of Games Squads can be formed for, brought in line by the Catalog Import
 _Avoid_: Game list, games table, catalog list
 
 **Listed Game**:
-A Game that appears in the Game Catalog and can be chosen when forming a Squad. A delisted Game keeps its row so existing Squads still render, but the Catalog Import does not count it as today's catalog and only the Catalog Import relists it.
+A Game that appears in the Game Catalog and can be chosen when forming a Squad. A delisted Game keeps its row so existing Squads still render, but the Catalog Import does not count it as today's catalog and only the Catalog Import relists it. `GET /api/games/slug/:slug` (public) looks up a Listed Game by its trimmed lowercase `[a-z0-9-]` slug (1 to 100 characters; anything else answers 400) and returns it with its Open Squad count and up to three top tags; slugs are not unique, so ties among Listed Games break by highest Popularity then lowest id, and an unknown or delisted-only slug answers 404 `GAME_NOT_FOUND`.
 _Avoid_: Active game, visible game, enabled game
 
 **Game Search**:
