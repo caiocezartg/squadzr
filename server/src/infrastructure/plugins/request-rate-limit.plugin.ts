@@ -13,7 +13,7 @@ export interface RequestRateLimitPluginOptions {
 /**
  * The limit every route has: `max` requests per `windowMs` per client address (`request.ip`; IPv6 addresses
  * count by their /64). It runs at `onRequest`, so register it after the edge guard has set that address.
- * The health checks (Railway's probes) are not counted. A route that sets its own `config.rateLimit`
+ * The health checks are not counted. A route that sets its own `config.rateLimit`
  * replaces this limit with its own and picks its hook (`preHandler`, to key on the signed-in user after
  * authentication, so an anonymous request never spends anyone's quota). The error handler shapes the 429
  * like every other error.

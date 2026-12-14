@@ -49,7 +49,10 @@ export function LegalDocument({ kind }: { readonly kind: LegalDocumentKind }) {
   const t = useTranslations('legal')
   const format = useFormatter()
   const sections = t.raw(`${kind}.sections`) as readonly LegalSection[]
-  const lastUpdated = format.dateTime(LEGAL_LAST_UPDATED, { dateStyle: 'long', timeZone: 'UTC' })
+  const lastUpdated = format.dateTime(LEGAL_LAST_UPDATED[kind], {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  })
 
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-10 px-4 pt-10 pb-24 break-words sm:px-6 sm:pt-16">

@@ -1,11 +1,11 @@
-// Rotate the origin lock on the VPS, the Railway standby, both Workers and the Transform Rule.
-// Requires the logged-in Railway CLI linked to squadzr/production, the cf CLI and an OpenSSH
+// Rotate the origin lock on the VPS, both Workers and the Transform Rule.
+// Requires the logged-in cf CLI and an OpenSSH
 // host alias squadzr-vps with a verified host key and noninteractive access as the project owner.
 // See docs/ops/production-runbook.md. Tokens travel only over stdin and private temporary files.
 //
 //   bun scripts/rotate-edge-token.mjs rotate-dry   validate the Cloudflare writes without applying them
-//   bun scripts/rotate-edge-token.mjs rotate       switch all five copies and sample the site
-//   bun scripts/rotate-edge-token.mjs revert       emergency only, disables the lock on both origins
+//   bun scripts/rotate-edge-token.mjs rotate       switch all four copies and sample the site
+//   bun scripts/rotate-edge-token.mjs revert       emergency only, disables the lock on the API
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -22,7 +22,7 @@ const CF_ATTEMPTS = 3
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const log = (...args) => console.log(new Date().toISOString(), ...args)
 
-// `railway` and `cf` are .cmd shims on Windows, which only a shell can start. The arguments are fixed words
+// `cf` is a .cmd shim on Windows, which only a shell can start. The arguments are fixed words
 // and temporary paths (checked below), never the token, so joining them into one command line is safe.
 const isWin = process.platform === 'win32'
 const command = (cmd, args) =>
@@ -201,9 +201,9 @@ async function switchCloudflare(dir, token) {
   const missing = writes.filter((_, i) => results[i].status === 'rejected').map(([label]) => label)
   if (missing.length) {
     throw new Error(
-      `PRODUCTION INCONSISTENT: both origins have the new token. Cloudflare (${missing.join(', ')}) does not. ` +
-        `New token in: Hostinger, Railway${done.map((label) => `, ${label}`).join('')}. ` +
-        'Run rotate again (it makes a fresh token for all 5 places) or revert.'
+      `PRODUCTION INCONSISTENT: the API has the new token. Cloudflare (${missing.join(', ')}) does not. ` +
+        `New token in: Hostinger${done.map((label) => `, ${label}`).join('')}. ` +
+        'Run rotate again (it makes a fresh token for all 4 places) or revert.'
     )
   }
 }
@@ -226,23 +226,11 @@ async function rotate(dir) {
 }
 
 async function switchTokens(probe, dir, token) {
-  // Update the idle origin before interrupting traffic on the active one.
-  await runCommand(
-    'railway: set EDGE_AUTH_TOKEN (starts the deploy)',
-    'railway',
-    ['variable', 'set', 'EDGE_AUTH_TOKEN', '--stdin', '--service', 'api'],
-    { input: token, token }
-  ).catch((error) => {
-    throw new Error(
-      `${error.message}. Cloudflare was not touched. Check the Railway variable, then run rotate again.`
-    )
-  })
-
   try {
     await hostinger('rotate', token)
   } catch (error) {
     throw new Error(
-      `${error.message}. Railway holds the new token. Check the VPS and retry rotate immediately. ` +
+      `${error.message}. Check the VPS and retry rotate immediately. ` +
         'Cloudflare still uses the old token.'
     )
   }
@@ -280,15 +268,6 @@ try {
   if (mode === 'revert') {
     await hostinger('check')
     await hostinger('revert')
-    // Deleting the Railway variable needs an explicit redeploy.
-    await runCommand('railway: remove EDGE_AUTH_TOKEN', 'railway', [
-      'variable',
-      'delete',
-      'EDGE_AUTH_TOKEN',
-      '--service',
-      'api',
-    ])
-    await runCommand('railway: redeploy api', 'railway', ['redeploy', '--service', 'api', '--yes'])
   } else if (mode === 'rotate-dry') {
     await rehearse(dir)
   } else {
