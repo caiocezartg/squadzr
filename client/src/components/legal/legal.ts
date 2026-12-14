@@ -10,5 +10,8 @@ export const LEGAL_PATHS = {
 /** Where people send privacy requests and questions about the Terms. */
 export const LEGAL_CONTACT_EMAIL = 'support@squadzr.app'
 
-/** The day both documents last changed. Update it with any change to their text. */
-export const LEGAL_LAST_UPDATED = new Date('2026-11-14T00:00:00Z')
+/** Update only the document whose text changed. */
+export const LEGAL_LAST_UPDATED = {
+  privacy: new Date('2026-12-14T00:00:00Z'),
+  terms: new Date('2026-11-14T00:00:00Z'),
+} satisfies Record<LegalDocumentKind, Date>

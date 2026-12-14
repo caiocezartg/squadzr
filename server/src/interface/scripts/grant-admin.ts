@@ -7,8 +7,7 @@ const USAGE = 'Usage: bun run admin:grant [--owner] <user id or Discord id>'
  * `admin:grant <id>`: makes the person with that user id, or else that Discord id, an admin; with
  * `--owner` it makes them the owner instead (at most one owner exists, and the script never demotes
  * anyone). Like the migrate script it reads only `DATABASE_URL` from the process environment and never
- * a file, so run it where the variable is injected (`railway run bun run admin:grant <id>`, or with the
- * variable set).
+ * a file, so run it where the variable is injected (see docs/ops/production-runbook.md).
  */
 async function main(): Promise<void> {
   const args = process.argv.slice(2)

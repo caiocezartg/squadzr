@@ -2,7 +2,7 @@
 
 The Next.js client runs as the Worker `squadzr-web` at `https://squadzr.app`, built with
 [vinext](https://github.com/cloudflare/vinext). The API runs on Hostinger at `https://api.squadzr.app`.
-See [ADR 0006](../adr/0006-host-on-cloudflare-workers-and-railway.md) and
+See [ADR 0006](../adr/0006-host-client-on-cloudflare-workers.md) and
 [ADR 0007](../adr/0007-host-backend-on-hostinger.md). A second, small Worker, `squadzr-og`,
 renders the link preview image of Squad invites on `squadzr.app/og/*` (see "The Squad invite image").
 
@@ -144,7 +144,7 @@ Images are not optimized: `next/image` renders Discord avatars as a plain `<img>
 
 ## The edge secret
 
-While Railway is on standby, the following five places share one value.
+Four places share one value.
 
 1. the **Transform Rule** on `api.squadzr.app` (Cloudflare, `http_request_late_transform`), which writes it
    in the `x-squadzr-edge-auth` request header on everything sent to the API;
@@ -153,8 +153,7 @@ While Railway is on standby, the following five places share one value.
    flag fills from the Worker's bindings);
 3. the **Worker secret** `EDGE_AUTH_TOKEN` on `squadzr-og`, which the image Worker sends on its game reads
    (`og/src/game-source.ts`);
-4. `EDGE_AUTH_TOKEN` in `secrets/api.env` on the VPS, which enables the origin lock,
-5. the Railway variable `EDGE_AUTH_TOKEN` on the standby `api`.
+4. `EDGE_AUTH_TOKEN` in `secrets/api.env` on the VPS, which enables the origin lock.
 
 The value is at least 32 visible ASCII characters (both sides validate it with Zod).
 Use the [rotation procedure](production-runbook.md#the-edge-token). Until the last update is
@@ -188,7 +187,7 @@ These live in the `squadzr.app` zone (Free plan), outside this repository:
   still carries `x-real-ip` as the visitor's `CF-Connecting-IP`.
 - **Rate limiting rule** (the one the Free plan allows): sign-in and OAuth callback of `api.squadzr.app`,
   5 requests per 10 seconds per IP. Every other route is limited by the API itself, per visitor
-  (`docs/ops/catalog-import-railway.md`, "Abuse limits").
+  (see [Abuse limits](production-runbook.md#abuse-limits)).
 - **WAF custom rule**: blocks requests to `api.squadzr.app` made by another zone's Worker
   (`not cf.worker.upstream_zone in {"" "squadzr.app"}`).
 - Bot Fight Mode and Turnstile are not used.

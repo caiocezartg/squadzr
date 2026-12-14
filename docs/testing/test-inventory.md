@@ -482,8 +482,8 @@ that never moves, offers no pause and comes to the centre full). `landing.spec.t
 games are read in their own section). `landing-navigation.spec.tsx` goes from 24 to 15 tests: the 9 code
 field cases leave with the field.
 
-CCC-91 adds no suites and no tests: it brings the already-tested Catalog Import to Railway with a
-Railway Infrastructure as Code authoring file and an operations runbook, so the counts above stand.
+CCC-91 added scheduling and an operations runbook for the already-tested Catalog Import,
+so the suite and test counts above stand.
 
 The CCC-88 recount (2026-10-22) added `tests/integration/catalog-migration.test.ts` and recorded
 `server:integration` at 25 files / 231 tests. The CCC-70 recount added `src/env.spec.ts`,

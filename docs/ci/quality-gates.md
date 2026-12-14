@@ -117,5 +117,6 @@ allows direct pushes to `main` would also allow an unchecked release.
   delivery goes missing, the job fails even when the old revision is still responding.
 - Post-merge jobs cannot be required PR checks. CI can also be run by hand without deploying.
 
-The only live environment is production. Railway is a disconnected standby with an independent
-database. For recovery see the [production runbook](../ops/production-runbook.md).
+GitHub tracks the two production jobs separately. `production-client` records the Workers
+deploy and site check. `production-api` records verification of the revision deployed by
+Dokploy when Watch Paths match. For recovery see the [production runbook](../ops/production-runbook.md).
