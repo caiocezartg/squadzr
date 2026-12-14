@@ -8,7 +8,7 @@ status: accepted
 mechanism in points 1 and 3.
 
 On 2026-12-11 we moved production to one KVM2 VPS. This amends the backend parts of
-[ADR 0006](0006-host-on-cloudflare-workers-and-railway.md). The two Cloudflare Workers, public
+[ADR 0006](0006-host-client-on-cloudflare-workers.md). The two Cloudflare Workers, public
 hostnames, cookie scope, edge authentication, client address handling and rate limits stay in place.
 
 1. Dokploy manages one Compose project under `/home/projects/squadzr`. The API keeps the
@@ -19,8 +19,8 @@ hostnames, cookie scope, edge authentication, client address handling and rate l
 3. After a promotion to `main`, the VPS checks the CI result for that exact push and builds
    the backend from its commit. This keeps deployment credentials off GitHub. Infrastructure
    changes are reviewed and installed separately. The Workers retain their existing workflow.
-4. Railway stays running temporarily with a separate tunnel, database and R2 backup prefix.
-   Hostinger is the only live writer. A return to Railway requires a new data transfer.
+4. The temporary standby is retired. Hostinger is the only live database. The offline
+   volume retained from cutover is stale. Recover from current production backups.
 
 ## Consequences
 

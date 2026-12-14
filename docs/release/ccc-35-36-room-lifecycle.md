@@ -25,7 +25,7 @@ The migration and the removal of `status` are never published on their own:
 ## Environment note (2026-10-02)
 
 The quality-gates record of 2026-09-29 shows no hosted server and no production PostgreSQL: the
-Railway project was deleted and Vercel deploys the client from `main`. The production steps below
+backend project was deleted and Vercel deploys the client from `main`. The production steps below
 are the written procedure for the environment restored by CCC-44; until then they can be
 rehearsed against a clone/backup, and the user/account/session counts can only be recorded there.
 Do not treat the local/test database as production.

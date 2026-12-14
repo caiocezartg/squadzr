@@ -25,8 +25,7 @@ trap 'rm -rf "$dump_dir"' EXIT
 
 dump_name="squadzr-$(date -u +%Y-%m-%dT%H%M%SZ).dump"
 dump_file="$dump_dir/$dump_name"
-# Keep the Railway standby and Hostinger production backups in separate R2 prefixes.
-object_key="${R2_PREFIX:-postgres}/$dump_name"
+object_key="${R2_PREFIX:-hostinger/postgres}/$dump_name"
 
 echo "db-backup: dumping to $dump_name"
 pg_dump --format=custom --no-owner --no-acl --file="$dump_file" "$DATABASE_URL"

@@ -23,6 +23,9 @@ concurrency:
 
 jobs:
   verify-api:
+    environment:
+      name: production-api
+      url: https://api.squadzr.app/health/ready
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -30,13 +33,13 @@ jobs:
         run: |
           api=https://api.squadzr.app
           ready() {
-            curl -fsS --max-time 5 -o /dev/null -w '%header{x-squadzr-revision}' "$api/health/ready" | grep -Fxq "$GITHUB_SHA"
+            curl -fsS --max-time 5 -o /dev/null -w '%{http_code} %header{x-squadzr-revision}' "$api/health/ready" | grep -Fxq "200 $GITHUB_SHA"
           }
           for _ in {1..80}; do
             if ready; then
               sleep 65
               ready
-              curl -fsS --max-time 10 "$api/api/games?limit=1" -o /dev/null
+              curl -fsS --max-time 10 "$api/api/games?limit=1" -o /dev/null -w '%{http_code}' | grep -Fxq 200
               exit 0
             fi
             sleep 5

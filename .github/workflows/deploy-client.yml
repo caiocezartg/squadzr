@@ -16,6 +16,9 @@ concurrency:
 jobs:
   deploy-client:
     name: deploy-client
+    environment:
+      name: production-client
+      url: https://squadzr.app
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

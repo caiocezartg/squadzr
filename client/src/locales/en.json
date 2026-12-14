@@ -1153,12 +1153,13 @@
             "We use these providers to run Squadzr. They process data only to provide their service to us:"
           ],
           "items": [
-            "Cloudflare: the domain, the network edge and the hosting of the website (Cloudflare Workers).",
-            "Railway: the hosting of the API and of the PostgreSQL database that stores the data above.",
+            "Cloudflare manages the domain and network edge, hosts the website on Cloudflare Workers and stores database backups in R2.",
+            "Hostinger hosts the API and the PostgreSQL database on a virtual private server (VPS).",
             "Discord: sign-in. Discord's own privacy policy applies to your Discord account.",
             "IGDB (owned by Twitch): game names and covers. We send it no data about you."
           ],
           "notes": [
+            "Our previous provider still stores a copy of the database from the time of the migration. This copy is disconnected from Squadzr and receives no new data.",
             "These providers may store and process data outside Brazil, including in the United States. Such transfers follow article 33 of the LGPD."
           ]
         },

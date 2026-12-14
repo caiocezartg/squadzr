@@ -4,7 +4,7 @@ import { connect } from '@test/harness/realtime'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
 // The origin lock: with EDGE_AUTH_TOKEN set, only a request carrying the secret header the Cloudflare edge
-// writes reaches the API. The health routes, which Railway probes directly, are the only exception.
+// writes reaches the API. The health routes are the only exception.
 
 const HEADER = 'x-squadzr-edge-auth'
 const TOKEN = 'edge-secret-0123456789abcdef-0123456789'
