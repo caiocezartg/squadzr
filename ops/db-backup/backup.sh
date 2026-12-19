@@ -1,6 +1,6 @@
 #!/bin/sh
 # Dumps the production database and uploads the dump to the private R2 bucket (#136).
-# Any failure exits non-zero, so Railway reports the cron run as failed. It prints no secret on purpose.
+# Any failure exits non-zero so the scheduler reports the failed run.
 set -eu
 
 for name in DATABASE_URL R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET R2_ENDPOINT; do
@@ -25,7 +25,7 @@ trap 'rm -rf "$dump_dir"' EXIT
 
 dump_name="squadzr-$(date -u +%Y-%m-%dT%H%M%SZ).dump"
 dump_file="$dump_dir/$dump_name"
-object_key="postgres/$dump_name"
+object_key="${R2_PREFIX:-hostinger/postgres}/$dump_name"
 
 echo "db-backup: dumping to $dump_name"
 pg_dump --format=custom --no-owner --no-acl --file="$dump_file" "$DATABASE_URL"

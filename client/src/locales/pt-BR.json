@@ -1153,12 +1153,13 @@
             "Usamos estes prestadores para operar o Squadzr. Eles tratam os dados apenas para nos prestar o serviço:"
           ],
           "items": [
-            "Cloudflare: o domínio, a rede de borda e a hospedagem do site (Cloudflare Workers).",
-            "Railway: a hospedagem da API e do banco de dados PostgreSQL que guarda os dados acima.",
+            "A Cloudflare gerencia o domínio e a rede de borda, hospeda o site no Cloudflare Workers e armazena os backups do banco de dados no R2.",
+            "A Hostinger hospeda a API e o banco de dados PostgreSQL em um servidor virtual privado (VPS).",
             "Discord: o login. A política de privacidade do próprio Discord vale para a sua conta do Discord.",
             "IGDB (da Twitch): nomes e capas dos jogos. Não enviamos a ele nenhum dado sobre você."
           ],
           "notes": [
+            "O provedor anterior ainda armazena uma cópia do banco de dados da época da migração. Essa cópia está desconectada do Squadzr e não recebe novos dados.",
             "Esses prestadores podem guardar e tratar dados fora do Brasil, inclusive nos Estados Unidos. Essas transferências seguem o artigo 33 da LGPD."
           ]
         },

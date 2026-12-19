@@ -1,0 +1,69 @@
+services:
+  postgres:
+    image: postgres:16.16-trixie
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      POSTGRES_DB: squadzr
+      POSTGRES_INITDB_ARGS: --locale=en_US.utf8 --encoding=UTF8 --auth-host=scram-sha-256
+    env_file:
+      - path: ${SQUADZR_HOME:-/home/projects/squadzr}/secrets/postgres.env
+        format: raw
+    volumes:
+      - ${SQUADZR_HOME:-/home/projects/squadzr}/data/pgdata:/var/lib/postgresql/data
+      - ${SQUADZR_HOME:-/home/projects/squadzr}/ops/hostinger/init.sql:/docker-entrypoint-initdb.d/10-squadzr.sql:ro
+    networks: [database]
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'squadzr', '-d', 'squadzr']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 1g
+
+  cloudflared:
+    image: cloudflare/cloudflared:2026.10.7
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --metrics 0.0.0.0:2000 run
+    env_file:
+      - path: ${SQUADZR_HOME:-/home/projects/squadzr}/secrets/tunnel.env
+        format: raw
+    networks: [edge, dokploy-network]
+    deploy:
+      replicas: 2
+    mem_limit: 128m
+
+  # Dokploy starts these as one-off containers. Neither job needs the session or tunnel secrets.
+  games-import:
+    profiles: [jobs]
+    image: squadzr-api:verified
+    pull_policy: never
+    command: ['bun', '--no-env-file', 'src/interface/scripts/import-games.ts']
+    env_file:
+      - path: ${SQUADZR_HOME:-/home/projects/squadzr}/secrets/games-import.env
+        format: raw
+    networks: [database, jobs]
+    mem_limit: 512m
+
+  db-backup:
+    profiles: [jobs]
+    image: squadzr-db-backup:production
+    pull_policy: never
+    build:
+      context: ${SQUADZR_HOME:-/home/projects/squadzr}
+      dockerfile: ops/db-backup/Dockerfile
+    env_file:
+      - path: ${SQUADZR_HOME:-/home/projects/squadzr}/secrets/db-backup.env
+        format: raw
+    networks: [database, jobs]
+    mem_limit: 256m
+
+networks:
+  database:
+    name: squadzr-data
+    external: true
+  edge:
+    name: squadzr-edge
+    external: true
+  dokploy-network:
+    external: true
+  jobs:

@@ -1,0 +1,17 @@
+**
+!.git/HEAD
+!.git/refs/heads/main
+!package.json
+!bun.lock
+!bunfig.toml
+!client/package.json
+!og/package.json
+!packages/schemas/package.json
+!packages/schemas/src/**
+!packages/typescript-config/**
+!server/package.json
+!server/tsconfig.json
+!server/drizzle/**
+!server/src/**
+**/*.spec.ts
+**/.env*
