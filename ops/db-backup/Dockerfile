@@ -1,5 +1,5 @@
 # Daily PostgreSQL backup (#136). The base image carries pg_dump and pg_restore 16, the major version
-# of the production database (the `postgres` service pins ghcr.io/railwayapp-templates/postgres-ssl:16).
+# of the production database on Hostinger.
 # Pinned to an exact release: moving it is a reviewed change to this line.
 FROM postgres:16.16-alpine3.24
 

@@ -9,8 +9,6 @@ on:
     branches: [development, main]
     # `edited` re-runs every gate when a pull request is retargeted to a protected base.
     types: [opened, synchronize, reopened, edited]
-  push:
-    branches: [development, main]
   workflow_dispatch:
 
 permissions:
@@ -111,7 +109,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      # The backup cron (ops/db-backup) is shell and a Dockerfile, which the Bun gates above never read.
-      # shellcheck is preinstalled on the GitHub Ubuntu runners.
+      # Exercise the host tools and the production image without production credentials.
       - run: shellcheck -s sh ops/db-backup/backup.sh
+      - run: shellcheck -s bash ops/hostinger/*.sh
+      - run: docker compose -f ops/hostinger/compose.yaml --profile jobs config --no-env-resolution --quiet
       - run: docker build -f ops/db-backup/Dockerfile .
+      - run: docker build -t squadzr-api:ci -f ops/hostinger/Dockerfile .
+      - name: Boot the Application and check migrations, readiness and edge authentication
+        run: bash ops/hostinger/test-image.sh squadzr-api:ci

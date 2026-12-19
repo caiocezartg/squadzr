@@ -130,7 +130,9 @@ describe('toPublicRoom', () => {
 })
 
 describe('toMemberRoom', () => {
-  it('adds the Discord invite and the name of the Voice Call to the public projection', () => {
+  const openRoom = { ...readyRoom, readyAt: null }
+
+  it('adds the Discord invite and the name of the Voice Call to a Ready Squad', () => {
     const projection = toMemberRoom(readyRoom)
 
     expect(projection).toEqual({
@@ -141,8 +143,26 @@ describe('toMemberRoom', () => {
     expect(roomSchema.parse(projection)).toEqual(projection)
   })
 
+  it('keeps discordLink null for an Open Squad, for host and member alike, while keeping the Voice Call', () => {
+    for (const room of [
+      { ...openRoom, hostId: 'host-1', isMember: true },
+      { ...openRoom, hostId: 'other-host', isMember: true },
+    ]) {
+      const projection = toMemberRoom(room)
+
+      expect(projection).toEqual({
+        ...toPublicRoom(room),
+        discordLink: null,
+        discordCall: { name: 'Ranked call' },
+      })
+      expect(JSON.stringify(projection)).not.toContain(INVITE)
+      expect(roomSchema.parse(projection)).toEqual(projection)
+    }
+  })
+
   it('never carries the id of the Voice Call', () => {
     expect(JSON.stringify(toMemberRoom(readyRoom))).not.toContain(CALL_ID)
+    expect(JSON.stringify(toMemberRoom(openRoom))).not.toContain(CALL_ID)
   })
 
   it('carries a null call for a Squad that predates calls', () => {

@@ -23,7 +23,7 @@ capability, and introduces gated automatic delivery.
   and controllers remain adapters.
 - Concrete repositories and application modules are assembled only in interface factories.
 - Trivial read adapters do not require pass-through use cases with no behavior.
-- Vercel remains the client host. Railway remains the host for one persistent Fastify instance and
+- Keep the existing hosts for the client, one persistent Fastify instance and
   managed PostgreSQL.
 - No Redis, distributed broker, queue, transactional outbox, microservice split, or hosting
   migration is introduced.
@@ -62,7 +62,7 @@ Presence changes do not reset it.
 ## Recorded decisions
 
 - [`docs/adr/0001-own-runtime-contracts-in-schemas.md`](../adr/0001-own-runtime-contracts-in-schemas.md)
-- [`docs/adr/0002-keep-vercel-and-railway-hosting.md`](../adr/0002-keep-vercel-and-railway-hosting.md)
+- [`docs/adr/0002-keep-existing-hosting.md`](../adr/0002-keep-existing-hosting.md)
 - [`client/docs/adr/0001-organize-client-by-capability.md`](../../client/docs/adr/0001-organize-client-by-capability.md)
 - [`server/docs/adr/0001-model-room-lifecycle-with-timestamps.md`](../../server/docs/adr/0001-model-room-lifecycle-with-timestamps.md)
 - [`server/docs/adr/0002-use-state-snapshots-for-realtime-convergence.md`](../../server/docs/adr/0002-use-state-snapshots-for-realtime-convergence.md)
@@ -181,7 +181,7 @@ Presence appears as a green/gray indicator with an accessible Online/Offline lab
 
 ### Delivery
 
-GitHub Actions owns repository checks. Vercel and Railway deploy `main` automatically only after
+GitHub Actions owns repository checks. The hosting providers deploy `main` automatically only after
 required checks pass. Database migrations run as a controlled pre-deploy step; a migration failure
 prevents server deployment. Post-deploy smoke checks cover readiness, one public HTTP endpoint, and
 the WebSocket handshake.
@@ -487,7 +487,7 @@ Scope:
 
 Acceptance criteria:
 
-- migration succeeds from the current Railway schema;
+- migration succeeds from the current production schema;
 - users and authentication records remain intact;
 - room-related legacy data is removed deliberately;
 - rollback limitations are documented before production execution;
@@ -748,13 +748,13 @@ Acceptance criteria:
 
 Context:
 
-Vercel and Railway are the accepted hosts, but the repository has no gated delivery workflow.
+Hosting providers are already selected, but the repository has no gated delivery workflow.
 
 Scope:
 
 - require GitHub checks before merging `main`;
-- configure Vercel and Railway production deployment from protected `main`;
-- execute Drizzle migrations as a Railway pre-deploy gate;
+- configure automatic production deployment from protected `main`;
+- execute Drizzle migrations as a pre-deploy gate;
 - add readiness, public HTTP, and WebSocket handshake smoke checks;
 - document secrets, deployment ownership, rollback steps, and the one-time disposable-room cleanup;
 - add structured Pino logs for lifecycle transitions, scheduler failures, WebSocket connection
@@ -766,7 +766,7 @@ Acceptance criteria:
 - a successful `main` merge deploys both applications automatically;
 - post-deploy smoke checks identify the deployed revision;
 - rollback instructions account for irreversible schema changes;
-- Railway can shut down the server gracefully;
+- the host can shut down the server gracefully;
 - production diagnostics distinguish Membership, Presence, and transport failures.
 
 ### 19. Update compatible client runtime dependencies
@@ -820,7 +820,7 @@ Acceptance criteria:
 - the PR contains only compatible server runtime updates;
 - lockfile changes are intentional and reviewed;
 - server integration tests and full CI pass without new warnings;
-- graceful shutdown, heartbeat, migrations, and Railway build remain valid;
+- graceful shutdown, heartbeat, migrations, and server build remain valid;
 - no deferred major migration enters through a permissive range.
 
 ### 21. Update compatible toolchain and browser data
@@ -900,7 +900,7 @@ room implementations are removed, and bundle budgets pass.
 
 ### Gate F: production-ready cycle
 
-Issues 18-21 are complete. Protected `main` deploys automatically to Vercel/Railway with migration
+Issues 18-21 are complete. Protected `main` deploys automatically to production with migration
 and smoke gates, compatible dependencies are current, and major upgrades remain separately scoped.
 
 ## Definition of done for every implementation issue
@@ -928,7 +928,7 @@ and smoke gates, compatible dependencies are current, and major upgrades remain 
 | Mechanical LF normalization hides semantic edits      | Dedicated first PR; reject any functional diff                                            |
 | Characterization locks in known defects               | Mark behavior-to-replace explicitly; write accepted new behavior test-first               |
 | Coordinated contract removal breaks an old deployment | Deploy migration/server/client as one release with smoke checks and rollback notes        |
-| Destructive room cleanup touches auth data            | Restrict SQL targets; rehearse on a Railway clone/backup; verify user/session row counts  |
+| Destructive room cleanup touches auth data            | Restrict SQL targets; rehearse on a database clone/backup; verify user/session row counts  |
 | Membership and `lastActivityAt` diverge               | Update them in one PostgreSQL transaction                                                 |
 | Last join races and emits readiness twice             | Lock capacity transaction; unique/idempotent notification key                             |
 | WebSocket event loss causes stale UI                  | PostgreSQL source of truth plus snapshot on every subscribe/reconnect                     |
@@ -953,5 +953,5 @@ and smoke gates, compatible dependencies are current, and major upgrades remain 
 - client room routes depend only on capability interfaces;
 - initial client JavaScript is at most 200 kB gzip and no chunk exceeds 500 kB raw, unless a reviewed
   measurement justifies a revised budget;
-- protected `main` deploys automatically to Vercel and Railway only after all required gates pass;
+- protected `main` deploys automatically to production only after all required gates pass;
 - major dependency migrations remain separately researched and reversible.

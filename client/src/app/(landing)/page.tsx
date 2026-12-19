@@ -7,6 +7,7 @@ import { HowItWorks } from '@/components/landing/how-it-works'
 import { LandingFooter } from '@/components/landing/landing-footer'
 import { LandingNav } from '@/components/landing/landing-nav'
 import { PopularGames } from '@/components/landing/popular-games'
+import { LandingJsonLd } from '@/components/seo/json-ld'
 import { MotionProvider } from '@/components/ui/motion-provider'
 import { loadPopularGames } from '@/lib/server/games'
 import { LANDING_METADATA } from '@/lib/site-metadata'
@@ -25,14 +26,17 @@ export default async function LandingPage() {
   const { games } = await loadPopularGames()
 
   return (
-    <MotionProvider>
-      <LandingNav />
-      <HeroSection />
-      <PopularGames games={games} />
-      <HowItWorks />
-      <FAQSection />
-      <CTABanner />
-      <LandingFooter />
-    </MotionProvider>
+    <>
+      <LandingJsonLd />
+      <MotionProvider>
+        <LandingNav />
+        <HeroSection />
+        <PopularGames games={games} />
+        <HowItWorks />
+        <FAQSection />
+        <CTABanner />
+        <LandingFooter />
+      </MotionProvider>
+    </>
   )
 }
