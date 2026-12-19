@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest'
+import en from '@/locales/en.json'
+import ptBR from '@/locales/pt-BR.json'
+import {
+  buildFaqPageJsonLd,
+  buildLandingJsonLd,
+  buildOrganizationJsonLd,
+  buildPublicPageJsonLd,
+  buildWebApplicationJsonLd,
+  buildWebSiteJsonLd,
+  serializeJsonLd,
+} from './json-ld'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site-metadata'
+
+describe('JSON-LD builders', () => {
+  it('builds a WebSite node with the rendered locale', () => {
+    expect(buildWebSiteJsonLd('en')).toEqual({
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      inLanguage: 'en',
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    })
+
+    expect(buildWebSiteJsonLd('pt-BR').inLanguage).toBe('pt-BR')
+  })
+
+  it('builds an Organization node with the SVG logo and an empty sameAs list', () => {
+    expect(buildOrganizationJsonLd()).toEqual({
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: 'https://squadzr.app/squadzr-logo.svg',
+      sameAs: [],
+    })
+  })
+
+  it('builds a free GameApplication WebApplication node', () => {
+    expect(buildWebApplicationJsonLd('en')).toEqual({
+      '@type': 'WebApplication',
+      '@id': `${SITE_URL}/#webapp`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      inLanguage: 'en',
+      applicationCategory: 'GameApplication',
+      operatingSystem: 'Web',
+      offers: {
+        '@type': 'Offer',
+        price: 0,
+        priceCurrency: 'USD',
+      },
+    })
+  })
+
+  it('builds a FAQPage node matching every entry in order', () => {
+    const faq = buildFaqPageJsonLd(en.landing.faq.items, 'en')
+
+    expect(faq).toEqual({
+      '@type': 'FAQPage',
+      '@id': `${SITE_URL}/#faq`,
+      inLanguage: 'en',
+      mainEntity: en.landing.faq.items.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    })
+  })
+
+  it('builds a public page graph with WebSite and Organization only', () => {
+    const graph = buildPublicPageJsonLd('pt-BR')
+
+    expect(graph['@context']).toBe('https://schema.org')
+    expect(graph['@graph'].map((node) => node['@type'])).toEqual(['WebSite', 'Organization'])
+    expect(graph['@graph'][0]).toMatchObject({ '@type': 'WebSite', inLanguage: 'pt-BR' })
+  })
+
+  it('builds a landing graph with WebSite, Organization, WebApplication and FAQPage', () => {
+    const graph = buildLandingJsonLd('pt-BR', ptBR.landing.faq.items)
+
+    expect(graph['@context']).toBe('https://schema.org')
+    expect(graph['@graph'].map((node) => node['@type'])).toEqual([
+      'WebSite',
+      'Organization',
+      'WebApplication',
+      'FAQPage',
+    ])
+    const faqNode = graph['@graph'][3]
+    expect(faqNode).toMatchObject({ '@type': 'FAQPage', inLanguage: 'pt-BR' })
+    if (faqNode && '@type' in faqNode && faqNode['@type'] === 'FAQPage') {
+      expect(faqNode.mainEntity).toHaveLength(ptBR.landing.faq.items.length)
+    }
+  })
+
+  it('escapes < so a </script> payload inside a string cannot close the script tag', () => {
+    const payload = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        buildFaqPageJsonLd(
+          [{ question: 'Safe?</script><script>alert(1)</script>', answer: 'Yes < 100%.' }],
+          'en'
+        ),
+      ],
+    }
+
+    const serialized = serializeJsonLd(payload)
+
+    expect(serialized).not.toContain('</script>')
+    expect(serialized).not.toContain('<')
+    expect(serialized).toContain('\\u003c/script>')
+    expect(JSON.parse(serialized)).toEqual(payload)
+  })
+})

@@ -135,11 +135,26 @@ describe('ICU messages', () => {
     expect(faqAnswer(ptBR, 'player-count')).toContain('de 2 a 40')
   })
 
-  it('does not promise a fixed number of supported games in either language', () => {
+  it('names popular games from the growing IGDB catalog without promising a fixed game count', () => {
     const supportedGamesAnswer = (messages: FaqMessages) => faqAnswer(messages, 'supported-games')
+    // Game titles like Counter-Strike 2 and Dota 2 carry digits, so reject fixed catalog counts instead.
+    const fixedCountPattern =
+      /\b\d+\+?\s+(?:popular\s+)?(?:multiplayer\s+)?(?:games|jogos|titles|títulos)\b/i
 
-    expect(supportedGamesAnswer(en)).not.toMatch(/\d/)
-    expect(supportedGamesAnswer(ptBR)).not.toMatch(/\d/)
+    for (const answer of [supportedGamesAnswer(en), supportedGamesAnswer(ptBR)]) {
+      expect(answer).not.toMatch(fixedCountPattern)
+      expect(answer).toContain('IGDB')
+      for (const game of [
+        'Counter-Strike 2',
+        'League of Legends',
+        'Valorant',
+        'Fortnite',
+        'Dota 2',
+        'Minecraft',
+      ]) {
+        expect(answer).toContain(game)
+      }
+    }
     expect(supportedGamesAnswer(en)).toContain('catalog')
     expect(supportedGamesAnswer(ptBR)).toContain('catálogo')
     expect(t('landing.games.subtitle')).not.toMatch(/\d/)

@@ -103,7 +103,7 @@ describe('connection identity', () => {
       room: expect.objectContaining({
         id: room.id,
         code: room.code,
-        discordLink: DISCORD_INVITE,
+        discordLink: null,
         memberCount: 1,
       }),
       players: [{ id: host.id, name: 'Host', image: host.image, isHost: true }],
@@ -111,6 +111,7 @@ describe('connection identity', () => {
       expiresAt: expect.any(String),
       presence: [{ playerId: host.id, online: true, offlineSince: null }],
     })
+    expect(JSON.stringify(joined)).not.toContain(DISCORD_INVITE)
   })
 
   it('rejects room channels for unknown rooms and for users without Membership', async () => {

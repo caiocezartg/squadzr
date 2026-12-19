@@ -30,13 +30,14 @@ export function toPublicRoom(room: Room): PublicRoomDto {
 }
 
 /**
- * Private projection of a room: only for authenticated members of that room. It carries the call's
+ * Private projection of a room: only for authenticated members of that room. The Discord invite
+ * stays null until the Squad is Ready (`readyAt` set), for the host too. It carries the call's
  * name and never its id: the invite already lands in the call.
  */
 export function toMemberRoom(room: Room): RoomDto {
   return {
     ...toPublicRoom(room),
-    discordLink: room.discordLink,
+    discordLink: room.readyAt ? room.discordLink : null,
     discordCall: room.discordCall && { name: room.discordCall.name },
   }
 }
