@@ -5,7 +5,7 @@ export function generateMetadata() {
   return legalMetadata('privacy')
 }
 
-/** The Privacy Policy: public, in the viewer's language, with its content in the server HTML. */
+/** The Privacy Policy: public, in the language of its URL, with its content in the server HTML. */
 export default function PrivacyPage() {
   return <LegalPage kind="privacy" />
 }

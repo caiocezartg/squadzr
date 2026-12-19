@@ -3,15 +3,19 @@
  * from it goes through the Next router: the nav, the hero's calls to action and its code field.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HeroSection } from '@/components/landing/hero-section'
 import { LandingNav } from '@/components/landing/landing-nav'
 import { NotFound } from '@/components/ui/not-found'
 import { LOCALE_COOKIE } from '@/i18n/locales'
+import { loadDocument } from '@/lib/load-document'
 import { createHarnessNavigation } from './navigation'
 import { authStore, signInAsFakeUser } from './stubs'
+
+// The language switch opens a public page's twin as a new document, which jsdom cannot load.
+vi.mock('@/lib/load-document', () => ({ loadDocument: vi.fn() }))
 
 function readLocaleCookie(): string | undefined {
   const entry = document.cookie.split('; ').find((cookie) => cookie.startsWith(`${LOCALE_COOKIE}=`))
@@ -188,7 +192,7 @@ describe('the landing navigation', () => {
     })
   })
 
-  it('switches the language by writing the locale cookie and refreshing the route', async () => {
+  it('switches the language by writing the locale cookie and opening the Portuguese landing', async () => {
     const navigation = createHarnessNavigation('/')
     const user = userEvent.setup({ delay: null })
     render(<LandingNav />)
@@ -196,7 +200,8 @@ describe('the landing navigation', () => {
     await user.click(screen.getByRole('button', { name: 'PT' }))
 
     expect(readLocaleCookie()).toBe('pt-BR')
-    expect(navigation.calls).toEqual([{ method: 'refresh' }])
+    expect(loadDocument).toHaveBeenCalledWith('/pt-br')
+    expect(navigation.calls).toEqual([])
   })
 
   it('signs a visitor in with Discord and returns them to the board', async () => {

@@ -1,15 +1,18 @@
 import type { MetadataRoute } from 'next'
-import { SITE_URL } from '@/lib/site-metadata'
+import { localeSchema } from '@/i18n/locales'
+import { PUBLIC_PAGE_PATHS } from '@/i18n/public-paths'
+import { publicPageLanguages, publicPageUrl } from '@/lib/site-metadata'
 
-/** Public routes included in the sitemap. Later tickets add new public routes and locales here. */
-const PUBLIC_SITEMAP_PATHS = ['/', '/privacy', '/terms'] as const
-
-function absoluteUrl(path: string): string {
-  return path === '/' ? SITE_URL : `${SITE_URL}${path}`
-}
-
+/**
+ * Every public page in both languages, each entry with the `hreflang` alternates its page declares.
+ * Later tickets add their public pages to `PUBLIC_PAGE_PATHS`; the app, Lobbies, `/admin` and query
+ * URLs never appear.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PUBLIC_SITEMAP_PATHS.map((path) => ({
-    url: absoluteUrl(path),
-  }))
+  return PUBLIC_PAGE_PATHS.flatMap((path) =>
+    localeSchema.options.map((locale) => ({
+      url: publicPageUrl(path, locale),
+      alternates: { languages: publicPageLanguages(path) },
+    }))
+  )
 }

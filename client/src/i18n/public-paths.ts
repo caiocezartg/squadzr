@@ -1,0 +1,54 @@
+import type { Locale } from './locales'
+
+/**
+ * The public pages, by their English path. Each one has one URL per language: English at this path,
+ * Portuguese under `/pt-br`. The app (`/squads`, the Lobby, `/admin`) is not here: it keeps one URL
+ * and reads the language from the cookie.
+ */
+export const PUBLIC_PAGE_PATHS = ['/', '/privacy', '/terms'] as const
+
+export type PublicPagePath = (typeof PUBLIC_PAGE_PATHS)[number]
+
+/** The path prefix of each language. English has none; `pt-br` is lowercase in URLs. */
+const LOCALE_PREFIXES = {
+  en: '',
+  'pt-BR': '/pt-br',
+} as const satisfies Record<Locale, string>
+
+const PORTUGUESE_PREFIX = LOCALE_PREFIXES['pt-BR']
+
+/** A path's language prefix, read from the path alone. */
+export interface LocalePath {
+  /** `pt-BR` under `/pt-br`, `undefined` for a path with no prefix. */
+  readonly locale: Locale | undefined
+  /** The path without its prefix: `/pt-br/terms` reads `/terms`, `/pt-br` reads `/`. */
+  readonly path: string
+}
+
+/** Splits `/pt-br` off a path. `/pt-brx` and `/PT-BR` carry no prefix. */
+export function splitLocalePrefix(pathname: string): LocalePath {
+  if (pathname === PORTUGUESE_PREFIX) return { locale: 'pt-BR', path: '/' }
+  if (pathname.startsWith(`${PORTUGUESE_PREFIX}/`)) {
+    return { locale: 'pt-BR', path: pathname.slice(PORTUGUESE_PREFIX.length) }
+  }
+  return { locale: undefined, path: pathname }
+}
+
+function isPublicPagePath(path: string): path is PublicPagePath {
+  return (PUBLIC_PAGE_PATHS as readonly string[]).includes(path)
+}
+
+/** The public page a URL path shows, with the language its prefix names; `null` off the public pages. */
+export function publicPageOf(
+  pathname: string
+): { readonly path: PublicPagePath; readonly locale: Locale } | null {
+  const { locale, path } = splitLocalePrefix(pathname)
+  return isPublicPagePath(path) ? { path, locale: locale ?? 'en' } : null
+}
+
+/** A public page's URL path in `locale`: `/terms` reads `/pt-br/terms` in `pt-BR`, `/` reads `/pt-br`. */
+export function localizedPath(path: PublicPagePath, locale: Locale): string {
+  const prefix = LOCALE_PREFIXES[locale]
+  if (prefix === '') return path
+  return path === '/' ? prefix : `${prefix}${path}`
+}

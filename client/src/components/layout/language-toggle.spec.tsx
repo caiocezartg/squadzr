@@ -1,14 +1,20 @@
 /**
- * The language toggle writes the locale cookie that the server reads, then refreshes the route so the
- * server renders the page in the chosen language.
+ * The language toggle writes the locale cookie that the server reads. In the app it then refreshes the
+ * route so the server renders the page in the chosen language; on a public page it opens the page's
+ * twin URL in that language.
  */
 
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { NextIntlClientProvider } from 'next-intl'
 import { LOCALE_COOKIE } from '@/i18n/locales'
+import { loadDocument } from '@/lib/load-document'
+import ptBR from '@/locales/pt-BR.json'
 import { createHarnessNavigation } from '@/test/navigation'
 import { LanguageToggle } from './language-toggle'
+
+vi.mock('@/lib/load-document', () => ({ loadDocument: vi.fn() }))
 
 function readLocaleCookie(): string | undefined {
   const entry = document.cookie.split('; ').find((cookie) => cookie.startsWith(`${LOCALE_COOKIE}=`))
@@ -17,6 +23,47 @@ function readLocaleCookie(): string | undefined {
 
 afterEach(() => {
   document.cookie = `${LOCALE_COOKIE}=; path=/; max-age=0`
+  vi.mocked(loadDocument).mockClear()
+})
+
+describe('LanguageToggle on a public page', () => {
+  it('writes the cookie and opens the Portuguese twin of the landing', async () => {
+    const navigation = createHarnessNavigation('/')
+    const user = userEvent.setup({ delay: null })
+    render(<LanguageToggle />)
+
+    await user.click(screen.getByRole('button', { name: 'PT' }))
+
+    expect(readLocaleCookie()).toBe('pt-BR')
+    expect(loadDocument).toHaveBeenCalledWith('/pt-br')
+    expect(navigation.calls).toEqual([])
+  })
+
+  it('opens the English twin of a /pt-br page, keeping its query and hash', async () => {
+    const navigation = createHarnessNavigation('/pt-br/privacy?x=1#data')
+    const user = userEvent.setup({ delay: null })
+    render(
+      <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+        <LanguageToggle />
+      </NextIntlClientProvider>
+    )
+
+    await user.click(screen.getByRole('button', { name: 'EN' }))
+
+    expect(readLocaleCookie()).toBe('en')
+    expect(loadDocument).toHaveBeenCalledWith('/privacy?x=1#data')
+    expect(navigation.calls).toEqual([])
+  })
+
+  it('opens /pt-br/terms from /terms', async () => {
+    createHarnessNavigation('/terms')
+    const user = userEvent.setup({ delay: null })
+    render(<LanguageToggle />)
+
+    await user.click(screen.getByRole('button', { name: 'PT' }))
+
+    expect(loadDocument).toHaveBeenCalledWith('/pt-br/terms')
+  })
 })
 
 describe('LanguageToggle', () => {
@@ -29,6 +76,7 @@ describe('LanguageToggle', () => {
 
     expect(readLocaleCookie()).toBe('pt-BR')
     expect(navigation.calls).toEqual([{ method: 'refresh' }])
+    expect(loadDocument).not.toHaveBeenCalled()
   })
 
   it('does nothing when the current language is chosen again', async () => {

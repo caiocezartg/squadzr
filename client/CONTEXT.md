@@ -35,3 +35,8 @@ _Avoid_: Alert, toast, message
 **Player Profile**:
 A dialog (a bottom sheet below 768px) that shows a person's photo, name, when they joined, how many Squads they completed, in how many Games, their latest Squad and their five most played Games, each with a bar sized against the first. The URL carries it as `?player=<id>`, so it opens over whichever page is below it without leaving it (the Lobby keeps its live channel and Presence), a shared link opens it over the Squad Board, and Back closes it. It opens from a member's photo or name on a Lobby tile, in the member view and in the non-member one, and from "My profile" in the account menu; the Squad card's photos and the notifications do not open it. A profile already seen opens at once from the cache and is read again in the background; the skeleton is only for a person nobody read before, and hovering a tile reads the profile ahead. A person with no completed Squad shows only their identity and an invitation to find a Squad (their own profile) or a sentence (anyone else's); the viewer's own profile carries a YOU mark.
 _Avoid_: User page, public profile, player card
+
+
+**Public Page**:
+A page made to be found in search: the landing, the Privacy Policy and the Terms of Use. Each has one URL per language, English unprefixed and Portuguese under `/pt-br` (`/terms` and `/pt-br/terms`), and the URL alone decides its language; an unprefixed one sends a visitor whose choice (the language cookie, then the browser language) is Portuguese to its `/pt-br` twin. The app (the Squad Board, the Lobby, the admin panel) keeps one URL and renders in the visitor's choice.
+_Avoid_: Marketing page, static page, localized route
