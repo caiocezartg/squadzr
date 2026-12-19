@@ -59,20 +59,48 @@ describe('CatalogImportExecutor', () => {
     expect(runNextRequested).toHaveBeenCalledTimes(3)
   })
 
-  it('does not start a second pass while one is in flight', async () => {
-    let finish: (result: RecordedRequestedCatalogImportRun) => void = () => undefined
-    runNextRequested.mockReturnValueOnce(
-      new Promise((resolve) => {
-        finish = resolve
-      })
-    )
+  it.each([{ kind: 'idle' } as const, SUCCEEDED])(
+    'coalesces requests into one check after an in-flight pass returns $kind',
+    async (result) => {
+      const first = Promise.withResolvers<RecordedRequestedCatalogImportRun>()
+      runNextRequested.mockReturnValueOnce(first.promise)
 
-    executor.wake()
-    executor.wake()
+      executor.start()
+      executor.wake()
+      executor.wake()
+      expect(runNextRequested).toHaveBeenCalledOnce()
+
+      first.resolve(result)
+      await vi.advanceTimersByTimeAsync(0)
+      expect(runNextRequested).toHaveBeenCalledTimes(2)
+    }
+  )
+
+  it('waits for the next poll when a timer tick overlaps a slow database failure', async () => {
+    const first = Promise.withResolvers<RecordedRequestedCatalogImportRun>()
+    runNextRequested.mockReturnValueOnce(first.promise)
+
+    executor.start()
+    await vi.advanceTimersByTimeAsync(OPTIONS.pollIntervalMs)
+    first.reject(new Error('database timeout'))
+    await vi.advanceTimersByTimeAsync(0)
     expect(runNextRequested).toHaveBeenCalledOnce()
 
-    finish({ kind: 'idle' })
-    await vi.advanceTimersByTimeAsync(0)
+    await vi.advanceTimersByTimeAsync(OPTIONS.pollIntervalMs)
+    expect(runNextRequested).toHaveBeenCalledTimes(2)
+  })
+
+  it('discards pending wakes on shutdown', async () => {
+    const first = Promise.withResolvers<RecordedRequestedCatalogImportRun>()
+    runNextRequested.mockReturnValueOnce(first.promise)
+
+    executor.start()
+    executor.wake()
+    const stopping = executor.stop()
+    first.resolve({ kind: 'idle' })
+    await stopping
+
+    expect(runNextRequested).toHaveBeenCalledOnce()
   })
 
   it('logs a run that ended without a success and a failure to start, and tries again on the next poll', async () => {
