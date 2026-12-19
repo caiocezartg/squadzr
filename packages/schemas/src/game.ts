@@ -46,6 +46,21 @@ export type GameSummaryDto = z.infer<typeof gameSummarySchema>
 
 export const gameIdParamSchema = z.object({ id: z.string().uuid() })
 
+export const GAME_SLUG_MAX_LENGTH = 100
+
+// Public game-page slug parameter: trimmed, lowercase ASCII letters, digits and
+// hyphens, 1 to 100 characters. Anything else answers 400.
+export const gameSlugParamSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .min(1)
+    .max(GAME_SLUG_MAX_LENGTH)
+    .regex(/^[a-z0-9-]+$/),
+})
+
+export type GameSlugParam = z.infer<typeof gameSlugParamSchema>
+
 // The longest search term the API accepts, after the trim. The client limits its
 // search field to the same length, so a paste never reaches the API as a 400.
 export const GAME_SEARCH_MAX_LENGTH = 100
@@ -90,3 +105,7 @@ export const gamesResponseSchema = z.object({ games: z.array(gameSchema) })
 export type GamesResponse = z.infer<typeof gamesResponseSchema>
 
 export const gameResponseSchema = z.object({ game: gameSchema })
+
+export const gameBySlugResponseSchema = z.object({ game: popularGameSchema })
+
+export type GameBySlugResponse = z.infer<typeof gameBySlugResponseSchema>

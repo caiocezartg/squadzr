@@ -1,5 +1,10 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import {
+  GAME_SLUG_MAX_LENGTH,
+  gameBySlugResponseSchema,
+  gameSlugParamSchema,
+  type GameBySlugResponse,
+  type GameSlugParam,
   MEMBER_PREVIEW_LIMIT,
   IGDB_PLATFORM_IDS,
   PLATFORMS,
@@ -754,5 +759,75 @@ describe('Player Profile contract', () => {
     expect(playerProfileParamsSchema.safeParse({ id: 'a'.repeat(255) }).success).toBe(true)
     expect(playerProfileParamsSchema.safeParse({ id: '' }).success).toBe(false)
     expect(playerProfileParamsSchema.safeParse({ id: 'a'.repeat(256) }).success).toBe(false)
+  })
+})
+
+describe('gameSlugParamSchema', () => {
+  it('trims whitespace and accepts lowercase letters, digits and hyphens from 1 to 100 characters', () => {
+    const longest = 'a'.repeat(GAME_SLUG_MAX_LENGTH)
+
+    expect(GAME_SLUG_MAX_LENGTH).toBe(100)
+    expect(gameSlugParamSchema.parse({ slug: 'league-of-legends' })).toEqual({
+      slug: 'league-of-legends',
+    })
+    expect(gameSlugParamSchema.parse({ slug: '  cs2  ' })).toEqual({ slug: 'cs2' })
+    expect(gameSlugParamSchema.parse({ slug: 'a' })).toEqual({ slug: 'a' })
+    expect(gameSlugParamSchema.parse({ slug: `  ${longest}  ` })).toEqual({ slug: longest })
+    expectTypeOf<GameSlugParam>().toEqualTypeOf<{ slug: string }>()
+  })
+
+  it.each([
+    ['an empty string', ''],
+    ['whitespace only', '   '],
+    ['more than 100 characters', 'a'.repeat(101)],
+    ['uppercase letters', 'League-of-Legends'],
+    ['an underscore', 'counter_strike'],
+    ['a space inside', 'counter strike'],
+    ['an accented character', 'pokémon'],
+    ['a dot', 'dota.2'],
+    ['a slash', 'a/b'],
+  ])('rejects %s', (_label, slug) => {
+    expect(gameSlugParamSchema.safeParse({ slug }).success).toBe(false)
+  })
+})
+
+describe('gameBySlugResponseSchema', () => {
+  const game = {
+    id: GAME_ID,
+    name: 'Counter-Strike 2',
+    slug: 'cs2',
+    genres: [{ slug: 'shooter', name: 'Shooter' }],
+    platforms: ['pc'],
+    coverUrl: 'https://cdn.squadzr.test/cs2.webp',
+    coverThumbUrl: 'https://cdn.squadzr.test/cs2-thumb.webp',
+    minPlayers: 2,
+    maxPlayers: 5,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+  }
+  const popularEntry = {
+    game,
+    openSquadCount: 3,
+    topTags: ['ranked', 'chill'],
+  }
+
+  it('wraps the PopularGame shape under game and infers its response type', () => {
+    const parsed = gameBySlugResponseSchema.parse({ game: popularEntry })
+
+    expect(parsed).toEqual({ game: popularEntry })
+    expectTypeOf<GameBySlugResponse['game']['openSquadCount']>().toEqualTypeOf<number>()
+    expectTypeOf<GameBySlugResponse['game']['topTags']>().toEqualTypeOf<string[]>()
+  })
+
+  it('rejects a flat game, negative squad count, or more than three tags', () => {
+    expect(gameBySlugResponseSchema.safeParse({ game }).success).toBe(false)
+    expect(
+      gameBySlugResponseSchema.safeParse({ game: { ...popularEntry, openSquadCount: -1 } }).success
+    ).toBe(false)
+    expect(
+      gameBySlugResponseSchema.safeParse({
+        game: { ...popularEntry, topTags: ['a', 'b', 'c', 'd'] },
+      }).success
+    ).toBe(false)
   })
 })

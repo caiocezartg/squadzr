@@ -59,6 +59,8 @@ export const games = pgTable(
       'gin',
       table.searchText.op('gin_trgm_ops')
     ),
+    // Lookup by slug (`GET /api/games/slug/:slug`); slugs are not unique.
+    slugIdx: index('games_slug_idx').on(table.slug),
   })
 )
 

@@ -1,6 +1,7 @@
 import { vi, type Mock } from 'vitest'
-import type { Game, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
+import type { Game, PopularGame, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
 import type {
+  FindGameBySlugInput,
   FindPopularGamesInput,
   IGameRepository,
   SearchGamesInput,
@@ -44,6 +45,9 @@ export function createMockGameRepository(): MockGameRepository {
     findPopular: vi
       .fn<(input: FindPopularGamesInput) => Promise<PopularGames>>()
       .mockResolvedValue({ totalGames: 0, games: [] }),
+    findBySlug: vi
+      .fn<(input: FindGameBySlugInput) => Promise<PopularGame[]>>()
+      .mockResolvedValue([]),
     countListed: vi.fn<() => Promise<number>>().mockResolvedValue(0),
     upsertByIgdbId: vi.fn<(input: UpsertGameInput) => Promise<Game>>().mockImplementation((input) =>
       Promise.resolve(
