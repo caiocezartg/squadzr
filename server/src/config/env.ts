@@ -32,6 +32,10 @@ function wholeNumber(name: string, fallback: number, min = 0) {
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  SQUADZR_REVISION: z
+    .string()
+    .regex(/^[0-9a-f]{40}$/)
+    .optional(),
   PORT: z.coerce.number().default(3000),
   // The address the server listens on: an IPv4 or IPv6 address (`::` for every interface, IPv6 and IPv4) or
   // `localhost`. Not a name resolved at start, so a typo fails here instead of binding the wrong interface.

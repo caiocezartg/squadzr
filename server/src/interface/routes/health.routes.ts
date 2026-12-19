@@ -3,9 +3,18 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { healthResponseSchema } from '@squadzr/schemas'
 import { createHealthController } from '@interface/factories/health.factory'
 
-export async function healthRoutes(fastify: FastifyInstance): Promise<void> {
+export async function healthRoutes(
+  fastify: FastifyInstance,
+  { revision }: { revision?: string | undefined }
+): Promise<void> {
   const app = fastify.withTypeProvider<ZodTypeProvider>()
   const controller = createHealthController(fastify.db)
+
+  if (revision) {
+    app.addHook('onRequest', async (_request, reply) => {
+      reply.header('x-squadzr-revision', revision)
+    })
+  }
 
   app.get('/health', {
     schema: {
