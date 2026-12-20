@@ -55,16 +55,6 @@ describe('LanguageToggle on a public page', () => {
     expect(navigation.calls).toEqual([])
   })
 
-  it('opens /pt-br/terms from /terms', async () => {
-    createHarnessNavigation('/terms')
-    const user = userEvent.setup({ delay: null })
-    render(<LanguageToggle />)
-
-    await user.click(screen.getByRole('button', { name: 'PT' }))
-
-    expect(loadDocument).toHaveBeenCalledWith('/pt-br/terms')
-  })
-
   it('opens the twin of a Game Page in either direction', async () => {
     createHarnessNavigation('/games/minecraft--1')
     const user = userEvent.setup({ delay: null })
@@ -84,6 +74,16 @@ describe('LanguageToggle on a public page', () => {
     await user.click(screen.getByRole('button', { name: 'EN' }))
     expect(readLocaleCookie()).toBe('en')
     expect(loadDocument).toHaveBeenLastCalledWith('/games/minecraft--1')
+  })
+
+  it('opens /pt-br/terms from /terms', async () => {
+    createHarnessNavigation('/terms')
+    const user = userEvent.setup({ delay: null })
+    render(<LanguageToggle />)
+
+    await user.click(screen.getByRole('button', { name: 'PT' }))
+
+    expect(loadDocument).toHaveBeenCalledWith('/pt-br/terms')
   })
 })
 

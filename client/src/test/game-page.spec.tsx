@@ -16,10 +16,13 @@ import PortugueseGamePageRoute, {
 } from '@/app/(public)/pt-br/games/[slug]/page'
 import PublicLayout from '@/app/(public)/layout'
 import LegalLayout from '@/app/(legal)/layout'
+import { PopularGames } from '@/components/landing/popular-games'
+import { MotionProvider } from '@/components/ui/motion-provider'
 import { ClockProvider } from '@/hooks/use-clock'
 import { SessionProvider } from '@/hooks/use-session'
 import type { Locale } from '@/i18n/locales'
 import { ApiClientError } from '@/lib/api-contract'
+import { loadPopularGames } from '@/lib/server/games'
 import en from '@/locales/en.json'
 import ptBR from '@/locales/pt-BR.json'
 import { MIXED_CATALOG, installGamesApi } from './games-api'
@@ -308,18 +311,78 @@ describe('Game Page server HTML', () => {
     })
   })
 
-  it('sits in the public layout, which adds the landing’s footer', async () => {
+  it('sits in the public layout, which adds the landing’s footer, in either language', async () => {
     expect(PublicLayout).toBe(LegalLayout)
-    request.locale = 'en'
-    document.body.innerHTML = renderIn(
-      'en',
-      <PublicLayout>{await GamePageRoute(params('valorant'))}</PublicLayout>
-    )
 
-    expect(screen.getByRole('banner')).toBeInTheDocument()
-    expect(screen.getByRole('main')).toBeInTheDocument()
-    expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+    for (const locale of ['en', 'pt-BR'] as const) {
+      // The layout is async: it reads the request's language for LocaleSync.
+      request.locale = locale
+      const page = await GamePageRoute(params('valorant'))
+      document.body.innerHTML = renderIn(locale, await PublicLayout({ children: page }))
+
+      expect(screen.getByRole('banner')).toBeInTheDocument()
+      expect(screen.getByRole('main')).toBeInTheDocument()
+      expect(screen.getByRole('contentinfo')).toBeInTheDocument()
+    }
   })
+})
+
+describe('Game Pages of a shared slug', () => {
+  it('shows the game the slug resolves to, and indexes it when that game owns it in the popular list', async () => {
+    await showGamePage('league-of-legends')
+
+    // League Duplicate ranks above it in the popular list, but League of Legends owns the slug.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Find a squad for League of Legends'
+    )
+    expect(await generateMetadata(params('league-of-legends'))).not.toHaveProperty('robots')
+  })
+
+  it('keeps the page out of the index when the game that owns the slug is outside the popular list', async () => {
+    await showGamePage('apex-legends')
+
+    // Apex Legends is popular, but the slug resolves to Apex Duplicate, which ranks 21st.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      'Find a squad for Apex Duplicate'
+    )
+    expect((await generateMetadata(params('apex-legends'))).robots).toEqual({
+      index: false,
+      follow: true,
+    })
+  })
+
+  it.each([
+    ['en', '/games'],
+    ['pt-BR', '/pt-br/games'],
+  ] as const)(
+    'links only the games that own their page to it on the landing (%s)',
+    async (locale, prefix) => {
+      const { games } = await loadPopularGames()
+      document.body.innerHTML = renderIn(
+        locale,
+        <MotionProvider>
+          <PopularGames games={games} />
+        </MotionProvider>
+      )
+      const towers = screen
+        .getAllByRole('link')
+        .map((link) => [
+          link.getAttribute('aria-label')?.split(',')[0]?.split(':')[0],
+          link.getAttribute('href'),
+        ])
+
+      expect(towers).toEqual([
+        ['League Duplicate', '/squads?search=League%20Duplicate'],
+        ['Counter-Strike 2', `${prefix}/counter-strike-2`],
+        ['League of Legends', `${prefix}/league-of-legends`],
+        ['Valorant', `${prefix}/valorant`],
+        ['Valorant (older entry)', '/squads?search=Valorant%20(older%20entry)'],
+        ['Apex Legends', '/squads?search=Apex%20Legends'],
+        ['WarioWare', '/squads?search=WarioWare%2C%20Inc.%3A%20Mega%20Microgame%24!'],
+        ['Query Game', '/squads?search=Query%20Game'],
+      ])
+    }
+  )
 })
 
 describe('Game Page status', () => {

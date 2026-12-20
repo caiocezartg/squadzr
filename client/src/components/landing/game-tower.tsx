@@ -23,8 +23,9 @@ interface GameTowerProps {
 
 /**
  * One tower of the games row, over its cover: a link to the game's Game Page in the landing's
- * language or, for a game whose slug cannot name one, to its Squads on the board. When it is open, a
- * mint timer line fills along its foot, and the next tower opens when the line is full.
+ * language or, for a game that does not own one (its slug is outside the contract or another game
+ * owns it), to its Squads on the board. When it is open, a mint timer line fills along its foot, and
+ * the next tower opens when the line is full.
  */
 export function GameTower({
   entry,
@@ -38,7 +39,7 @@ export function GameTower({
   const tSquads = useTranslations('landing.games')
   const tPage = useTranslations('games')
   const { game } = entry
-  const link = gameLink(game, useLocale())
+  const link = gameLink(entry, useLocale())
   const genre = game.genres[0]?.name
   // The label names where the link leads: the Game Page, or the game's Squads on the board.
   const values = { name: game.name, genre: genre ?? '' }
