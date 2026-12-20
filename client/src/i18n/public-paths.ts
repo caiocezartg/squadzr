@@ -5,7 +5,7 @@ import type { Locale } from './locales'
  * Portuguese under `/pt-br`. The app (`/squads`, the Lobby, `/admin`) is not here: it keeps one URL
  * and reads the language from the cookie.
  */
-export const PUBLIC_PAGE_PATHS = ['/', '/privacy', '/terms'] as const
+export const PUBLIC_PAGE_PATHS = ['/', '/privacy', '/terms', '/about'] as const
 
 export type PublicPagePath = (typeof PUBLIC_PAGE_PATHS)[number]
 

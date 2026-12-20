@@ -1,6 +1,6 @@
-import { Fragment, type ReactNode } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
-import { LEGAL_CONTACT_EMAIL, LEGAL_LAST_UPDATED, type LegalDocumentKind } from './legal'
+import { withContactLink } from './contact-link'
+import { LEGAL_LAST_UPDATED, type LegalDocumentKind } from './legal'
 
 /** One section of a document, as the message files hold it: lead paragraphs, then a list, then notes. */
 interface LegalSection {
@@ -8,28 +8,6 @@ interface LegalSection {
   readonly paragraphs: readonly string[]
   readonly items?: readonly string[]
   readonly notes?: readonly string[]
-}
-
-const EMAIL_TOKEN = '{email}'
-
-const LINK_CLASSES =
-  'text-mint focus-visible:outline-mint underline underline-offset-3 focus-visible:outline-2 focus-visible:outline-offset-2'
-
-/** A message's text, with each `{email}` placeholder turned into a mail link to the contact address. */
-function withContactLink(text: string): ReactNode {
-  const parts = text.split(EMAIL_TOKEN)
-  if (parts.length === 1) return text
-
-  return parts.map((part, index) => (
-    <Fragment key={index}>
-      {index > 0 && (
-        <a href={`mailto:${LEGAL_CONTACT_EMAIL}`} className={LINK_CLASSES}>
-          {LEGAL_CONTACT_EMAIL}
-        </a>
-      )}
-      {part}
-    </Fragment>
-  ))
 }
 
 function Paragraphs({ texts }: { readonly texts: readonly string[] }) {

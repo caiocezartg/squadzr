@@ -24,6 +24,8 @@ export interface OrganizationJsonLd {
   readonly url: string
   readonly logo: string
   readonly sameAs: readonly string[]
+  /** The About page, which describes the organization, in the language of the render. */
+  readonly mainEntityOfPage: string
 }
 
 export interface WebApplicationJsonLd {
@@ -83,7 +85,11 @@ export function buildWebSiteJsonLd(locale: Locale): WebSiteJsonLd {
   }
 }
 
-export function buildOrganizationJsonLd(): OrganizationJsonLd {
+/**
+ * The organization behind the site. Its `@id` is the same on every page and in both languages; only
+ * the About page it points to as `mainEntityOfPage` follows the language of the render.
+ */
+export function buildOrganizationJsonLd(locale: Locale): OrganizationJsonLd {
   return {
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
@@ -91,6 +97,7 @@ export function buildOrganizationJsonLd(): OrganizationJsonLd {
     url: SITE_URL,
     logo: SITE_LOGO_URL,
     sameAs: [],
+    mainEntityOfPage: publicPageUrl('/about', locale),
   }
 }
 
@@ -140,14 +147,14 @@ export function buildJsonLdGraph(nodes: readonly JsonLdNode[]): JsonLdGraph {
 
 /** Structured data shared by every public page: the site and the organization behind it. */
 export function buildPublicPageJsonLd(locale: Locale): JsonLdGraph {
-  return buildJsonLdGraph([buildWebSiteJsonLd(locale), buildOrganizationJsonLd()])
+  return buildJsonLdGraph([buildWebSiteJsonLd(locale), buildOrganizationJsonLd(locale)])
 }
 
 /** Structured data for the landing: the shared public nodes, the web app and the rendered FAQ. */
 export function buildLandingJsonLd(locale: Locale, faqItems: readonly FaqEntry[]): JsonLdGraph {
   return buildJsonLdGraph([
     buildWebSiteJsonLd(locale),
-    buildOrganizationJsonLd(),
+    buildOrganizationJsonLd(locale),
     buildWebApplicationJsonLd(locale),
     buildFaqPageJsonLd(faqItems, locale),
   ])

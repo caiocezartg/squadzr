@@ -31,6 +31,14 @@ describe('sitemap', () => {
         url: 'https://squadzr.app/pt-br/terms',
         alternates: { languages: languages('/terms', '/pt-br/terms') },
       },
+      {
+        url: 'https://squadzr.app/about',
+        alternates: { languages: languages('/about', '/pt-br/about') },
+      },
+      {
+        url: 'https://squadzr.app/pt-br/about',
+        alternates: { languages: languages('/about', '/pt-br/about') },
+      },
     ])
   })
 

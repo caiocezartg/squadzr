@@ -33,15 +33,26 @@ describe('JSON-LD builders', () => {
     })
   })
 
-  it('builds an Organization node with the SVG logo and an empty sameAs list', () => {
-    expect(buildOrganizationJsonLd()).toEqual({
+  it('builds an Organization node with the SVG logo, an empty sameAs list and the About page', () => {
+    expect(buildOrganizationJsonLd('en')).toEqual({
       '@type': 'Organization',
       '@id': `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: SITE_URL,
       logo: 'https://squadzr.app/squadzr-logo.svg',
       sameAs: [],
+      mainEntityOfPage: 'https://squadzr.app/about',
     })
+  })
+
+  it('points the Organization at the About page of the render, keeping one @id in both languages', () => {
+    const english = buildOrganizationJsonLd('en')
+    const portuguese = buildOrganizationJsonLd('pt-BR')
+
+    expect(portuguese).toEqual({ ...english, mainEntityOfPage: 'https://squadzr.app/pt-br/about' })
+    expect(portuguese['@id']).toBe(english['@id'])
+    expect(buildPublicPageJsonLd('pt-BR')['@graph'][1]).toEqual(portuguese)
+    expect(buildLandingJsonLd('en', en.landing.faq.items)['@graph'][1]).toEqual(english)
   })
 
   it('builds a free GameApplication WebApplication node on the landing of the render', () => {
