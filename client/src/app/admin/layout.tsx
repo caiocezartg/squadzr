@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import { getLocale } from 'next-intl/server'
 import type { ReactNode } from 'react'
+import { LocaleSync } from '@/components/layout/locale-sync'
 import { AdminShell } from '@/features/admin'
 import { requireAdminSession } from '@/lib/server/admin-gate'
 import { adminMetadata } from '@/lib/server/admin-metadata'
@@ -22,10 +24,16 @@ export function generateMetadata(): Promise<Metadata> {
  * The layout of the admin panel. The gate runs first and fails closed: anyone who is not a moderator, an admin or the owner,
  * and any request whose session cannot be read, gets the app's not-found page, so the panel's existence is
  * never revealed. Panel roles get the panel's own shell, which stays mounted while they move between
- * sections. The root layout's providers (session, language, query client) are inherited.
+ * sections. The root layout's providers (session, language, query client) are inherited; like the app,
+ * the panel renders in the visitor's choice of language, which the document follows (see LocaleSync).
  */
 export default async function AdminLayout({ children }: { readonly children: ReactNode }) {
   await requireAdminSession()
 
-  return <AdminShell>{children}</AdminShell>
+  return (
+    <>
+      <LocaleSync locale={await getLocale()} />
+      <AdminShell>{children}</AdminShell>
+    </>
+  )
 }

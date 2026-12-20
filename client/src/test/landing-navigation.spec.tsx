@@ -75,6 +75,7 @@ afterEach(() => {
     section.remove()
   })
   document.cookie = `${LOCALE_COOKIE}=; path=/; max-age=0`
+  vi.mocked(loadDocument).mockClear()
 })
 
 /** The page's sections the scroll-spy watches, which the nav alone does not render. */

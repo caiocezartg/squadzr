@@ -159,9 +159,10 @@ describe('Portuguese legal pages', () => {
     expect(portugueseTermsMetadata).toBe(termsMetadata)
   })
 
-  it('keep their links home and to each other in Portuguese', () => {
+  it('keep their links home and to each other in Portuguese', async () => {
+    requestLocale = 'pt-BR'
     const page = renderIn('pt-BR', <PrivacyPage />)
-    const layout = renderIn('pt-BR', <LegalLayout>document</LegalLayout>)
+    const layout = renderIn('pt-BR', await LegalLayout({ children: 'document' }))
 
     expect(page).toContain('href="/pt-br"')
     expect(page).not.toContain('href="/"')
@@ -172,9 +173,9 @@ describe('Portuguese legal pages', () => {
 })
 
 describe('legal layout', () => {
-  it('gives each page a way home and puts the footer with both legal links below it', () => {
+  it('gives each page a way home and puts the footer with both legal links below it', async () => {
     const page = renderIn('en', <PrivacyPage />)
-    const layout = renderIn('en', <LegalLayout>document</LegalLayout>)
+    const layout = renderIn('en', await LegalLayout({ children: 'document' }))
 
     expect(page).toContain('aria-label="Squadzr home"')
     expect(page).toContain('href="/"')
