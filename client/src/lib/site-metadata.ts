@@ -95,6 +95,8 @@ export interface PublicPageMetadataInput {
   /** The page's own title: the root template adds the app name to it, unless it is absolute. */
   readonly title: string | { readonly absolute: string }
   readonly description: string
+  /** Search engines index a public page unless it says otherwise here. */
+  readonly robots?: Metadata['robots']
 }
 
 /**
@@ -108,6 +110,7 @@ export function publicPageMetadata({
   locale,
   title,
   description,
+  robots,
 }: PublicPageMetadataInput): Metadata {
   const url = publicPageUrl(path, locale)
   const previewTitle = typeof title === 'string' ? title : title.absolute
@@ -115,6 +118,7 @@ export function publicPageMetadata({
   return {
     title,
     description,
+    ...(robots === undefined ? {} : { robots }),
     alternates: { canonical: url, languages: publicPageLanguages(path) },
     openGraph: {
       ...SITE_OPEN_GRAPH,

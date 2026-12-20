@@ -1328,5 +1328,49 @@
     "title": "Squadzr — Find your gaming squad",
     "description": "Fill your team for LoL, CS, Valorant, Dota and more. Find the players your squad is missing, sign in with Discord and get into the match tonight. Free.",
     "openGraphLocale": "en_US"
+  },
+  "games": {
+    "meta": {
+      "title": "{name} squads – find players",
+      "description": "Find {name} players on Squadzr. {name} is a game for {players}{hasPlatforms, select, yes { on {platforms}} other {}}. Join an open squad or create your own with Discord. Free."
+    },
+    "breadcrumb": {
+      "label": "Breadcrumb",
+      "home": "Squadzr",
+      "games": "Games"
+    },
+    "title": "<line>Find a squad for</line> <game>{name}</game>",
+    "lead": "{name} is a game for {players}{hasPlatforms, select, yes { on {platforms}} other {}}{hasGenres, select, yes {, listed on IGDB as {genres}} other {}}. On Squadzr, a {name} squad holds {slots, plural, one {# player} other {# players}} by default, the host included, and the host can set any size from {min} to {max}.",
+    "players": "{min}–{max} players",
+    "playersExact": "{count, plural, one {# player} other {# players}}",
+    "facts": {
+      "open": "Open squads now",
+      "openNone": "Be the first to open one",
+      "players": "Players",
+      "platforms": "Platforms",
+      "tags": "Top tags"
+    },
+    "cta": {
+      "squads": "See {name} squads",
+      "create": "Create a squad"
+    },
+    "faq": {
+      "label": "Questions",
+      "title": "{name} on Squadzr",
+      "available": {
+        "question": "Is there a Squadzr squad for {name}?",
+        "answer": "{count, plural, =0 {Not right now. No {name} squad is open. Sign in with Discord to create the first one, and it shows up on the board for every player.} one {Yes, # {name} squad is open right now. Join it from the board or create your own.} other {Yes, # {name} squads are open right now. Join one from the board or create your own.}}"
+      },
+      "size": {
+        "question": "How many players can join a {name} squad?",
+        "answer": "From {min} to {max} players, as the host sets it. A {name} squad holds {slots, plural, one {# player} other {# players}} by default, the host included. The Discord link opens to every member when the squad fills."
+      },
+      "free": {
+        "question": "Is it free?",
+        "answer": "Yes, Squadzr is free. It has no paid plans, and you sign in with Discord to join or create a {name} squad."
+      }
+    },
+    "tower": "{name}, {genre}: find a squad",
+    "towerNoGenre": "{name}: find a squad"
   }
 }

@@ -38,5 +38,9 @@ _Avoid_: User page, public profile, player card
 
 
 **Public Page**:
-A page made to be found in search: the landing, the Privacy Policy and the Terms of Use. Each has one URL per language, English unprefixed and Portuguese under `/pt-br` (`/terms` and `/pt-br/terms`), and the URL alone decides its language; an unprefixed one sends a visitor whose choice (the language cookie, then the browser language) is Portuguese to its `/pt-br` twin. The app (the Squad Board, the Lobby, the admin panel) keeps one URL and renders in the visitor's choice.
+A page made to be found in search: the landing, the Privacy Policy, the Terms of Use and the Game Pages. Each has one URL per language, English unprefixed and Portuguese under `/pt-br` (`/terms` and `/pt-br/terms`), and the URL alone decides its language; an unprefixed one sends a visitor whose choice (the language cookie, then the browser language) is Portuguese to its `/pt-br` twin. The app (the Squad Board, the Lobby, the admin panel) keeps one URL and renders in the visitor's choice.
 _Avoid_: Marketing page, static page, localized route
+
+**Game Page**:
+The Public Page of one Listed Game, `/games/<slug>` and `/pt-br/games/<slug>`: what Squadzr offers for it (its player count, platforms and genres, its Open Squads right now and their top tags), the calls to its Squads on the board and to create a Squad, "How it works" and three answered questions, all from the catalog and the locale files. Only a slug that passes the API's slug contract as it is has a page; an unknown or delisted slug answers the app's 404. A game in the popular list (the first 20) is indexable and listed in the sitemap; any other Listed game's page, or every page while that list cannot be read, is `noindex, follow`.
+_Avoid_: Game landing, game detail, game hub

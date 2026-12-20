@@ -1328,5 +1328,49 @@
     "title": "Squadzr — Encontre seu squad para jogar",
     "description": "Feche o time no LoL, CS, Valorant, Dota e muito mais. Ache quem falta no seu squad, entre com o Discord e caia na partida ainda hoje. Grátis.",
     "openGraphLocale": "pt_BR"
+  },
+  "games": {
+    "meta": {
+      "title": "Squads de {name} – ache jogadores",
+      "description": "Ache jogadores de {name} no Squadzr. {name} é um jogo para {players}{hasPlatforms, select, yes {, disponível em {platforms}} other {}}. Entre em um squad aberto ou crie o seu com o Discord. Grátis."
+    },
+    "breadcrumb": {
+      "label": "Trilha de navegação",
+      "home": "Squadzr",
+      "games": "Jogos"
+    },
+    "title": "<line>Encontre squad para</line> <game>{name}</game>",
+    "lead": "{name} é um jogo para {players}{hasPlatforms, select, yes {, disponível em {platforms}} other {}}{hasGenres, select, yes {, que o IGDB classifica como {genres}} other {}}. No Squadzr, um squad de {name} tem {slots, plural, one {# jogador} other {# jogadores}} por padrão, contando o host, e o host pode escolher qualquer tamanho de {min} a {max}.",
+    "players": "{min} a {max} jogadores",
+    "playersExact": "{count, plural, one {# jogador} other {# jogadores}}",
+    "facts": {
+      "open": "Squads abertos agora",
+      "openNone": "Abra o primeiro",
+      "players": "Jogadores",
+      "platforms": "Plataformas",
+      "tags": "Tags mais usadas"
+    },
+    "cta": {
+      "squads": "Ver squads de {name}",
+      "create": "Criar squad"
+    },
+    "faq": {
+      "label": "Perguntas",
+      "title": "{name} no Squadzr",
+      "available": {
+        "question": "Tem squad de {name} no Squadzr?",
+        "answer": "{count, plural, =0 {Agora não. Nenhum squad de {name} está aberto. Entre com o Discord para criar o primeiro, e ele aparece na lista de squads para todo mundo.} one {Sim, # squad de {name} está aberto agora. Entre nele pela lista de squads ou crie o seu.} other {Sim, # squads de {name} estão abertos agora. Entre em um deles pela lista de squads ou crie o seu.}}"
+      },
+      "size": {
+        "question": "Quantos jogadores cabem num squad de {name}?",
+        "answer": "De {min} a {max} jogadores, como o host definir. Um squad de {name} tem {slots, plural, one {# jogador} other {# jogadores}} por padrão, contando o host. O link do Discord é liberado para todos os membros quando o squad completa."
+      },
+      "free": {
+        "question": "É grátis?",
+        "answer": "Sim, o Squadzr é grátis. Não tem planos pagos, e você entra com o Discord para participar ou criar um squad de {name}."
+      }
+    },
+    "tower": "{name}, {genre}: encontrar squad",
+    "towerNoGenre": "{name}: encontrar squad"
   }
 }
