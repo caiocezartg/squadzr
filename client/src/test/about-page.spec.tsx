@@ -388,19 +388,29 @@ describe('About page structured data', () => {
   })
 })
 
+/**
+ * The legal layout, which the About page shares, in the server HTML of a request in `locale`. The
+ * layout is an async server component (it reads the request's language for LocaleSync), so it is
+ * awaited first, with the request in the same language as the render.
+ */
+async function renderLegalLayoutIn(locale: Locale, children: ReactNode): Promise<string> {
+  requestLocale = locale
+  return renderIn(locale, await LegalLayout({ children }))
+}
+
 describe('About link in the footer', () => {
-  it('links the About page in the language of the page, under the legal and About pages too', () => {
-    const english = renderIn('en', <LegalLayout>page</LegalLayout>)
-    const portuguese = renderIn('pt-BR', <LegalLayout>página</LegalLayout>)
+  it('links the About page in the language of the page, under the legal and About pages too', async () => {
+    const english = await renderLegalLayoutIn('en', 'page')
+    const portuguese = await renderLegalLayoutIn('pt-BR', 'página')
 
     expect(english).toMatch(/<a[^>]*href="\/about"[^>]*>About Squadzr<\/a>/)
     expect(portuguese).toMatch(/<a[^>]*href="\/pt-br\/about"[^>]*>Sobre o Squadzr<\/a>/)
     expect(portuguese).not.toContain('href="/about"')
   })
 
-  it('keeps the outlined wordmark, whose glyphs rise over the last row of links, from taking their clicks', () => {
+  it('keeps the outlined wordmark, whose glyphs rise over the last row of links, from taking their clicks', async () => {
     const footer = document.createElement('div')
-    footer.innerHTML = renderIn('en', <LegalLayout>page</LegalLayout>)
+    footer.innerHTML = await renderLegalLayoutIn('en', 'page')
     const wordmark = [...footer.querySelectorAll('footer [aria-hidden="true"]')].find(
       (element) => element.textContent === 'Squadzr'
     )
