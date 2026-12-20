@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { popularGamesResponseSchema, type PopularGamesResponse } from '@squadzr/schemas'
+import {
+  gameBySlugResponseSchema,
+  popularGamesResponseSchema,
+  type PopularGamesResponse,
+} from '@squadzr/schemas'
 import { signIn } from '@test/harness/auth'
 import { FakeClock } from '@test/harness/clock'
 import { createRoom, get, insertGame, setRoomLifecycle } from '@test/harness/rooms'
@@ -87,6 +91,44 @@ describe('GET /api/games/popular', () => {
       'Echo',
       'Faint',
     ])
+  })
+
+  it('identifies a slug owned by a Listed Game outside the popular page without changing rank', async () => {
+    const slug = 'arena'
+    const busy = await insertGame(server, { slug, name: 'Busy', popularity: 1 })
+    const owner = await insertGame(server, { slug, name: 'Owner', popularity: 50 })
+    await insertGame(server, { slug, name: 'Hidden', popularity: 100, listed: false })
+    await openSquad(busy.id)
+
+    const page = await readPopular('?limit=1')
+    expect(page.totalGames).toBe(2)
+    expect(page.games).toMatchObject([
+      { game: { id: busy.id, slug }, openSquadCount: 1, isCanonicalForSlug: false },
+    ])
+    const response = await get(server, `/api/games/slug/${slug}`)
+    expect(gameBySlugResponseSchema.parse(response.json()).game.game.id).toBe(owner.id)
+    expect((await readPopular()).games[1]).toMatchObject({
+      game: { id: owner.id, slug },
+      isCanonicalForSlug: true,
+    })
+  })
+
+  it('matches the slug endpoint on equal popularity and ignores a delisted rival', async () => {
+    const slug = 'tie'
+    const first = await insertGame(server, { slug, name: 'First', popularity: 10 })
+    const second = await insertGame(server, { slug, name: 'Second', popularity: 10 })
+    await insertGame(server, { slug, name: 'Hidden', popularity: 20, listed: false })
+    const unique = await insertGame(server, { name: 'Unique', slug: 'unique' })
+
+    const response = await get(server, `/api/games/slug/${slug}`)
+    const owner = gameBySlugResponseSchema.parse(response.json()).game.game.id
+    expect(owner).toBe([first.id, second.id].sort()[0])
+    const { games } = await readPopular()
+    expect(games.filter((entry) => entry.isCanonicalForSlug).map((entry) => entry.game.id)).toEqual(
+      [owner, unique.id]
+    )
+    const other = first.id === owner ? second.id : first.id
+    expect(games.find((entry) => entry.game.id === other)?.isCanonicalForSlug).toBe(false)
   })
 
   it('fills the list with Featured Games when no Squads are open', async () => {
