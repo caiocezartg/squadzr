@@ -1324,6 +1324,74 @@
       ]
     }
   },
+  "about": {
+    "link": "About Squadzr",
+    "meta": {
+      "title": "About Squadzr",
+      "description": "Squadzr is a free web app for filling a team in multiplayer games. Sign in with Discord, find or create a squad and get its Discord link when it fills."
+    },
+    "title": "<lead>About</lead> <name>Squadzr</name>",
+    "lead": "Squadzr is a free web app for filling a team in multiplayer games. Players open squads, others join in real time, and when the last slot fills, the squad's Discord link opens to every member.",
+    "exploreSquads": "Explore squads",
+    "audience": {
+      "title": "Who it is for",
+      "text": "Squadzr is for players missing the rest of a team, from a duo partner to a 40-player raid. The catalog includes League of Legends, Counter-Strike 2, Valorant, Dota 2, Fortnite, Minecraft and many other multiplayer games. It comes from IGDB and keeps growing."
+    },
+    "howItWorks": {
+      "title": "How it works",
+      "summary": "You sign in with Discord, find or create a squad, and get the squad's Discord link once it fills.",
+      "steps": [
+        {
+          "title": "Sign in with Discord",
+          "description": "One click with your Discord account, with no form and no password."
+        },
+        {
+          "title": "Find or create a squad",
+          "description": "Search open squads by game, language or tag and join one in real time, or create your own with the invite link to your Discord voice call."
+        },
+        {
+          "title": "Fill the team and play",
+          "description": "When the last slot fills, the squad's Discord link opens to every member. Join the call and start the match."
+        }
+      ]
+    },
+    "rules": {
+      "title": "The rules",
+      "price": {
+        "term": "Price",
+        "fact": "<value>Free</value> for every player, with no paid plans."
+      },
+      "signIn": {
+        "term": "Sign-in",
+        "fact": "<value>Discord</value> is the only way in, with no form and no password."
+      },
+      "squadSize": {
+        "term": "Squad size",
+        "fact": "<value>2 to 40</value> players per squad, chosen by whoever creates it."
+      },
+      "hosted": {
+        "term": "Squads you host",
+        "fact": "<value>1</value> open squad at a time."
+      },
+      "joined": {
+        "term": "Open squads per player",
+        "fact": "<value>3</value> at a time, the one you host included."
+      },
+      "code": {
+        "term": "Squad code",
+        "fact": "<value>6</value> characters long, easy to share or type in."
+      }
+    },
+    "credits": {
+      "title": "Discord and IGDB",
+      "notAffiliated": "Squadzr is not affiliated with, endorsed by, or sponsored by Discord Inc.",
+      "igdb": "Game names, covers and details come from <igdb>IGDB</igdb>. The games and their trademarks belong to their owners."
+    },
+    "contact": {
+      "title": "Contact",
+      "text": "Email {email} with questions, feedback or privacy requests."
+    }
+  },
   "seo": {
     "title": "Squadzr — Find your gaming squad",
     "description": "Fill your team for LoL, CS, Valorant, Dota and more. Find the players your squad is missing, sign in with Discord and get into the match tonight. Free.",

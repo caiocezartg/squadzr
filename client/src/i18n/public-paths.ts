@@ -7,7 +7,7 @@ import type { Locale } from './locales'
  * the catalog, so they are not listed here. The app (`/squads`, the Lobby, `/admin`) is not a public
  * page: it keeps one URL and reads the language from the cookie.
  */
-export const PUBLIC_PAGE_PATHS = ['/', '/privacy', '/terms'] as const
+export const PUBLIC_PAGE_PATHS = ['/', '/privacy', '/terms', '/about'] as const
 
 /** A Game Page's English path. Build it with `gamePagePath`, which only a contract slug reaches. */
 export type GamePagePath = `/games/${string}`

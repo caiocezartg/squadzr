@@ -43,6 +43,21 @@ describe('proxy', () => {
     expect(forwardedLocale(response)).toBe('pt-BR')
   })
 
+  it('sends /about to /pt-br/about for a Portuguese visitor and renders /pt-br/about in Portuguese', () => {
+    const redirect = proxy(pageRequest('/about', { 'accept-language': 'pt-BR' }))
+    expect(redirect.status).toBe(307)
+    expect(redirect.headers.get('location')).toBe('https://squadzr.app/pt-br/about')
+    expect(redirect.headers.get('vary')).toBe('Cookie, Accept-Language')
+
+    const crawler = proxy(pageRequest('/about'))
+    expect(crawler.headers.get('location')).toBeNull()
+    expect(forwardedLocale(crawler)).toBe('en')
+
+    const portuguese = proxy(pageRequest('/pt-br/about', { cookie: 'NEXT_LOCALE=en' }))
+    expect(portuguese.headers.get('location')).toBeNull()
+    expect(forwardedLocale(portuguese)).toBe('pt-BR')
+  })
+
   it('replaces a locale header the client sent', () => {
     const response = proxy(pageRequest('/', { [LOCALE_HEADER]: 'pt-BR' }))
 
@@ -55,12 +70,19 @@ describe('proxy matcher', () => {
   // Next and vinext anchor the pattern at both ends.
   const pattern = new RegExp(`^${matcher}$`)
 
-  it.each(['/', '/privacy', '/pt-br', '/pt-br/terms', '/squads', '/squads/ABC123', '/admin/users'])(
-    'runs on the page %s',
-    (path) => {
-      expect(pattern.test(path)).toBe(true)
-    }
-  )
+  it.each([
+    '/',
+    '/privacy',
+    '/pt-br',
+    '/pt-br/terms',
+    '/about',
+    '/pt-br/about',
+    '/squads',
+    '/squads/ABC123',
+    '/admin/users',
+  ])('runs on the page %s', (path) => {
+    expect(pattern.test(path)).toBe(true)
+  })
 
   it.each([
     '/api/auth/session',

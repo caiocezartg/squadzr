@@ -85,6 +85,26 @@ describe('LanguageToggle on a public page', () => {
 
     expect(loadDocument).toHaveBeenCalledWith('/pt-br/terms')
   })
+
+  it('opens /pt-br/about from /about and /about from /pt-br/about', async () => {
+    createHarnessNavigation('/about')
+    const user = userEvent.setup({ delay: null })
+    const { unmount } = render(<LanguageToggle />)
+
+    await user.click(screen.getByRole('button', { name: 'PT' }))
+    expect(loadDocument).toHaveBeenLastCalledWith('/pt-br/about')
+    unmount()
+
+    createHarnessNavigation('/pt-br/about')
+    render(
+      <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+        <LanguageToggle />
+      </NextIntlClientProvider>
+    )
+
+    await user.click(screen.getByRole('button', { name: 'EN' }))
+    expect(loadDocument).toHaveBeenLastCalledWith('/about')
+  })
 })
 
 describe('LanguageToggle', () => {

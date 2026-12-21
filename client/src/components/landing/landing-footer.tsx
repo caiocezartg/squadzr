@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
+import { ABOUT_PATH } from '@/components/about/about'
 import { DiscordNotAffiliated } from '@/components/legal/discord-not-affiliated'
 import { LegalLinks } from '@/components/legal/legal-links'
 import { AppLink } from '@/components/layout/app-link'
@@ -36,7 +37,9 @@ function FooterColumn({
  */
 export function LandingFooter() {
   const t = useTranslations('landing.footer')
-  const landing = localizedPath('/', useLocale())
+  const tAbout = useTranslations('about')
+  const locale = useLocale()
+  const landing = localizedPath('/', locale)
   const year = useClock().getUTCFullYear()
 
   return (
@@ -66,6 +69,9 @@ export function LandingFooter() {
               <a href={`${landing}#jogos`} className={LINK_CLASSES}>
                 {t('games')}
               </a>
+              <AppLink href={localizedPath(ABOUT_PATH, locale)} className={LINK_CLASSES}>
+                {tAbout('link')}
+              </AppLink>
             </FooterColumn>
             <FooterColumn title={t('legal')}>
               <LegalLinks linkClassName={LINK_CLASSES} />
@@ -73,9 +79,10 @@ export function LandingFooter() {
           </nav>
         </div>
 
+        {/* Its glyphs rise above its tight line box, over the links' last row: it must not take their clicks. */}
         <div
           aria-hidden="true"
-          className="font-display overflow-x-clip text-[clamp(48px,23.5vw,340px)] leading-[0.78] font-black whitespace-nowrap text-transparent uppercase [-webkit-text-stroke:1.5px_var(--color-line)]"
+          className="font-display pointer-events-none overflow-x-clip text-[clamp(48px,23.5vw,340px)] leading-[0.78] font-black whitespace-nowrap text-transparent uppercase select-none [-webkit-text-stroke:1.5px_var(--color-line)]"
         >
           Squadzr
         </div>

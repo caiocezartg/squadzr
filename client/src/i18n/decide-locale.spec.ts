@@ -78,6 +78,26 @@ describe('decideLocale', () => {
       decision: { kind: 'redirect', location: '/pt-br/terms' },
     },
     {
+      name: '/about with no cookie and no Accept-Language (Googlebot) renders English',
+      request: request('/about'),
+      decision: { kind: 'render', locale: 'en' },
+    },
+    {
+      name: '/about with Accept-Language pt-BR is sent to /pt-br/about',
+      request: request('/about', { acceptLanguage: 'pt-BR,pt;q=0.9' }),
+      decision: { kind: 'redirect', location: '/pt-br/about' },
+    },
+    {
+      name: '/about with the en cookie and Accept-Language pt-BR renders English',
+      request: request('/about', { cookie: 'en', acceptLanguage: 'pt-BR' }),
+      decision: { kind: 'render', locale: 'en' },
+    },
+    {
+      name: '/pt-br/about with the en cookie renders Portuguese, never redirecting',
+      request: request('/pt-br/about', { cookie: 'en' }),
+      decision: { kind: 'render', locale: 'pt-BR' },
+    },
+    {
       name: '/squads with the pt-BR cookie renders Portuguese in place',
       request: request('/squads', { cookie: 'pt-BR' }),
       decision: { kind: 'render', locale: 'pt-BR' },
@@ -148,6 +168,8 @@ describe('public paths', () => {
   it('finds the public page of a URL path in either language, and none in the app', () => {
     expect(publicPageOf('/')).toEqual({ path: '/', locale: 'en' })
     expect(publicPageOf('/pt-br/privacy')).toEqual({ path: '/privacy', locale: 'pt-BR' })
+    expect(publicPageOf('/about')).toEqual({ path: '/about', locale: 'en' })
+    expect(publicPageOf('/pt-br/about')).toEqual({ path: '/about', locale: 'pt-BR' })
     expect(publicPageOf('/squads')).toBeNull()
     expect(publicPageOf('/pt-br/squads')).toBeNull()
   })
