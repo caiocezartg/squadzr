@@ -19,7 +19,10 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SessionDto } from '@squadzr/schemas'
-import LandingPage, { metadata } from '@/app/(landing)/page'
+import LandingPage, { generateMetadata } from '@/app/(landing)/page'
+import PortugueseLandingPage, {
+  generateMetadata as generatePortugueseMetadata,
+} from '@/app/(landing)/pt-br/page'
 import { NARROW_QUERY } from '@/components/ds/use-media-query'
 import { FAQSection } from '@/components/landing/faq-section'
 import { HowItWorks } from '@/components/landing/how-it-works'
@@ -37,6 +40,10 @@ import { fakeSession, signInAsFakeUser } from './stubs'
 
 // `connection()` marks a render as a request. The suite renders outside one, so the marker is a no-op here.
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }))
+
+// The render locale, which the proxy decided from the URL and the metadata reads on the server.
+const request = vi.hoisted(() => ({ locale: 'en' as 'en' | 'pt-BR' }))
+vi.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve(request.locale) }))
 
 const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const LANDING_ROUTE_DIR = join(SRC_DIR, 'app/(landing)')
@@ -773,8 +780,28 @@ describe('landing how it works', () => {
 })
 
 describe('landing page', () => {
-  it('has its own absolute title, so the root template never doubles the app name', () => {
-    expect(metadata.title).toEqual({ absolute: 'Squadzr — Find your gaming squad' })
+  afterEach(() => {
+    request.locale = 'en'
+  })
+
+  it('has its own absolute title, so the root template never doubles the app name', async () => {
+    expect((await generateMetadata()).title).toEqual({
+      absolute: 'Squadzr — Find your gaming squad',
+    })
+  })
+
+  it('takes its title, canonical and preview from the language of its URL', async () => {
+    request.locale = 'pt-BR'
+    const metadata = await generateMetadata()
+
+    expect(metadata.title).toEqual({ absolute: 'Squadzr — Encontre seu squad para jogar' })
+    expect(metadata.alternates?.canonical).toBe('https://squadzr.app/pt-br')
+    expect(metadata.openGraph).toMatchObject({ locale: 'pt_BR', url: 'https://squadzr.app/pt-br' })
+  })
+
+  it('serves /pt-br with the same page and metadata as /, not a copy', () => {
+    expect(PortugueseLandingPage).toBe(LandingPage)
+    expect(generatePortugueseMetadata).toBe(generateMetadata)
   })
 
   it('has no route-level loading state, so a cached landing never flashes a skeleton', () => {
@@ -782,5 +809,6 @@ describe('landing page', () => {
     // the content on every client navigation even when its data is already cached.
     expect(existsSync(join(SRC_DIR, 'app/loading.tsx'))).toBe(false)
     expect(existsSync(join(LANDING_ROUTE_DIR, 'loading.tsx'))).toBe(false)
+    expect(existsSync(join(LANDING_ROUTE_DIR, 'pt-br/loading.tsx'))).toBe(false)
   })
 })

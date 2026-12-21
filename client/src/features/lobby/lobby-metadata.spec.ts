@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { API_INTERNAL_URL } from '@/env.server'
-import { DEFAULT_PREVIEW, SITE_TITLE } from '@/lib/site-metadata'
+import { defaultPreview, siteTitle } from '@/lib/site-metadata'
 import { lobbySquad } from '@/test/fixtures'
 import { lobbyMetadata } from './lobby-metadata'
 
@@ -38,11 +38,11 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-/** The landing's preview, never Squad details, and never indexed. */
+/** The landing's English preview, never Squad details, and never indexed. */
 const GENERIC = {
-  title: { absolute: SITE_TITLE },
+  title: { absolute: siteTitle('en') },
   robots: { index: false, follow: true },
-  ...DEFAULT_PREVIEW,
+  ...defaultPreview('en'),
 }
 
 describe('lobbyMetadata', () => {

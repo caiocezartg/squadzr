@@ -1323,5 +1323,10 @@
         }
       ]
     }
+  },
+  "seo": {
+    "title": "Squadzr — Encontre seu squad para jogar",
+    "description": "Feche o time no LoL, CS, Valorant, Dota e muito mais. Ache quem falta no seu squad, entre com o Discord e caia na partida ainda hoje. Grátis.",
+    "openGraphLocale": "pt_BR"
   }
 }

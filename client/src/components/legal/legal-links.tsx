@@ -1,10 +1,14 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { localizedPath } from '@/i18n/public-paths'
 import { AppLink } from '@/components/layout/app-link'
 import { LEGAL_PATHS } from './legal'
 
-/** The links to the Privacy Policy and the Terms of Use, styled by the place that shows them. */
+/**
+ * The links to the Privacy Policy and the Terms of Use in the current language, styled by the place
+ * that shows them.
+ */
 export function LegalLinks({
   linkClassName,
   onNavigate,
@@ -14,13 +18,22 @@ export function LegalLinks({
   readonly onNavigate?: () => void
 }) {
   const t = useTranslations('legal.links')
+  const locale = useLocale()
 
   return (
     <>
-      <AppLink href={LEGAL_PATHS.privacy} className={linkClassName} onClick={onNavigate}>
+      <AppLink
+        href={localizedPath(LEGAL_PATHS.privacy, locale)}
+        className={linkClassName}
+        onClick={onNavigate}
+      >
         {t('privacy')}
       </AppLink>
-      <AppLink href={LEGAL_PATHS.terms} className={linkClassName} onClick={onNavigate}>
+      <AppLink
+        href={localizedPath(LEGAL_PATHS.terms, locale)}
+        className={linkClassName}
+        onClick={onNavigate}
+      >
         {t('terms')}
       </AppLink>
     </>

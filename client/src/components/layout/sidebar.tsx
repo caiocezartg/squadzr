@@ -2,9 +2,10 @@
 
 import { LayoutGrid, Plus } from 'lucide-react'
 import { usePathname } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import { OpenSquadCount } from '@/features/squad-board'
+import { localizedPath } from '@/i18n/public-paths'
 import { cn } from '@/lib/utils'
 import { AppLink } from './app-link'
 import { useCreateSquadLauncher } from './create-squad-launcher'
@@ -23,13 +24,14 @@ interface SidebarContentProps {
 }
 
 /**
- * What the sidebar holds, top to bottom (reference, Components, Sidebar): the logo (with the bell in the
- * fixed column), "Create squad",
+ * What the sidebar holds, top to bottom (reference, Components, Sidebar): the logo, which links to the
+ * landing in the current language (with the bell in the fixed column), "Create squad",
  * the join-by-code form, "All squads" with its count, the viewer's squads, the language switch, the
  * account button, and the legal links with the notice that Squadzr is not Discord. The fixed column and the drawer both render it.
  */
 export function SidebarContent({ onNavigate, withBell = false }: SidebarContentProps) {
   const t = useTranslations('ds.shell')
+  const locale = useLocale()
   const pathname = usePathname()
   const { requestCreate } = useCreateSquadLauncher()
   const onBoard = pathname === '/squads'
@@ -37,7 +39,12 @@ export function SidebarContent({ onNavigate, withBell = false }: SidebarContentP
   return (
     <div className="flex h-full flex-col gap-6.5 px-4 pt-6 pb-5">
       <div className={cn('flex items-center justify-between gap-2', withBell && 'min-h-11')}>
-        <AppLink href="/" aria-label={t('home')} onClick={onNavigate} className="block px-2">
+        <AppLink
+          href={localizedPath('/', locale)}
+          aria-label={t('home')}
+          onClick={onNavigate}
+          className="block px-2"
+        >
           <img src="/squadzr-logo.svg" alt="" className="block w-26" />
         </AppLink>
         {withBell && <NotificationsBell placement="sidebar" />}

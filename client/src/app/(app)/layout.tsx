@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { HydrationBoundary } from '@tanstack/react-query'
+import { getLocale } from 'next-intl/server'
 import { AppShell } from '@/components/layout/app-shell'
+import { LocaleSync } from '@/components/layout/locale-sync'
 import { prefetchMySquadsAndWait } from '@/features/my-squads/server'
 import { prefetchSquadBoardAndWait } from '@/features/squad-board/server'
 import { prefetchRoute } from '@/lib/query-client'
@@ -17,6 +19,8 @@ import { getRequestViewer } from '@/lib/server/viewer'
  * while the viewer moves between the pages, so it renders on the server once per full load. The board
  * read runs for a visitor too, since the board is public; the viewer's squads are read only when the
  * request carries a session cookie, so a visitor's page does not wait on a read that would answer 401.
+ * The app renders in the visitor's choice of language, so a document that arrives from a Public Page in
+ * another one renders again in it (see LocaleSync).
  */
 export default async function AppLayout({ children }: { readonly children: ReactNode }) {
   const viewer = await getRequestViewer()
@@ -30,6 +34,7 @@ export default async function AppLayout({ children }: { readonly children: React
 
   return (
     <HydrationBoundary state={state}>
+      <LocaleSync locale={await getLocale()} />
       <AppShell>{children}</AppShell>
     </HydrationBoundary>
   )

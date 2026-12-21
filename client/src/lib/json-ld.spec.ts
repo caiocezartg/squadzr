@@ -10,20 +10,27 @@ import {
   buildWebSiteJsonLd,
   serializeJsonLd,
 } from './json-ld'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site-metadata'
+import { SITE_NAME, SITE_URL, siteDescription } from './site-metadata'
 
 describe('JSON-LD builders', () => {
-  it('builds a WebSite node with the rendered locale', () => {
+  it('builds a WebSite node at the home URL and in the language of the render', () => {
     expect(buildWebSiteJsonLd('en')).toEqual({
       '@type': 'WebSite',
-      '@id': `${SITE_URL}/#website`,
+      '@id': 'https://squadzr.app/#website',
       name: SITE_NAME,
-      url: SITE_URL,
+      url: 'https://squadzr.app',
       inLanguage: 'en',
       publisher: { '@id': `${SITE_URL}/#organization` },
     })
 
-    expect(buildWebSiteJsonLd('pt-BR').inLanguage).toBe('pt-BR')
+    expect(buildWebSiteJsonLd('pt-BR')).toEqual({
+      '@type': 'WebSite',
+      '@id': 'https://squadzr.app/pt-br/#website',
+      name: SITE_NAME,
+      url: 'https://squadzr.app/pt-br',
+      inLanguage: 'pt-BR',
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    })
   })
 
   it('builds an Organization node with the SVG logo and an empty sameAs list', () => {
@@ -37,13 +44,19 @@ describe('JSON-LD builders', () => {
     })
   })
 
-  it('builds a free GameApplication WebApplication node', () => {
+  it('builds a free GameApplication WebApplication node on the landing of the render', () => {
+    expect(buildWebApplicationJsonLd('pt-BR')).toMatchObject({
+      '@id': 'https://squadzr.app/pt-br/#webapp',
+      url: 'https://squadzr.app/pt-br',
+      description: siteDescription('pt-BR'),
+      inLanguage: 'pt-BR',
+    })
     expect(buildWebApplicationJsonLd('en')).toEqual({
       '@type': 'WebApplication',
-      '@id': `${SITE_URL}/#webapp`,
+      '@id': 'https://squadzr.app/#webapp',
       name: SITE_NAME,
-      url: SITE_URL,
-      description: SITE_DESCRIPTION,
+      url: 'https://squadzr.app',
+      description: siteDescription('en'),
       inLanguage: 'en',
       applicationCategory: 'GameApplication',
       operatingSystem: 'Web',
@@ -60,7 +73,7 @@ describe('JSON-LD builders', () => {
 
     expect(faq).toEqual({
       '@type': 'FAQPage',
-      '@id': `${SITE_URL}/#faq`,
+      '@id': 'https://squadzr.app/#faq',
       inLanguage: 'en',
       mainEntity: en.landing.faq.items.map((item) => ({
         '@type': 'Question',
@@ -92,7 +105,11 @@ describe('JSON-LD builders', () => {
       'FAQPage',
     ])
     const faqNode = graph['@graph'][3]
-    expect(faqNode).toMatchObject({ '@type': 'FAQPage', inLanguage: 'pt-BR' })
+    expect(faqNode).toMatchObject({
+      '@type': 'FAQPage',
+      '@id': 'https://squadzr.app/pt-br/#faq',
+      inLanguage: 'pt-BR',
+    })
     if (faqNode && '@type' in faqNode && faqNode['@type'] === 'FAQPage') {
       expect(faqNode.mainEntity).toHaveLength(ptBR.landing.faq.items.length)
     }

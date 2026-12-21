@@ -1,8 +1,9 @@
 import { useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useEndSession } from '@/hooks/use-session'
+import { localizedPath } from '@/i18n/public-paths'
 import { signOut } from '@/lib/auth-client'
 import { useAppNavigation } from '@/lib/navigation'
 import { notifyError } from '@/lib/notify'
@@ -14,7 +15,8 @@ import { notifyError } from '@/lib/notify'
  * current page, React unmounts it, and the unmount runs the socket's effect cleanup. Next hides
  * a left screen in an Activity only with `cacheComponents`, which this app does not set.
  *
- * The player then goes to the landing through the navigation helper. The refresh comes after that
+ * The player then goes to the landing, in the language they were using, through the navigation helper
+ * (`/pt-br` straight away, rather than through the root's redirect). The refresh comes after that
  * navigation: the router runs a refresh only once a pending navigation has finished, and a navigation
  * discards a refresh that is still pending. The refresh re-renders the landing with the session the
  * server now sees, and it invalidates Next's segment cache and BFCache, which may hold the data of the
@@ -23,6 +25,7 @@ import { notifyError } from '@/lib/notify'
  */
 export function useSignOut(): () => Promise<void> {
   const t = useTranslations()
+  const locale = useLocale()
   const router = useRouter()
   const queryClient = useQueryClient()
   const endSession = useEndSession()
@@ -38,9 +41,9 @@ export function useSignOut(): () => Promise<void> {
 
     endSession()
     queryClient.clear()
-    navigate('/')
+    navigate(localizedPath('/', locale))
     // The screen the viewer left is kept for back navigation once the navigation hides it, so the
     // refresh comes after the navigation.
     router.refresh()
-  }, [endSession, navigate, queryClient, router, t])
+  }, [endSession, locale, navigate, queryClient, router, t])
 }

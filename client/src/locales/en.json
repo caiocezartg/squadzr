@@ -1323,5 +1323,10 @@
         }
       ]
     }
+  },
+  "seo": {
+    "title": "Squadzr — Find your gaming squad",
+    "description": "Fill your team for LoL, CS, Valorant, Dota and more. Find the players your squad is missing, sign in with Discord and get into the match tonight. Free.",
+    "openGraphLocale": "en_US"
   }
 }

@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/locales'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site-metadata'
+import { publicPageUrl, SITE_NAME, SITE_URL, siteDescription } from './site-metadata'
 
 export const SITE_LOGO_URL = `${SITE_URL}/squadzr-logo.svg`
 
@@ -65,12 +65,19 @@ export interface JsonLdGraph {
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`
 
+/** The site's home in `locale`, where the site-wide and landing nodes live: `/` or `/pt-br`. */
+function homeUrl(locale: Locale): string {
+  return publicPageUrl('/', locale)
+}
+
+/** The site in the language of the render, at the home URL of that language. */
 export function buildWebSiteJsonLd(locale: Locale): WebSiteJsonLd {
+  const url = homeUrl(locale)
   return {
     '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
+    '@id': `${url}/#website`,
     name: SITE_NAME,
-    url: SITE_URL,
+    url,
     inLanguage: locale,
     publisher: { '@id': ORGANIZATION_ID },
   }
@@ -87,13 +94,15 @@ export function buildOrganizationJsonLd(): OrganizationJsonLd {
   }
 }
 
+/** The web app as the landing of `locale` presents it, with that landing's description. */
 export function buildWebApplicationJsonLd(locale: Locale): WebApplicationJsonLd {
+  const url = homeUrl(locale)
   return {
     '@type': 'WebApplication',
-    '@id': `${SITE_URL}/#webapp`,
+    '@id': `${url}/#webapp`,
     name: SITE_NAME,
-    url: SITE_URL,
-    description: SITE_DESCRIPTION,
+    url,
+    description: siteDescription(locale),
     inLanguage: locale,
     applicationCategory: 'GameApplication',
     operatingSystem: 'Web',
@@ -105,10 +114,11 @@ export function buildWebApplicationJsonLd(locale: Locale): WebApplicationJsonLd 
   }
 }
 
+/** The landing's FAQ in `locale`, on that landing's URL. */
 export function buildFaqPageJsonLd(items: readonly FaqEntry[], locale: Locale): FaqPageJsonLd {
   return {
     '@type': 'FAQPage',
-    '@id': `${SITE_URL}/#faq`,
+    '@id': `${homeUrl(locale)}/#faq`,
     inLanguage: locale,
     mainEntity: items.map((item) => ({
       '@type': 'Question',

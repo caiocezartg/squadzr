@@ -10,7 +10,7 @@ import { RealtimeUpdateNotice } from '@/components/layout/realtime-update-notice
 import { ClockProvider } from '@/hooks/use-clock'
 import { SessionProvider } from '@/hooks/use-session'
 import { getRequestSession } from '@/lib/server/session'
-import { ROOT_METADATA } from '@/lib/site-metadata'
+import { rootMetadata } from '@/lib/site-metadata'
 import '../styles/globals.css'
 
 // The design system's families (docs/design/reference.md, Typography): display, body, mono and hero.
@@ -52,11 +52,13 @@ const fontVariables = [bigShoulders, plusJakartaSans, jetBrainsMono, anton]
   .map((font) => font.variable)
   .join(' ')
 
-export const metadata: Metadata = ROOT_METADATA
+export async function generateMetadata(): Promise<Metadata> {
+  return rootMetadata(await getLocale())
+}
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // The locale comes from the request (cookie, then Accept-Language), so the first render, the
-  // page's language and every date agree before any script runs.
+  // The locale comes from the request (a public page's URL, else the cookie, then Accept-Language),
+  // so the first render, the page's language and every date agree before any script runs.
   const locale = await getLocale()
   // The session is read once per request and seeded into the client, so the first render already
   // knows the viewer.
