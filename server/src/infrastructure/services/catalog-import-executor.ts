@@ -24,6 +24,7 @@ export interface CatalogImportExecutorOptions {
 export class CatalogImportExecutor {
   private timer: ReturnType<typeof setInterval> | null = null
   private inFlight: Promise<void> | null = null
+  private wakePending = false
   private stopped = false
   private stopping: Promise<void> | null = null
 
@@ -37,17 +38,25 @@ export class CatalogImportExecutor {
   start(): void {
     if (this.timer || this.stopped) return
 
-    this.timer = setInterval(() => this.wake(), this.options.pollIntervalMs)
+    // Only an explicit request needs a follow-up check if the queue is already being read.
+    this.timer = setInterval(() => {
+      if (!this.inFlight) this.wake()
+    }, this.options.pollIntervalMs)
     this.timer.unref()
     this.wake()
   }
 
-  /** Looks for a queued run now. A pass already in flight is not doubled. */
+  /** A request can commit after an in-flight check saw an empty queue. Remember it for the next check. */
   wake(): void {
-    if (this.stopped || this.inFlight) return
+    if (this.stopped) return
+    if (this.inFlight) {
+      this.wakePending = true
+      return
+    }
 
     this.inFlight = this.drain().finally(() => {
       this.inFlight = null
+      if (this.wakePending) this.wake()
     })
   }
 
@@ -80,6 +89,7 @@ export class CatalogImportExecutor {
     try {
       let result: RecordedRequestedCatalogImportRun
       do {
+        this.wakePending = false
         result = await this.recorder.runNextRequested()
         if (result.kind === 'failed' || result.kind === 'safety_stop') {
           this.log.error({ err: result.error }, 'Catalog Import Run ended without a success')
