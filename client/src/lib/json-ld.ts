@@ -56,7 +56,29 @@ export interface FaqPageJsonLd {
   }[]
 }
 
-export type JsonLdNode = WebSiteJsonLd | OrganizationJsonLd | WebApplicationJsonLd | FaqPageJsonLd
+/** One step of a page's trail, from the site down to the page: its name and absolute URL. */
+export interface Breadcrumb {
+  readonly name: string
+  readonly url: string
+}
+
+export interface BreadcrumbListJsonLd {
+  readonly '@type': 'BreadcrumbList'
+  readonly '@id': string
+  readonly itemListElement: readonly {
+    readonly '@type': 'ListItem'
+    readonly position: number
+    readonly name: string
+    readonly item: string
+  }[]
+}
+
+export type JsonLdNode =
+  | WebSiteJsonLd
+  | OrganizationJsonLd
+  | WebApplicationJsonLd
+  | FaqPageJsonLd
+  | BreadcrumbListJsonLd
 
 export interface JsonLdGraph {
   readonly '@context': 'https://schema.org'
@@ -131,6 +153,26 @@ export function buildFaqPageJsonLd(items: readonly FaqEntry[], locale: Locale): 
   }
 }
 
+/**
+ * A page's trail as `BreadcrumbList`, positions from 1. The page is the last step; its URL names the
+ * list, so each page has its own.
+ */
+export function buildBreadcrumbListJsonLd(
+  breadcrumbs: readonly Breadcrumb[]
+): BreadcrumbListJsonLd {
+  const page = breadcrumbs.at(-1)
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${page?.url ?? SITE_URL}#breadcrumb`,
+    itemListElement: breadcrumbs.map((breadcrumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: breadcrumb.name,
+      item: breadcrumb.url,
+    })),
+  }
+}
+
 export function buildJsonLdGraph(nodes: readonly JsonLdNode[]): JsonLdGraph {
   return {
     '@context': 'https://schema.org',
@@ -141,6 +183,20 @@ export function buildJsonLdGraph(nodes: readonly JsonLdNode[]): JsonLdGraph {
 /** Structured data shared by every public page: the site and the organization behind it. */
 export function buildPublicPageJsonLd(locale: Locale): JsonLdGraph {
   return buildJsonLdGraph([buildWebSiteJsonLd(locale), buildOrganizationJsonLd()])
+}
+
+/**
+ * Structured data for a Game Page: the nodes every public page shares, as `buildPublicPageJsonLd`
+ * builds them, and the trail the page shows.
+ */
+export function buildGamePageJsonLd(
+  locale: Locale,
+  breadcrumbs: readonly Breadcrumb[]
+): JsonLdGraph {
+  return buildJsonLdGraph([
+    ...buildPublicPageJsonLd(locale)['@graph'],
+    buildBreadcrumbListJsonLd(breadcrumbs),
+  ])
 }
 
 /** Structured data for the landing: the shared public nodes, the web app and the rendered FAQ. */

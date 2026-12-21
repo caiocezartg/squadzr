@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { API_INTERNAL_URL } from '@/env.server'
-import { ApiContractError } from '@/lib/api-contract'
+import { ApiClientError, ApiContractError } from '@/lib/api-contract'
 import { popularGames } from '@/test/fixtures'
-import { loadPopularGames } from './games'
+import { INDEXABLE_GAME_LIMIT, loadGameBySlug, loadIndexableGames, loadPopularGames } from './games'
 
 type RecordedInit = RequestInit & { next?: { revalidate?: number } }
 
@@ -65,5 +65,75 @@ describe('loadPopularGames', () => {
     stubFetch(jsonResponse({ totalGames: 2, games: [{ game: { id: 'not-a-uuid' } }] }))
 
     await expect(loadPopularGames()).rejects.toBeInstanceOf(ApiContractError)
+  })
+})
+
+describe('loadIndexableGames', () => {
+  it('reads the popular list with the limit of 20, anonymous and revalidated every five minutes', async () => {
+    const fetchMock = stubFetch(jsonResponse(popularGames))
+
+    await expect(loadIndexableGames()).resolves.toEqual(popularGames.games)
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_INTERNAL_URL}/api/games/popular?limit=20`)
+    expect(new Headers(sentInit(fetchMock).headers).has('cookie')).toBe(false)
+    expect(sentInit(fetchMock).next).toEqual({ revalidate: 300 })
+  })
+
+  it('keeps the first 20 when the answer is longer', async () => {
+    const [entry] = popularGames.games
+    const games = Array.from({ length: 25 }, () => entry)
+    stubFetch(jsonResponse({ totalGames: 25, games }))
+
+    await expect(loadIndexableGames()).resolves.toHaveLength(INDEXABLE_GAME_LIMIT)
+  })
+
+  it.each([
+    ['an error status', () => jsonResponse({ error: 'INTERNAL', message: 'Down' }, 500)],
+    ['a body that breaks the contract', () => jsonResponse({ games: 'nope' })],
+  ])('answers null, and logs it, on %s', async (_case, response) => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    stubFetch(response())
+
+    await expect(loadIndexableGames()).resolves.toBeNull()
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('Indexable games read failed'),
+      expect.anything()
+    )
+  })
+})
+
+describe('loadGameBySlug', () => {
+  const entry = popularGames.games[0]
+
+  it('reads the Listed Game of the slug, anonymous and revalidated every five minutes', async () => {
+    const fetchMock = stubFetch(jsonResponse({ game: entry }))
+
+    await expect(loadGameBySlug('lol')).resolves.toEqual(entry)
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_INTERNAL_URL}/api/games/slug/lol`)
+    expect(new Headers(sentInit(fetchMock).headers).has('cookie')).toBe(false)
+    expect(sentInit(fetchMock).next).toEqual({ revalidate: 300 })
+  })
+
+  it('answers null for a 404, whatever its body', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    stubFetch(jsonResponse({ error: 'GAME_NOT_FOUND', message: 'Game "x" not found' }, 404))
+    await expect(loadGameBySlug('x')).resolves.toBeNull()
+
+    stubFetch(new Response('Not Found', { status: 404 }))
+    await expect(loadGameBySlug('x')).resolves.toBeNull()
+  })
+
+  it.each([
+    ['a 500', () => jsonResponse({ error: 'INTERNAL', message: 'Down' }, 500), ApiClientError],
+    [
+      'a 429',
+      () => jsonResponse({ error: 'RATE_LIMITED', message: 'Slow down' }, 429),
+      ApiClientError,
+    ],
+    ['a 2xx that breaks the contract', () => jsonResponse({ game: null }), ApiContractError],
+  ])('throws on %s, so the page never answers 404 for it', async (_case, response, type) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    stubFetch(response())
+
+    await expect(loadGameBySlug('lol')).rejects.toBeInstanceOf(type)
   })
 })

@@ -30,10 +30,16 @@ export function toGameDto(game: Game): GameDto {
   }
 }
 
-export function toPopularGameDto({ game, openSquadCount, topTags }: PopularGame): PopularGameDto {
+export function toPopularGameDto({
+  game,
+  openSquadCount,
+  topTags,
+  isCanonicalForSlug,
+}: PopularGame): PopularGameDto {
   return {
     game: toGameDto(game),
     openSquadCount,
     topTags: [...topTags],
+    ...(isCanonicalForSlug !== undefined && { isCanonicalForSlug }),
   }
 }
