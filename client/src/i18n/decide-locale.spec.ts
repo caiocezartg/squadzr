@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { decideLocale, type LocaleRequest } from './decide-locale'
-import { localizedPath, publicPageOf, splitLocalePrefix } from './public-paths'
+import {
+  gamePagePath,
+  isGamePageSlug,
+  localizedPath,
+  publicPageOf,
+  splitLocalePrefix,
+} from './public-paths'
 
 function request(
   pathname: string,
@@ -126,6 +132,26 @@ describe('decideLocale', () => {
       request: request('/missing', { cookie: 'pt-BR' }),
       decision: { kind: 'render', locale: 'pt-BR' },
     },
+    {
+      name: 'a Game Page with no cookie and no Accept-Language (Googlebot) renders English',
+      request: request('/games/valorant'),
+      decision: { kind: 'render', locale: 'en' },
+    },
+    {
+      name: 'a Game Page with the pt-BR cookie is sent to its /pt-br twin, query kept',
+      request: request('/games/valorant', { search: '?ref=x', cookie: 'pt-BR' }),
+      decision: { kind: 'redirect', location: '/pt-br/games/valorant?ref=x' },
+    },
+    {
+      name: 'a Portuguese Game Page renders Portuguese whatever the cookie says',
+      request: request('/pt-br/games/valorant', { cookie: 'en' }),
+      decision: { kind: 'render', locale: 'pt-BR' },
+    },
+    {
+      name: 'a games path whose slug breaks the contract is no public page and never redirects',
+      request: request('/games/Valorant', { cookie: 'pt-BR' }),
+      decision: { kind: 'render', locale: 'pt-BR' },
+    },
   ] as const)('$name', ({ request, decision }) => {
     expect(decideLocale(request)).toEqual(decision)
   })
@@ -146,6 +172,44 @@ describe('public paths', () => {
     expect(publicPageOf('/pt-br/about')).toEqual({ path: '/about', locale: 'pt-BR' })
     expect(publicPageOf('/squads')).toBeNull()
     expect(publicPageOf('/pt-br/squads')).toBeNull()
+  })
+
+  it('finds a Game Page only for a slug the API contract takes as it is', () => {
+    expect(publicPageOf('/games/minecraft--1')).toEqual({
+      path: '/games/minecraft--1',
+      locale: 'en',
+    })
+    expect(publicPageOf('/pt-br/games/valorant')).toEqual({
+      path: '/games/valorant',
+      locale: 'pt-BR',
+    })
+    for (const path of [
+      '/games',
+      '/games/',
+      '/games/Valorant',
+      '/games/warioware-inc-dot-mega-microgame$',
+      '/games/%20valorant',
+      '/games/valorant/squads',
+      `/games/${'a'.repeat(101)}`,
+    ]) {
+      expect(publicPageOf(path)).toBeNull()
+    }
+    expect(localizedPath(gamePagePath('valorant'), 'pt-BR')).toBe('/pt-br/games/valorant')
+  })
+
+  it('takes a slug for a Game Page only when the contract leaves it unchanged', () => {
+    expect(isGamePageSlug('counter-strike-2')).toBe(true)
+    expect(isGamePageSlug('a'.repeat(100))).toBe(true)
+    for (const slug of [
+      '',
+      ' valorant ',
+      'valorant ',
+      'Valorant',
+      'valorant?ref=x',
+      'a'.repeat(101),
+    ]) {
+      expect(isGamePageSlug(slug)).toBe(false)
+    }
   })
 
   it('puts the Portuguese twin under /pt-br and leaves English unprefixed', () => {

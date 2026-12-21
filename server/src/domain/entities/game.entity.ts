@@ -33,6 +33,8 @@ export interface PopularGame {
   readonly openSquadCount: number
   /** At most three tags, ranked by use across the Open Squads, then alphabetically. */
   readonly topTags: string[]
+  /** Wins the tie-break among Listed Games with this slug. Its format can still be invalid. */
+  readonly isCanonicalForSlug?: boolean
 }
 
 export interface PopularGames {

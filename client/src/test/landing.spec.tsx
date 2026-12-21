@@ -19,6 +19,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SessionDto } from '@squadzr/schemas'
+import { NextIntlClientProvider } from 'next-intl'
 import LandingPage, { generateMetadata } from '@/app/(landing)/page'
 import PortugueseLandingPage, {
   generateMetadata as generatePortugueseMetadata,
@@ -34,6 +35,7 @@ import { mockMediaQuery } from './media-query'
 import type { PopularGame } from '@/types'
 import { gameLol, popularGames } from './fixtures'
 import en from '@/locales/en.json'
+import ptBR from '@/locales/pt-BR.json'
 import { httpOk, onHttp } from './http-router'
 import { EnglishIntlProvider } from './intl'
 import { fakeSession, signInAsFakeUser } from './stubs'
@@ -105,20 +107,48 @@ describe('landing server HTML', () => {
     expect(screen.queryByText(/42 GAMES/)).not.toBeInTheDocument()
   })
 
-  it('renders a tower per popular game, the first one open, each linking to its squads', async () => {
+  it('renders a tower per popular game, the first one open, each linking to its Game Page', async () => {
     await showServerHtml()
     // The hero carousel names games of its own, so the games are read in their section.
     const games = within(document.getElementById('jogos') as HTMLElement)
-    const lol = games.getByRole('link', { name: 'League of Legends, MOBA: see its squads' })
-    const cs2 = games.getByRole('link', { name: 'Counter-Strike 2, Shooter: see its squads' })
+    const lol = games.getByRole('link', { name: 'League of Legends, MOBA: find a squad' })
+    const cs2 = games.getByRole('link', { name: 'Counter-Strike 2, Shooter: find a squad' })
 
     expect(games.getByRole('heading', { level: 2 })).toHaveTextContent(
       'From 2v2 to a 40-player raid.'
     )
-    expect(lol).toHaveAttribute('href', '/squads?search=League%20of%20Legends')
-    expect(cs2).toHaveAttribute('href', '/squads?search=Counter-Strike%202')
+    expect(lol).toHaveAttribute('href', '/games/lol')
+    expect(cs2).toHaveAttribute('href', '/games/cs2')
     expect(lol).toHaveAttribute('data-open', 'true')
     expect(cs2).toHaveAttribute('data-open', 'false')
+  })
+
+  it('links a tower to the Game Page in the landing’s language, and a slug outside the contract to the board', () => {
+    const wario: PopularGame = {
+      game: {
+        ...gameLol,
+        id: '33333333-3333-4333-8333-333333333333',
+        slug: 'warioware-inc-dot-mega-microgame$',
+        name: 'WarioWare, Inc.: Mega Microgame$!',
+        genres: [],
+      },
+      openSquadCount: 0,
+      topTags: [],
+    }
+    document.body.innerHTML = renderToStaticMarkup(
+      <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+        <MotionProvider>
+          <PopularGames games={[...popularGames.games, wario]} />
+        </MotionProvider>
+      </NextIntlClientProvider>
+    )
+
+    expect(
+      screen.getByRole('link', { name: 'League of Legends, MOBA: encontrar squad' })
+    ).toHaveAttribute('href', '/pt-br/games/lol')
+    expect(
+      screen.getByRole('link', { name: 'WarioWare, Inc.: Mega Microgame$!: ver os squads' })
+    ).toHaveAttribute('href', '/squads?search=WarioWare%2C%20Inc.%3A%20Mega%20Microgame%24!')
   })
 
   it('renders the eight FAQ items as collapsed accordion triggers with answers in the server HTML', async () => {
@@ -400,8 +430,8 @@ describe('landing games section', () => {
   /** The towers of the fixture's two games. */
   function fixtureTowers() {
     return {
-      lol: screen.getByRole('link', { name: 'League of Legends, MOBA: see its squads' }),
-      cs2: screen.getByRole('link', { name: 'Counter-Strike 2, Shooter: see its squads' }),
+      lol: screen.getByRole('link', { name: 'League of Legends, MOBA: find a squad' }),
+      cs2: screen.getByRole('link', { name: 'Counter-Strike 2, Shooter: find a squad' }),
     }
   }
 

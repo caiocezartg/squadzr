@@ -88,6 +88,9 @@ export const popularGameSchema = z.object({
   game: gameSchema,
   openSquadCount: z.number().int().nonnegative(),
   topTags: z.array(z.string()).max(3),
+  // The popular list can rank a different Game above the one its slug resolves
+  // to. The slug endpoint itself and older servers omit this field.
+  isCanonicalForSlug: z.boolean().optional(),
 })
 
 export type PopularGameDto = z.infer<typeof popularGameSchema>

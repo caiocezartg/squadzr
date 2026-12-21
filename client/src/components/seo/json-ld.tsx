@@ -1,9 +1,11 @@
 import { useLocale, useTranslations } from 'next-intl'
 import type { Locale } from '@/i18n/locales'
 import {
+  buildGamePageJsonLd,
   buildLandingJsonLd,
   buildPublicPageJsonLd,
   serializeJsonLd,
+  type Breadcrumb,
   type FaqEntry,
   type JsonLdGraph,
 } from '@/lib/json-ld'
@@ -25,6 +27,15 @@ export function JsonLd({ data }: { readonly data: JsonLdGraph }) {
 export function PublicPageJsonLd() {
   const locale = useLocale() as Locale
   return <JsonLd data={buildPublicPageJsonLd(locale)} />
+}
+
+/**
+ * Game Page JSON-LD: `WebSite` in the rendered locale, `Organization`, and `BreadcrumbList` built from
+ * the same trail the page shows.
+ */
+export function GamePageJsonLd({ breadcrumbs }: { readonly breadcrumbs: readonly Breadcrumb[] }) {
+  const locale = useLocale() as Locale
+  return <JsonLd data={buildGamePageJsonLd(locale, breadcrumbs)} />
 }
 
 /**

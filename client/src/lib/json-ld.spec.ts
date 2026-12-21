@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import en from '@/locales/en.json'
 import ptBR from '@/locales/pt-BR.json'
 import {
+  buildBreadcrumbListJsonLd,
   buildFaqPageJsonLd,
+  buildGamePageJsonLd,
   buildLandingJsonLd,
   buildOrganizationJsonLd,
   buildPublicPageJsonLd,
@@ -103,6 +105,44 @@ describe('JSON-LD builders', () => {
     expect(graph['@context']).toBe('https://schema.org')
     expect(graph['@graph'].map((node) => node['@type'])).toEqual(['WebSite', 'Organization'])
     expect(graph['@graph'][0]).toMatchObject({ '@type': 'WebSite', inLanguage: 'pt-BR' })
+  })
+
+  it('builds a BreadcrumbList from a trail, positions from 1, named after its last step', () => {
+    expect(
+      buildBreadcrumbListJsonLd([
+        { name: 'Squadzr', url: 'https://squadzr.app/pt-br' },
+        { name: 'Jogos', url: 'https://squadzr.app/pt-br#jogos' },
+        { name: 'Valorant', url: 'https://squadzr.app/pt-br/games/valorant' },
+      ])
+    ).toEqual({
+      '@type': 'BreadcrumbList',
+      '@id': 'https://squadzr.app/pt-br/games/valorant#breadcrumb',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Squadzr', item: 'https://squadzr.app/pt-br' },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Jogos',
+          item: 'https://squadzr.app/pt-br#jogos',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: 'Valorant',
+          item: 'https://squadzr.app/pt-br/games/valorant',
+        },
+      ],
+    })
+  })
+
+  it('builds a Game Page graph from the public page nodes and the trail', () => {
+    const trail = [{ name: 'Squadzr', url: 'https://squadzr.app' }]
+    const graph = buildGamePageJsonLd('pt-BR', trail)
+
+    expect(graph['@graph']).toEqual([
+      ...buildPublicPageJsonLd('pt-BR')['@graph'],
+      buildBreadcrumbListJsonLd(trail),
+    ])
   })
 
   it('builds a landing graph with WebSite, Organization, WebApplication and FAQPage', () => {
