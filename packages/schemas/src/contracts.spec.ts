@@ -3,6 +3,7 @@ import {
   GAME_SLUG_MAX_LENGTH,
   gameBySlugResponseSchema,
   gameSlugParamSchema,
+  popularGamesResponseSchema,
   type GameBySlugResponse,
   type GameSlugParam,
   MEMBER_PREVIEW_LIMIT,
@@ -817,6 +818,20 @@ describe('gameBySlugResponseSchema', () => {
     expect(parsed).toEqual({ game: popularEntry })
     expectTypeOf<GameBySlugResponse['game']['openSquadCount']>().toEqualTypeOf<number>()
     expectTypeOf<GameBySlugResponse['game']['topTags']>().toEqualTypeOf<string[]>()
+  })
+
+  it('preserves slug ownership on popular entries and accepts earlier responses without it', () => {
+    const response = {
+      totalGames: 2,
+      games: [{ ...popularEntry, isCanonicalForSlug: false }, popularEntry],
+    }
+    expect(popularGamesResponseSchema.parse(response)).toEqual(response)
+    expect(
+      popularGamesResponseSchema.safeParse({
+        totalGames: 1,
+        games: [{ ...popularEntry, isCanonicalForSlug: 'false' }],
+      }).success
+    ).toBe(false)
   })
 
   it('rejects a flat game, negative squad count, or more than three tags', () => {

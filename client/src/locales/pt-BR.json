@@ -1323,5 +1323,122 @@
         }
       ]
     }
+  },
+  "about": {
+    "link": "Sobre o Squadzr",
+    "meta": {
+      "title": "Sobre o Squadzr",
+      "description": "O Squadzr é um app web gratuito para fechar o time em jogos multiplayer. Entre com o Discord, ache ou crie um squad e receba o link do Discord quando ele completar."
+    },
+    "title": "<lead>Sobre o</lead> <name>Squadzr</name>",
+    "lead": "O Squadzr é um app web gratuito para fechar o time em jogos multiplayer. Jogadores abrem squads, outros entram em tempo real e, quando a última vaga é preenchida, o link do Discord do squad é liberado para todos os membros.",
+    "exploreSquads": "Explorar squads",
+    "audience": {
+      "title": "Para quem é",
+      "text": "O Squadzr é para quem precisa completar o time, de uma dupla a um grupo de 40 jogadores. O catálogo tem League of Legends, Counter-Strike 2, Valorant, Dota 2, Fortnite, Minecraft e muitos outros jogos multiplayer. Ele vem do IGDB e continua crescendo."
+    },
+    "howItWorks": {
+      "title": "Como funciona",
+      "summary": "Você entra com o Discord, acha ou cria um squad e recebe o link do Discord do squad quando ele completa.",
+      "steps": [
+        {
+          "title": "Entre com o Discord",
+          "description": "Um clique com a sua conta do Discord, sem formulário e sem senha."
+        },
+        {
+          "title": "Ache ou crie um squad",
+          "description": "Busque squads abertos por jogo, idioma ou tag e entre em um em tempo real, ou crie o seu com o link de convite da sua call no Discord."
+        },
+        {
+          "title": "Feche o time e jogue",
+          "description": "Quando a última vaga é preenchida, o link do Discord do squad é liberado para todos os membros. É só entrar na call e começar a partida."
+        }
+      ]
+    },
+    "rules": {
+      "title": "As regras",
+      "price": {
+        "term": "Preço",
+        "fact": "<value>Grátis</value> para todo mundo, sem planos pagos."
+      },
+      "signIn": {
+        "term": "Login",
+        "fact": "<value>Discord</value> é o único jeito de entrar, sem formulário e sem senha."
+      },
+      "squadSize": {
+        "term": "Tamanho do squad",
+        "fact": "<value>2 a 40</value> jogadores por squad, à escolha de quem cria."
+      },
+      "hosted": {
+        "term": "Squads como host",
+        "fact": "<value>1</value> squad aberto por vez."
+      },
+      "joined": {
+        "term": "Squads abertos por jogador",
+        "fact": "<value>3</value> ao mesmo tempo, contando aquele em que você é o host."
+      },
+      "code": {
+        "term": "Código do squad",
+        "fact": "<value>6</value> caracteres fáceis de compartilhar ou digitar."
+      }
+    },
+    "credits": {
+      "title": "Discord e IGDB",
+      "notAffiliated": "O Squadzr não é afiliado, endossado nem patrocinado pela Discord Inc.",
+      "igdb": "Nomes, capas e dados dos jogos vêm do <igdb>IGDB</igdb>. Os jogos e suas marcas pertencem aos respectivos donos."
+    },
+    "contact": {
+      "title": "Contato",
+      "text": "Mande um e-mail para {email} com dúvidas, sugestões ou pedidos de privacidade."
+    }
+  },
+  "seo": {
+    "title": "Squadzr — Encontre seu squad para jogar",
+    "description": "Feche o time no LoL, CS, Valorant, Dota e muito mais. Ache quem falta no seu squad, entre com o Discord e caia na partida ainda hoje. Grátis.",
+    "openGraphLocale": "pt_BR"
+  },
+  "games": {
+    "meta": {
+      "title": "Squads de {name} – ache jogadores",
+      "description": "Ache jogadores de {name} no Squadzr. {name} é um jogo para {players}{hasPlatforms, select, yes {, disponível em {platforms}} other {}}. Entre em um squad aberto ou crie o seu com o Discord. Grátis."
+    },
+    "breadcrumb": {
+      "label": "Trilha de navegação",
+      "home": "Squadzr",
+      "games": "Jogos"
+    },
+    "title": "<line>Encontre squad para</line> <game>{name}</game>",
+    "lead": "{name} é um jogo para {players}{hasPlatforms, select, yes {, disponível em {platforms}} other {}}{hasGenres, select, yes {, que o IGDB classifica como {genres}} other {}}. No Squadzr, um squad de {name} tem {slots, plural, one {# jogador} other {# jogadores}} por padrão, contando o host, e o host pode escolher qualquer tamanho de {min} a {max}.",
+    "players": "{min} a {max} jogadores",
+    "playersExact": "{count, plural, one {# jogador} other {# jogadores}}",
+    "facts": {
+      "open": "Squads abertos agora",
+      "openNone": "Abra o primeiro",
+      "players": "Jogadores",
+      "platforms": "Plataformas",
+      "tags": "Tags mais usadas"
+    },
+    "cta": {
+      "squads": "Ver squads de {name}",
+      "create": "Criar squad"
+    },
+    "faq": {
+      "label": "Perguntas",
+      "title": "{name} no Squadzr",
+      "available": {
+        "question": "Tem squad de {name} no Squadzr?",
+        "answer": "{count, plural, =0 {Agora não. Nenhum squad de {name} está aberto. Entre com o Discord para criar o primeiro, e ele aparece na lista de squads para todo mundo.} one {Sim, # squad de {name} está aberto agora. Entre nele pela lista de squads ou crie o seu.} other {Sim, # squads de {name} estão abertos agora. Entre em um deles pela lista de squads ou crie o seu.}}"
+      },
+      "size": {
+        "question": "Quantos jogadores cabem num squad de {name}?",
+        "answer": "De {min} a {max} jogadores, como o host definir. Um squad de {name} tem {slots, plural, one {# jogador} other {# jogadores}} por padrão, contando o host. O link do Discord é liberado para todos os membros quando o squad completa."
+      },
+      "free": {
+        "question": "É grátis?",
+        "answer": "Sim, o Squadzr é grátis. Não tem planos pagos, e você entra com o Discord para participar ou criar um squad de {name}."
+      }
+    },
+    "tower": "{name}, {genre}: encontrar squad",
+    "towerNoGenre": "{name}: encontrar squad"
   }
 }

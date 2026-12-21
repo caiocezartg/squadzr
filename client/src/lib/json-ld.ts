@@ -1,5 +1,5 @@
 import type { Locale } from '@/i18n/locales'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from './site-metadata'
+import { publicPageUrl, SITE_NAME, SITE_URL, siteDescription } from './site-metadata'
 
 export const SITE_LOGO_URL = `${SITE_URL}/squadzr-logo.svg`
 
@@ -24,6 +24,8 @@ export interface OrganizationJsonLd {
   readonly url: string
   readonly logo: string
   readonly sameAs: readonly string[]
+  /** The About page, which describes the organization, in the language of the render. */
+  readonly mainEntityOfPage: string
 }
 
 export interface WebApplicationJsonLd {
@@ -56,7 +58,29 @@ export interface FaqPageJsonLd {
   }[]
 }
 
-export type JsonLdNode = WebSiteJsonLd | OrganizationJsonLd | WebApplicationJsonLd | FaqPageJsonLd
+/** One step of a page's trail, from the site down to the page: its name and absolute URL. */
+export interface Breadcrumb {
+  readonly name: string
+  readonly url: string
+}
+
+export interface BreadcrumbListJsonLd {
+  readonly '@type': 'BreadcrumbList'
+  readonly '@id': string
+  readonly itemListElement: readonly {
+    readonly '@type': 'ListItem'
+    readonly position: number
+    readonly name: string
+    readonly item: string
+  }[]
+}
+
+export type JsonLdNode =
+  | WebSiteJsonLd
+  | OrganizationJsonLd
+  | WebApplicationJsonLd
+  | FaqPageJsonLd
+  | BreadcrumbListJsonLd
 
 export interface JsonLdGraph {
   readonly '@context': 'https://schema.org'
@@ -65,18 +89,29 @@ export interface JsonLdGraph {
 
 const ORGANIZATION_ID = `${SITE_URL}/#organization`
 
+/** The site's home in `locale`, where the site-wide and landing nodes live: `/` or `/pt-br`. */
+function homeUrl(locale: Locale): string {
+  return publicPageUrl('/', locale)
+}
+
+/** The site in the language of the render, at the home URL of that language. */
 export function buildWebSiteJsonLd(locale: Locale): WebSiteJsonLd {
+  const url = homeUrl(locale)
   return {
     '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
+    '@id': `${url}/#website`,
     name: SITE_NAME,
-    url: SITE_URL,
+    url,
     inLanguage: locale,
     publisher: { '@id': ORGANIZATION_ID },
   }
 }
 
-export function buildOrganizationJsonLd(): OrganizationJsonLd {
+/**
+ * The organization behind the site. Its `@id` is the same on every page and in both languages; only
+ * the About page it points to as `mainEntityOfPage` follows the language of the render.
+ */
+export function buildOrganizationJsonLd(locale: Locale): OrganizationJsonLd {
   return {
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
@@ -84,16 +119,19 @@ export function buildOrganizationJsonLd(): OrganizationJsonLd {
     url: SITE_URL,
     logo: SITE_LOGO_URL,
     sameAs: [],
+    mainEntityOfPage: publicPageUrl('/about', locale),
   }
 }
 
+/** The web app as the landing of `locale` presents it, with that landing's description. */
 export function buildWebApplicationJsonLd(locale: Locale): WebApplicationJsonLd {
+  const url = homeUrl(locale)
   return {
     '@type': 'WebApplication',
-    '@id': `${SITE_URL}/#webapp`,
+    '@id': `${url}/#webapp`,
     name: SITE_NAME,
-    url: SITE_URL,
-    description: SITE_DESCRIPTION,
+    url,
+    description: siteDescription(locale),
     inLanguage: locale,
     applicationCategory: 'GameApplication',
     operatingSystem: 'Web',
@@ -105,10 +143,11 @@ export function buildWebApplicationJsonLd(locale: Locale): WebApplicationJsonLd 
   }
 }
 
+/** The landing's FAQ in `locale`, on that landing's URL. */
 export function buildFaqPageJsonLd(items: readonly FaqEntry[], locale: Locale): FaqPageJsonLd {
   return {
     '@type': 'FAQPage',
-    '@id': `${SITE_URL}/#faq`,
+    '@id': `${homeUrl(locale)}/#faq`,
     inLanguage: locale,
     mainEntity: items.map((item) => ({
       '@type': 'Question',
@@ -117,6 +156,26 @@ export function buildFaqPageJsonLd(items: readonly FaqEntry[], locale: Locale): 
         '@type': 'Answer',
         text: item.answer,
       },
+    })),
+  }
+}
+
+/**
+ * A page's trail as `BreadcrumbList`, positions from 1. The page is the last step; its URL names the
+ * list, so each page has its own.
+ */
+export function buildBreadcrumbListJsonLd(
+  breadcrumbs: readonly Breadcrumb[]
+): BreadcrumbListJsonLd {
+  const page = breadcrumbs.at(-1)
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${page?.url ?? SITE_URL}#breadcrumb`,
+    itemListElement: breadcrumbs.map((breadcrumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: breadcrumb.name,
+      item: breadcrumb.url,
     })),
   }
 }
@@ -130,14 +189,28 @@ export function buildJsonLdGraph(nodes: readonly JsonLdNode[]): JsonLdGraph {
 
 /** Structured data shared by every public page: the site and the organization behind it. */
 export function buildPublicPageJsonLd(locale: Locale): JsonLdGraph {
-  return buildJsonLdGraph([buildWebSiteJsonLd(locale), buildOrganizationJsonLd()])
+  return buildJsonLdGraph([buildWebSiteJsonLd(locale), buildOrganizationJsonLd(locale)])
+}
+
+/**
+ * Structured data for a Game Page: the nodes every public page shares, as `buildPublicPageJsonLd`
+ * builds them, and the trail the page shows.
+ */
+export function buildGamePageJsonLd(
+  locale: Locale,
+  breadcrumbs: readonly Breadcrumb[]
+): JsonLdGraph {
+  return buildJsonLdGraph([
+    ...buildPublicPageJsonLd(locale)['@graph'],
+    buildBreadcrumbListJsonLd(breadcrumbs),
+  ])
 }
 
 /** Structured data for the landing: the shared public nodes, the web app and the rendered FAQ. */
 export function buildLandingJsonLd(locale: Locale, faqItems: readonly FaqEntry[]): JsonLdGraph {
   return buildJsonLdGraph([
     buildWebSiteJsonLd(locale),
-    buildOrganizationJsonLd(),
+    buildOrganizationJsonLd(locale),
     buildWebApplicationJsonLd(locale),
     buildFaqPageJsonLd(faqItems, locale),
   ])

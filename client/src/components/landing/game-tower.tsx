@@ -1,13 +1,9 @@
 import type { AnimationEvent, PointerEvent } from 'react'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { AppLink } from '@/components/layout/app-link'
+import { gameLink } from '@/lib/game-links'
 import { cn } from '@/lib/utils'
 import type { PopularGame } from '@/types'
-
-/** The board filtered by the game's name. */
-function gameSquadsHref(name: string): string {
-  return `/squads?search=${encodeURIComponent(name)}`
-}
 
 interface GameTowerProps {
   readonly entry: PopularGame
@@ -26,8 +22,10 @@ interface GameTowerProps {
 }
 
 /**
- * One tower of the games row: a link to the game's Squads on the board, over its cover. When it is
- * open, a mint timer line fills along its foot, and the next tower opens when the line is full.
+ * One tower of the games row, over its cover: a link to the game's Game Page in the landing's
+ * language or, for a game that does not own one (its slug is outside the contract or another game
+ * owns it), to its Squads on the board. When it is open, a mint timer line fills along its foot, and
+ * the next tower opens when the line is full.
  */
 export function GameTower({
   entry,
@@ -38,12 +36,15 @@ export function GameTower({
   onMouseOpen,
   onTimeUp,
 }: GameTowerProps) {
-  const t = useTranslations('landing.games')
+  const tSquads = useTranslations('landing.games')
+  const tPage = useTranslations('games')
   const { game } = entry
+  const link = gameLink(entry, useLocale())
   const genre = game.genres[0]?.name
-  const label = genre
-    ? t('tower', { name: game.name, genre })
-    : t('towerNoGenre', { name: game.name })
+  // The label names where the link leads: the Game Page, or the game's Squads on the board.
+  const values = { name: game.name, genre: genre ?? '' }
+  const key = genre ? 'tower' : 'towerNoGenre'
+  const label = link.kind === 'page' ? tPage(key, values) : tSquads(key, values)
 
   // A tower that grows or shrinks slides others under a resting mouse, and the browser reports that as
   // the mouse entering them. Only a mouse that really moves opens a tower, so the row never chases it.
@@ -58,7 +59,7 @@ export function GameTower({
 
   return (
     <AppLink
-      href={gameSquadsHref(game.name)}
+      href={link.href}
       aria-label={label}
       data-open={open}
       onPointerMove={handlePointerMove}

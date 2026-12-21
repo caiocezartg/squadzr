@@ -31,6 +31,9 @@ vi.mock('@/lib/server/viewer', () => ({
   getRequestViewer: async () => viewer.current,
 }))
 
+// The request's language, which the layout hands to LocaleSync: the suite's document is English.
+vi.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve('en') }))
+
 const SESSION_COOKIE = 'NEXT_LOCALE=en; better-auth.session_token=abc'
 const COUNT_PATTERN = new RegExp(`All squads<span[^>]*>${boardSquads.rooms.length}</span>`)
 

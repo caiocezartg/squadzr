@@ -259,7 +259,7 @@ describe('the code form', () => {
 
 describe('the language switch', () => {
   it('writes the cookie and refreshes the route from the sidebar', async () => {
-    const { user, navigation } = renderShell('/')
+    const { user, navigation } = renderShell('/squads')
 
     await user.click(sidebar().getByRole('button', { name: 'PT' }))
 

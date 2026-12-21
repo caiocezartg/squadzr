@@ -1,20 +1,17 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { Segmented } from '@/components/ds/segmented'
-import { LOCALE_COOKIE, type Locale } from '@/i18n/locales'
-
-const LOCALE_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 365
+import { writeLocaleCookie } from '@/i18n/locale-cookie'
+import type { Locale } from '@/i18n/locales'
+import { localizedPath, publicPageOf } from '@/i18n/public-paths'
+import { loadDocument } from '@/lib/load-document'
 
 const LANGUAGE_OPTIONS = [
   { value: 'pt-BR', label: 'PT' },
   { value: 'en', label: 'EN' },
 ] as const satisfies readonly { value: Locale; label: string }[]
-
-function writeLocaleCookie(locale: Locale): void {
-  document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE_SECONDS}; samesite=lax`
-}
 
 interface LanguageToggleProps {
   /** Stretches the switch to its container, as the sidebar wants; the landing nav keeps it compact. */
@@ -23,15 +20,29 @@ interface LanguageToggleProps {
   readonly bare?: boolean
 }
 
-/** The language switch: it writes the locale cookie the server reads, then refreshes the route. */
+/**
+ * The language switch. It writes the locale cookie, so the choice sticks for the app and for the root
+ * redirect. On a public page it then opens the page's twin URL in the chosen language, query and hash
+ * kept; in the app it refreshes the route, which the server renders again in the new language.
+ */
 export function LanguageToggle({ fluid = true, bare = false }: LanguageToggleProps) {
   const t = useTranslations()
-  const locale: Locale = useLocale() === 'pt-BR' ? 'pt-BR' : 'en'
+  const locale = useLocale()
+  const pathname = usePathname()
   const router = useRouter()
 
   const switchTo = (next: Locale) => {
     if (locale === next) return
     writeLocaleCookie(next)
+
+    const page = publicPageOf(pathname)
+    if (page) {
+      // A new document, so the root layout renders `<html lang>` and the messages in the new language.
+      loadDocument(
+        `${localizedPath(page.path, next)}${window.location.search}${window.location.hash}`
+      )
+      return
+    }
     // The refresh re-renders the root layout, which reads the new cookie and sends its messages.
     router.refresh()
   }

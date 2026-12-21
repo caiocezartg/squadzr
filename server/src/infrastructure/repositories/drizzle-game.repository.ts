@@ -1,5 +1,6 @@
 import { normalizeSearchText } from '@squadzr/schemas'
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
 import type { Game, PopularGame, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
 import type {
   FindGameBySlugInput,
@@ -55,6 +56,15 @@ const CATALOG_IMPORT_LOCK_KEY = 89_001
 
 /** How many tags the landing shows next to a Game. */
 const POPULAR_GAME_TAG_LIMIT = 3
+
+// The slug lookup and the popular list use the same Listed candidates and
+// tie-break. A Game can lead by Open Squads while another owns its slug.
+const slugCandidate = alias(games, 'slug_candidate')
+const slugOrder = [desc(slugCandidate.popularity), asc(slugCandidate.id)]
+
+function listedBySlug(slug: string | typeof games.slug) {
+  return and(eq(slugCandidate.listed, true), eq(slugCandidate.slug, slug))
+}
 
 /**
  * Ranks the tags of a Game's Open Squads by how many Squads use them, then
@@ -185,11 +195,21 @@ export class DrizzleGameRepository implements IGameRepository {
     const totalGames =
       sql<number>`(select count(*) from ${games} where ${games.listed} = true)`.mapWith(Number)
 
+    // One indexed lookup in the same statement for each returned row, even
+    // when the owner falls outside the popular page.
+    const ownerId = this.executor
+      .select({ id: slugCandidate.id })
+      .from(slugCandidate)
+      .where(listedBySlug(games.slug))
+      .orderBy(...slugOrder)
+      .limit(1)
+
     const result = await this.executor
       .select({
         game: games,
         openSquadCount,
         roomTags: sql<string[][]>`coalesce(${openSquads.roomTags}, '[]'::jsonb)`,
+        isCanonicalForSlug: sql<boolean>`${games.id} = (${ownerId})`,
         totalGames,
       })
       .from(games)
@@ -208,7 +228,10 @@ export class DrizzleGameRepository implements IGameRepository {
 
     return {
       totalGames: result[0]?.totalGames ?? 0,
-      games: result.map(mapPopularGameRow),
+      games: result.map((row) => ({
+        ...mapPopularGameRow(row),
+        isCanonicalForSlug: row.isCanonicalForSlug,
+      })),
     }
   }
 
@@ -218,14 +241,14 @@ export class DrizzleGameRepository implements IGameRepository {
 
     const result = await this.executor
       .select({
-        game: games,
+        game: slugCandidate,
         openSquadCount,
         roomTags: sql<string[][]>`coalesce(${openSquads.roomTags}, '[]'::jsonb)`,
       })
-      .from(games)
-      .leftJoin(openSquads, eq(openSquads.gameId, games.id))
-      .where(and(eq(games.listed, true), eq(games.slug, slug)))
-      .orderBy(desc(games.popularity), asc(games.id))
+      .from(slugCandidate)
+      .leftJoin(openSquads, eq(openSquads.gameId, slugCandidate.id))
+      .where(listedBySlug(slug))
+      .orderBy(...slugOrder)
 
     return result.map(mapPopularGameRow)
   }

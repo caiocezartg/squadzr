@@ -10,3 +10,9 @@ export const DEFAULT_LOCALE: Locale = 'en'
 
 /** Holds the chosen language: the language toggle writes it and the server reads it. */
 export const LOCALE_COOKIE = 'NEXT_LOCALE'
+
+/**
+ * Carries the render locale from `src/proxy.ts` to `src/i18n/request.ts`. The proxy sets it on every
+ * page request it handles, replacing any value the client sent.
+ */
+export const LOCALE_HEADER = 'x-squadzr-locale'

@@ -1,5 +1,6 @@
 import { Clock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { CornerMarks } from '@/components/ds/corner-marks'
 import { Tag } from '@/components/ds/tag'
 import { useTimeAgo } from '@/hooks/use-time-ago'
 import { languageBadgeKey } from '@/lib/language-badge'
@@ -7,22 +8,6 @@ import type { PublicSquad } from '@/types'
 
 interface LobbyCoverProps {
   squad: PublicSquad | null
-}
-
-/** The mint corner marks that frame the cover (reference, Lobby). */
-function CornerMarks() {
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className="border-mint/70 absolute -top-1 -left-1 z-10 sm:-top-2.5 sm:-left-2.5 size-6 border-t-2 border-l-2"
-      />
-      <span
-        aria-hidden="true"
-        className="border-mint/70 absolute -right-1 -bottom-1 z-10 sm:-right-2.5 sm:-bottom-2.5 size-6 border-r-2 border-b-2"
-      />
-    </>
-  )
 }
 
 /**
