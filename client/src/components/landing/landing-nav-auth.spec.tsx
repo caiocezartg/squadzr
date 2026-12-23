@@ -51,4 +51,15 @@ describe('LandingNavAuth', () => {
       { provider: 'discord', callbackURL: `${window.location.origin}/squads` },
     ])
   })
+
+  it('signs in back to the page that asks for it, whatever the language', async () => {
+    const user = userEvent.setup({ delay: null })
+    render(<LandingNavAuth returnPath="/games/valorant" />)
+
+    await user.click(screen.getByRole('button', { name: 'Sign in with Discord' }))
+
+    expect(authStore.signInSocialCalls).toEqual([
+      { provider: 'discord', callbackURL: `${window.location.origin}/games/valorant` },
+    ])
+  })
 })

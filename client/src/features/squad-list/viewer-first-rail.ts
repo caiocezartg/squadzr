@@ -1,4 +1,11 @@
-import { avatarRail, RAIL_LIMIT, type MemberPreviewDto, type RailSlot } from '@squadzr/schemas'
+import {
+  avatarRail,
+  RAIL_LIMIT,
+  type MemberPreviewDto,
+  type RailSlot,
+  type SessionDto,
+} from '@squadzr/schemas'
+import type { PublicSquad } from '@/types'
 
 /**
  * Who sits in the viewer's seat: the signed-in player, or the mint "you" disc when there is no
@@ -12,6 +19,13 @@ export type ViewerSeat =
       readonly image: string | null
     }
   | { readonly kind: 'you' }
+
+/** The seat of the viewer `session` names. */
+export function viewerSeat(session: SessionDto | null): ViewerSeat {
+  if (!session) return { kind: 'you' }
+  const { id, name, image } = session.user
+  return { kind: 'player', id, name, image: image ?? null }
+}
 
 /**
  * Where the viewer's seat is on the rail. `seated`: drawn first, for a member. `on-hover`: folded at
@@ -65,4 +79,31 @@ export function newlyFilledSeats(
   return after.flatMap((slot, index) =>
     slot.kind !== 'vacant' && before[index]?.kind === 'vacant' ? [index] : []
   )
+}
+
+/** A Squad's rail, with the seats a live arrival fills. */
+export interface ArrivingRail {
+  readonly rail: CardRail
+  /** Indexes into `rail.slots`, in the order the seats fill. */
+  readonly arriving: readonly number[]
+}
+
+/**
+ * The rail of `squad` with `members` in it, and the seats taken since it held `arrivedFrom` members
+ * (`null` when nobody arrived).
+ */
+export function arrivingRail(
+  squad: Pick<PublicSquad, 'maxPlayers' | 'memberPreview'>,
+  members: number,
+  viewer: ViewerSeat | null,
+  arrivedFrom: number | null
+): ArrivingRail {
+  const railWith = (count: number) =>
+    viewerFirstRail(count, squad.maxPlayers, squad.memberPreview, viewer)
+  const rail = railWith(members)
+
+  return {
+    rail,
+    arriving: arrivedFrom === null ? [] : newlyFilledSeats(railWith(arrivedFrom).slots, rail.slots),
+  }
 }

@@ -396,6 +396,12 @@
       "label": "{name} — {game}, {language}, {members} de {max} jogadores",
       "labelPlatform": "{name} — {game}, {language}, {platform}, {members} de {max} jogadores"
     },
+    "row": {
+      "languages": {
+        "pt-br": "Português",
+        "en": "Inglês"
+      }
+    },
     "authModal": {
       "title": "Login necessário",
       "description": "Você pode explorar a lista de squads como convidado, mas entrar em um squad e ver detalhes completos requer login com Discord.",
@@ -1156,7 +1162,8 @@
             "A Cloudflare gerencia o domínio e a rede de borda, hospeda o site no Cloudflare Workers e armazena os backups do banco de dados no R2.",
             "A Hostinger hospeda a API e o banco de dados PostgreSQL em um servidor virtual privado (VPS).",
             "Discord: o login. A política de privacidade do próprio Discord vale para a sua conta do Discord.",
-            "IGDB (da Twitch): nomes e capas dos jogos. Não enviamos a ele nenhum dado sobre você."
+            "IGDB (da Twitch): nomes, capas, imagens e detalhes dos jogos, como o resumo e a data de lançamento. Não enviamos a ele nenhum dado sobre você, mas o seu navegador carrega as imagens dos servidores dele, que recebem o seu endereço IP.",
+            "YouTube (do Google): trailers dos jogos. O player do YouTube só carrega quando você dá play em um trailer. A partir daí, o YouTube recebe o seu endereço IP e dados do seu navegador, pode guardar dados nele, e vale a política de privacidade do Google."
           ],
           "notes": [
             "O provedor anterior ainda armazena uma cópia do banco de dados da época da migração. Essa cópia está desconectada do Squadzr e não recebe novos dados.",
@@ -1403,40 +1410,59 @@
       "description": "Ache jogadores de {name} no Squadzr. {name} é um jogo para {players}{hasPlatforms, select, yes {, disponível em {platforms}} other {}}. Entre em um squad aberto ou crie o seu com o Discord. Grátis."
     },
     "breadcrumb": {
-      "label": "Trilha de navegação",
       "home": "Squadzr",
       "games": "Jogos"
     },
-    "title": "<line>Encontre squad para</line> <game>{name}</game>",
-    "lead": "{name} é um jogo para {players}{hasPlatforms, select, yes {, disponível em {platforms}} other {}}{hasGenres, select, yes {, que o IGDB classifica como {genres}} other {}}. No Squadzr, um squad de {name} tem {slots, plural, one {# jogador} other {# jogadores}} por padrão, contando o host, e o host pode escolher qualquer tamanho de {min} a {max}.",
     "players": "{min} a {max} jogadores",
     "playersExact": "{count, plural, one {# jogador} other {# jogadores}}",
+    "byline": {
+      "both": "Desenvolvido por {studios} para {platforms}.",
+      "studios": "Desenvolvido por {studios}.",
+      "platforms": "Para {platforms}."
+    },
+    "player": {
+      "watchTrailer": "Ver trailer",
+      "trailerTitle": "Trailer de {name}",
+      "images": "Imagens de {name}",
+      "image": "Imagem {index} de {count}",
+      "imageAlt": "{name}, imagem {index} de {count}",
+      "cover": "Capa de {name}"
+    },
     "facts": {
-      "open": "Squads abertos agora",
-      "openNone": "Abra o primeiro",
-      "players": "Jogadores",
-      "platforms": "Plataformas",
-      "tags": "Tags mais usadas"
+      "releaseDate": "Lançamento",
+      "studios": "{count, plural, one {Estúdio} other {Estúdios}}",
+      "genres": "{count, plural, one {Gênero} other {Gêneros}}",
+      "perspectives": "{count, plural, one {Câmera} other {Câmeras}}",
+      "gameModes": "{count, plural, one {Modo} other {Modos}}",
+      "platforms": "{count, plural, one {Plataforma} other {Plataformas}}",
+      "squadSize": "Squad padrão",
+      "links": "Links",
+      "officialSite": "Site oficial",
+      "steam": "Steam"
     },
-    "cta": {
-      "squads": "Ver squads de {name}",
-      "create": "Criar squad"
+    "gameModes": {
+      "single-player": "Um jogador",
+      "multiplayer": "Multiplayer",
+      "co-operative": "Cooperativo",
+      "split-screen": "Tela dividida",
+      "massively-multiplayer-online-mmo": "MMO",
+      "battle-royale": "Battle royale"
     },
-    "faq": {
-      "label": "Perguntas",
-      "title": "{name} no Squadzr",
-      "available": {
-        "question": "Tem squad de {name} no Squadzr?",
-        "answer": "{count, plural, =0 {Agora não. Nenhum squad de {name} está aberto. Entre com o Discord para criar o primeiro, e ele aparece na lista de squads para todo mundo.} one {Sim, # squad de {name} está aberto agora. Entre nele pela lista de squads ou crie o seu.} other {Sim, # squads de {name} estão abertos agora. Entre em um deles pela lista de squads ou crie o seu.}}"
-      },
-      "size": {
-        "question": "Quantos jogadores cabem num squad de {name}?",
-        "answer": "De {min} a {max} jogadores, como o host definir. Um squad de {name} tem {slots, plural, one {# jogador} other {# jogadores}} por padrão, contando o host. O link do Discord é liberado para todos os membros quando o squad completa."
-      },
-      "free": {
-        "question": "É grátis?",
-        "answer": "Sim, o Squadzr é grátis. Não tem planos pagos, e você entra com o Discord para participar ou criar um squad de {name}."
-      }
+    "perspectives": {
+      "first-person": "Primeira pessoa",
+      "third-person": "Terceira pessoa",
+      "bird-view-slash-isometric": "Vista aérea ou isométrica",
+      "side-view": "Vista lateral",
+      "text": "Texto",
+      "auditory": "Áudio",
+      "virtual-reality": "Realidade virtual"
+    },
+    "similar": "Jogos parecidos",
+    "live": {
+      "label": "Squads abertos",
+      "count": "{count, plural, one {# squad aberto} other {# squads abertos}}",
+      "emptyTitle": "Nenhum squad aberto agora",
+      "emptyDescription": "Crie o primeiro. Ele aparece aqui na hora para quem abrir esta página."
     },
     "tower": "{name}, {genre}: encontrar squad",
     "towerNoGenre": "{name}: encontrar squad"

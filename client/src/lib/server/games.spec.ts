@@ -107,7 +107,7 @@ describe('loadGameBySlug', () => {
   it('reads the Listed Game of the slug, anonymous and revalidated every five minutes', async () => {
     const fetchMock = stubFetch(jsonResponse({ game: entry }))
 
-    await expect(loadGameBySlug('lol')).resolves.toEqual(entry)
+    await expect(loadGameBySlug('lol')).resolves.toEqual({ game: entry })
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_INTERNAL_URL}/api/games/slug/lol`)
     expect(new Headers(sentInit(fetchMock).headers).has('cookie')).toBe(false)
     expect(sentInit(fetchMock).next).toEqual({ revalidate: 300 })

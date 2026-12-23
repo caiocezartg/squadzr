@@ -34,6 +34,11 @@ import { useDiscordInviteCheck } from './use-discord-invite-check'
 export interface CreateSquadDialogProps {
   /** Whether the dialog is shown; it leaves with its exit transition once this turns false. */
   open: boolean
+  /**
+   * The game the dialog starts with, as if the player had just picked it: it opens on the details
+   * step. Without it the dialog opens on the game step.
+   */
+  initialGame?: Game | null
   /** Dismisses the dialog by turning `open` off. */
   onClose: () => void
   /**
@@ -57,6 +62,7 @@ export interface CreateSquadDialogProps {
  */
 export function CreateSquadDialog({
   open,
+  initialGame = null,
   onClose,
   onOpenChangeComplete,
   onCreated,
@@ -67,12 +73,12 @@ export function CreateSquadDialog({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: '',
-      gameId: '',
-      maxPlayers: undefined,
+      gameId: initialGame?.id ?? '',
+      maxPlayers: initialGame ? defaultPlayers(initialGame) : undefined,
       discordLink: '',
       tags: [],
       language: 'pt-br',
-      platform: null,
+      platform: initialGame ? defaultPlatform(initialGame) : null,
     },
   })
   const createSquad = useCreateSquad({ onClose, onCreated })
@@ -80,9 +86,9 @@ export function CreateSquadDialog({
     useWatch({ control: form.control, name: 'discordLink' }) ?? ''
   )
 
-  const [stepIndex, setStepIndex] = useState(0)
+  const [stepIndex, setStepIndex] = useState(() => STEPS.indexOf(initialGame ? 'details' : 'game'))
   const [direction, setDirection] = useState<StepDirection | null>(null)
-  const [selectedGame, setSelectedGame] = useState<Game | null>(null)
+  const [selectedGame, setSelectedGame] = useState<Game | null>(initialGame)
   const [searchOwnsEscape, setSearchOwnsEscape] = useState(false)
 
   const step: Step = STEPS[stepIndex] ?? 'game'

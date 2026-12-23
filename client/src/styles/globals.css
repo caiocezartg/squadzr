@@ -119,6 +119,12 @@
   */
   --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
 
+  /*
+    The Game Page's glow (src/components/game-page/game-glow.tsx): the next image fades in over the one
+    before it. Used behind `motion-safe:` only.
+  */
+  --animate-glow-in: glow-in 500ms ease both;
+
   @keyframes halo {
     0% {
       opacity: 0.45;
@@ -358,6 +364,11 @@
     }
     30% {
       transform: translateY(-3px);
+    }
+  }
+  @keyframes glow-in {
+    from {
+      opacity: 0;
     }
   }
   @keyframes line-draw {

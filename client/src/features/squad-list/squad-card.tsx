@@ -10,12 +10,8 @@ import type { PublicSquad } from '@/types'
 import { SquadCardCount } from './squad-card-count'
 import { SquadCardRail } from './squad-card-rail'
 import { useMemberArrival, type MemberArrival } from './use-member-arrival'
-import {
-  newlyFilledSeats,
-  viewerFirstRail,
-  type ViewerSeat,
-  type ViewerSeatMode,
-} from './viewer-first-rail'
+import { useSquadLabel } from './use-squad-label'
+import { arrivingRail, viewerSeat, type ViewerSeat, type ViewerSeatMode } from './viewer-first-rail'
 
 export interface SquadCardProps {
   /** The Squad carries its own game summary, so the card never reads the catalog. */
@@ -63,24 +59,10 @@ export function SquadCard({ squad, onJoin, isLoading, preview = false }: SquadCa
   const arrival = useMemberArrival(members, isMember, !preview)
   const language = t(languageBadgeKey(squad.language))
   const platform = squad.platform ? t(`platforms.${squad.platform}`) : null
-  const label = t(platform ? 'squads.card.labelPlatform' : 'squads.card.label', {
-    name: squad.name,
-    game: squad.game.name,
-    language,
-    platform: platform ?? '',
-    members,
-    max: squad.maxPlayers,
-  })
+  const label = useSquadLabel(squad)
 
   const seat: ViewerSeatMode = preview || isFull ? 'none' : isMember ? 'seated' : 'on-hover'
-  const viewer: ViewerSeat = session
-    ? {
-        kind: 'player',
-        id: session.user.id,
-        name: session.user.name,
-        image: session.user.image ?? null,
-      }
-    : { kind: 'you' }
+  const viewer = viewerSeat(session)
 
   const body = (
     <SquadCardSurface coverUrl={squad.game.coverUrl} lit={seat !== 'none'} isFull={isFull}>
@@ -285,14 +267,12 @@ function SquadCardBody({
   readonly arrival: MemberArrival | null
 }) {
   const tags = squad.tags ?? []
-  const railViewer = seat === 'seated' ? viewer : null
-  const rail = viewerFirstRail(members, squad.maxPlayers, squad.memberPreview, railViewer)
-  const arriving = arrival
-    ? newlyFilledSeats(
-        viewerFirstRail(arrival.from, squad.maxPlayers, squad.memberPreview, railViewer).slots,
-        rail.slots
-      )
-    : []
+  const { rail, arriving } = arrivingRail(
+    squad,
+    members,
+    seat === 'seated' ? viewer : null,
+    arrival?.from ?? null
+  )
 
   return (
     <>
