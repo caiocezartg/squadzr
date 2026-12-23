@@ -68,7 +68,7 @@ export async function roomRoutes(fastify: FastifyInstance): Promise<void> {
       tags: ['Games'],
       summary: 'Get a Listed Game by slug',
       description:
-        'Returns the Listed Game matching the slug with its Open Squad count right now and up to three most used tags. When several Listed Games share a slug, the one with the highest popularity wins, breaking ties by lowest ID. An unknown or delisted-only slug answers 404.',
+        'Returns the Listed Game matching the slug with its Open Squad count right now and up to three most used tags. When several Listed Games share a slug, the one with the highest popularity wins, breaking ties by lowest ID. `details` carries what the Catalog Import stored about the Game, with up to five similar games, and is absent until an import has detailed it. An unknown or delisted-only slug answers 404.',
       params: gameSlugParamSchema,
       response: {
         200: gameBySlugResponseSchema,

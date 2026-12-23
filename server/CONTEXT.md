@@ -76,6 +76,10 @@ _Avoid_: Server info, invite metadata, Discord card
 A multiplayer title in the Game Catalog that a Squad can be formed for. Its squad size and featured placement follow the Catalog Import's curated rules, not the raw source data, and its Platforms are the supported ones the source lists for it. It also carries aliases, the nicknames and acronyms (IGDB's alternative names, without the executable names and paths it also lists, plus a manual list) that Game Search matches next to its name.
 _Avoid_: Title, product, game entry
 
+**Game Details**:
+What the Game Page presents about a Game beyond what Squads need: summary, release date, developers, game modes, player perspectives, up to eight screenshots or artworks, a trailer (a YouTube video id), the official site and Steam links (`https:` only) and similar games. Texts are the source's, in English. They live apart from the Game, so catalog and board reads never load them, and only the slug read returns them; a Game no Catalog Import has detailed has none. Of the similar games the source names, the slug read lists at most five Listed Games that own their slug and can have a Game Page, never the Game itself, those with an Open Squad first and otherwise in the source's order.
+_Avoid_: Game metadata, game info
+
 **Game Catalog**:
 The set of Games Squads can be formed for, brought in line by the Catalog Import instead of a static seed. A Game is identified by its IGDB id.
 _Avoid_: Game list, games table, catalog list
@@ -97,7 +101,7 @@ A Listed Game the curated list highlights, ordered by its featured rank.
 _Avoid_: Highlight, promoted game, top game
 
 **Catalog Import**:
-One run that brings the Game Catalog in line with the candidates of a Game Catalog Source: it upserts, delists and relists Games, applies the curated squad sizes and featured ranks, stores each Game's Platforms, and changes nothing when a safety check or a write fails. Each run is recorded as a Catalog Import Run, whoever started it.
+One run that brings the Game Catalog in line with the candidates of a Game Catalog Source: it upserts, delists and relists Games, applies the curated squad sizes and featured ranks, stores each Game's Platforms and replaces its Game Details, and changes nothing when a safety check or a write fails. The details come in the same source queries as the candidates, and a detail the source does not have, or one that is unusable, leaves its field empty without dropping the candidate. Each run is recorded as a Catalog Import Run, whoever started it.
 _Avoid_: Seed, sync job, IGDB import
 
 **Catalog Import Run**:

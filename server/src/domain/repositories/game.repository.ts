@@ -1,4 +1,10 @@
-import type { Game, PopularGame, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
+import type {
+  Game,
+  GameDetails,
+  PopularGame,
+  PopularGames,
+  UpsertGameInput,
+} from '@domain/entities/game.entity'
 
 export interface SearchGamesInput {
   /** The player's text; empty, absent or only punctuation lists the Featured Games first, then by popularity. */
@@ -17,6 +23,12 @@ export interface FindPopularGamesInput {
 export interface FindGameBySlugInput {
   /** The exact lowercase slug to look up. */
   readonly slug: string
+  /** The instant the Open Room window is measured from. */
+  readonly now: Date
+}
+
+export interface FindGamesByIgdbIdsInput {
+  readonly igdbIds: readonly number[]
   /** The instant the Open Room window is measured from. */
   readonly now: Date
 }
@@ -45,9 +57,20 @@ export interface IGameRepository {
    * not unique, so several Listed Games may match; the caller picks one.
    */
   findBySlug(input: FindGameBySlugInput): Promise<PopularGame[]>
+  /** The Game's details; null until a Catalog Import has stored them. */
+  findDetails(gameId: string): Promise<GameDetails | null>
+  /**
+   * The Listed Games with these IGDB ids, in no particular order, each with its
+   * Open Squad count, its most used tags and whether it owns its slug under the
+   * tie-break of `findBySlug`.
+   */
+  findListedByIgdbIds(input: FindGamesByIgdbIdsInput): Promise<PopularGame[]>
   /** How many Games are listed right now. */
   countListed(): Promise<number>
-  /** Inserts or updates an imported game by its IGDB id. Slugs are not unique. */
+  /**
+   * Inserts or updates an imported game by its IGDB id and replaces its details,
+   * both or neither. Slugs are not unique.
+   */
   upsertByIgdbId(input: UpsertGameInput): Promise<Game>
   /** Delists the listed imported games with these IGDB ids; returns how many changed. */
   delistByIgdbIds(igdbIds: readonly number[]): Promise<number>

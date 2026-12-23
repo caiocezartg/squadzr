@@ -152,9 +152,68 @@ describe('IgdbGameCatalogSource', () => {
         thumbnailUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_small_2x/cover-2000.jpg',
         multiplayer: { onlineCoopMax: 4, onlineMax: 8 },
         popularitySignals: { playing: 12.5, steamPeakPlayers: 48_000 },
+        details: {
+          summary: null,
+          releaseDate: '2020-09-13',
+          developers: [],
+          gameModes: [],
+          perspectives: [],
+          screenshots: [],
+          trailerVideoId: null,
+          links: { officialSite: null, steam: null },
+          similarIgdbIds: [],
+        },
       },
     ])
     expect(result.invalid).toBe(0)
+  })
+
+  it('asks for the details in the games query itself and maps them onto the candidate', async () => {
+    const harness = createHarness(
+      (request) =>
+        request.url === TOKEN_URL
+          ? tokenResponse()
+          : Response.json([
+              game({
+                summary: 'A game.',
+                involved_companies: [{ developer: true, company: { name: 'Valve' } }],
+                similar_games: [7313],
+              }),
+            ]),
+      { curatedIgdbIds: [2000] }
+    )
+
+    const { candidates } = await harness.source.fetchCandidates()
+
+    expect(candidates[0]?.details).toMatchObject({
+      summary: 'A game.',
+      developers: ['Valve'],
+      similarIgdbIds: [7313],
+    })
+    for (const request of gamesRequests(harness.requests)) {
+      const fields = /^fields ([^;]+);/.exec(bodyOf(request))?.[1]?.split(',')
+      expect(fields).toEqual(
+        expect.arrayContaining([
+          'summary',
+          'first_release_date',
+          'involved_companies.developer',
+          'involved_companies.company.name',
+          'game_modes.slug',
+          'game_modes.name',
+          'player_perspectives.slug',
+          'player_perspectives.name',
+          'screenshots.image_id',
+          'artworks.image_id',
+          'videos.video_id',
+          'videos.name',
+          'websites.url',
+          'websites.type',
+          'similar_games',
+        ])
+      )
+    }
+    // The filtered page and the curated page: no request per game.
+    expect(gamesRequests(harness.requests)).toHaveLength(2)
   })
 
   it('pages in batches of 500 until a short page, with one token for the whole run', async () => {
@@ -338,6 +397,18 @@ describe('IgdbGameCatalogSource', () => {
       thumbnailUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_small_2x/co20gb.jpg',
       multiplayer: { onlineCoopMax: null, onlineMax: null },
       popularitySignals: { playing: null, steamPeakPlayers: null },
+      // Recorded before the detail fields existed: only the release date is there.
+      details: {
+        summary: null,
+        releaseDate: '1998-12-21',
+        developers: [],
+        gameModes: [],
+        perspectives: [],
+        screenshots: [],
+        trailerVideoId: null,
+        links: { officialSite: null, steam: null },
+        similarIgdbIds: [],
+      },
     })
     // The recorded page has online co-op but no online maximum.
     expect(result.candidates[1]).toMatchObject({

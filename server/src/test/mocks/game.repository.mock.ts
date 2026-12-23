@@ -1,7 +1,14 @@
 import { vi, type Mock } from 'vitest'
-import type { Game, PopularGame, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
+import type {
+  Game,
+  GameDetails,
+  PopularGame,
+  PopularGames,
+  UpsertGameInput,
+} from '@domain/entities/game.entity'
 import type {
   FindGameBySlugInput,
+  FindGamesByIgdbIdsInput,
   FindPopularGamesInput,
   IGameRepository,
   SearchGamesInput,
@@ -29,6 +36,22 @@ export function createMockGame(overrides?: Partial<Game>): Game {
   }
 }
 
+/** Details with nothing in them; override only what the test cares about. */
+export function createMockGameDetails(overrides?: Partial<GameDetails>): GameDetails {
+  return {
+    summary: null,
+    releaseDate: null,
+    developers: [],
+    gameModes: [],
+    perspectives: [],
+    screenshots: [],
+    trailerVideoId: null,
+    links: { officialSite: null, steam: null },
+    similarIgdbIds: [],
+    ...overrides,
+  }
+}
+
 export type MockGameRepository = {
   [K in Exclude<keyof IGameRepository, 'runInTransaction'>]: Mock<IGameRepository[K]>
 } & {
@@ -47,6 +70,10 @@ export function createMockGameRepository(): MockGameRepository {
       .mockResolvedValue({ totalGames: 0, games: [] }),
     findBySlug: vi
       .fn<(input: FindGameBySlugInput) => Promise<PopularGame[]>>()
+      .mockResolvedValue([]),
+    findDetails: vi.fn<(gameId: string) => Promise<GameDetails | null>>().mockResolvedValue(null),
+    findListedByIgdbIds: vi
+      .fn<(input: FindGamesByIgdbIdsInput) => Promise<PopularGame[]>>()
       .mockResolvedValue([]),
     countListed: vi.fn<() => Promise<number>>().mockResolvedValue(0),
     upsertByIgdbId: vi.fn<(input: UpsertGameInput) => Promise<Game>>().mockImplementation((input) =>

@@ -36,6 +36,21 @@ const GAME_FIELDS = [
   'multiplayer_modes.onlinemax',
   'first_release_date',
   'total_rating_count',
+  // The Game Page details (#230), read in the same query: no request per game.
+  'summary',
+  'involved_companies.developer',
+  'involved_companies.company.name',
+  'game_modes.slug',
+  'game_modes.name',
+  'player_perspectives.slug',
+  'player_perspectives.name',
+  'screenshots.image_id',
+  'artworks.image_id',
+  'videos.video_id',
+  'videos.name',
+  'websites.url',
+  'websites.type',
+  'similar_games',
 ].join(',')
 
 export interface GamesPageQueryInput {

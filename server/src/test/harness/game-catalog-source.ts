@@ -3,6 +3,7 @@ import type {
   GameCatalogFetchResult,
   IGameCatalogSource,
 } from '@domain/services/game-catalog-source.interface'
+import { createMockGameDetails } from '@test/mocks/game.repository.mock'
 
 /** A valid candidate with every field set; override only what the test cares about. */
 export function createCandidate(
@@ -19,6 +20,7 @@ export function createCandidate(
     thumbnailUrl: 'https://images.igdb.com/igdb/image/upload/t_thumb/lol.webp',
     multiplayer: { onlineCoopMax: null, onlineMax: 5 },
     popularitySignals: { playing: 100, steamPeakPlayers: null },
+    details: createMockGameDetails(),
     ...overrides,
   }
 }

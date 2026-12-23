@@ -4,6 +4,9 @@ import { signIn } from '@test/harness/auth'
 import { FakeClock } from '@test/harness/clock'
 import { createRoom, get, insertGame, setRoomLifecycle } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
+import { createMockGameDetails } from '@test/mocks'
+import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
+import type { GameDetails } from '@domain/entities/game.entity'
 
 // #210: public lookup of a Listed Game by slug, returning the Popular Game shape
 // (`game`, `openSquadCount`, `topTags`) wrapped as `{ game }`.
@@ -170,5 +173,117 @@ describe('GET /api/games/slug/:slug', () => {
     const byId = await get(server, `/api/games/${game.id}`)
     expect(byId.statusCode).toBe(200)
     expect(gameResponseSchema.parse(byId.json())).toEqual({ game })
+  })
+})
+
+// #230: the details the Catalog Import stored, returned beside the game.
+describe('GET /api/games/slug/:slug details', () => {
+  async function importGame(
+    igdbId: number,
+    slug: string,
+    { popularity = 100, details = createMockGameDetails() }: ImportOptions = {}
+  ) {
+    const repository = new DrizzleGameRepository(server.app.db, server.app.clock)
+    return repository.upsertByIgdbId({
+      igdbId,
+      name: `Game ${igdbId}`,
+      slug,
+      genres: [],
+      platforms: ['pc'],
+      aliases: [],
+      coverUrl: `https://cdn.squadzr.test/${igdbId}.webp`,
+      thumbnailUrl: `https://cdn.squadzr.test/${igdbId}-thumb.webp`,
+      popularity,
+      minPlayers: 2,
+      maxPlayers: 5,
+      featuredRank: null,
+      details,
+    })
+  }
+
+  interface ImportOptions {
+    readonly popularity?: number
+    readonly details?: GameDetails
+  }
+
+  const similar = (igdbId: number, slug: string) => ({
+    name: `Game ${igdbId}`,
+    slug,
+    coverUrl: `https://cdn.squadzr.test/${igdbId}.webp`,
+  })
+
+  async function read(slug: string) {
+    const response = await get(server, `/api/games/slug/${slug}`)
+    expect(response.statusCode, response.body).toBe(200)
+    return gameBySlugResponseSchema.parse(response.json())
+  }
+
+  it('answers without details for a game no import has detailed', async () => {
+    await insertGame(server, { slug: 'not-imported' })
+
+    const response = await get(server, '/api/games/slug/not-imported')
+
+    expect(response.statusCode, response.body).toBe(200)
+    expect(Object.keys(response.json())).toEqual(['game'])
+  })
+
+  it('returns the details, with the similar games an anonymous visitor can open', async () => {
+    const stored = {
+      summary: 'First line.\nSecond line.',
+      releaseDate: '2023-09-27',
+      developers: ['Valve'],
+      gameModes: [{ slug: 'multiplayer', name: 'Multiplayer' }],
+      perspectives: [{ slug: 'first-person', name: 'First person' }],
+      screenshots: [
+        {
+          url: 'https://cdn.squadzr.test/shot.jpg',
+          thumbUrl: 'https://cdn.squadzr.test/shot-thumb.jpg',
+        },
+      ],
+      trailerVideoId: 's6BNHro0vSg',
+      links: { officialSite: 'https://www.counter-strike.net/cs2', steam: null },
+    }
+    await importGame(1, 'counter-strike-2', {
+      details: createMockGameDetails({ ...stored, similarIgdbIds: [1, 2, 3, 4, 5, 6, 99] }),
+    })
+    await importGame(2, 'quiet')
+    await importGame(3, 'delisted')
+    await new DrizzleGameRepository(server.app.db, server.app.clock).delistByIgdbIds([3])
+    // IGDB id 4 shares its slug with a more popular game, which owns it.
+    await importGame(4, 'shared', { popularity: 10 })
+    await importGame(40, 'shared', { popularity: 900 })
+    await importGame(5, 'not-a-contract-slug$')
+    const busy = await importGame(6, 'busy')
+    await openSquad(busy.id, [], 'pc')
+
+    const response = await read('counter-strike-2')
+
+    expect(response.details).toEqual({
+      ...stored,
+      similarGames: [similar(6, 'busy'), similar(2, 'quiet')],
+    })
+  })
+
+  it('returns empty details for a game the source says nothing about', async () => {
+    await importGame(1, 'bare')
+
+    const { similarIgdbIds: _ids, ...empty } = createMockGameDetails()
+
+    expect((await read('bare')).details).toEqual({ ...empty, similarGames: [] })
+  })
+
+  it('keeps the details off every other game read', async () => {
+    const game = await importGame(1, 'detailed', {
+      details: createMockGameDetails({ summary: 'Only on the slug read.' }),
+    })
+
+    for (const url of ['/api/games', `/api/games/${game.id}`, '/api/games/popular']) {
+      const response = await get(server, url)
+
+      expect(response.statusCode, response.body).toBe(200)
+      expect(response.body).toContain(game.id)
+      expect(response.body).not.toContain('Only on the slug read.')
+      expect(response.body).not.toContain('"details"')
+    }
   })
 })

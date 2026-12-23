@@ -5,6 +5,7 @@ import {
   gameSlugParamSchema,
   popularGamesResponseSchema,
   type GameBySlugResponse,
+  type GameDetailsDto,
   type GameSlugParam,
   MEMBER_PREVIEW_LIMIT,
   IGDB_PLATFORM_IDS,
@@ -844,5 +845,84 @@ describe('gameBySlugResponseSchema', () => {
         game: { ...popularEntry, topTags: ['a', 'b', 'c', 'd'] },
       }).success
     ).toBe(false)
+  })
+})
+
+describe('gameBySlugResponseSchema details (#230)', () => {
+  const popularEntry = {
+    game: {
+      id: GAME_ID,
+      name: 'Counter-Strike 2',
+      slug: 'cs2',
+      genres: [],
+      platforms: ['pc'],
+      coverUrl: 'https://cdn.squadzr.test/cs2.webp',
+      coverThumbUrl: 'https://cdn.squadzr.test/cs2-thumb.webp',
+      minPlayers: 2,
+      maxPlayers: 5,
+      createdAt: CREATED_AT,
+      updatedAt: CREATED_AT,
+    },
+    openSquadCount: 0,
+    topTags: [],
+  }
+  const screenshot = {
+    url: 'https://cdn.squadzr.test/shot.jpg',
+    thumbUrl: 'https://cdn.squadzr.test/shot-thumb.jpg',
+  }
+  const similarGame = {
+    name: 'Valorant',
+    slug: 'valorant',
+    coverUrl: 'https://cdn.squadzr.test/valorant.jpg',
+  }
+  const details = {
+    summary: 'First line.\nSecond line.',
+    releaseDate: '2023-09-27',
+    developers: ['Valve'],
+    gameModes: [{ slug: 'multiplayer', name: 'Multiplayer' }],
+    perspectives: [{ slug: 'first-person', name: 'First person' }],
+    screenshots: [screenshot],
+    trailerVideoId: 's6BNHro0vSg',
+    links: { officialSite: 'https://www.counter-strike.net/cs2', steam: null },
+    similarGames: [similarGame],
+  }
+  const accepts = (override: Record<string, unknown>) =>
+    gameBySlugResponseSchema.safeParse({ game: popularEntry, details: { ...details, ...override } })
+      .success
+
+  it('carries the details beside the game', () => {
+    const response = { game: popularEntry, details }
+
+    expect(gameBySlugResponseSchema.parse(response)).toEqual(response)
+    expectTypeOf<NonNullable<GameBySlugResponse['details']>>().toEqualTypeOf<GameDetailsDto>()
+  })
+
+  it('accepts the answer of an API without details and details with nothing in them', () => {
+    expect(gameBySlugResponseSchema.parse({ game: popularEntry })).toEqual({ game: popularEntry })
+    expect(
+      accepts({
+        summary: null,
+        releaseDate: null,
+        developers: [],
+        gameModes: [],
+        perspectives: [],
+        screenshots: [],
+        trailerVideoId: null,
+        links: { officialSite: null, steam: null },
+        similarGames: [],
+      })
+    ).toBe(true)
+  })
+
+  it.each([
+    ['a release date with a time', { releaseDate: '2023-09-27T00:00:00.000Z' }],
+    ['more than 8 screenshots', { screenshots: Array.from({ length: 9 }, () => screenshot) }],
+    ['a video id that is not 11 characters', { trailerVideoId: 'short' }],
+    ['a video id with a slash', { trailerVideoId: 'abcde/ghijk' }],
+    ['an http link', { links: { officialSite: 'http://example.com', steam: null } }],
+    ['a javascript link', { links: { officialSite: null, steam: 'javascript:alert(1)' } }],
+    ['more than 5 similar games', { similarGames: Array.from({ length: 6 }, () => similarGame) }],
+  ])('rejects %s', (_label, override) => {
+    expect(accepts(override)).toBe(false)
   })
 })

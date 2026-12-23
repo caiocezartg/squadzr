@@ -71,12 +71,17 @@ export {
   type UserDto,
 } from './user'
 export {
+  GAME_SCREENSHOT_LIMIT,
   GAME_SEARCH_MAX_LENGTH,
+  GAME_SIMILAR_LIMIT,
   GAME_SLUG_MAX_LENGTH,
+  YOUTUBE_VIDEO_ID_PATTERN,
   gameBySlugResponseSchema,
+  gameDetailsSchema,
   gameGenreSchema,
   gameIdParamSchema,
   gameResponseSchema,
+  gameScreenshotSchema,
   gameSlugParamSchema,
   gameSummarySchema,
   gamesQuerySchema,
@@ -84,9 +89,12 @@ export {
   popularGameSchema,
   popularGamesQuerySchema,
   popularGamesResponseSchema,
+  similarGameSchema,
   type GameBySlugResponse,
+  type GameDetailsDto,
   type GameDto,
   type GameGenreDto,
+  type GameScreenshotDto,
   type GameSlugParam,
   type GameSummaryDto,
   type GamesQuery,
@@ -94,6 +102,7 @@ export {
   type PopularGameDto,
   type PopularGamesQuery,
   type PopularGamesResponse,
+  type SimilarGameDto,
 } from './game'
 export {
   createRoomInputSchema,

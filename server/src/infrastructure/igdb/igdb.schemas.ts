@@ -31,6 +31,32 @@ const igdbMultiplayerModeSchema = z.object({
   onlinemax: z.number().int().nonnegative().nullable().optional(),
 })
 
+// The detail fields (#230). Everything inside them is optional and nullable too:
+// an incomplete entry is skipped by the mapping, not treated as a malformed page.
+const igdbInvolvedCompanySchema = z.object({
+  developer: z.boolean().nullable().optional(),
+  company: z.object({ name: z.string().nullable().optional() }).nullable().optional(),
+})
+
+const igdbFacetSchema = z.object({
+  slug: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+})
+
+const igdbImageSchema = z.object({
+  image_id: z.string().nullable().optional(),
+})
+
+const igdbVideoSchema = z.object({
+  video_id: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+})
+
+const igdbWebsiteSchema = z.object({
+  url: z.string().nullable().optional(),
+  type: z.number().int().nullable().optional(),
+})
+
 /**
  * One game of a games page. `name`, `slug` and `cover` stay optional because
  * IGDB can omit them: the adapter drops those candidates and counts them, which
@@ -49,6 +75,16 @@ export const igdbGameSchema = z.object({
   multiplayer_modes: z.array(igdbMultiplayerModeSchema).nullable().optional(),
   first_release_date: z.number().int().nullable().optional(),
   total_rating_count: z.number().int().nonnegative().nullable().optional(),
+  summary: z.string().nullable().optional(),
+  involved_companies: z.array(igdbInvolvedCompanySchema).nullable().optional(),
+  game_modes: z.array(igdbFacetSchema).nullable().optional(),
+  player_perspectives: z.array(igdbFacetSchema).nullable().optional(),
+  screenshots: z.array(igdbImageSchema).nullable().optional(),
+  artworks: z.array(igdbImageSchema).nullable().optional(),
+  videos: z.array(igdbVideoSchema).nullable().optional(),
+  websites: z.array(igdbWebsiteSchema).nullable().optional(),
+  // Game ids (not expanded): the endpoint resolves them against the catalog on read.
+  similar_games: z.array(z.number().int().positive()).nullable().optional(),
 })
 
 export type IgdbGame = z.infer<typeof igdbGameSchema>

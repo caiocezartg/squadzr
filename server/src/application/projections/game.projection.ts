@@ -1,5 +1,6 @@
-import type { GameDto, GameSummaryDto, PopularGameDto } from '@squadzr/schemas'
+import type { GameDetailsDto, GameDto, GameSummaryDto, PopularGameDto } from '@squadzr/schemas'
 import type { Game, GameSummary, PopularGame } from '@domain/entities/game.entity'
+import type { ResolvedGameDetails } from '@application/use-cases/game/get-game-by-slug.use-case'
 
 /**
  * The domain `thumbnailUrl` travels as the contract's `coverThumbUrl`; both
@@ -41,5 +42,23 @@ export function toPopularGameDto({
     openSquadCount,
     topTags: [...topTags],
     ...(isCanonicalForSlug !== undefined && { isCanonicalForSlug }),
+  }
+}
+
+export function toGameDetailsDto(details: ResolvedGameDetails): GameDetailsDto {
+  return {
+    summary: details.summary,
+    releaseDate: details.releaseDate,
+    developers: [...details.developers],
+    gameModes: details.gameModes.map(({ slug, name }) => ({ slug, name })),
+    perspectives: details.perspectives.map(({ slug, name }) => ({ slug, name })),
+    screenshots: details.screenshots.map(({ url, thumbUrl }) => ({ url, thumbUrl })),
+    trailerVideoId: details.trailerVideoId,
+    links: { officialSite: details.links.officialSite, steam: details.links.steam },
+    similarGames: details.similarGames.map(({ name, slug, coverUrl }) => ({
+      name,
+      slug,
+      coverUrl,
+    })),
   }
 }
