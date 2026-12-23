@@ -127,10 +127,26 @@ describe('toGameDetails', () => {
     ['the first second of a day', '2023-09-28T00:00:00Z', '2023-09-28'],
     ['a date before 1970', '1962-04-01T00:00:00Z', '1962-04-01'],
     ['the epoch itself', '1970-01-01T00:00:00Z', '1970-01-01'],
+    ['the first instant of year 1', '0001-01-01T00:00:00Z', '0001-01-01'],
+    ['the last second of year 9999', '9999-12-31T23:59:59Z', '9999-12-31'],
   ])('takes the UTC calendar date of %s', (_label, instant, expected) => {
     const seconds = Date.parse(instant) / 1000
 
     expect(details({ first_release_date: seconds }).releaseDate).toBe(expected)
+  })
+
+  it.each([
+    ['is past what a Date can represent', Number.MAX_SAFE_INTEGER],
+    ['is before what a Date can represent', Number.MIN_SAFE_INTEGER],
+    ['came in milliseconds instead of seconds', Date.parse('2023-09-27T00:00:00Z')],
+    ['falls in year 10000', Date.parse('9999-12-31T23:59:59Z') / 1000 + 1],
+    ['falls in year 0', Date.parse('0001-01-01T00:00:00Z') / 1000 - 1],
+    ['falls before year 0', Date.parse('-000100-06-15T00:00:00Z') / 1000],
+  ])('drops only the release date of a timestamp that %s', (_label, seconds) => {
+    expect(details({ first_release_date: seconds, summary: 'A game.' })).toEqual({
+      ...NO_DETAILS,
+      summary: 'A game.',
+    })
   })
 
   it('lists each developer once and leaves the other companies out', () => {

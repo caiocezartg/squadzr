@@ -12,9 +12,18 @@ function presentText(value: string | null | undefined): string | null {
   return value?.trim() || null
 }
 
-/** The UTC calendar date, `YYYY-MM-DD`, of a Unix timestamp in seconds. */
+/**
+ * The UTC calendar date, `YYYY-MM-DD`, of a Unix timestamp in seconds. Only the
+ * years 1 to 9999 are kept: the contract takes four-digit years and PostgreSQL
+ * has no year 0.
+ */
 function toReleaseDate(seconds: number | null | undefined): string | null {
-  return typeof seconds === 'number' ? new Date(seconds * 1000).toISOString().slice(0, 10) : null
+  if (typeof seconds !== 'number') return null
+
+  const date = new Date(seconds * 1000)
+  // NaN for an instant `Date` cannot represent, which fails both comparisons.
+  const year = date.getUTCFullYear()
+  return year >= 1 && year <= 9999 ? date.toISOString().slice(0, 10) : null
 }
 
 /** The names of the companies that developed the game, each once. */
