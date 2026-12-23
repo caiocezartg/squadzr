@@ -13,7 +13,7 @@ import {
 import { GAME_CATALOG_IMPORT } from '@config/constants'
 import { createCatalogImportUseCase } from '@interface/factories/catalog-import.factory'
 import { CURATED_GAMES } from '@interface/catalog/curated-games'
-import { failAtRelist } from '@test/harness/failing-game-repository'
+import { failAfterStoringSimilarGames, failAtRelist } from '@test/harness/failing-game-repository'
 import { createCandidate, FakeGameCatalogSource } from '@test/harness/game-catalog-source'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import { createMockGameDetails } from '@test/mocks'
@@ -73,6 +73,26 @@ async function detailsByIgdbId() {
   return new Map(rows.map((row) => [row.igdbId, row.details]))
 }
 
+/** The stored similar games of each detailed game, both as IGDB ids. */
+async function rankedByIgdbId(): Promise<Map<number | null, (number | null | undefined)[]>> {
+  const igdbIds = new Map((await catalog()).map((row) => [row.id, row.igdbId]))
+
+  return new Map(
+    [...(await detailsByIgdbId())].map(([igdbId, details]) => [
+      igdbId,
+      details.similarGameIds.map((id) => igdbIds.get(id)),
+    ])
+  )
+}
+
+/** Candidates the earlier the more popular, so equal overlaps rank by IGDB id. */
+function byPopularity(count: number, start = 2000) {
+  return candidates(count, start).map((candidate) => ({
+    ...candidate,
+    popularitySignals: { playing: 10_000 - candidate.igdbId, steamPeakPlayers: null },
+  }))
+}
+
 async function seedListedGames(count: number): Promise<void> {
   const values = Array.from({ length: count }, (_, index) => {
     const igdbId = 5000 + index
@@ -114,7 +134,9 @@ function createGatedRepository(inner: IGameRepository, gate: LockGate): IGameRep
     findPopular: (input) => inner.findPopular(input),
     findBySlug: (input) => inner.findBySlug(input),
     findDetails: (gameId) => inner.findDetails(gameId),
-    findSimilarCandidates: (input) => inner.findSimilarCandidates(input),
+    findListedSimilarGames: (input) => inner.findListedSimilarGames(input),
+    findRankingGames: () => inner.findRankingGames(),
+    replaceSimilarGames: (rankings) => inner.replaceSimilarGames(rankings),
     countListed: () => inner.countListed(),
     upsertByIgdbId: (input) => inner.upsertByIgdbId(input),
     delistByIgdbIds: (igdbIds) => inner.delistByIgdbIds(igdbIds),
@@ -620,6 +642,85 @@ describe('CatalogImportUseCase', () => {
     )
 
     await expect(useCase.execute()).rejects.toThrow('relist failed after delist')
+
+    expect({ games: await catalog(), details: await detailsByIgdbId() }).toEqual(before)
+  })
+
+  it('stores the similar games of every Listed Game that has details', async () => {
+    source.withCandidates(byPopularity(3))
+
+    await buildUseCase().execute()
+
+    expect(await rankedByIgdbId()).toEqual(
+      new Map([
+        [2000, [2001, 2002]],
+        [2001, [2000, 2002]],
+        [2002, [2000, 2001]],
+      ])
+    )
+  })
+
+  it('replaces the stored similar games on the next run, without a delisted one', async () => {
+    source.withCandidates(byPopularity(3))
+    await buildUseCase().execute()
+
+    // 2000 leaves the catalog and 2003 enters it, naming 2002.
+    source.withCandidates([
+      ...byPopularity(2, 2001),
+      {
+        ...byPopularity(1, 2003)[0]!,
+        details: createMockGameDetails({ similarIgdbIds: [2002] }),
+      },
+    ])
+    await buildUseCase().execute()
+
+    const ranked = await rankedByIgdbId()
+    expect(ranked.get(2001)).toEqual([2002, 2003])
+    expect(ranked.get(2002)).toEqual([2001, 2003])
+    expect(ranked.get(2003)).toEqual([2002, 2001])
+  })
+
+  it('empties the stored similar games of a game nothing is similar to any more', async () => {
+    source.withCandidates(candidates(2))
+    await buildUseCase().execute()
+
+    source.withCandidates([
+      candidates(1)[0]!,
+      createCandidate({
+        igdbId: 2001,
+        slug: 'game-2001',
+        genres: [{ slug: 'sport', name: 'Sport' }],
+      }),
+    ])
+    await buildUseCase().execute()
+
+    expect(await rankedByIgdbId()).toEqual(
+      new Map([
+        [2000, []],
+        [2001, []],
+      ])
+    )
+  })
+
+  it.each([
+    ['before the ranking', failAtRelist],
+    ['after the ranking is written', failAfterStoringSimilarGames],
+  ])('keeps the previous catalog and similar games when a run fails %s', async (_when, failing) => {
+    source.withCandidates(candidates(2))
+    await buildUseCase().execute()
+    const before = { games: await catalog(), details: await detailsByIgdbId() }
+    expect((await rankedByIgdbId()).get(2000)).toEqual([2001])
+
+    source.withCandidates(candidates(3))
+    const useCase = new CatalogImportUseCase(
+      source,
+      failing(new DrizzleGameRepository(server.app.db, server.app.clock)),
+      [],
+      SMALL_CATALOG_SAFETY,
+      new Map()
+    )
+
+    await expect(useCase.execute()).rejects.toThrow()
 
     expect({ games: await catalog(), details: await detailsByIgdbId() }).toEqual(before)
   })

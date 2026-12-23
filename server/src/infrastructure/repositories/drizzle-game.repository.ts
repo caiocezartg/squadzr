@@ -1,5 +1,5 @@
 import { normalizeSearchText } from '@squadzr/schemas'
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/pg-core'
 import type {
   Game,
@@ -7,13 +7,16 @@ import type {
   GameFacet,
   PopularGame,
   PopularGames,
-  SimilarGameCandidate,
+  RankingGame,
+  SimilarGamesRanking,
+  StoredGameDetails,
+  StoredSimilarGame,
   UpsertGameInput,
 } from '@domain/entities/game.entity'
 import type {
   FindGameBySlugInput,
+  FindListedSimilarGamesInput,
   FindPopularGamesInput,
-  FindSimilarCandidatesInput,
   IGameRepository,
   SearchGamesInput,
 } from '@domain/repositories/game.repository'
@@ -65,6 +68,12 @@ type DatabaseExecutor = Pick<Database, 'select' | 'insert' | 'update' | 'delete'
  */
 const CATALOG_IMPORT_LOCK_KEY = 89_001
 
+/** How many games one read for the ranking maps, so it never holds the event loop for long. */
+const RANKING_READ_PAGE = 5_000
+
+/** How many stored similar games one statement writes: two parameters each. */
+const SIMILAR_GAMES_WRITE_BATCH = 1_000
+
 /** How many tags the landing shows next to a Game. */
 const POPULAR_GAME_TAG_LIMIT = 3
 
@@ -99,9 +108,9 @@ function rankTopTags(roomTags: readonly (readonly string[])[]): string[] {
 }
 
 /**
- * Aggregates valid Open Squads per Game into a subquery shared by `findPopular`,
- * `findBySlug` and `findSimilarCandidates`. JSON keeps each Open Squad's tag array;
- * PostgreSQL's `array_agg` refuses empty arrays and mixed dimensionalities.
+ * Aggregates valid Open Squads per Game into a subquery shared by `findPopular`
+ * and `findBySlug`. JSON keeps each Open Squad's tag array; PostgreSQL's
+ * `array_agg` refuses empty arrays and mixed dimensionalities.
  */
 function buildOpenSquadsSubquery(executor: DatabaseExecutor, now: Date) {
   return executor
@@ -122,6 +131,23 @@ function openSquadColumns(openSquads: ReturnType<typeof buildOpenSquadsSubquery>
     openSquadCount: sql<number>`coalesce(${openSquads.openSquadCount}, 0)`.mapWith(Number),
     roomTags: sql<string[][]>`coalesce(${openSquads.roomTags}, '[]'::jsonb)`,
   }
+}
+
+/** The Open Squad count of each of these Games that has one; no tags are read. */
+function buildOpenSquadCountSubquery(
+  executor: DatabaseExecutor,
+  gameIds: readonly string[],
+  now: Date
+) {
+  return executor
+    .select({
+      gameId: rooms.gameId,
+      openSquadCount: sql<number>`count(*)`.mapWith(Number).as('open_squad_count'),
+    })
+    .from(rooms)
+    .where(and(inArray(rooms.gameId, [...gameIds]), validOpenRoomCondition(now)))
+    .groupBy(rooms.gameId)
+    .as('open_squad_counts')
 }
 
 /**
@@ -273,7 +299,7 @@ export class DrizzleGameRepository implements IGameRepository {
     return result.map(mapPopularGameRow)
   }
 
-  async findDetails(gameId: string): Promise<GameDetails | null> {
+  async findDetails(gameId: string): Promise<StoredGameDetails | null> {
     const [row] = await this.executor
       .select()
       .from(gameDetails)
@@ -283,28 +309,74 @@ export class DrizzleGameRepository implements IGameRepository {
     return row ? mapDetailsRow(row) : null
   }
 
-  async findSimilarCandidates({
+  async findListedSimilarGames({
+    ids,
     now,
-  }: FindSimilarCandidatesInput): Promise<SimilarGameCandidate[]> {
-    const openSquads = buildOpenSquadsSubquery(this.executor, now)
+  }: FindListedSimilarGamesInput): Promise<StoredSimilarGame[]> {
+    if (ids.length === 0) return []
+
+    const openSquads = buildOpenSquadCountSubquery(this.executor, ids, now)
 
     return this.executor
       .select({
         id: games.id,
-        igdbId: games.igdbId,
         name: games.name,
         slug: games.slug,
         coverUrl: games.coverUrl,
+        openSquadCount: sql<number>`coalesce(${openSquads.openSquadCount}, 0)`.mapWith(Number),
+      })
+      .from(games)
+      .leftJoin(openSquads, eq(openSquads.gameId, games.id))
+      .where(and(inArray(games.id, [...ids]), eq(games.listed, true)))
+  }
+
+  async findRankingGames(): Promise<RankingGame[]> {
+    const found: RankingGame[] = []
+    let page: RankingGame[]
+    do {
+      page = await this.readRankingPage(found.at(-1)?.id)
+      found.push(...page)
+    } while (page.length === RANKING_READ_PAGE)
+
+    return found
+  }
+
+  private async readRankingPage(afterId: string | undefined): Promise<RankingGame[]> {
+    return this.executor
+      .select({
+        id: games.id,
+        igdbId: games.igdbId,
+        slug: games.slug,
         popularity: games.popularity,
         genres: games.genres,
         gameModes: sql<GameFacet[]>`coalesce(${gameDetails.gameModes}, '[]'::jsonb)`,
         perspectives: sql<GameFacet[]>`coalesce(${gameDetails.perspectives}, '[]'::jsonb)`,
-        openSquadCount: openSquadColumns(openSquads).openSquadCount,
+        similarIgdbIds: gameDetails.similarIgdbIds,
       })
       .from(games)
       .leftJoin(gameDetails, eq(gameDetails.gameId, games.id))
-      .leftJoin(openSquads, eq(openSquads.gameId, games.id))
-      .where(eq(games.listed, true))
+      .where(and(eq(games.listed, true), afterId ? gt(games.id, afterId) : undefined))
+      .orderBy(asc(games.id))
+      .limit(RANKING_READ_PAGE)
+  }
+
+  async replaceSimilarGames(rankings: readonly SimilarGamesRanking[]): Promise<void> {
+    for (let start = 0; start < rankings.length; start += SIMILAR_GAMES_WRITE_BATCH) {
+      const rows = rankings
+        .slice(start, start + SIMILAR_GAMES_WRITE_BATCH)
+        .map(
+          ({ gameId, similarGameIds }) =>
+            sql`(${gameId}::uuid, ${sql.param([...similarGameIds])}::uuid[])`
+        )
+
+      // SET takes the column's bare name; drizzle would qualify it.
+      await this.executor.execute(sql`
+        update ${gameDetails}
+        set ${sql.identifier(gameDetails.similarGameIds.name)} = ranked.similar_game_ids
+        from (values ${sql.join(rows, sql`, `)}) as ranked (game_id, similar_game_ids)
+        where ${gameDetails.gameId} = ranked.game_id
+      `)
+    }
   }
 
   async upsertByIgdbId(input: UpsertGameInput): Promise<Game> {

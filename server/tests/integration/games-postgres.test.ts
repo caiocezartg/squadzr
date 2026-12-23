@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { Platform } from '@squadzr/schemas'
 import pg from 'pg'
@@ -10,7 +11,7 @@ import { FakeClock } from '@test/harness/clock'
 import { signIn } from '@test/harness/auth'
 import { createRoom, insertGameFixture, setRoomLifecycle } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
-import { createMockGameDetails } from '@test/mocks'
+import { createMockGameDetails, createMockStoredGameDetails } from '@test/mocks'
 
 // CCC-89: the Catalog Import identifies a game by its IGDB id. upsertByIgdbId
 // resolves its conflict inside PostgreSQL on that id, refreshes the catalog
@@ -355,7 +356,7 @@ describe('DrizzleGameRepository game details (#230)', () => {
   it('stores the details with an inserted game and reads them back as written', async () => {
     const game = await repository.upsertByIgdbId({ ...LOL, details: DETAILS })
 
-    expect(await repository.findDetails(game.id)).toEqual(DETAILS)
+    expect(await repository.findDetails(game.id)).toEqual({ ...DETAILS, similarGameIds: [] })
   })
 
   it('replaces the details on the next upsert, keeping one row per game', async () => {
@@ -369,7 +370,7 @@ describe('DrizzleGameRepository game details (#230)', () => {
 
     await repository.upsertByIgdbId({ ...LOL, details: replaced })
 
-    expect(await repository.findDetails(game.id)).toEqual(replaced)
+    expect(await repository.findDetails(game.id)).toEqual({ ...replaced, similarGameIds: [] })
     expect(await detailRows()).toHaveLength(1)
   })
 
@@ -378,7 +379,7 @@ describe('DrizzleGameRepository game details (#230)', () => {
 
     await repository.upsertByIgdbId(LOL)
 
-    expect(await repository.findDetails(game.id)).toEqual(createMockGameDetails())
+    expect(await repository.findDetails(game.id)).toEqual(createMockStoredGameDetails())
   })
 
   it('writes the game and its details together or not at all', async () => {
@@ -405,23 +406,110 @@ describe('DrizzleGameRepository game details (#230)', () => {
   })
 })
 
-describe('DrizzleGameRepository.findSimilarCandidates (#234)', () => {
+describe('DrizzleGameRepository similar games (#236)', () => {
   const NOW = new Date('2031-06-01T12:00:00Z')
 
+  const importGame = (igdbId: number, slug: string) =>
+    repository.upsertByIgdbId({ ...LOL, igdbId, name: slug, slug, details: DETAILS })
+
   it('returns every Listed Game with what the similar games ranking reads', async () => {
-    const detailed = await repository.upsertByIgdbId({
-      ...LOL,
-      igdbId: 201,
-      name: 'Detailed',
-      slug: 'detailed',
-      details: DETAILS,
-    })
+    const detailed = await importGame(201, 'detailed')
     const { game: bare } = await insertGameFixture(server, { slug: 'bare' })
-    await repository.upsertByIgdbId({ ...LOL, igdbId: 203, name: 'Gone', slug: 'gone' })
+    await importGame(203, 'gone')
     await repository.delistByIgdbIds([203])
+
+    const found = await repository.findRankingGames()
+
+    expect(found).toHaveLength(2)
+    expect(found).toContainEqual({
+      id: detailed.id,
+      igdbId: 201,
+      slug: 'detailed',
+      popularity: detailed.popularity,
+      genres: detailed.genres,
+      gameModes: DETAILS.gameModes,
+      perspectives: DETAILS.perspectives,
+      similarIgdbIds: DETAILS.similarIgdbIds,
+    })
+    expect(found).toContainEqual(
+      expect.objectContaining({
+        id: bare.id,
+        gameModes: [],
+        perspectives: [],
+        similarIgdbIds: null,
+      })
+    )
+  })
+
+  it('reads every Listed Game once, over more games than one page holds', async () => {
+    const rows = Array.from({ length: 5_001 }, (_, index) => ({
+      name: `Paged ${index}`,
+      slug: `paged-${index}`,
+      searchText: `paged ${index}`,
+      coverUrl: 'https://cdn.squadzr.test/paged.webp',
+      thumbnailUrl: 'https://cdn.squadzr.test/paged.webp',
+    }))
+    await server.app.db.insert(games).values(rows)
+
+    const found = await repository.findRankingGames()
+
+    expect(found).toHaveLength(5_001)
+    expect(new Set(found.map(({ id }) => id)).size).toBe(5_001)
+  })
+
+  it('stores the ranked ids in order, over more games than one statement writes', async () => {
+    const ids = Array.from({ length: 1_200 }, () => randomUUID())
+    const rows = ids.map((id, index) => ({
+      id,
+      name: `Bulk ${index}`,
+      slug: `bulk-${index}`,
+      searchText: `bulk ${index}`,
+      coverUrl: 'https://cdn.squadzr.test/bulk.webp',
+      thumbnailUrl: 'https://cdn.squadzr.test/bulk.webp',
+    }))
+    await server.app.db.insert(games).values(rows)
+    await server.app.db.insert(gameDetails).values(
+      ids.map((gameId) => ({
+        gameId,
+        developers: [],
+        gameModes: [],
+        perspectives: [],
+        screenshots: [],
+        similarIgdbIds: [],
+      }))
+    )
+    const rankings = ids.map((gameId, index) => ({
+      gameId,
+      similarGameIds: [ids[(index + 2) % ids.length]!, ids[(index + 1) % ids.length]!],
+    }))
+
+    await repository.runInTransaction((transaction) => transaction.replaceSimilarGames(rankings))
+
+    const stored = await server.app.db.select().from(gameDetails)
+    expect(new Map(stored.map((row) => [row.gameId, row.similarGameIds]))).toEqual(
+      new Map(rankings.map((row) => [row.gameId, row.similarGameIds]))
+    )
+  })
+
+  it('keeps the ranked ids when the game is upserted again', async () => {
+    const game = await importGame(201, 'ranked')
+    const similar = await importGame(202, 'similar')
+    await repository.replaceSimilarGames([{ gameId: game.id, similarGameIds: [similar.id] }])
+
+    await importGame(201, 'ranked')
+
+    expect((await repository.findDetails(game.id))?.similarGameIds).toEqual([similar.id])
+  })
+
+  it('reads the Listed Games among the ids, each with its Open Squad count', async () => {
+    const busy = await importGame(201, 'busy')
+    const quiet = await importGame(202, 'quiet')
+    const gone = await importGame(203, 'gone')
+    await repository.delistByIgdbIds([203])
+    await importGame(204, 'not-asked-for')
     const host = await signIn(server, 'Host')
     const room = await createRoom(server, host, {
-      gameId: detailed.id,
+      gameId: busy.id,
       tags: ['ranked'],
       platform: 'pc',
     })
@@ -431,23 +519,25 @@ describe('DrizzleGameRepository.findSimilarCandidates (#234)', () => {
       readyAt: null,
     })
 
-    const found = await repository.findSimilarCandidates({ now: NOW })
+    const found = await repository.findListedSimilarGames({
+      ids: [busy.id, quiet.id, gone.id],
+      now: NOW,
+    })
 
     expect(found).toHaveLength(2)
     expect(found).toContainEqual({
-      id: detailed.id,
-      igdbId: 201,
-      name: 'Detailed',
-      slug: 'detailed',
-      coverUrl: detailed.coverUrl,
-      popularity: detailed.popularity,
-      genres: detailed.genres,
-      gameModes: DETAILS.gameModes,
-      perspectives: DETAILS.perspectives,
+      id: busy.id,
+      name: 'busy',
+      slug: 'busy',
+      coverUrl: busy.coverUrl,
       openSquadCount: 1,
     })
-    expect(found).toContainEqual(
-      expect.objectContaining({ id: bare.id, gameModes: [], perspectives: [], openSquadCount: 0 })
-    )
+    expect(found).toContainEqual(expect.objectContaining({ id: quiet.id, openSquadCount: 0 }))
+  })
+
+  it('reads nothing for an empty ranking', async () => {
+    await importGame(201, 'listed')
+
+    expect(await repository.findListedSimilarGames({ ids: [], now: NOW })).toEqual([])
   })
 })

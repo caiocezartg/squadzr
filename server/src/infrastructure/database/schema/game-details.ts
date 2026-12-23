@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm'
 import { date, integer, jsonb, pgTable, text, uuid, varchar } from 'drizzle-orm/pg-core'
 import type { GameFacet, GameScreenshot } from '@domain/entities/game.entity'
 import { games } from './games'
@@ -21,6 +22,11 @@ export const gameDetails = pgTable('game_details', {
   steamUrl: text('steam_url'),
   // IGDB ids, not references: a similar game may not be in the catalog.
   similarIgdbIds: integer('similar_igdb_ids').array().notNull(),
+  // The similar games the last Catalog Import ranked, as `games` ids, best first.
+  similarGameIds: uuid('similar_game_ids')
+    .array()
+    .notNull()
+    .default(sql`'{}'::uuid[]`),
 })
 
 export type GameDetailsRow = typeof gameDetails.$inferSelect

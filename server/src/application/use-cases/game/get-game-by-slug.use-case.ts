@@ -1,4 +1,4 @@
-import type { Game, GameDetails, PopularGame, SimilarGame } from '@domain/entities/game.entity'
+import type { GameDetails, PopularGame, SimilarGame } from '@domain/entities/game.entity'
 import type { IGameRepository } from '@domain/repositories/game.repository'
 import type { Clock } from '@domain/services/clock.interface'
 import { GameNotFoundError } from '@application/errors'
@@ -47,24 +47,17 @@ export class GetGameBySlugUseCase implements IGetGameBySlugUseCase {
       throw new GameNotFoundError(slug)
     }
 
-    const details = await this.readDetails(game.game, now)
+    const details = await this.readDetails(game.game.id, now)
     return { game, ...(details && { details }) }
   }
 
-  private async readDetails(game: Game, now: Date): Promise<ResolvedGameDetails | null> {
-    const stored = await this.gameRepository.findDetails(game.id)
+  private async readDetails(gameId: string, now: Date): Promise<ResolvedGameDetails | null> {
+    const stored = await this.gameRepository.findDetails(gameId)
     if (!stored) return null
 
-    const { similarIgdbIds, ...details } = stored
-    const listed = await this.gameRepository.findSimilarCandidates({ now })
-    const reference = {
-      id: game.id,
-      genres: game.genres,
-      gameModes: stored.gameModes,
-      perspectives: stored.perspectives,
-      similarIgdbIds,
-    }
+    const { similarIgdbIds: _sourceIds, similarGameIds, ...details } = stored
+    const found = await this.gameRepository.findListedSimilarGames({ ids: similarGameIds, now })
 
-    return { ...details, similarGames: pickSimilarGames(reference, listed) }
+    return { ...details, similarGames: pickSimilarGames(similarGameIds, found) }
   }
 }
