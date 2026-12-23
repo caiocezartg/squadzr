@@ -37,16 +37,19 @@ export function CreateSignInPrompt({
     >
       <div className="flex flex-col gap-6 p-6">
         <p className="type-body text-text-3">{t('ds.shell.createSignIn')}</p>
+        {/* Side by side, the secondary action keeps its own width and Discord takes the rest: two full-width
+            buttons that never shrink would overflow the dialog. */}
         <div className="flex flex-col gap-2 sm:flex-row-reverse">
           <Button
             variant="discord"
             full
             icon={<DiscordIcon className="size-4" />}
             onClick={onSignIn}
+            className="sm:flex-1"
           >
             {t('squads.authModal.continueWithDiscord')}
           </Button>
-          <Button variant="secondary" full onClick={onClose}>
+          <Button variant="secondary" full onClick={onClose} className="sm:w-auto">
             {t('squads.authModal.maybeLater')}
           </Button>
         </div>

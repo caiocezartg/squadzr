@@ -102,8 +102,8 @@ export function GameFacts({
       {facts
         .filter((fact) => Boolean(fact.value))
         .map((fact) => (
-          <div key={fact.id} className="grid grid-cols-[116px_minmax(0,1fr)] py-1.75">
-            <dt className="text-text-2">{fact.label}</dt>
+          <div key={fact.id} className="grid grid-cols-[108px_minmax(0,1fr)] gap-x-2 py-1.75">
+            <dt className="text-text-2 wrap-break-word">{fact.label}</dt>
             <dd className="font-bold wrap-break-word">{fact.value}</dd>
           </div>
         ))}
