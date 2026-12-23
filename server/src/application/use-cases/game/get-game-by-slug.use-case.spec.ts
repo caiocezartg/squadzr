@@ -2,7 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { PopularGame } from '@domain/entities/game.entity'
 import { GameNotFoundError } from '@application/errors'
 import { FakeClock } from '@test/harness/clock'
-import { createMockGame, createMockGameDetails, createMockGameRepository } from '@test/mocks'
+import {
+  createMockGame,
+  createMockGameDetails,
+  createMockGameRepository,
+  createMockSimilarCandidate,
+} from '@test/mocks'
 import { GetGameBySlugUseCase } from './get-game-by-slug.use-case'
 
 const NOW = new Date('2031-06-01T12:00:00.000Z')
@@ -124,40 +129,24 @@ describe('GetGameBySlugUseCase', () => {
       id: '00000000-0000-0000-0000-000000000001',
       slug: 'counter-strike-2',
       igdbId: 1,
+      genres: [{ slug: 'shooter', name: 'Shooter' }],
     })
 
-    function similar(
-      igdbId: number,
-      overrides: Parameters<typeof createMockGame>[0] = {},
-      openSquadCount = 0
-    ): PopularGame {
-      return {
-        ...popularEntry(
-          {
-            id: `00000000-0000-0000-0000-0000000001${String(igdbId).padStart(2, '0')}`,
-            igdbId,
-            name: `Game ${igdbId}`,
-            slug: `game-${igdbId}`,
-            coverUrl: `https://cdn.squadzr.test/${igdbId}.jpg`,
-            ...overrides,
-          },
-          { openSquadCount }
-        ),
-        isCanonicalForSlug: true,
-      }
-    }
+    const similar = (igdbId: number) =>
+      createMockSimilarCandidate({
+        id: `00000000-0000-0000-0000-0000000001${String(igdbId).padStart(2, '0')}`,
+        igdbId,
+        name: `Game ${igdbId}`,
+        slug: `game-${igdbId}`,
+        coverUrl: `https://cdn.squadzr.test/${igdbId}.jpg`,
+        genres: current.game.genres,
+      })
 
-    async function similarSlugs(
-      similarIgdbIds: readonly number[],
-      found: readonly PopularGame[]
-    ): Promise<string[] | undefined> {
-      mockGameRepository.findDetails.mockResolvedValue(createMockGameDetails({ similarIgdbIds }))
-      mockGameRepository.findListedByIgdbIds.mockResolvedValue([...found])
-
-      const result = await useCase.execute({ slug: 'counter-strike-2' })
-
-      return result.details?.similarGames.map((game) => game.slug)
-    }
+    const listedAs = (igdbId: number) => ({
+      name: `Game ${igdbId}`,
+      slug: `game-${igdbId}`,
+      coverUrl: `https://cdn.squadzr.test/${igdbId}.jpg`,
+    })
 
     beforeEach(() => {
       mockGameRepository.findBySlug.mockResolvedValue([current])
@@ -168,10 +157,10 @@ describe('GetGameBySlugUseCase', () => {
 
       expect(result).toEqual({ game: current })
       expect(mockGameRepository.findDetails).toHaveBeenCalledWith(current.game.id)
-      expect(mockGameRepository.findListedByIgdbIds).not.toHaveBeenCalled()
+      expect(mockGameRepository.findSimilarCandidates).not.toHaveBeenCalled()
     })
 
-    it('returns the stored details with the similar ids resolved into games', async () => {
+    it('returns the stored details with the games ranked against this one', async () => {
       const stored = {
         summary: 'A tactical shooter.',
         releaseDate: '2023-09-27',
@@ -179,9 +168,9 @@ describe('GetGameBySlugUseCase', () => {
         trailerVideoId: 's6BNHro0vSg',
       }
       mockGameRepository.findDetails.mockResolvedValue(
-        createMockGameDetails({ ...stored, similarIgdbIds: [2] })
+        createMockGameDetails({ ...stored, similarIgdbIds: [3] })
       )
-      mockGameRepository.findListedByIgdbIds.mockResolvedValue([similar(2)])
+      mockGameRepository.findSimilarCandidates.mockResolvedValue([similar(2), similar(3)])
 
       const result = await useCase.execute({ slug: 'counter-strike-2' })
 
@@ -189,67 +178,29 @@ describe('GetGameBySlugUseCase', () => {
       expect(result.details).toEqual({
         ...empty,
         ...stored,
-        similarGames: [
-          { name: 'Game 2', slug: 'game-2', coverUrl: 'https://cdn.squadzr.test/2.jpg' },
-        ],
+        similarGames: [listedAs(3), listedAs(2)],
       })
-      expect(mockGameRepository.findListedByIgdbIds).toHaveBeenCalledWith({
-        igdbIds: [2],
-        now: NOW,
-      })
+      expect(mockGameRepository.findSimilarCandidates).toHaveBeenCalledWith({ now: NOW })
     })
 
-    it('lists games with an Open Squad first, then keeps the source order', async () => {
-      const found = [similar(5, {}, 1), similar(2), similar(4, {}, 7), similar(3)]
+    it('ranks games for a Game the source lists nothing for', async () => {
+      mockGameRepository.findDetails.mockResolvedValue(createMockGameDetails())
+      mockGameRepository.findSimilarCandidates.mockResolvedValue([similar(2)])
 
-      expect(await similarSlugs([2, 3, 4, 5], found)).toEqual([
-        'game-4',
-        'game-5',
-        'game-2',
-        'game-3',
-      ])
+      const result = await useCase.execute({ slug: 'counter-strike-2' })
+
+      expect(result.details?.similarGames).toEqual([listedAs(2)])
     })
 
-    it('lists at most 5 games, taken after the Open Squads move up', async () => {
-      const ids = [2, 3, 4, 5, 6, 7, 8]
-      const found = ids.map((id) => similar(id, {}, id === 8 ? 1 : 0))
+    it('reads the candidates once, however many there are', async () => {
+      mockGameRepository.findDetails.mockResolvedValue(createMockGameDetails())
+      mockGameRepository.findSimilarCandidates.mockResolvedValue(
+        Array.from({ length: 40 }, (_, index) => similar(index + 2))
+      )
 
-      expect(await similarSlugs(ids, found)).toEqual([
-        'game-8',
-        'game-2',
-        'game-3',
-        'game-4',
-        'game-5',
-      ])
-    })
+      await useCase.execute({ slug: 'counter-strike-2' })
 
-    it('leaves out the game itself, unlisted and unimported ones', async () => {
-      // IGDB id 1 is the Game being looked up; 99 is not in the catalog.
-      const itself = similar(1, { id: current.game.id, slug: 'counter-strike-2' })
-      const found = [itself, similar(2, { listed: false }), similar(3)]
-
-      expect(await similarSlugs([1, 2, 3, 99], found)).toEqual(['game-3'])
-    })
-
-    it('leaves out a game that does not own its slug', async () => {
-      const shadowed = { ...similar(2), isCanonicalForSlug: false }
-
-      expect(await similarSlugs([2, 3], [shadowed, similar(3)])).toEqual(['game-3'])
-    })
-
-    it('leaves out a game whose slug cannot name a Game Page', async () => {
-      const found = [
-        similar(2, { slug: 'warioware-inc-dot-mega-microgame$' }),
-        similar(3, { slug: ' padded ' }),
-        similar(4, { slug: 'a'.repeat(101) }),
-        similar(5),
-      ]
-
-      expect(await similarSlugs([2, 3, 4, 5], found)).toEqual(['game-5'])
-    })
-
-    it('lists none when the details name none', async () => {
-      expect(await similarSlugs([], [])).toEqual([])
+      expect(mockGameRepository.findSimilarCandidates).toHaveBeenCalledOnce()
     })
   })
 })

@@ -3,6 +3,7 @@ import type {
   GameDetails,
   PopularGame,
   PopularGames,
+  SimilarGameCandidate,
   UpsertGameInput,
 } from '@domain/entities/game.entity'
 
@@ -27,8 +28,7 @@ export interface FindGameBySlugInput {
   readonly now: Date
 }
 
-export interface FindGamesByIgdbIdsInput {
-  readonly igdbIds: readonly number[]
+export interface FindSimilarCandidatesInput {
   /** The instant the Open Room window is measured from. */
   readonly now: Date
 }
@@ -60,11 +60,10 @@ export interface IGameRepository {
   /** The Game's details; null until a Catalog Import has stored them. */
   findDetails(gameId: string): Promise<GameDetails | null>
   /**
-   * The Listed Games with these IGDB ids, in no particular order, each with its
-   * Open Squad count, its most used tags and whether it owns its slug under the
-   * tie-break of `findBySlug`.
+   * Every Listed Game, in no particular order, with what the similar games
+   * ranking reads. One without stored details has no modes and no perspectives.
    */
-  findListedByIgdbIds(input: FindGamesByIgdbIdsInput): Promise<PopularGame[]>
+  findSimilarCandidates(input: FindSimilarCandidatesInput): Promise<SimilarGameCandidate[]>
   /** How many Games are listed right now. */
   countListed(): Promise<number>
   /**

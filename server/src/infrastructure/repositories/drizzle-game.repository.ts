@@ -4,14 +4,16 @@ import { alias } from 'drizzle-orm/pg-core'
 import type {
   Game,
   GameDetails,
+  GameFacet,
   PopularGame,
   PopularGames,
+  SimilarGameCandidate,
   UpsertGameInput,
 } from '@domain/entities/game.entity'
 import type {
   FindGameBySlugInput,
-  FindGamesByIgdbIdsInput,
   FindPopularGamesInput,
+  FindSimilarCandidatesInput,
   IGameRepository,
   SearchGamesInput,
 } from '@domain/repositories/game.repository'
@@ -98,7 +100,7 @@ function rankTopTags(roomTags: readonly (readonly string[])[]): string[] {
 
 /**
  * Aggregates valid Open Squads per Game into a subquery shared by `findPopular`,
- * `findBySlug` and `findListedByIgdbIds`. JSON keeps each Open Squad's tag array;
+ * `findBySlug` and `findSimilarCandidates`. JSON keeps each Open Squad's tag array;
  * PostgreSQL's `array_agg` refuses empty arrays and mixed dimensionalities.
  */
 function buildOpenSquadsSubquery(executor: DatabaseExecutor, now: Date) {
@@ -281,24 +283,28 @@ export class DrizzleGameRepository implements IGameRepository {
     return row ? mapDetailsRow(row) : null
   }
 
-  async findListedByIgdbIds({ igdbIds, now }: FindGamesByIgdbIdsInput): Promise<PopularGame[]> {
-    if (igdbIds.length === 0) return []
-
+  async findSimilarCandidates({
+    now,
+  }: FindSimilarCandidatesInput): Promise<SimilarGameCandidate[]> {
     const openSquads = buildOpenSquadsSubquery(this.executor, now)
-    const result = await this.executor
+
+    return this.executor
       .select({
-        game: games,
-        ...openSquadColumns(openSquads),
-        isCanonicalForSlug: ownsSlug(this.executor),
+        id: games.id,
+        igdbId: games.igdbId,
+        name: games.name,
+        slug: games.slug,
+        coverUrl: games.coverUrl,
+        popularity: games.popularity,
+        genres: games.genres,
+        gameModes: sql<GameFacet[]>`coalesce(${gameDetails.gameModes}, '[]'::jsonb)`,
+        perspectives: sql<GameFacet[]>`coalesce(${gameDetails.perspectives}, '[]'::jsonb)`,
+        openSquadCount: openSquadColumns(openSquads).openSquadCount,
       })
       .from(games)
+      .leftJoin(gameDetails, eq(gameDetails.gameId, games.id))
       .leftJoin(openSquads, eq(openSquads.gameId, games.id))
-      .where(and(inArray(games.igdbId, [...igdbIds]), eq(games.listed, true)))
-
-    return result.map((row) => ({
-      ...mapPopularGameRow(row),
-      isCanonicalForSlug: row.isCanonicalForSlug,
-    }))
+      .where(eq(games.listed, true))
   }
 
   async upsertByIgdbId(input: UpsertGameInput): Promise<Game> {

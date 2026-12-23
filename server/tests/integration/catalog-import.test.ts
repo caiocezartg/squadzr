@@ -114,7 +114,7 @@ function createGatedRepository(inner: IGameRepository, gate: LockGate): IGameRep
     findPopular: (input) => inner.findPopular(input),
     findBySlug: (input) => inner.findBySlug(input),
     findDetails: (gameId) => inner.findDetails(gameId),
-    findListedByIgdbIds: (input) => inner.findListedByIgdbIds(input),
+    findSimilarCandidates: (input) => inner.findSimilarCandidates(input),
     countListed: () => inner.countListed(),
     upsertByIgdbId: (input) => inner.upsertByIgdbId(input),
     delistByIgdbIds: (igdbIds) => inner.delistByIgdbIds(igdbIds),
