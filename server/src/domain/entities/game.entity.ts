@@ -34,7 +34,7 @@ export interface GameDetails {
   readonly screenshots: readonly GameScreenshot[]
   readonly trailerVideoId: string | null
   readonly links: GameLinks
-  /** IGDB ids in the source's order; the games behind them are resolved on read. */
+  /** IGDB ids of the games the source calls similar: one signal of the similar games ranking. */
   readonly similarIgdbIds: readonly number[]
 }
 
@@ -72,6 +72,15 @@ export interface PopularGame {
 
 /** Another Game as the Game Page lists it next to one. */
 export type SimilarGame = Pick<Game, 'name' | 'slug' | 'coverUrl'>
+
+/** A Listed Game as the similar games ranking reads it. */
+export interface SimilarGameCandidate
+  extends
+    Pick<Game, 'id' | 'igdbId' | 'name' | 'slug' | 'coverUrl' | 'popularity' | 'genres'>,
+    Pick<GameDetails, 'gameModes' | 'perspectives'> {
+  /** Open Squads on this Game at the instant it was read. */
+  readonly openSquadCount: number
+}
 
 export interface PopularGames {
   /** Every Listed Game in the catalog, not just the returned page. */

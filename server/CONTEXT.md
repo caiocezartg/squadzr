@@ -77,8 +77,12 @@ A multiplayer title in the Game Catalog that a Squad can be formed for. Its squa
 _Avoid_: Title, product, game entry
 
 **Game Details**:
-What the Game Page presents about a Game beyond what Squads need: summary, release date, developers, game modes, player perspectives, up to eight screenshots or artworks, a trailer (a YouTube video id), the official site and Steam links (`https:` only) and similar games. Texts are the source's, in English. They live apart from the Game, so catalog and board reads never load them, and only the slug read returns them; a Game no Catalog Import has detailed has none. Of the similar games the source names, the slug read lists at most five Listed Games that own their slug and can have a Game Page, never the Game itself, those with an Open Squad first and otherwise in the source's order.
+What the Game Page presents about a Game beyond what Squads need: summary, release date, developers, game modes, player perspectives, up to eight screenshots or artworks, a trailer (a YouTube video id), the official site and Steam links (`https:` only) and similar games. Texts are the source's, in English. They live apart from the Game, so catalog and board reads never load them, and only the slug read returns them; a Game no Catalog Import has detailed has none. Its similar games are ranked on each slug read (see **Similar Games**).
 _Avoid_: Game metadata, game info
+
+**Similar Games**:
+The at most five games a Game Page suggests next to a Game. A candidate is a Listed Game other than the Game that shares at least one genre with it, owns its slug and can have a Game Page; one without Game Details still counts. Its score adds what the two share (genres weigh 3, player perspectives 1, game modes 1), 1 when the source names it similar, and 2 × Popularity / 10000. Each shared signal is a weighted overlap: the weight of the values both have over the weight of the values either has, where a value weighs `ln(Listed Games / Listed Games that have it)`, so a rare one counts for more. Equal scores go to the higher Popularity, then the lowest id. Of the ten best, those with an Open Squad come first; a game outside the ten never gets in for having one. A Game that has no Game Details of its own shows none.
+_Avoid_: Related games, recommendations
 
 **Game Catalog**:
 The set of Games Squads can be formed for, brought in line by the Catalog Import instead of a static seed. A Game is identified by its IGDB id.

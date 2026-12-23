@@ -178,17 +178,20 @@ describe('GET /api/games/slug/:slug', () => {
 
 // #230: the details the Catalog Import stored, returned beside the game.
 describe('GET /api/games/slug/:slug details', () => {
+  const SHOOTER = { slug: 'shooter', name: 'Shooter' }
+  const SPORT = { slug: 'sport', name: 'Sport' }
+
   async function importGame(
     igdbId: number,
     slug: string,
-    { popularity = 100, details = createMockGameDetails() }: ImportOptions = {}
+    { popularity = 100, genres = [SHOOTER], details = createMockGameDetails() }: ImportOptions = {}
   ) {
     const repository = new DrizzleGameRepository(server.app.db, server.app.clock)
     return repository.upsertByIgdbId({
       igdbId,
       name: `Game ${igdbId}`,
       slug,
-      genres: [],
+      genres,
       platforms: ['pc'],
       aliases: [],
       coverUrl: `https://cdn.squadzr.test/${igdbId}.webp`,
@@ -203,6 +206,7 @@ describe('GET /api/games/slug/:slug details', () => {
 
   interface ImportOptions {
     readonly popularity?: number
+    readonly genres?: GameDetails['perspectives']
     readonly details?: GameDetails
   }
 
@@ -255,13 +259,31 @@ describe('GET /api/games/slug/:slug details', () => {
     await importGame(5, 'not-a-contract-slug$')
     const busy = await importGame(6, 'busy')
     await openSquad(busy.id, [], 'pc')
+    await importGame(7, 'other-genre', { popularity: 10_000, genres: [SPORT] })
 
     const response = await read('counter-strike-2')
 
     expect(response.details).toEqual({
       ...stored,
-      similarGames: [similar(6, 'busy'), similar(2, 'quiet')],
+      similarGames: [similar(6, 'busy'), similar(2, 'quiet'), similar(40, 'shared')],
     })
+  })
+
+  it('suggests games for a game the source lists nothing for, all of them linkable', async () => {
+    const firstPerson = createMockGameDetails({
+      perspectives: [{ slug: 'first-person', name: 'First person' }],
+    })
+    await importGame(1, 'counter-strike-2', { details: firstPerson })
+    await importGame(2, 'same-view', { details: firstPerson })
+    await importGame(3, 'delisted', { popularity: 10_000, details: firstPerson })
+    await new DrizzleGameRepository(server.app.db, server.app.clock).delistByIgdbIds([3])
+    await importGame(4, 'shared', { popularity: 10, details: firstPerson })
+    await importGame(40, 'shared', { popularity: 900 })
+    await importGame(5, 'other-genre', { genres: [SPORT], details: firstPerson })
+
+    const response = await read('counter-strike-2')
+
+    expect(response.details?.similarGames).toEqual([similar(2, 'same-view'), similar(40, 'shared')])
   })
 
   it('returns empty details for a game the source says nothing about', async () => {

@@ -4,12 +4,13 @@ import type {
   GameDetails,
   PopularGame,
   PopularGames,
+  SimilarGameCandidate,
   UpsertGameInput,
 } from '@domain/entities/game.entity'
 import type {
   FindGameBySlugInput,
-  FindGamesByIgdbIdsInput,
   FindPopularGamesInput,
+  FindSimilarCandidatesInput,
   IGameRepository,
   SearchGamesInput,
 } from '@domain/repositories/game.repository'
@@ -52,6 +53,24 @@ export function createMockGameDetails(overrides?: Partial<GameDetails>): GameDet
   }
 }
 
+export function createMockSimilarCandidate(
+  overrides?: Partial<SimilarGameCandidate>
+): SimilarGameCandidate {
+  return {
+    id: 'game-uuid-1',
+    igdbId: null,
+    name: 'League of Legends',
+    slug: 'league-of-legends',
+    coverUrl: 'https://images.igdb.com/lol/cover.jpg',
+    popularity: 0,
+    genres: [{ slug: 'moba', name: 'MOBA' }],
+    gameModes: [],
+    perspectives: [],
+    openSquadCount: 0,
+    ...overrides,
+  }
+}
+
 export type MockGameRepository = {
   [K in Exclude<keyof IGameRepository, 'runInTransaction'>]: Mock<IGameRepository[K]>
 } & {
@@ -72,8 +91,8 @@ export function createMockGameRepository(): MockGameRepository {
       .fn<(input: FindGameBySlugInput) => Promise<PopularGame[]>>()
       .mockResolvedValue([]),
     findDetails: vi.fn<(gameId: string) => Promise<GameDetails | null>>().mockResolvedValue(null),
-    findListedByIgdbIds: vi
-      .fn<(input: FindGamesByIgdbIdsInput) => Promise<PopularGame[]>>()
+    findSimilarCandidates: vi
+      .fn<(input: FindSimilarCandidatesInput) => Promise<SimilarGameCandidate[]>>()
       .mockResolvedValue([]),
     countListed: vi.fn<() => Promise<number>>().mockResolvedValue(0),
     upsertByIgdbId: vi.fn<(input: UpsertGameInput) => Promise<Game>>().mockImplementation((input) =>

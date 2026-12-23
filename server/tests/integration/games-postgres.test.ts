@@ -405,29 +405,23 @@ describe('DrizzleGameRepository game details (#230)', () => {
   })
 })
 
-describe('DrizzleGameRepository.findListedByIgdbIds (#230)', () => {
+describe('DrizzleGameRepository.findSimilarCandidates (#234)', () => {
   const NOW = new Date('2031-06-01T12:00:00Z')
 
-  it('returns the Listed Games with their Open Squads and slug ownership', async () => {
-    const owner = await repository.upsertByIgdbId({
+  it('returns every Listed Game with what the similar games ranking reads', async () => {
+    const detailed = await repository.upsertByIgdbId({
       ...LOL,
       igdbId: 201,
-      name: 'Owner',
-      slug: 'shared',
-      popularity: 900,
+      name: 'Detailed',
+      slug: 'detailed',
+      details: DETAILS,
     })
-    const shadowed = await repository.upsertByIgdbId({
-      ...LOL,
-      igdbId: 202,
-      name: 'Shadowed',
-      slug: 'shared',
-      popularity: 100,
-    })
+    const { game: bare } = await insertGameFixture(server, { slug: 'bare' })
     await repository.upsertByIgdbId({ ...LOL, igdbId: 203, name: 'Gone', slug: 'gone' })
     await repository.delistByIgdbIds([203])
     const host = await signIn(server, 'Host')
     const room = await createRoom(server, host, {
-      gameId: shadowed.id,
+      gameId: detailed.id,
       tags: ['ranked'],
       platform: 'pc',
     })
@@ -437,25 +431,23 @@ describe('DrizzleGameRepository.findListedByIgdbIds (#230)', () => {
       readyAt: null,
     })
 
-    const found = await repository.findListedByIgdbIds({ igdbIds: [201, 202, 203, 999], now: NOW })
+    const found = await repository.findSimilarCandidates({ now: NOW })
 
-    expect(
-      found
-        .map((entry) => ({
-          id: entry.game.id,
-          openSquadCount: entry.openSquadCount,
-          isCanonicalForSlug: entry.isCanonicalForSlug,
-        }))
-        .sort((left, right) => left.openSquadCount - right.openSquadCount)
-    ).toEqual([
-      { id: owner.id, openSquadCount: 0, isCanonicalForSlug: true },
-      { id: shadowed.id, openSquadCount: 1, isCanonicalForSlug: false },
-    ])
-  })
-
-  it('returns nothing for no ids', async () => {
-    await repository.upsertByIgdbId(LOL)
-
-    expect(await repository.findListedByIgdbIds({ igdbIds: [], now: NOW })).toEqual([])
+    expect(found).toHaveLength(2)
+    expect(found).toContainEqual({
+      id: detailed.id,
+      igdbId: 201,
+      name: 'Detailed',
+      slug: 'detailed',
+      coverUrl: detailed.coverUrl,
+      popularity: detailed.popularity,
+      genres: detailed.genres,
+      gameModes: DETAILS.gameModes,
+      perspectives: DETAILS.perspectives,
+      openSquadCount: 1,
+    })
+    expect(found).toContainEqual(
+      expect.objectContaining({ id: bare.id, gameModes: [], perspectives: [], openSquadCount: 0 })
+    )
   })
 })
