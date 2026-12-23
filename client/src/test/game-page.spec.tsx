@@ -1,11 +1,13 @@
 /**
- * The Game Pages (#211): `/games/<slug>` and `/pt-br/games/<slug>`, one implementation that reads the
- * Listed Game from the API on the server and renders what Squadzr offers for it, in the language of
- * its URL. The API is the mixed catalog of ./games-api, answered as the server answers it.
+ * The Game Pages (#211, #231): `/games/<slug>` and `/pt-br/games/<slug>`, one implementation that reads
+ * the Listed Game from the API on the server and renders it in the language of its URL. The API is the
+ * mixed catalog of ./games-api, answered as the server answers it. The live column of Open Squads is in
+ * game-page-live.spec.tsx.
  */
 
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { NextIntlClientProvider, createTranslator } from 'next-intl'
 import { screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -26,7 +28,8 @@ import { loadPopularGames } from '@/lib/server/games'
 import en from '@/locales/en.json'
 import ptBR from '@/locales/pt-BR.json'
 import { MIXED_CATALOG, installGamesApi } from './games-api'
-import { getHttpLog, httpError, onHttp } from './http-router'
+import { createTestQueryClient } from './harness'
+import { getHttpLog, httpError, httpOk, onHttp } from './http-router'
 
 const MESSAGES = { en, 'pt-BR': ptBR } as const
 
@@ -52,13 +55,26 @@ vi.mock('next/navigation', async () => ({
   }),
 }))
 
+// Each route render gets its own query client, as each request does on the server.
+vi.mock('@tanstack/react-query', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  isServer: true,
+}))
+
+// The viewer's cookies come from a request, which the suite does not have.
+vi.mock('@/lib/server/viewer', () => ({
+  getRequestViewer: async () => ({ cookie: null }),
+}))
+
 const params = (slug: string) => ({ params: Promise.resolve({ slug }) })
 
 function renderIn(locale: Locale, element: ReactNode): string {
   return renderToStaticMarkup(
     <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="UTC">
       <ClockProvider>
-        <SessionProvider initialSession={null}>{element}</SessionProvider>
+        <SessionProvider initialSession={null}>
+          <QueryClientProvider client={createTestQueryClient()}>{element}</QueryClientProvider>
+        </SessionProvider>
       </ClockProvider>
     </NextIntlClientProvider>
   )
@@ -73,32 +89,24 @@ async function showGamePage(slug: string, locale: Locale = 'en'): Promise<string
   return html
 }
 
-function section(heading: string | RegExp): HTMLElement {
-  const element = screen.getByRole('heading', { level: 2, name: heading }).closest('section')
-  if (!element) throw new Error(`No section for ${String(heading)}`)
-  return element
+/** A fact's text, with the entries of a list, such as the platform chips, apart. */
+function factValue(value: Element | null): string {
+  const entries = [...(value?.querySelectorAll('li') ?? [])]
+  return entries.length > 0
+    ? entries.map((entry) => entry.textContent).join(', ')
+    : (value?.textContent ?? '')
 }
 
-/** The facts board, as term → description text. */
+/** The facts, as term → description text. */
 function facts(): Record<string, string> {
   const list = document.querySelector('dl')
-  if (!list) throw new Error('No facts board')
+  if (!list) throw new Error('No facts')
   return Object.fromEntries(
     [...list.querySelectorAll('dt')].map((term) => [
       term.textContent,
-      term.nextElementSibling?.textContent ?? '',
+      factValue(term.nextElementSibling),
     ])
   )
-}
-
-/** The hero's calls, in order, as name → href. */
-function calls(): [string, string | null][] {
-  const hero = screen.getByRole('heading', { level: 1 }).closest('section')
-  if (!hero) throw new Error('No hero')
-  return within(hero)
-    .getAllByRole('link')
-    .filter((link) => link.closest('nav') === null)
-    .map((link) => [link.textContent, link.getAttribute('href')])
 }
 
 function parseJsonLd(html: string): Array<Record<string, unknown>> {
@@ -111,6 +119,7 @@ beforeEach(() => {
   request.locale = 'en'
   vi.mocked(notFound).mockClear()
   installGamesApi(MIXED_CATALOG)
+  onHttp('GET', '/api/rooms', () => httpOk({ rooms: [] }))
 })
 
 afterEach(() => {
@@ -119,165 +128,201 @@ afterEach(() => {
 })
 
 describe('Game Page server HTML', () => {
-  it('states the game, its facts and the calls in English, with the open squads first', async () => {
-    await showGamePage('counter-strike-2')
-
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Find a squad for Counter-Strike 2'
-    )
-    expect(
-      screen.getByText(/^Counter-Strike 2 is a game for 2–5 players on PC, PS5, and Xbox Series/)
-    ).toHaveTextContent(
-      'Counter-Strike 2 is a game for 2–5 players on PC, PS5, and Xbox Series, listed on IGDB as ' +
-        'Shooter. On Squadzr, a Counter-Strike 2 squad holds 5 players by default, the host ' +
-        'included, and the host can set any size from 2 to 40.'
-    )
-    expect(facts()).toEqual({
-      'Open squads now': '1',
-      Players: '2–5',
-      Platforms: 'PCPS5Xbox Series',
-      'Top tags': '#casual#chill#ranked',
-    })
-    expect(calls()).toEqual([
-      ['See Counter-Strike 2 squads', '/squads?search=Counter-Strike%202'],
-      ['Create a squad', '/squads?create=1'],
-    ])
-  })
-
-  it('puts the call to create first when no squad is open, the usual case', async () => {
-    await showGamePage('valorant')
-
-    expect(facts()['Open squads now']).toBe('0Be the first to open one')
-    expect(calls()).toEqual([
-      ['Create a squad', '/squads?create=1'],
-      ['See Valorant squads', '/squads?search=Valorant'],
-    ])
-  })
-
-  it('reuses the landing’s three steps of "How it works"', async () => {
-    await showGamePage('valorant')
-    const steps = within(section('From login to a full team in 1 minute.'))
-
-    expect(steps.getAllByRole('heading', { level: 3 }).map((step) => step.textContent)).toEqual(
-      en.landing.howItWorks.steps.map((step) => step.title)
-    )
-    for (const step of en.landing.howItWorks.steps) {
-      expect(steps.getByText(step.description)).toBeInTheDocument()
-    }
-  })
-
-  it('answers its three questions in the HTML, none collapsed', async () => {
+  it('states the game and every detail an import read, in English', async () => {
     const html = await showGamePage('counter-strike-2')
-    const questions = within(section('Counter-Strike 2 on Squadzr'))
 
-    expect(questions.getAllByRole('heading', { level: 3 }).map((q) => q.textContent)).toEqual([
-      'Is there a Squadzr squad for Counter-Strike 2?',
-      'How many players can join a Counter-Strike 2 squad?',
-      'Is it free?',
-    ])
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Counter-Strike 2')
     expect(
-      questions.getByText(
-        'Yes, 1 Counter-Strike 2 squad is open right now. Join it from the board or create your own.'
-      )
-    ).toBeVisible()
-    expect(
-      questions.getByText(
-        'From 2 to 40 players, as the host sets it. A Counter-Strike 2 squad holds 5 players by ' +
-          'default, the host included. The Discord link opens to every member when the squad fills.'
-      )
-    ).toBeVisible()
-    expect(
-      questions.getByText(
-        'Yes, Squadzr is free. It has no paid plans, and you sign in with Discord to join or create ' +
-          'a Counter-Strike 2 squad.'
-      )
-    ).toBeVisible()
-    expect(html).not.toContain('hidden="until-found"')
-  })
-
-  it('says no squad is open yet when there is none', async () => {
-    await showGamePage('valorant')
-
-    expect(
-      screen.getByText(
-        'Not right now. No Valorant squad is open. Sign in with Discord to create the first one, ' +
-          'and it shows up on the board for every player.'
-      )
+      screen.getByText('Developed by Valve and Hidden Path for PC, PS5, and Xbox Series.')
     ).toBeInTheDocument()
-  })
-
-  it('states only the facts the catalog has: no platform, no genre, one size', async () => {
-    await showGamePage('community-game')
-
-    expect(screen.getByText(/^Community Game is a game for 2 players\./)).toHaveTextContent(
-      'Community Game is a game for 2 players. On Squadzr, a Community Game squad holds 2 players ' +
-        'by default, the host included, and the host can set any size from 2 to 40.'
-    )
     expect(facts()).toEqual({
-      'Open squads now': '0Be the first to open one',
-      Players: '2',
+      'Release date': 'September 27, 2023',
+      Studios: 'Valve, Hidden Path',
+      Genre: 'Shooter',
+      Perspective: 'First person',
+      // A mode the messages do not know keeps IGDB's own name.
+      Modes: 'Multiplayer, Co-op, Hot seat',
+      Platforms: 'PC, PS5, Xbox Series',
+      'Default squad': '5 players',
+      Links: 'Official siteSteam',
     })
-    expect(document.body).not.toHaveTextContent('IGDB')
+    expect(html).toContain('September 27, 2023</time>')
   })
 
-  it('lets a long name break anywhere at its own smaller size', async () => {
-    await showGamePage('long-game')
-    const name = screen.getByText(/^An Unusually Long Game Name/, { selector: 'h1 span' })
-
-    expect(name).toHaveClass('wrap-anywhere', 'text-[clamp(32px,4.2vw,60px)]')
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Find a squad for An Unusually Long Game Name for Testing the Formatting of Titles Across Smaller Devices'
-    )
-  })
-
-  it('links its trail to the landing and its games section, in the page’s language', async () => {
-    await showGamePage('valorant')
-    const trail = within(screen.getByRole('navigation', { name: 'Breadcrumb' }))
-
-    expect(trail.getByRole('link', { name: 'Squadzr' })).toHaveAttribute('href', '/')
-    expect(trail.getByRole('link', { name: 'Games' })).toHaveAttribute('href', '/#jogos')
-    expect(trail.getByText('Valorant')).toHaveAttribute('aria-current', 'page')
-
-    await showGamePage('valorant', 'pt-BR')
-    const portugueseTrail = within(screen.getByRole('navigation', { name: 'Trilha de navegação' }))
-    expect(portugueseTrail.getByRole('link', { name: 'Squadzr' })).toHaveAttribute('href', '/pt-br')
-    expect(portugueseTrail.getByRole('link', { name: 'Jogos' })).toHaveAttribute(
-      'href',
-      '/pt-br#jogos'
-    )
-    expect(screen.getByRole('link', { name: 'Início do Squadzr' })).toHaveAttribute(
-      'href',
-      '/pt-br'
-    )
-  })
-
-  it('renders in Portuguese under /pt-br, from the same page', async () => {
+  it('states the same details in Portuguese under /pt-br, from the same page', async () => {
     expect(PortugueseGamePageRoute).toBe(GamePageRoute)
     expect(generatePortugueseMetadata).toBe(generateMetadata)
 
-    await showGamePage('valorant', 'pt-BR')
+    await showGamePage('counter-strike-2', 'pt-BR')
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Encontre squad para Valorant'
-    )
-    expect(screen.getByText(/^Valorant é um jogo/)).toHaveTextContent(
-      'Valorant é um jogo para 2 a 5 jogadores, disponível em PC, PS5 e Xbox Series, que o IGDB ' +
-        'classifica como Shooter e Tactical. No Squadzr, um squad de Valorant tem 5 jogadores por ' +
-        'padrão, contando o host, e o host pode escolher qualquer tamanho de 2 a 40.'
-    )
-    expect(calls()).toEqual([
-      ['Criar squad', '/squads?create=1'],
-      ['Ver squads de Valorant', '/squads?search=Valorant'],
-    ])
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Counter-Strike 2')
     expect(
-      screen.getByText(
-        'Agora não. Nenhum squad de Valorant está aberto. Entre com o Discord para criar o ' +
-          'primeiro, e ele aparece na lista de squads para todo mundo.'
-      )
+      screen.getByText('Desenvolvido por Valve e Hidden Path para PC, PS5 e Xbox Series.')
     ).toBeInTheDocument()
+    expect(facts()).toEqual({
+      Lançamento: '27 de setembro de 2023',
+      Estúdios: 'Valve, Hidden Path',
+      Gênero: 'Shooter',
+      Câmera: 'Primeira pessoa',
+      Modos: 'Multiplayer, Cooperativo, Hot seat',
+      Plataformas: 'PC, PS5, Xbox Series',
+      'Squad padrão': '5 jogadores',
+      Links: 'Site oficialSteam',
+    })
   })
 
-  it('renders one JSON-LD script: WebSite, Organization and the trail the page shows', async () => {
+  it.each(['en', 'pt-BR'] as const)(
+    'shows IGDB’s English summary, marked as English, in its paragraphs (%s)',
+    async (locale) => {
+      await showGamePage('counter-strike-2', locale)
+      const summary = screen.getByText('The first paragraph of the summary.').parentElement!
+
+      expect(summary).toHaveAttribute('lang', 'en')
+      expect([...summary.children].map((paragraph) => paragraph.textContent)).toEqual([
+        'The first paragraph of the summary.',
+        'The second one.',
+        'The third one.',
+      ])
+    }
+  )
+
+  it('shows the first image at once, with a thumbnail for each of the first five', async () => {
+    const html = await showGamePage('counter-strike-2')
+
+    expect(screen.getByRole('img', { name: 'Counter-Strike 2, image 1 of 5' })).toHaveAttribute(
+      'src',
+      'https://images.squadzr.test/large/1.jpg'
+    )
+    const thumbnails = within(screen.getByRole('group', { name: 'Images of Counter-Strike 2' }))
+    expect(thumbnails.getAllByRole('button')).toHaveLength(5)
+    expect(thumbnails.getByRole('button', { name: 'Image 1 of 5' })).toHaveAttribute(
+      'aria-pressed',
+      'true'
+    )
+    expect(screen.getByRole('button', { name: 'Watch trailer' })).toBeInTheDocument()
+    expect(html).not.toMatch(/youtube|ytimg/i)
+  })
+
+  it.each([
+    ['en', '/games'],
+    ['pt-BR', '/pt-br/games'],
+  ] as const)(
+    'links the cover of each similar game to its page, named (%s)',
+    async (locale, prefix) => {
+      await showGamePage('counter-strike-2', locale)
+      const similar = within(
+        screen.getByRole('region', { name: locale === 'en' ? 'Similar games' : 'Jogos parecidos' })
+      )
+
+      expect(
+        similar
+          .getAllByRole('link')
+          .map((link) => [
+            within(link).getByRole('img').getAttribute('alt'),
+            link.getAttribute('href'),
+          ])
+      ).toEqual([
+        ['Valorant', `${prefix}/valorant`],
+        ['Stardew', `${prefix}/stardew-valley`],
+      ])
+    }
+  )
+
+  it('links the official site and Steam in a new tab', async () => {
+    await showGamePage('counter-strike-2')
+
+    for (const [name, href] of [
+      ['Official site', 'https://www.counter-strike.net'],
+      ['Steam', 'https://store.steampowered.com/app/730'],
+    ] as const) {
+      const link = screen.getByRole('link', { name })
+      expect(link).toHaveAttribute('href', href)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noreferrer')
+    }
+  })
+
+  it('leaves out every row and section an import found no data for', async () => {
+    await showGamePage('valorant')
+
+    // No studio: the line names the platforms alone.
+    expect(screen.getByText('For PC, PS5, and Xbox Series.')).toBeInTheDocument()
+    expect(facts()).toEqual({
+      Genres: 'Shooter, Tactical',
+      Mode: 'Multiplayer',
+      Platforms: 'PC, PS5, Xbox Series',
+      'Default squad': '5 players',
+    })
+    expect(document.querySelector('main [lang]')).toBeNull()
+    expect(screen.queryByText('Similar games')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Watch trailer' })).not.toBeInTheDocument()
+    // One image has nothing to switch to.
+    expect(screen.getByRole('img', { name: 'Valorant, image 1 of 1' })).toBeInTheDocument()
+    expect(within(screen.getByRole('main')).queryByRole('group')).not.toBeInTheDocument()
+  })
+
+  it('shows the cover in the player and what the catalog knows for a game no import detailed', async () => {
+    await showGamePage('stardew-valley')
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stardew Valley')
+    expect(screen.getByText('For PC, PS5, and Xbox Series.')).toBeInTheDocument()
+    // Once: the player shows it, so the name does not repeat it.
+    expect(screen.getAllByRole('img', { name: 'Stardew Valley cover' })).toHaveLength(1)
+    expect(within(screen.getByRole('main')).queryByRole('group')).not.toBeInTheDocument()
+    expect(facts()).toEqual({
+      Genre: 'Shooter',
+      Platforms: 'PC, PS5, Xbox Series',
+      'Default squad': '4 players',
+    })
+  })
+
+  it('has no line under the name of a game with no studio and no platform', async () => {
+    await showGamePage('community-game')
+
+    expect(screen.getByRole('heading', { level: 1 }).parentElement!.children).toHaveLength(1)
+    expect(facts()).toEqual({ 'Default squad': '2 players' })
+  })
+
+  it('prints a long name whole, and lets it break anywhere', async () => {
+    await showGamePage('long-game')
+    const name = screen.getByRole('heading', { level: 1 })
+
+    expect(name.textContent).toBe(
+      'An Unusually Long Game Name for Testing the Formatting of Titles Across Smaller Devices'
+    )
+    expect(name).toHaveClass('wrap-anywhere')
+    expect(name.className).not.toMatch(/truncate|line-clamp|overflow-hidden/)
+  })
+
+  it.each([
+    ['en', 'Create squad'],
+    ['pt-BR', 'Criar squad'],
+  ] as const)(
+    'links its one call to the create dialog with this game (%s)',
+    async (locale, name) => {
+      await showGamePage('valorant', locale)
+
+      expect(screen.getByRole('link', { name })).toHaveAttribute(
+        'href',
+        '/squads?create=1&game=valorant'
+      )
+    }
+  )
+
+  it('has the logo, the language switch and the sign-in in its header, and no trail', async () => {
+    await showGamePage('valorant', 'pt-BR')
+    const header = within(screen.getByRole('banner'))
+
+    expect(header.getByRole('link', { name: 'Início do Squadzr' })).toHaveAttribute(
+      'href',
+      '/pt-br'
+    )
+    expect(header.getByRole('button', { name: 'Entrar com Discord' })).toBeInTheDocument()
+    expect(header.getByRole('group', { name: 'Idioma' })).toBeInTheDocument()
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
+
+  it('renders one JSON-LD script: WebSite, Organization and the page’s trail', async () => {
     const graph = parseJsonLd(await showGamePage('valorant'))
 
     expect(graph.map((node) => node['@type'])).toEqual([
@@ -332,9 +377,7 @@ describe('Game Pages of a shared slug', () => {
     await showGamePage('league-of-legends')
 
     // League Duplicate ranks above it in the popular list, but League of Legends owns the slug.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Find a squad for League of Legends'
-    )
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('League of Legends')
     expect(await generateMetadata(params('league-of-legends'))).not.toHaveProperty('robots')
   })
 
@@ -342,9 +385,7 @@ describe('Game Pages of a shared slug', () => {
     await showGamePage('apex-legends')
 
     // Apex Legends is popular, but the slug resolves to Apex Duplicate, which ranks 21st.
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
-      'Find a squad for Apex Duplicate'
-    )
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Apex Duplicate')
     expect((await generateMetadata(params('apex-legends'))).robots).toEqual({
       index: false,
       follow: true,
@@ -431,7 +472,7 @@ describe('Game Page metadata', () => {
     const metadata = await generateMetadata(params('counter-strike-2'))
 
     expect(metadata).toMatchObject({
-      title: 'Counter-Strike 2 squads – find players',
+      title: 'Counter-Strike 2 Squads',
       description:
         'Find Counter-Strike 2 players on Squadzr. Counter-Strike 2 is a game for 2–5 players on ' +
         'PC, PS5, and Xbox Series. Join an open squad or create your own with Discord. Free.',
@@ -453,7 +494,7 @@ describe('Game Page metadata', () => {
     const metadata = await generatePortugueseMetadata(params('valorant'))
 
     expect(metadata).toMatchObject({
-      title: 'Squads de Valorant – ache jogadores',
+      title: 'Valorant: Squads',
       description:
         'Ache jogadores de Valorant no Squadzr. Valorant é um jogo para 2 a 5 jogadores, ' +
         'disponível em PC, PS5 e Xbox Series. Entre em um squad aberto ou crie o seu com o ' +
@@ -497,7 +538,7 @@ describe('Game Page metadata', () => {
       const metadata = await generateMetadata(params('counter-strike-2'))
 
       expect(metadata.robots).toEqual({ index: false, follow: true })
-      expect(metadata.title).toBe('Counter-Strike 2 squads – find players')
+      expect(metadata.title).toBe('Counter-Strike 2 Squads')
       expect(consoleError).toHaveBeenCalledWith(
         expect.stringContaining('Indexable games read failed'),
         expect.anything()

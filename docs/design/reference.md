@@ -128,7 +128,7 @@ Values come from the canvas `.ds-` styles, corrected by the `emil-design-eng` ru
 
 ### Rules
 
-- Animate `transform` and `opacity` only. The FAQ accordion is the one height animation, and the Squad card's rail the one width animation (the viewer's seat opens and the last circle folds on hover, so the rail keeps its width).
+- Animate `transform` and `opacity` only. The FAQ accordion and the row that opens under the Game Page's player for its thumbnails are the height animations, and the Squad card's rail the one width animation (the viewer's seat opens and the last circle folds on hover, so the rail keeps its width).
 - CSS transitions and `@starting-style` by default. The `motion` library only drives the scroll-linked "Como funciona", the in-view reveal and the realtime member entrances, always with full `transform` strings.
 - Exits are faster than entrances.
 - Hover effects sit behind `@media (hover: hover) and (pointer: fine)`.

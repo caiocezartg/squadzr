@@ -27,14 +27,14 @@ export interface SquadJoining {
 }
 
 /**
- * The join workflow for the Squad Board: the mutation validates the shared
- * response contract, typed application errors become toasts, the board is
- * refreshed before navigating to the lobby, and the `?join=` invite link
- * opens the Squad's Lobby once, where the player chooses to join. A visitor who opens the invite link gets the sign-in prompt for its code. The
- * sign-in callback keeps the intended squad code so it survives the Discord round trip. `invite`
- * is the board's URL access.
+ * The join workflow for a list of Squads (the Squad Board, a Game Page): the mutation validates the
+ * shared response contract, typed application errors become toasts, the board is refreshed before
+ * navigating to the lobby, and the `?join=` invite link opens the Squad's Lobby once, where the
+ * player chooses to join. A visitor who opens the invite link gets the sign-in prompt for its code.
+ * The sign-in callback keeps the intended squad code so it survives the Discord round trip.
+ * `invite` is the board's URL access; a page whose URL carries no invite passes none.
  */
-export function useSquadJoining(invite: SquadSearchAccess): SquadJoining {
+export function useSquadJoining(invite?: SquadSearchAccess): SquadJoining {
   const navigateApp = useAppNavigation()
   const session = useSession()
   const [pendingJoinCode, setPendingJoinCode] = useState<string | null>(null)
@@ -47,7 +47,13 @@ export function useSquadJoining(invite: SquadSearchAccess): SquadJoining {
     onFailed: () => setJoiningSquadCode(null),
   })
 
-  useInviteLink({ search: invite, session, openLobby: (code) => navigateApp(lobbyHref(code)) })
+  // The invite's code: only the board's URL has one.
+  const inviteCode = invite?.search.join
+  useInviteLink({
+    joinCode: inviteCode,
+    session,
+    openLobby: (code) => navigateApp(lobbyHref(code)),
+  })
 
   const requestJoin = (squad: JoinableSquad) => {
     if (squad.isMember) {
@@ -61,7 +67,6 @@ export function useSquadJoining(invite: SquadSearchAccess): SquadJoining {
   }
 
   // A visitor who opens an invite link is asked to sign in for that squad before anything else.
-  const inviteCode = invite.search.join
   const visitorInviteCode =
     !session?.user && inviteCode && inviteCode !== dismissedInviteCode ? inviteCode : null
   const promptCode = pendingJoinCode ?? visitorInviteCode

@@ -1156,7 +1156,8 @@
             "Cloudflare manages the domain and network edge, hosts the website on Cloudflare Workers and stores database backups in R2.",
             "Hostinger hosts the API and the PostgreSQL database on a virtual private server (VPS).",
             "Discord: sign-in. Discord's own privacy policy applies to your Discord account.",
-            "IGDB (owned by Twitch): game names and covers. We send it no data about you."
+            "IGDB (owned by Twitch): game names, covers, images and details, such as the summary and the release date. We send it no data about you, but your browser loads the pictures from its servers, which receive your IP address.",
+            "YouTube (owned by Google): game trailers. YouTube’s player loads only when you play a trailer. From then on, YouTube receives your IP address and data about your browser, may store data in it, and Google’s privacy policy applies."
           ],
           "notes": [
             "Our previous provider still stores a copy of the database from the time of the migration. This copy is disconnected from Squadzr and receives no new data.",
@@ -1399,44 +1400,65 @@
   },
   "games": {
     "meta": {
-      "title": "{name} squads – find players",
+      "title": "{name} Squads",
       "description": "Find {name} players on Squadzr. {name} is a game for {players}{hasPlatforms, select, yes { on {platforms}} other {}}. Join an open squad or create your own with Discord. Free."
     },
     "breadcrumb": {
-      "label": "Breadcrumb",
       "home": "Squadzr",
       "games": "Games"
     },
-    "title": "<line>Find a squad for</line> <game>{name}</game>",
-    "lead": "{name} is a game for {players}{hasPlatforms, select, yes { on {platforms}} other {}}{hasGenres, select, yes {, listed on IGDB as {genres}} other {}}. On Squadzr, a {name} squad holds {slots, plural, one {# player} other {# players}} by default, the host included, and the host can set any size from {min} to {max}.",
     "players": "{min}–{max} players",
     "playersExact": "{count, plural, one {# player} other {# players}}",
+    "byline": {
+      "both": "Developed by {studios} for {platforms}.",
+      "studios": "Developed by {studios}.",
+      "platforms": "For {platforms}."
+    },
+    "player": {
+      "watchTrailer": "Watch trailer",
+      "trailerTitle": "{name} trailer",
+      "images": "Images of {name}",
+      "image": "Image {index} of {count}",
+      "imagePause": "Image {index} of {count}, pause the slideshow",
+      "imageResume": "Image {index} of {count}, resume the slideshow",
+      "imageAlt": "{name}, image {index} of {count}",
+      "cover": "{name} cover"
+    },
     "facts": {
-      "open": "Open squads now",
-      "openNone": "Be the first to open one",
-      "players": "Players",
-      "platforms": "Platforms",
-      "tags": "Top tags"
+      "releaseDate": "Release date",
+      "studios": "{count, plural, one {Studio} other {Studios}}",
+      "genres": "{count, plural, one {Genre} other {Genres}}",
+      "perspectives": "{count, plural, one {Perspective} other {Perspectives}}",
+      "gameModes": "{count, plural, one {Mode} other {Modes}}",
+      "platforms": "{count, plural, one {Platform} other {Platforms}}",
+      "squadSize": "Default squad",
+      "links": "Links",
+      "officialSite": "Official site",
+      "steam": "Steam"
     },
-    "cta": {
-      "squads": "See {name} squads",
-      "create": "Create a squad"
+    "gameModes": {
+      "single-player": "Single-player",
+      "multiplayer": "Multiplayer",
+      "co-operative": "Co-op",
+      "split-screen": "Split screen",
+      "massively-multiplayer-online-mmo": "MMO",
+      "battle-royale": "Battle royale"
     },
-    "faq": {
-      "label": "Questions",
-      "title": "{name} on Squadzr",
-      "available": {
-        "question": "Is there a Squadzr squad for {name}?",
-        "answer": "{count, plural, =0 {Not right now. No {name} squad is open. Sign in with Discord to create the first one, and it shows up on the board for every player.} one {Yes, # {name} squad is open right now. Join it from the board or create your own.} other {Yes, # {name} squads are open right now. Join one from the board or create your own.}}"
-      },
-      "size": {
-        "question": "How many players can join a {name} squad?",
-        "answer": "From {min} to {max} players, as the host sets it. A {name} squad holds {slots, plural, one {# player} other {# players}} by default, the host included. The Discord link opens to every member when the squad fills."
-      },
-      "free": {
-        "question": "Is it free?",
-        "answer": "Yes, Squadzr is free. It has no paid plans, and you sign in with Discord to join or create a {name} squad."
-      }
+    "perspectives": {
+      "first-person": "First person",
+      "third-person": "Third person",
+      "bird-view-slash-isometric": "Bird’s-eye or isometric",
+      "side-view": "Side view",
+      "text": "Text",
+      "auditory": "Audio",
+      "virtual-reality": "Virtual reality"
+    },
+    "similar": "Similar games",
+    "live": {
+      "label": "Open squads",
+      "count": "{count, plural, one {# open squad} other {# open squads}}",
+      "emptyTitle": "No open squads right now",
+      "emptyDescription": "Create the first one. It shows up here right away for anyone who opens this page."
     },
     "tower": "{name}, {genre}: find a squad",
     "towerNoGenre": "{name}: find a squad"

@@ -73,7 +73,7 @@ describe('privacy policy page', () => {
 
     expect(html).toContain('<h1')
     expect(html).toContain('Privacy Policy')
-    expect(html).toContain('Last updated: December 14, 2026')
+    expect(html).toContain('Last updated: December 22, 2026')
     expect(html).toContain('href="mailto:support@squadzr.app"')
     // What Discord sends, by the scopes Better Auth requests: identify and email.
     expect(html).toContain('email address')
@@ -83,18 +83,22 @@ describe('privacy policy page', () => {
     expect(html).toContain('disconnected from Squadzr')
     expect(html).toContain('(VPS)')
     expect(html).toContain('NEXT_LOCALE')
+    expect(html).toContain('game names, covers, images and details')
+    expect(html).toContain('player loads only when you play a trailer')
   })
 
   it('renders the policy in Portuguese', () => {
     const html = renderIn('pt-BR', <PrivacyPage />)
 
     expect(html).toContain('Política de Privacidade')
-    expect(html).toContain('Última atualização: 14 de dezembro de 2026')
+    expect(html).toContain('Última atualização: 22 de dezembro de 2026')
     expect(html).toContain('LGPD')
     expect(html).toContain('Hostinger hospeda a API e o banco de dados PostgreSQL')
     expect(html).toContain('armazena os backups do banco de dados no R2')
     expect(html).toContain('desconectada do Squadzr')
     expect(html).toContain('(VPS)')
+    expect(html).toContain('nomes, capas, imagens e detalhes dos jogos')
+    expect(html).toContain('só carrega quando você dá play em um trailer')
   })
 
   it('has its own title and description in the request language', async () => {

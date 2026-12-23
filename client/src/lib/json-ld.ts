@@ -194,7 +194,7 @@ export function buildPublicPageJsonLd(locale: Locale): JsonLdGraph {
 
 /**
  * Structured data for a Game Page: the nodes every public page shares, as `buildPublicPageJsonLd`
- * builds them, and the trail the page shows.
+ * builds them, and the page's trail.
  */
 export function buildGamePageJsonLd(
   locale: Locale,

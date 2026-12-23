@@ -3,6 +3,7 @@ import { cache } from 'react'
 import {
   gameBySlugResponseSchema,
   popularGamesResponseSchema,
+  type GameBySlugResponse,
   type PopularGamesResponse,
 } from '@squadzr/schemas'
 import { ApiClientError, ApiContractError } from '@/lib/api-contract'
@@ -69,21 +70,18 @@ function isNotFound(error: unknown): boolean {
 }
 
 /**
- * The Listed Game a Game Page shows, with its Open Squad count and top tags, or `null` when the slug
- * names no Listed Game (unknown or delisted: the API answers 404). Any other failure, such as an error
- * status, a timeout or a broken body, throws, so the page answers an error and never a 404 that would
- * tell a search engine the page is gone. The caller passes a slug that passed `isGamePageSlug`.
- * `generateMetadata` and the page share one read per request.
+ * The Listed Game a Game Page shows, with its Open Squad count and, once an import has read them,
+ * its details, or `null` when the slug names no Listed Game (unknown or delisted: the API answers
+ * 404). Any other failure, such as an error status, a timeout or a broken body, throws, so the page
+ * answers an error and never a 404 that would tell a search engine the page is gone. The caller
+ * passes a slug that passed `isGamePageSlug`. `generateMetadata` and the page share one read per
+ * request.
  */
-export const loadGameBySlug = cache(async (slug: string): Promise<PopularGame | null> => {
+export const loadGameBySlug = cache(async (slug: string): Promise<GameBySlugResponse | null> => {
   try {
-    const { game } = await serverApi.get(
-      `/api/games/slug/${slug}`,
-      gameBySlugResponseSchema,
-      PUBLIC_GAMES,
-      { timeoutMs: GAMES_TIMEOUT_MS }
-    )
-    return game
+    return await serverApi.get(`/api/games/slug/${slug}`, gameBySlugResponseSchema, PUBLIC_GAMES, {
+      timeoutMs: GAMES_TIMEOUT_MS,
+    })
   } catch (error) {
     if (isNotFound(error)) return null
     throw error

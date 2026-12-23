@@ -107,6 +107,8 @@ interface AvatarProps {
   readonly label?: string
   /** The colour of the ground under the avatar, which the host crown's ring blends into. */
   readonly surface?: string
+  /** The next avatar of a stack covers this one's right edge: the initials centre in what still shows. */
+  readonly covered?: boolean
 }
 
 /**
@@ -122,6 +124,7 @@ export function Avatar({
   host = false,
   label,
   surface = PANEL_GROUND,
+  covered = false,
 }: AvatarProps) {
   const t = useTranslations('ds.avatar')
   const sizeStyle = SIZE_STYLES[size]
@@ -146,7 +149,7 @@ export function Avatar({
         style={isSlot ? undefined : { background: colors.background, color: colors.foreground }}
       >
         {state === 'open' && <Plus className={cn(sizeStyle.plus, 'stroke-[2.6]')} />}
-        {!isSlot && <AvatarFace name={name} image={image} size={size} />}
+        {!isSlot && <AvatarFace name={name} image={image} size={size} covered={covered} />}
       </span>
       {host && (
         <span
@@ -180,10 +183,12 @@ function AvatarFace({
   name,
   image,
   size,
+  covered,
 }: {
   readonly name: string | null | undefined
   readonly image: string | null | undefined
   readonly size: AvatarSize
+  readonly covered: boolean
 }) {
   const [failedImage, setFailedImage] = useState<string | null>(null)
 
@@ -210,7 +215,7 @@ function AvatarFace({
     )
   }
 
-  return initialsOf(name)
+  return covered ? <span className="mr-1.5">{initialsOf(name)}</span> : initialsOf(name)
 }
 
 /** Two letters for a name of several words (first and last initial), the first two for one word. */

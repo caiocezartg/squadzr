@@ -9,7 +9,7 @@
  * `isCanonicalForSlug`: whether the slug lookup resolves its slug to this game, which an older API
  * omits (`legacy`). `GET /api/games/slug/:slug` answers the Listed game with the slug (the highest
  * popularity, then the lowest id) without that mark, 404 when there is none and 400 for a slug outside
- * the contract. Every body passes the shared schemas, so a fixture cannot drift from the contract.
+ * the contract, with the game's `details` when the catalog holds them. Every body passes the shared schemas, so a fixture cannot drift from the contract.
  */
 
 import {
@@ -17,6 +17,7 @@ import {
   gameSlugParamSchema,
   popularGamesQuerySchema,
   popularGamesResponseSchema,
+  type GameDetailsDto,
 } from '@squadzr/schemas'
 import type { Game } from '@/types'
 import { httpError, httpOk, onHttp } from './http-router'
@@ -30,6 +31,8 @@ export interface CatalogGame {
   readonly featuredRank?: number
   readonly openSquadCount?: number
   readonly topTags?: readonly string[]
+  /** What an import read from IGDB about the game; absent until one has. */
+  readonly details?: GameDetailsDto
 }
 
 interface GamesApiOptions {
@@ -49,6 +52,32 @@ export function catalogGame(
   return { ...entry, game: { ...gameCs2, id, ...overrides } }
 }
 
+/** Every detail an import can read for a game: six images, a trailer, both links and two similar games. */
+export const FULL_DETAILS: GameDetailsDto = {
+  summary: 'The first paragraph of the summary.\nThe second one.\n\nThe third one.',
+  releaseDate: '2023-09-27',
+  developers: ['Valve', 'Hidden Path'],
+  gameModes: [
+    { slug: 'multiplayer', name: 'Multiplayer' },
+    { slug: 'co-operative', name: 'Co-operative' },
+    { slug: 'hot-seat', name: 'Hot seat' },
+  ],
+  perspectives: [{ slug: 'first-person', name: 'First person' }],
+  screenshots: Array.from({ length: 6 }, (_, index) => ({
+    url: `https://images.squadzr.test/large/${index + 1}.jpg`,
+    thumbUrl: `https://images.squadzr.test/small/${index + 1}.jpg`,
+  })),
+  trailerVideoId: 'abcdefghijk',
+  links: {
+    officialSite: 'https://www.counter-strike.net',
+    steam: 'https://store.steampowered.com/app/730',
+  },
+  similarGames: [
+    { name: 'Valorant', slug: 'valorant', coverUrl: 'https://images.squadzr.test/valorant.jpg' },
+    { name: 'Stardew', slug: 'stardew-valley', coverUrl: 'https://images.squadzr.test/sv.jpg' },
+  ],
+}
+
 /** The ten Featured fillers that complete the popular list: `game-01` to `game-10`. */
 const FILLER_GAMES = Array.from({ length: 10 }, (_, index) => {
   const number = String(index + 1).padStart(2, '0')
@@ -62,9 +91,9 @@ const FILLER_GAMES = Array.from({ length: 10 }, (_, index) => {
 /**
  * A catalog with every case the sitemap, the landing and the Game Pages must tell apart. The first 20
  * Listed games by rank are the popular list:
- * - League Duplicate (two Open Squads) and CS2 (one, with tags) lead it;
+ * - League Duplicate (two Open Squads) and CS2 (one, with every detail) lead it;
  * - League of Legends (Featured) shares League Duplicate's slug and owns it, by popularity;
- * - Valorant owns its slug over a second Featured Listed entry that shares it;
+ * - Valorant (few details) owns its slug over a second Featured Listed entry that shares it;
  * - Apex Legends (Featured) shares its slug with Apex Duplicate, which owns it by popularity but,
  *   neither Featured nor with an Open Squad, ranks 21st, outside the list;
  * - four slugs outside the contract (IGDB's `$`, a query, uppercase, spaces the trim would drop) and
@@ -76,7 +105,7 @@ export const MIXED_CATALOG: readonly CatalogGame[] = [
   catalogGame(
     1,
     { slug: 'counter-strike-2', name: 'Counter-Strike 2', minPlayers: 2, maxPlayers: 5 },
-    { listed: true, popularity: 100, openSquadCount: 1, topTags: ['casual', 'chill', 'ranked'] }
+    { listed: true, popularity: 100, openSquadCount: 1, details: FULL_DETAILS }
   ),
   catalogGame(
     8,
@@ -100,7 +129,23 @@ export const MIXED_CATALOG: readonly CatalogGame[] = [
         { slug: 'tactical', name: 'Tactical' },
       ],
     },
-    { listed: true, popularity: 99, featuredRank: 2 }
+    {
+      listed: true,
+      popularity: 99,
+      featuredRank: 2,
+      // An import that found next to nothing: one image, one mode, no trailer, no link.
+      details: {
+        summary: null,
+        releaseDate: null,
+        developers: [],
+        gameModes: [{ slug: 'multiplayer', name: 'Multiplayer' }],
+        perspectives: [],
+        screenshots: FULL_DETAILS.screenshots.slice(0, 1),
+        trailerVideoId: null,
+        links: { officialSite: null, steam: null },
+        similarGames: [],
+      },
+    }
   ),
   catalogGame(
     3,
@@ -247,6 +292,8 @@ export function installGamesApi(
         message: `Game "${parsed.data.slug}" not found`,
       })
     }
-    return httpOk(gameBySlugResponseSchema.parse({ game: popularEntry(owner) }))
+    return httpOk(
+      gameBySlugResponseSchema.parse({ game: popularEntry(owner), details: owner.details })
+    )
   })
 }

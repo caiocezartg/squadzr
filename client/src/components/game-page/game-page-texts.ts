@@ -2,16 +2,10 @@ import type { createTranslator, Messages } from 'next-intl'
 import { PLATFORM_LABELS } from '@squadzr/schemas'
 import type { Locale } from '@/i18n/locales'
 import { gamePagePath, localizedPath } from '@/i18n/public-paths'
-import { defaultPlayers, PLAYER_LIMITS } from '@/lib/squad-size'
 import type { Game } from '@/types'
 
 /** The `games` messages, as `useTranslations('games')` and `getTranslations('games')` give them. */
 export type GamesTranslator = ReturnType<typeof createTranslator<Messages, 'games'>>
-
-/** A name long enough that the page sets it a size smaller wherever it stands as a title. */
-export function isLongGameName(name: string): boolean {
-  return name.length > 26
-}
 
 /** A list in the reader's language: "PC, PS5, and Xbox Series", "PC, PS5 e Xbox Series". */
 export function formatList(items: readonly string[], locale: Locale): string {
@@ -19,8 +13,8 @@ export function formatList(items: readonly string[], locale: Locale): string {
 }
 
 /**
- * The values the `games` messages fill in for a game, every one read from the catalog or the rules.
- * A type alias rather than an interface, so a translator takes it as its record of values.
+ * The values the metadata messages fill in for a game, every one read from the catalog. A type alias
+ * rather than an interface, so a translator takes it as its record of values.
  */
 export type GameMessageValues = {
   readonly name: string
@@ -28,21 +22,17 @@ export type GameMessageValues = {
   readonly players: string
   readonly platforms: string
   readonly hasPlatforms: 'yes' | 'no'
-  /** The genres as IGDB names them, in English in both languages. */
-  readonly genres: string
-  readonly hasGenres: 'yes' | 'no'
-  /** The size a new Squad of the game has by default, its host included, as the create form fills it in. */
-  readonly slots: number
-  /** The sizes a host can pick, from the Squad contract. */
-  readonly min: number
-  readonly max: number
 }
 
-/** The game's player count as the page states it. */
-export function playerCount(game: Pick<Game, 'minPlayers' | 'maxPlayers'>, t: GamesTranslator) {
+/** The game's player count as the metadata states it. */
+function playerCount(game: Pick<Game, 'minPlayers' | 'maxPlayers'>, t: GamesTranslator) {
   return game.minPlayers < game.maxPlayers
     ? t('players', { min: game.minPlayers, max: game.maxPlayers })
     : t('playersExact', { count: game.maxPlayers })
+}
+
+function platformLabels(game: Pick<Game, 'platforms'>): readonly string[] {
+  return game.platforms.map((platform) => PLATFORM_LABELS[platform])
 }
 
 export function gameMessageValues(
@@ -53,20 +43,28 @@ export function gameMessageValues(
   return {
     name: game.name,
     players: playerCount(game, t),
-    platforms: formatList(
-      game.platforms.map((platform) => PLATFORM_LABELS[platform]),
-      locale
-    ),
+    platforms: formatList(platformLabels(game), locale),
     hasPlatforms: game.platforms.length > 0 ? 'yes' : 'no',
-    genres: formatList(
-      game.genres.map((genre) => genre.name),
-      locale
-    ),
-    hasGenres: game.genres.length > 0 ? 'yes' : 'no',
-    slots: defaultPlayers(game),
-    min: PLAYER_LIMITS.min,
-    max: PLAYER_LIMITS.max,
   }
+}
+
+/**
+ * The line under the game's name: who made it and where it runs. It says what the catalog knows, and is
+ * `null` when that is neither.
+ */
+export function gameByline(
+  game: Pick<Game, 'platforms'>,
+  developers: readonly string[],
+  locale: Locale,
+  t: GamesTranslator
+): string | null {
+  const studios = formatList(developers, locale)
+  const platforms = formatList(platformLabels(game), locale)
+
+  if (studios && platforms) return t('byline.both', { studios, platforms })
+  if (studios) return t('byline.studios', { studios })
+  if (platforms) return t('byline.platforms', { platforms })
+  return null
 }
 
 /** One step of a Game Page's trail, with the path its link opens. */
@@ -77,8 +75,7 @@ export interface GamePageCrumb {
 
 /**
  * A Game Page's trail in `locale`: Squadzr (the landing), Games (the landing's games section; there
- * is no games index) and the game, each in the page's language. The visible trail and the
- * `BreadcrumbList` read the same steps.
+ * is no games index) and the game, each in the page's language, for its `BreadcrumbList`.
  */
 export function gamePageBreadcrumbs(
   game: Pick<Game, 'name' | 'slug'>,

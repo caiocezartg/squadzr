@@ -30,8 +30,8 @@ export function PublicPageJsonLd() {
 }
 
 /**
- * Game Page JSON-LD: `WebSite` in the rendered locale, `Organization`, and `BreadcrumbList` built from
- * the same trail the page shows.
+ * Game Page JSON-LD: `WebSite` in the rendered locale, `Organization`, and the game's
+ * `BreadcrumbList`. The page shows no trail.
  */
 export function GamePageJsonLd({ breadcrumbs }: { readonly breadcrumbs: readonly Breadcrumb[] }) {
   const locale = useLocale() as Locale

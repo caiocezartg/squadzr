@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -13,8 +14,11 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import { useDialogPresence } from '@/components/ds/use-dialog-presence'
 import { useSession } from '@/hooks/use-session'
 import { signInWithDiscord } from '@/lib/auth-client'
+import { readGameBySlug } from '@/lib/game-by-slug'
+import { CREATE_GAME_PARAMETER, CREATE_PARAMETER } from '@/lib/squad-links'
 import { whenIdle } from '@/lib/when-idle'
 import type { CreateSquadDialog } from '@/features/squad-creation'
+import type { Game } from '@/types'
 import { CreateSignInPrompt } from './create-sign-in-prompt'
 
 type CreateDialogComponent = typeof CreateSquadDialog
@@ -44,7 +48,9 @@ export function useCreateSquadLauncher(): CreateSquadLauncher {
  * leave the tree after their exit transition, so each open starts from a fresh dialog.
  *
  * A visitor gets a sign-in prompt instead, which returns to the same page with `?create=1`. A
- * signed-in viewer who arrives with `?create=1` gets the dialog once, with the parameter dropped.
+ * signed-in viewer who arrives with `?create=1` gets the dialog once, with the parameter dropped. With
+ * `&game=<slug>` beside it (a Game Page's button) the dialog opens with that game chosen; a game that
+ * cannot be read leaves the choice to the player.
  */
 export function CreateSquadLauncher({ children }: { readonly children: ReactNode }) {
   const session = useSession()
@@ -52,28 +58,46 @@ export function CreateSquadLauncher({ children }: { readonly children: ReactNode
   const params = useSearchParams()
   const signedIn = Boolean(session?.user)
   const [Dialog, setDialog] = useState<CreateDialogComponent | null>(null)
+  const [initialGame, setInitialGame] = useState<Game | null>(null)
+  // Only the latest request opens the dialog, so a slow game read never replaces a dialog the player
+  // opened meanwhile.
+  const latestRequestRef = useRef(0)
   const createDialog = useDialogPresence()
   const signInPrompt = useDialogPresence()
   const { show: showCreateDialog } = createDialog
   const { show: showSignInPrompt } = signInPrompt
 
-  const openDialog = useCallback(async () => {
-    const loaded = await loadCreateDialog()
-    setDialog(() => loaded)
-    showCreateDialog()
-  }, [showCreateDialog])
+  const openDialog = useCallback(
+    async (gameSlug: string | null) => {
+      const request = ++latestRequestRef.current
+      const [loaded, game] = await Promise.all([
+        loadCreateDialog(),
+        gameSlug === null ? null : readGameBySlug(gameSlug),
+      ])
+      if (request !== latestRequestRef.current) return
 
-  const requestCreate = useCallback(() => {
-    if (signedIn) void openDialog()
-    else showSignInPrompt()
-  }, [signedIn, openDialog, showSignInPrompt])
+      setDialog(() => loaded)
+      setInitialGame(game)
+      showCreateDialog()
+    },
+    [showCreateDialog]
+  )
+
+  const request = useCallback(
+    (gameSlug: string | null) => {
+      if (signedIn) void openDialog(gameSlug)
+      else showSignInPrompt()
+    },
+    [signedIn, openDialog, showSignInPrompt]
+  )
+  const requestCreate = useCallback(() => request(null), [request])
 
   useIdlePreload(signedIn)
-  useCreateParameter({ signedIn, requestCreate })
+  useCreateParameter({ signedIn, request })
 
   const closePrompt = () => {
     signInPrompt.hide()
-    dropCreateParameter(pathname, params)
+    dropCreateParameters(pathname, params)
   }
 
   const launcher = useMemo(() => ({ requestCreate }), [requestCreate])
@@ -85,6 +109,7 @@ export function CreateSquadLauncher({ children }: { readonly children: ReactNode
         <Dialog
           key={createDialog.key}
           open={createDialog.open}
+          initialGame={initialGame}
           onClose={createDialog.hide}
           onOpenChangeComplete={createDialog.exited}
         />
@@ -111,13 +136,13 @@ function useIdlePreload(enabled: boolean): void {
   }, [enabled])
 }
 
-/** Acts on `?create=1` when a page loads, once per visit to the URL. */
+/** Acts on `?create=1`, with the game beside it, when a page loads, once per visit to the URL. */
 function useCreateParameter({
   signedIn,
-  requestCreate,
+  request,
 }: {
   readonly signedIn: boolean
-  readonly requestCreate: () => void
+  readonly request: (gameSlug: string | null) => void
 }): void {
   const pathname = usePathname()
   const params = useSearchParams()
@@ -126,13 +151,11 @@ function useCreateParameter({
   useEffect(() => {
     if (!wanted) return
 
-    requestCreate()
-    // A visitor keeps the parameter, so the sign-in prompt's return path carries it.
-    if (signedIn) dropCreateParameter(pathname, params)
-  }, [wanted, signedIn, requestCreate, pathname, params])
+    request(params.get(CREATE_GAME_PARAMETER))
+    // A visitor keeps the parameters, so the sign-in prompt's return path carries them.
+    if (signedIn) dropCreateParameters(pathname, params)
+  }, [wanted, signedIn, request, pathname, params])
 }
-
-const CREATE_PARAMETER = 'create'
 
 /** The page the visitor is on, asking for the create dialog once they are back. */
 function createReturnPath(pathname: string, params: URLSearchParams): string {
@@ -141,10 +164,11 @@ function createReturnPath(pathname: string, params: URLSearchParams): string {
   return `${pathname}?${next}`
 }
 
-/** Writes the URL without `?create=1`, the way the board writes its own search: no navigation, no request. */
-function dropCreateParameter(pathname: string, params: URLSearchParams): void {
+/** Writes the URL without the create request, the way the board writes its own search: no navigation, no request. */
+function dropCreateParameters(pathname: string, params: URLSearchParams): void {
   const next = new URLSearchParams(params)
   next.delete(CREATE_PARAMETER)
+  next.delete(CREATE_GAME_PARAMETER)
   const search = next.size > 0 ? `?${next}` : ''
   window.history.replaceState(null, '', `${pathname}${search}`)
 }

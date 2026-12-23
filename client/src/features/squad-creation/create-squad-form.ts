@@ -19,7 +19,7 @@ export const DETAIL_FIELDS = ['platform', 'name', 'maxPlayers', 'tags', 'languag
 /** The longest a Squad name may be, as the contract states it. */
 export const NAME_MAX_LENGTH = formSchema.shape.name.maxLength ?? 30
 
-// The Game Pages state the same limits and starting size, so they live with the shared helpers.
+// The Game Pages state the same starting size, so it lives with the shared helpers.
 export { PLAYER_LIMITS, defaultPlayers } from '@/lib/squad-size'
 
 /** The platform a new Squad of the game starts from: its only platform, or none until the host picks one. */
