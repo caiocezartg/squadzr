@@ -140,6 +140,7 @@ function toUpsertInput(
     minPlayers: squadSize.minPlayers,
     maxPlayers: squadSize.maxPlayers,
     featuredRank: curated?.featuredRank ?? null,
+    details: candidate.details,
   }
 }
 

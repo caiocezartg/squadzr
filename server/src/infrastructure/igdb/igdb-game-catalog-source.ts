@@ -25,12 +25,13 @@ import {
   IGDB_POPULARITY_TYPE_STEAM_PEAK,
   recentReleaseWindowStart,
 } from '@infrastructure/igdb/igdb-queries'
+import { toGameDetails } from '@infrastructure/igdb/igdb-game-details'
+import { igdbImageUrl } from '@infrastructure/igdb/igdb-images'
 import { RequestPacer, defaultSleep, type Sleep } from '@infrastructure/igdb/request-pacer'
 
 const TWITCH_TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
 const IGDB_GAMES_URL = 'https://api.igdb.com/v4/games'
 const IGDB_POPULARITY_PRIMITIVES_URL = 'https://api.igdb.com/v4/popularity_primitives'
-const IGDB_IMAGE_BASE_URL = 'https://images.igdb.com/igdb/image/upload'
 
 /** A 429 or a 5xx is retried; every other status fails the run immediately. */
 const MAX_RETRIES = 3
@@ -151,15 +152,11 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
   return chunks
 }
 
-function imageUrl(imageId: string, size: 'cover_big_2x' | 'cover_small_2x'): string {
-  return `${IGDB_IMAGE_BASE_URL}/t_${size}/${imageId}.jpg`
-}
-
 /**
  * The IGDB implementation of the Game Catalog Source (CCC-90): one Twitch app
  * access token per run, paced and retried IGDB v4 games pages, the popularity
- * primitives of every candidate, and IGDB image URLs. This is the only module
- * that talks to IGDB or builds IGDB URLs.
+ * primitives of every candidate, and IGDB image URLs. Nothing outside
+ * `infrastructure/igdb` talks to IGDB or builds its URLs.
  */
 export class IgdbGameCatalogSource implements IGameCatalogSource {
   private readonly fetchImpl: typeof globalThis.fetch
@@ -342,9 +339,10 @@ export class IgdbGameCatalogSource implements IGameCatalogSource {
       genres: (game.genres ?? []).map((genre) => ({ slug: genre.slug, name: genre.name })),
       platforms: platformsFromIgdbIds(game.platforms ?? []),
       aliases: toAliases(game),
-      coverUrl: imageUrl(imageId, 'cover_big_2x'),
-      thumbnailUrl: imageUrl(imageId, 'cover_small_2x'),
+      coverUrl: igdbImageUrl(imageId, 'cover_big_2x'),
+      thumbnailUrl: igdbImageUrl(imageId, 'cover_small_2x'),
       multiplayer: toMultiplayerCapacity(game),
+      details: toGameDetails(game),
     }
   }
 }

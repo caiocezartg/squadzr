@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import type { IGameRepository } from '@domain/repositories/game.repository'
-import { games } from '@infrastructure/database/schema'
+import { gameDetails, games } from '@infrastructure/database/schema'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
 import {
   CatalogImportSafetyError,
@@ -16,6 +16,7 @@ import { CURATED_GAMES } from '@interface/catalog/curated-games'
 import { failAtRelist } from '@test/harness/failing-game-repository'
 import { createCandidate, FakeGameCatalogSource } from '@test/harness/game-catalog-source'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
+import { createMockGameDetails } from '@test/mocks'
 
 // CCC-89: one Catalog Import run brings the Game Catalog in line with the
 // candidates of a Game Catalog Source, in one transaction, with the safety
@@ -63,6 +64,15 @@ async function catalog() {
   return server.app.db.select().from(games)
 }
 
+async function detailsByIgdbId() {
+  const rows = await server.app.db
+    .select({ igdbId: games.igdbId, details: gameDetails })
+    .from(gameDetails)
+    .innerJoin(games, eq(games.id, gameDetails.gameId))
+    .orderBy(games.igdbId)
+  return new Map(rows.map((row) => [row.igdbId, row.details]))
+}
+
 async function seedListedGames(count: number): Promise<void> {
   const values = Array.from({ length: count }, (_, index) => {
     const igdbId = 5000 + index
@@ -103,6 +113,8 @@ function createGatedRepository(inner: IGameRepository, gate: LockGate): IGameRep
     search: (input) => inner.search(input),
     findPopular: (input) => inner.findPopular(input),
     findBySlug: (input) => inner.findBySlug(input),
+    findDetails: (gameId) => inner.findDetails(gameId),
+    findListedByIgdbIds: (input) => inner.findListedByIgdbIds(input),
     countListed: () => inner.countListed(),
     upsertByIgdbId: (input) => inner.upsertByIgdbId(input),
     delistByIgdbIds: (igdbIds) => inner.delistByIgdbIds(igdbIds),
@@ -557,6 +569,59 @@ describe('CatalogImportUseCase', () => {
       // featuredRank and updatedAt.
       expect(row).toEqual(before.get(row.id))
     }
+  })
+
+  it('stores the details of each candidate and replaces them on the next run', async () => {
+    const [first, second] = candidates(2)
+    const details = createMockGameDetails({
+      summary: 'A game.',
+      developers: ['Valve'],
+      similarIgdbIds: [second!.igdbId],
+    })
+    source.withCandidates([{ ...first!, details }, second!])
+    await buildUseCase().execute()
+    expect(await detailsByIgdbId()).toEqual(
+      new Map([
+        [first!.igdbId, expect.objectContaining({ summary: 'A game.', developers: ['Valve'] })],
+        [second!.igdbId, expect.objectContaining({ summary: null, developers: [] })],
+      ])
+    )
+
+    // The source dropped the summary: it leaves the catalog on this run.
+    source.withCandidates([
+      { ...first!, details: createMockGameDetails({ developers: ['Valve', 'Virtuos'] }) },
+      second!,
+    ])
+    await buildUseCase().execute()
+
+    expect((await detailsByIgdbId()).get(first!.igdbId)).toMatchObject({
+      summary: null,
+      developers: ['Valve', 'Virtuos'],
+      similarIgdbIds: [],
+    })
+  })
+
+  it('leaves games and details untouched when a run fails mid-transaction', async () => {
+    const stored = createMockGameDetails({ summary: 'Before the run.' })
+    source.withCandidates([createCandidate({ igdbId: 4001, details: stored })])
+    await buildUseCase().execute()
+    const before = { games: await catalog(), details: await detailsByIgdbId() }
+
+    source.withCandidates([
+      createCandidate({ igdbId: 4001, details: createMockGameDetails({ summary: 'After.' }) }),
+      createCandidate({ igdbId: 4002 }),
+    ])
+    const useCase = new CatalogImportUseCase(
+      source,
+      failAtRelist(new DrizzleGameRepository(server.app.db, server.app.clock)),
+      [],
+      SMALL_CATALOG_SAFETY,
+      new Map()
+    )
+
+    await expect(useCase.execute()).rejects.toThrow('relist failed after delist')
+
+    expect({ games: await catalog(), details: await detailsByIgdbId() }).toEqual(before)
   })
 
   it('counts duplicate candidates as received but not as written games', async () => {

@@ -1,5 +1,5 @@
 import type { Platform } from '@squadzr/schemas'
-import type { GameGenre } from '@domain/entities/game.entity'
+import type { GameDetails, GameGenre } from '@domain/entities/game.entity'
 
 /** Multiplayer capacity as reported by the catalog source (IGDB in production). */
 export interface GameMultiplayerCapacity {
@@ -35,6 +35,8 @@ export interface GameCatalogCandidate {
   readonly thumbnailUrl: string
   readonly multiplayer: GameMultiplayerCapacity
   readonly popularitySignals: GamePopularitySignals
+  /** Empty fields when the source has none; a missing detail never drops a candidate. */
+  readonly details: GameDetails
 }
 
 /** One candidate list as fetched by a source, plus what it could not use. */

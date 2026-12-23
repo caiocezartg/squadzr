@@ -5,6 +5,39 @@ export interface GameGenre {
   readonly name: string
 }
 
+/** A game mode or a player perspective, translated by its slug like a genre. */
+export type GameFacet = GameGenre
+
+/** One screenshot or artwork: large for the player, small for the thumbnail. */
+export interface GameScreenshot {
+  readonly url: string
+  readonly thumbUrl: string
+}
+
+/** The only external pages a Game links to, both `https:`. */
+export interface GameLinks {
+  readonly officialSite: string | null
+  readonly steam: string | null
+}
+
+/**
+ * What the Game Page presents about a Game, kept apart from the Game so catalog
+ * and board reads never load it. Texts are the catalog source's, in English.
+ */
+export interface GameDetails {
+  readonly summary: string | null
+  /** Calendar date in UTC, `YYYY-MM-DD`. */
+  readonly releaseDate: string | null
+  readonly developers: readonly string[]
+  readonly gameModes: readonly GameFacet[]
+  readonly perspectives: readonly GameFacet[]
+  readonly screenshots: readonly GameScreenshot[]
+  readonly trailerVideoId: string | null
+  readonly links: GameLinks
+  /** IGDB ids in the source's order; the games behind them are resolved on read. */
+  readonly similarIgdbIds: readonly number[]
+}
+
 export interface Game {
   readonly id: string
   readonly name: string
@@ -36,6 +69,9 @@ export interface PopularGame {
   /** Wins the tie-break among Listed Games with this slug. Its format can still be invalid. */
   readonly isCanonicalForSlug?: boolean
 }
+
+/** Another Game as the Game Page lists it next to one. */
+export type SimilarGame = Pick<Game, 'name' | 'slug' | 'coverUrl'>
 
 export interface PopularGames {
   /** Every Listed Game in the catalog, not just the returned page. */
@@ -72,4 +108,6 @@ export interface UpsertGameInput {
   readonly minPlayers: number
   readonly maxPlayers: number
   readonly featuredRank: number | null
+  /** Replaces the Game's stored details, so one the source dropped leaves the catalog. */
+  readonly details: GameDetails
 }

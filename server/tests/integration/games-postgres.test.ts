@@ -4,12 +4,13 @@ import pg from 'pg'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { eq, sql } from 'drizzle-orm'
 import * as schema from '@infrastructure/database/schema'
-import { games } from '@infrastructure/database/schema'
+import { gameDetails, games } from '@infrastructure/database/schema'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
 import { FakeClock } from '@test/harness/clock'
 import { signIn } from '@test/harness/auth'
-import { createRoom, setRoomLifecycle } from '@test/harness/rooms'
+import { createRoom, insertGameFixture, setRoomLifecycle } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
+import { createMockGameDetails } from '@test/mocks'
 
 // CCC-89: the Catalog Import identifies a game by its IGDB id. upsertByIgdbId
 // resolves its conflict inside PostgreSQL on that id, refreshes the catalog
@@ -28,7 +29,28 @@ const LOL = {
   minPlayers: 2,
   maxPlayers: 5,
   featuredRank: 2,
+  details: createMockGameDetails(),
 }
+
+const DETAILS = createMockGameDetails({
+  summary: 'First line.\n\nSecond line.',
+  releaseDate: '2009-10-27',
+  developers: ['Riot Games', 'Virtuos'],
+  gameModes: [{ slug: 'multiplayer', name: 'Multiplayer' }],
+  perspectives: [{ slug: 'bird-view-slash-isometric', name: 'Bird view / Isometric' }],
+  screenshots: [
+    {
+      url: 'https://cdn.squadzr.test/shot.jpg',
+      thumbUrl: 'https://cdn.squadzr.test/shot-thumb.jpg',
+    },
+  ],
+  trailerVideoId: 'BGtROJeMPeE',
+  links: {
+    officialSite: 'https://www.leagueoflegends.com/',
+    steam: 'https://store.steampowered.com/app/1',
+  },
+  similarIgdbIds: [7313, 5570, 9898],
+})
 
 let server: TestServer
 let repository: DrizzleGameRepository
@@ -324,5 +346,116 @@ describe('DrizzleGameRepository.findBySlug', () => {
     )
 
     expect(indexes.rows).toHaveLength(1)
+  })
+})
+
+describe('DrizzleGameRepository game details (#230)', () => {
+  const detailRows = () => server.app.db.select().from(gameDetails)
+
+  it('stores the details with an inserted game and reads them back as written', async () => {
+    const game = await repository.upsertByIgdbId({ ...LOL, details: DETAILS })
+
+    expect(await repository.findDetails(game.id)).toEqual(DETAILS)
+  })
+
+  it('replaces the details on the next upsert, keeping one row per game', async () => {
+    const game = await repository.upsertByIgdbId({ ...LOL, details: DETAILS })
+    const replaced = createMockGameDetails({
+      summary: 'Rewritten.',
+      developers: ['Riot Games'],
+      links: { officialSite: null, steam: 'https://store.steampowered.com/app/2' },
+      similarIgdbIds: [9898, 7313],
+    })
+
+    await repository.upsertByIgdbId({ ...LOL, details: replaced })
+
+    expect(await repository.findDetails(game.id)).toEqual(replaced)
+    expect(await detailRows()).toHaveLength(1)
+  })
+
+  it('removes a detail the source no longer has', async () => {
+    const game = await repository.upsertByIgdbId({ ...LOL, details: DETAILS })
+
+    await repository.upsertByIgdbId(LOL)
+
+    expect(await repository.findDetails(game.id)).toEqual(createMockGameDetails())
+  })
+
+  it('writes the game and its details together or not at all', async () => {
+    const overflow = createMockGameDetails({ trailerVideoId: 'longer-than-a-video-id' })
+
+    await expect(repository.upsertByIgdbId({ ...LOL, details: overflow })).rejects.toThrow()
+
+    expect(await countRows()).toBe(0)
+    expect(await detailRows()).toHaveLength(0)
+  })
+
+  it('answers null for a game no import has detailed', async () => {
+    const { game } = await insertGameFixture(server)
+
+    expect(await repository.findDetails(game.id)).toBeNull()
+  })
+
+  it('deletes the details with their game', async () => {
+    const game = await repository.upsertByIgdbId({ ...LOL, details: DETAILS })
+
+    await server.app.db.delete(games).where(eq(games.id, game.id))
+
+    expect(await detailRows()).toHaveLength(0)
+  })
+})
+
+describe('DrizzleGameRepository.findListedByIgdbIds (#230)', () => {
+  const NOW = new Date('2031-06-01T12:00:00Z')
+
+  it('returns the Listed Games with their Open Squads and slug ownership', async () => {
+    const owner = await repository.upsertByIgdbId({
+      ...LOL,
+      igdbId: 201,
+      name: 'Owner',
+      slug: 'shared',
+      popularity: 900,
+    })
+    const shadowed = await repository.upsertByIgdbId({
+      ...LOL,
+      igdbId: 202,
+      name: 'Shadowed',
+      slug: 'shared',
+      popularity: 100,
+    })
+    await repository.upsertByIgdbId({ ...LOL, igdbId: 203, name: 'Gone', slug: 'gone' })
+    await repository.delistByIgdbIds([203])
+    const host = await signIn(server, 'Host')
+    const room = await createRoom(server, host, {
+      gameId: shadowed.id,
+      tags: ['ranked'],
+      platform: 'pc',
+    })
+    await setRoomLifecycle(server, room.id, {
+      createdAt: new Date(NOW.getTime() - 60_000),
+      lastActivityAt: new Date(NOW.getTime() - 60_000),
+      readyAt: null,
+    })
+
+    const found = await repository.findListedByIgdbIds({ igdbIds: [201, 202, 203, 999], now: NOW })
+
+    expect(
+      found
+        .map((entry) => ({
+          id: entry.game.id,
+          openSquadCount: entry.openSquadCount,
+          isCanonicalForSlug: entry.isCanonicalForSlug,
+        }))
+        .sort((left, right) => left.openSquadCount - right.openSquadCount)
+    ).toEqual([
+      { id: owner.id, openSquadCount: 0, isCanonicalForSlug: true },
+      { id: shadowed.id, openSquadCount: 1, isCanonicalForSlug: false },
+    ])
+  })
+
+  it('returns nothing for no ids', async () => {
+    await repository.upsertByIgdbId(LOL)
+
+    expect(await repository.findListedByIgdbIds({ igdbIds: [], now: NOW })).toEqual([])
   })
 })

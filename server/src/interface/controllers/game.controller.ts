@@ -9,7 +9,7 @@ import type { IListGamesUseCase } from '@application/use-cases/game/list-games.u
 import type { IGetGameUseCase } from '@application/use-cases/game/get-game.use-case'
 import type { IGetGameBySlugUseCase } from '@application/use-cases/game/get-game-by-slug.use-case'
 import type { IGetPopularGamesUseCase } from '@application/use-cases/game/get-popular-games.use-case'
-import { toGameDto, toPopularGameDto } from '@application/projections'
+import { toGameDetailsDto, toGameDto, toPopularGameDto } from '@application/projections'
 import type { z } from 'zod'
 
 export interface GameControllerDeps {
@@ -49,7 +49,10 @@ export class GameController {
   ): Promise<void> {
     const result = await this.deps.getGameBySlugUseCase.execute({ slug: request.params.slug })
 
-    await reply.send({ game: toPopularGameDto(result.game) })
+    await reply.send({
+      game: toPopularGameDto(result.game),
+      ...(result.details && { details: toGameDetailsDto(result.details) }),
+    })
   }
 
   async popular(

@@ -8,6 +8,8 @@ export function failAtRelist(inner: IGameRepository): IGameRepository {
     search: (input) => inner.search(input),
     findPopular: (input) => inner.findPopular(input),
     findBySlug: (input) => inner.findBySlug(input),
+    findDetails: (gameId) => inner.findDetails(gameId),
+    findListedByIgdbIds: (input) => inner.findListedByIgdbIds(input),
     countListed: () => inner.countListed(),
     upsertByIgdbId: (input) => inner.upsertByIgdbId(input),
     delistByIgdbIds: (igdbIds) => inner.delistByIgdbIds(igdbIds),

@@ -127,6 +127,13 @@
       "when": 1796938177386,
       "tag": "0017_games_slug_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797985798211,
+      "tag": "0018_game_details",
+      "breakpoints": true
     }
   ]
 }

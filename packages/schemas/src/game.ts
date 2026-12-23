@@ -109,6 +109,46 @@ export type GamesResponse = z.infer<typeof gamesResponseSchema>
 
 export const gameResponseSchema = z.object({ game: gameSchema })
 
-export const gameBySlugResponseSchema = z.object({ game: popularGameSchema })
+// How many images and similar games a Game's details can carry.
+export const GAME_SCREENSHOT_LIMIT = 8
+export const GAME_SIMILAR_LIMIT = 5
+
+// The shape of a YouTube video id, the only external id a trailer is embedded by.
+export const YOUTUBE_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/
+
+// External links are rendered as anchors, so nothing but `https:` passes.
+const httpsUrlSchema = z.url({ protocol: /^https$/ })
+
+export const gameScreenshotSchema = z.object({ url: z.url(), thumbUrl: z.url() })
+
+export type GameScreenshotDto = z.infer<typeof gameScreenshotSchema>
+
+export const similarGameSchema = z.object({ name: z.string(), slug: z.string(), coverUrl: z.url() })
+
+export type SimilarGameDto = z.infer<typeof similarGameSchema>
+
+// What the Game Page presents about a Game, as the Catalog Import read it from
+// IGDB. Texts stay in English; game modes and perspectives are translated by slug.
+export const gameDetailsSchema = z.object({
+  summary: z.string().nullable(),
+  // A calendar date in UTC, `YYYY-MM-DD`.
+  releaseDate: z.iso.date().nullable(),
+  developers: z.array(z.string()),
+  gameModes: z.array(gameGenreSchema),
+  perspectives: z.array(gameGenreSchema),
+  screenshots: z.array(gameScreenshotSchema).max(GAME_SCREENSHOT_LIMIT),
+  trailerVideoId: z.string().regex(YOUTUBE_VIDEO_ID_PATTERN).nullable(),
+  links: z.object({ officialSite: httpsUrlSchema.nullable(), steam: httpsUrlSchema.nullable() }),
+  similarGames: z.array(similarGameSchema).max(GAME_SIMILAR_LIMIT),
+})
+
+export type GameDetailsDto = z.infer<typeof gameDetailsSchema>
+
+// `details` is absent for a Game no import has detailed yet, and older servers
+// never send it.
+export const gameBySlugResponseSchema = z.object({
+  game: popularGameSchema,
+  details: gameDetailsSchema.optional(),
+})
 
 export type GameBySlugResponse = z.infer<typeof gameBySlugResponseSchema>
