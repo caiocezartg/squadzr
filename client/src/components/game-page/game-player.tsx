@@ -190,7 +190,7 @@ function PlayerCover({ coverUrl, alt }: { readonly coverUrl: string; readonly al
 
 /**
  * One square-cornered block: the mint play mark and its label, which stays for screen readers where a
- * phone has no room for it.
+ * narrow player has no room for it beside the thumbnails.
  */
 function TrailerButton({
   label,
@@ -211,7 +211,7 @@ function TrailerButton({
       <span className="bg-mint text-mint-ink flex size-12 items-center justify-center @3xl:size-13">
         <PlayMark className="size-4.5 @3xl:size-5" />
       </span>
-      <span className="px-5 @max-md:sr-only">{label}</span>
+      <span className="px-5 @max-lg:sr-only">{label}</span>
     </button>
   )
 }

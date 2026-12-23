@@ -13,20 +13,20 @@ describe('gamePageMetadata', () => {
     const metadata = gamePageMetadata({
       slug: 'valorant',
       locale: 'en',
-      title: 'Valorant squads – find players',
+      title: 'Valorant Squads',
       description: 'Find Valorant players on Squadzr.',
       indexable: true,
     })
 
     expect(metadata).toEqual({
       // The root template adds "· Squadzr".
-      title: 'Valorant squads – find players',
+      title: 'Valorant Squads',
       description: 'Find Valorant players on Squadzr.',
       alternates: { canonical: 'https://squadzr.app/games/valorant', languages: LANGUAGES },
       openGraph: {
         siteName: 'Squadzr',
         type: 'website',
-        title: 'Valorant squads – find players',
+        title: 'Valorant Squads',
         description: 'Find Valorant players on Squadzr.',
         url: 'https://squadzr.app/games/valorant',
         locale: 'en_US',
@@ -34,7 +34,7 @@ describe('gamePageMetadata', () => {
       },
       twitter: {
         card: 'summary_large_image',
-        title: 'Valorant squads – find players',
+        title: 'Valorant Squads',
         description: 'Find Valorant players on Squadzr.',
         images: [SITE_PREVIEW_IMAGE],
       },
@@ -46,7 +46,7 @@ describe('gamePageMetadata', () => {
     const metadata = gamePageMetadata({
       slug: 'valorant',
       locale: 'pt-BR',
-      title: 'Squads de Valorant – ache jogadores',
+      title: 'Valorant: Squads',
       description: 'Ache jogadores de Valorant no Squadzr.',
       indexable: false,
     })

@@ -1400,7 +1400,7 @@
   },
   "games": {
     "meta": {
-      "title": "{name} squads – find players",
+      "title": "{name} Squads",
       "description": "Find {name} players on Squadzr. {name} is a game for {players}{hasPlatforms, select, yes { on {platforms}} other {}}. Join an open squad or create your own with Discord. Free."
     },
     "breadcrumb": {

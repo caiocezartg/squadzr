@@ -1400,7 +1400,7 @@
   },
   "games": {
     "meta": {
-      "title": "Squads de {name} – ache jogadores",
+      "title": "{name}: Squads",
       "description": "Ache jogadores de {name} no Squadzr. {name} é um jogo para {players}{hasPlatforms, select, yes {, disponível em {platforms}} other {}}. Entre em um squad aberto ou crie o seu com o Discord. Grátis."
     },
     "breadcrumb": {

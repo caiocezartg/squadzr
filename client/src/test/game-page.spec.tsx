@@ -472,7 +472,7 @@ describe('Game Page metadata', () => {
     const metadata = await generateMetadata(params('counter-strike-2'))
 
     expect(metadata).toMatchObject({
-      title: 'Counter-Strike 2 squads – find players',
+      title: 'Counter-Strike 2 Squads',
       description:
         'Find Counter-Strike 2 players on Squadzr. Counter-Strike 2 is a game for 2–5 players on ' +
         'PC, PS5, and Xbox Series. Join an open squad or create your own with Discord. Free.',
@@ -494,7 +494,7 @@ describe('Game Page metadata', () => {
     const metadata = await generatePortugueseMetadata(params('valorant'))
 
     expect(metadata).toMatchObject({
-      title: 'Squads de Valorant – ache jogadores',
+      title: 'Valorant: Squads',
       description:
         'Ache jogadores de Valorant no Squadzr. Valorant é um jogo para 2 a 5 jogadores, ' +
         'disponível em PC, PS5 e Xbox Series. Entre em um squad aberto ou crie o seu com o ' +
@@ -538,7 +538,7 @@ describe('Game Page metadata', () => {
       const metadata = await generateMetadata(params('counter-strike-2'))
 
       expect(metadata.robots).toEqual({ index: false, follow: true })
-      expect(metadata.title).toBe('Counter-Strike 2 squads – find players')
+      expect(metadata.title).toBe('Counter-Strike 2 Squads')
       expect(consoleError).toHaveBeenCalledWith(
         expect.stringContaining('Indexable games read failed'),
         expect.anything()
