@@ -1,0 +1,1 @@
+ALTER TABLE "game_details" ADD COLUMN "similar_game_ids" uuid[] DEFAULT '{}'::uuid[] NOT NULL;

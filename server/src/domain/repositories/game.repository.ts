@@ -1,9 +1,11 @@
 import type {
   Game,
-  GameDetails,
   PopularGame,
   PopularGames,
-  SimilarGameCandidate,
+  RankingGame,
+  SimilarGamesRanking,
+  StoredGameDetails,
+  StoredSimilarGame,
   UpsertGameInput,
 } from '@domain/entities/game.entity'
 
@@ -28,7 +30,9 @@ export interface FindGameBySlugInput {
   readonly now: Date
 }
 
-export interface FindSimilarCandidatesInput {
+export interface FindListedSimilarGamesInput {
+  /** The stored similar games of one Game. */
+  readonly ids: readonly string[]
   /** The instant the Open Room window is measured from. */
   readonly now: Date
 }
@@ -58,12 +62,23 @@ export interface IGameRepository {
    */
   findBySlug(input: FindGameBySlugInput): Promise<PopularGame[]>
   /** The Game's details; null until a Catalog Import has stored them. */
-  findDetails(gameId: string): Promise<GameDetails | null>
+  findDetails(gameId: string): Promise<StoredGameDetails | null>
+  /**
+   * The Listed Games among `ids`, in no particular order, each with its Open
+   * Squad count.
+   */
+  findListedSimilarGames(input: FindListedSimilarGamesInput): Promise<StoredSimilarGame[]>
   /**
    * Every Listed Game, in no particular order, with what the similar games
    * ranking reads. One without stored details has no modes and no perspectives.
    */
-  findSimilarCandidates(input: FindSimilarCandidatesInput): Promise<SimilarGameCandidate[]>
+  findRankingGames(): Promise<RankingGame[]>
+  /**
+   * Replaces the stored similar games of each of these Games that has details.
+   * Call it on the repository handed to `runInTransaction`: the writes go in
+   * batches and only a transaction commits them together.
+   */
+  replaceSimilarGames(rankings: readonly SimilarGamesRanking[]): Promise<void>
   /** How many Games are listed right now. */
   countListed(): Promise<number>
   /**

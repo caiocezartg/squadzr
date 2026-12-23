@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { GameFacet } from '@domain/entities/game.entity'
 import {
-  createSimilarityScore,
+  createSimilarityScorer,
+  createValueTally,
   type ScoredTraits,
   type SimilarityReference,
   type SimilarityTraits,
@@ -34,7 +35,21 @@ function candidate(
 /** Listed games that only make the other values rarer than theirs. */
 const others = (count: number, own: SimilarityTraits) => Array.from({ length: count }, () => own)
 
-describe('createSimilarityScore', () => {
+function scorerOf(listed: readonly SimilarityTraits[]) {
+  const tally = createValueTally()
+  listed.forEach((game) => tally.add(game))
+  return createSimilarityScorer(tally)
+}
+
+/** The score of any candidate against `own`, among the listed games. */
+function createSimilarityScore(own: SimilarityReference, listed: readonly SimilarityTraits[]) {
+  const scorer = scorerOf(listed)
+  const score = scorer.scoreAgainst(own)
+
+  return (game: ScoredTraits) => score.of(scorer.prepare(game))
+}
+
+describe('createSimilarityScorer', () => {
   it('adds genres 3, perspectives 1, game modes 1, the IGDB list 1 and popularity 2', () => {
     const own = traits(['shooter'], ['multiplayer'], ['first-person'])
     const score = createSimilarityScore(reference(own, [7]), [own, ...others(3, traits(['sport']))])
@@ -120,5 +135,47 @@ describe('createSimilarityScore', () => {
     expect(score(candidate(traits(['c', 'b', 'a'])))).toBe(
       score(candidate(traits(['a', 'b', 'c'])))
     )
+  })
+
+  it('counts the value weights once, not for each reference', () => {
+    let reads = 0
+    const own = traits(['shooter'])
+    const counted: SimilarityTraits = {
+      ...own,
+      get genres() {
+        reads += 1
+        return own.genres
+      },
+    }
+    const scorer = scorerOf([counted, ...others(3, traits(['sport']))])
+    const readsToPrepare = reads
+
+    scorer.scoreAgainst(reference(own))
+    scorer.scoreAgainst(reference(traits(['sport'])))
+
+    expect(reads).toBe(readsToPrepare)
+  })
+
+  it('scores every reference with the same prepared candidate', () => {
+    const shooter = traits(['shooter'])
+    const sport = traits(['sport'])
+    const scorer = scorerOf([shooter, sport])
+    const prepared = scorer.prepare(candidate(shooter))
+
+    expect(scorer.scoreAgainst(reference(shooter)).of(prepared)).toBeCloseTo(3)
+    expect(scorer.scoreAgainst(reference(sport)).of(prepared)).toBe(0)
+  })
+
+  it('sets a ceiling no less popular candidate with those genres scores above', () => {
+    const own = traits(['shooter'], ['multiplayer'], ['first-person'])
+    const scorer = scorerOf([own, traits(['sport'])])
+    const score = scorer.scoreAgainst(reference(own))
+    const ceiling = score.ceiling(scorer.prepare(candidate(own, { popularity: 5_000 })))
+
+    expect(ceiling).toBe(score.of(scorer.prepare(candidate(own, { popularity: 5_000 }))))
+    expect(
+      score.ceiling(scorer.prepare(candidate(traits(['shooter']), { popularity: 5_000 })))
+    ).toBe(ceiling)
+    expect(score.of(scorer.prepare(candidate(own, { popularity: 4_999 })))).toBeLessThan(ceiling)
   })
 })

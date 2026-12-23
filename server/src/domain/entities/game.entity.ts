@@ -73,11 +73,32 @@ export interface PopularGame {
 /** Another Game as the Game Page lists it next to one. */
 export type SimilarGame = Pick<Game, 'name' | 'slug' | 'coverUrl'>
 
-/** A Listed Game as the similar games ranking reads it. */
-export interface SimilarGameCandidate
+/** A Listed Game as a Catalog Import reads it to rank the similar games. */
+export interface RankingGame
   extends
-    Pick<Game, 'id' | 'igdbId' | 'name' | 'slug' | 'coverUrl' | 'popularity' | 'genres'>,
+    Pick<Game, 'id' | 'igdbId' | 'slug' | 'popularity' | 'genres'>,
     Pick<GameDetails, 'gameModes' | 'perspectives'> {
+  /**
+   * The source's similar games; null while the Game has no stored details, and
+   * such a Game gets no similar games of its own.
+   */
+  readonly similarIgdbIds: readonly number[] | null
+}
+
+/** The similar games a Catalog Import stores for one Game, as Game ids, best first. */
+export interface SimilarGamesRanking {
+  readonly gameId: string
+  readonly similarGameIds: readonly string[]
+}
+
+/** Game Details as stored, with the similar games the last Catalog Import ranked. */
+export interface StoredGameDetails extends GameDetails {
+  readonly similarGameIds: readonly string[]
+}
+
+/** A stored similar game as a slug read finds it. */
+export interface StoredSimilarGame extends SimilarGame {
+  readonly id: string
   /** Open Squads on this Game at the instant it was read. */
   readonly openSquadCount: number
 }

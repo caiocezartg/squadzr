@@ -6,6 +6,7 @@ import { createRoom, get, insertGame, setRoomLifecycle } from '@test/harness/roo
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import { createMockGameDetails } from '@test/mocks'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
+import { rankSimilarGames } from '@application/use-cases/game/rank-similar-games'
 import type { GameDetails } from '@domain/entities/game.entity'
 
 // #210: public lookup of a Listed Game by slug, returning the Popular Game shape
@@ -216,6 +217,14 @@ describe('GET /api/games/slug/:slug details', () => {
     coverUrl: `https://cdn.squadzr.test/${igdbId}.webp`,
   })
 
+  /** What a Catalog Import does after its upserts: rank the catalog and store it. */
+  async function rankCatalog() {
+    const repository = new DrizzleGameRepository(server.app.db, server.app.clock)
+    await repository.runInTransaction(async (transaction) =>
+      transaction.replaceSimilarGames(await rankSimilarGames(await transaction.findRankingGames()))
+    )
+  }
+
   async function read(slug: string) {
     const response = await get(server, `/api/games/slug/${slug}`)
     expect(response.statusCode, response.body).toBe(200)
@@ -260,6 +269,7 @@ describe('GET /api/games/slug/:slug details', () => {
     const busy = await importGame(6, 'busy')
     await openSquad(busy.id, [], 'pc')
     await importGame(7, 'other-genre', { popularity: 10_000, genres: [SPORT] })
+    await rankCatalog()
 
     const response = await read('counter-strike-2')
 
@@ -280,6 +290,7 @@ describe('GET /api/games/slug/:slug details', () => {
     await importGame(4, 'shared', { popularity: 10, details: firstPerson })
     await importGame(40, 'shared', { popularity: 900 })
     await importGame(5, 'other-genre', { genres: [SPORT], details: firstPerson })
+    await rankCatalog()
 
     const response = await read('counter-strike-2')
 
@@ -292,6 +303,53 @@ describe('GET /api/games/slug/:slug details', () => {
     const { similarIgdbIds: _ids, ...empty } = createMockGameDetails()
 
     expect((await read('bare')).details).toEqual({ ...empty, similarGames: [] })
+  })
+
+  /** Game 1 and twelve others, ranked in the order of their numbers, 2 to 13. */
+  async function importTwelveOthers() {
+    await importGame(1, 'current')
+    const others = new Map<number, { id: string }>()
+    for (let n = 2; n <= 13; n += 1) {
+      others.set(n, await importGame(n, `game-${n}`, { popularity: 9_000 - n * 100 }))
+    }
+    await rankCatalog()
+    return (n: number) => others.get(n)!.id
+  }
+
+  const shown = async () => (await read('current')).details?.similarGames.map(({ slug }) => slug)
+
+  const FIRST_FIVE = ['game-2', 'game-3', 'game-4', 'game-5', 'game-6']
+
+  it('answers with no similar games while no ranking is stored, without an error', async () => {
+    await importGame(1, 'current')
+    await importGame(2, 'game-2')
+
+    expect(await shown()).toEqual([])
+  })
+
+  it('moves a game with an Open Squad up only among the 10 stored', async () => {
+    const idOf = await importTwelveOthers()
+    // 11 is the 10th best and the last one stored; 12 is the 11th and is not.
+    await openSquad(idOf(11), [], 'pc')
+    await openSquad(idOf(12), [], 'pc')
+
+    expect(await shown()).toEqual(['game-11', 'game-2', 'game-3', 'game-4', 'game-5'])
+  })
+
+  it('does not move a game up for a Ready or an expired Squad', async () => {
+    const idOf = await importTwelveOthers()
+    await readySquad(idOf(9), [], 'pc')
+    await expiredSquad(idOf(10), [], 'pc')
+
+    expect(await shown()).toEqual(FIRST_FIVE)
+  })
+
+  it('never shows a game delisted since it was ranked', async () => {
+    const idOf = await importTwelveOthers()
+    await openSquad(idOf(3), [], 'pc')
+    await new DrizzleGameRepository(server.app.db, server.app.clock).delistByIgdbIds([3])
+
+    expect(await shown()).toEqual(['game-2', 'game-4', 'game-5', 'game-6', 'game-7'])
   })
 
   it('keeps the details off every other game read', async () => {

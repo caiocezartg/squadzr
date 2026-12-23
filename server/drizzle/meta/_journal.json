@@ -134,6 +134,13 @@
       "when": 1797985798211,
       "tag": "0018_game_details",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798062934644,
+      "tag": "0019_careful_ravenous",
+      "breakpoints": true
     }
   ]
 }
