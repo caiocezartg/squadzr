@@ -109,17 +109,29 @@ describe('game page — the list', () => {
     })
   })
 
-  it('shows a Squad’s name, language, tags, seats and count', async () => {
+  it('shows a Squad’s name, language, platform, seats and count, and none of its tags', async () => {
+    serverRooms = [{ ...openSquad, platform: 'ps5' }]
     renderColumn()
     await screen.findByText('Ranked grind')
     const open = row('Ranked grind')
 
-    expect(open).toHaveAccessibleName('Ranked grind — League of Legends, EN-US, 1 of 5 players')
-    expect(within(open).getByText('English. #ranked #chill')).toBeInTheDocument()
+    expect(open).toHaveAccessibleName(
+      'Ranked grind — League of Legends, EN-US, PS5, 1 of 5 players'
+    )
+    expect(within(open).getByText('EN-US')).toBeInTheDocument()
+    expect(within(open).getByText('PS5').querySelector('[data-mark="playstation"]')).not.toBeNull()
+    expect(open).not.toHaveTextContent(/ranked|#/)
     expect(open).toHaveTextContent('1/5')
     // The host, then the four seats still open.
     expect(open.querySelectorAll('[data-rail-circle]')).toHaveLength(5)
     expect(within(open).getByRole('img', { name: 'Mia' })).toBeInTheDocument()
+  })
+
+  it('has no platform chip for a Squad without a platform', async () => {
+    renderColumn()
+    await screen.findByText('Ranked grind')
+
+    expect(row('Ranked grind').querySelector('[data-mark]')).toBeNull()
   })
 
   it('counts the seats of a large Squad that the row does not draw', async () => {

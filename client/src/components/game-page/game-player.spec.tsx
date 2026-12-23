@@ -3,7 +3,7 @@
  * which asks nothing of YouTube before the visitor plays it.
  */
 
-import { render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GameGlow } from './game-glow'
@@ -41,6 +41,11 @@ function requestedUrls(container: HTMLElement): string {
     .join('\n')
 }
 
+/** The bar that fills while the current image is on. */
+function slideBar(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-slide]')
+}
+
 /** The image that lights the page: the last of the glow, over the one it fades in on. */
 function glowImage(): string | null {
   return [...screen.getByTestId('glow').querySelectorAll('img')].at(-1)!.getAttribute('src')
@@ -61,7 +66,7 @@ describe('GamePlayer', () => {
       'src',
       IMAGES[1]!.url
     )
-    expect(screen.getByRole('button', { name: 'Image 2 of 3' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: /^Image 2 of 3/ })).toHaveAttribute(
       'aria-pressed',
       'true'
     )
@@ -122,6 +127,64 @@ describe('GamePlayer', () => {
     )
 
     expect(screen.getByRole('img', { name: 'Halo, image 1 of 1' })).toBeInTheDocument()
+  })
+
+  it('brings the next image, and its glow, when the bar fills, and starts over after the last', () => {
+    renderPlayer()
+    expect(slideBar()).toHaveAttribute('data-slide', 'running')
+
+    fireEvent.animationEnd(slideBar()!)
+    expect(screen.getByRole('img', { name: 'Halo, image 2 of 3' })).toBeInTheDocument()
+    expect(glowImage()).toBe(IMAGES[1]!.thumbUrl)
+    expect(screen.getByRole('button', { pressed: true })).toContainElement(slideBar())
+
+    fireEvent.animationEnd(slideBar()!)
+    fireEvent.animationEnd(slideBar()!)
+    expect(screen.getByRole('img', { name: 'Halo, image 1 of 3' })).toBeInTheDocument()
+  })
+
+  it('pauses and resumes with the current thumbnail, and stays paused on another image', async () => {
+    const { user } = renderPlayer()
+
+    await user.click(screen.getByRole('button', { name: 'Image 1 of 3, pause the slideshow' }))
+    expect(slideBar()).toHaveAttribute('data-slide', 'paused')
+
+    await user.click(screen.getByRole('button', { name: 'Image 2 of 3' }))
+    expect(slideBar()).toHaveAttribute('data-slide', 'paused')
+
+    await user.click(screen.getByRole('button', { name: 'Image 2 of 3, resume the slideshow' }))
+    // jsdom gives a clicked button the keyboard's focus ring, so the bar is held rather than running.
+    expect(slideBar()).not.toHaveAttribute('data-slide', 'paused')
+    expect(screen.getByRole('img', { name: 'Halo, image 2 of 3' })).toBeInTheDocument()
+  })
+
+  it('holds the image while the keyboard is inside the player', async () => {
+    const { user } = renderPlayer()
+
+    await user.tab()
+    expect(slideBar()).toHaveAttribute('data-slide', 'held')
+
+    await user.tab({ shift: true })
+    expect(slideBar()).toHaveAttribute('data-slide', 'running')
+  })
+
+  it('takes no turns while the trailer plays', async () => {
+    const { user } = renderPlayer()
+    await user.click(screen.getByRole('button', { name: 'Watch trailer' }))
+
+    expect(slideBar()).toBeNull()
+  })
+
+  it('takes no turns for one image or under reduced motion', () => {
+    const { unmount } = renderPlayer({ images: IMAGES.slice(0, 1) })
+    expect(slideBar()).toBeNull()
+    unmount()
+
+    const noPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ ...noPreference, matches: true })
+    renderPlayer()
+    expect(slideBar()).toBeNull()
+    expect(screen.getByRole('button', { name: 'Image 1 of 3' })).toBeInTheDocument()
   })
 
   it('has no trailer button without a trailer', () => {

@@ -396,12 +396,6 @@
       "label": "{name} — {game}, {language}, {members} of {max} players",
       "labelPlatform": "{name} — {game}, {language}, {platform}, {members} of {max} players"
     },
-    "row": {
-      "languages": {
-        "pt-br": "Portuguese",
-        "en": "English"
-      }
-    },
     "authModal": {
       "title": "Sign in required",
       "description": "You can explore squads list as a guest, but joining a squad and viewing full details requires signing in with Discord.",
@@ -1425,6 +1419,8 @@
       "trailerTitle": "{name} trailer",
       "images": "Images of {name}",
       "image": "Image {index} of {count}",
+      "imagePause": "Image {index} of {count}, pause the slideshow",
+      "imageResume": "Image {index} of {count}, resume the slideshow",
       "imageAlt": "{name}, image {index} of {count}",
       "cover": "{name} cover"
     },

@@ -28,6 +28,14 @@ function getServerSnapshot(): boolean {
 }
 
 /**
+ * Whether motion that starts by itself may run: never in the server HTML, where the preference is
+ * unknown, and after hydration only for a viewer who did not ask for reduced motion.
+ */
+export function useAutoplayAllowed(): boolean {
+  return useSyncExternalStore(subscribe, () => !getSnapshot(), getServerSnapshot)
+}
+
+/**
  * Whether the viewer asked for reduced motion, kept up to date when the preference changes. Scripted
  * animations read it to keep opacity and colour changes and drop movement, scale and loops
  * (docs/design/reference.md, Motion). CSS motion follows the media query in the global styles.

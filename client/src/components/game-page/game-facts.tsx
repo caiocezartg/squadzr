@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useFormatter, useTranslations } from 'next-intl'
-import { PLATFORM_LABELS, type GameDetailsDto, type GameGenreDto } from '@squadzr/schemas'
+import type { GameDetailsDto, GameGenreDto, Platform } from '@squadzr/schemas'
+import { Tag } from '@/components/ds/tag'
 import { defaultPlayers } from '@/lib/squad-size'
 import type { Game } from '@/types'
 
@@ -56,7 +57,7 @@ export function GameFacts({
 }) {
   const t = useTranslations('games')
   const listFact = (
-    id: 'studios' | 'genres' | 'perspectives' | 'gameModes' | 'platforms',
+    id: 'studios' | 'genres' | 'perspectives' | 'gameModes',
     names: readonly string[] = []
   ): Fact => ({ id, label: t(`facts.${id}`, { count: names.length }), value: names.join(', ') })
 
@@ -79,10 +80,11 @@ export function GameFacts({
       'gameModes',
       translate(details?.gameModes ?? [], GAME_MODES, (slug) => t(`gameModes.${slug}`))
     ),
-    listFact(
-      'platforms',
-      game.platforms.map((platform) => PLATFORM_LABELS[platform])
-    ),
+    {
+      id: 'platforms',
+      label: t('facts.platforms', { count: game.platforms.length }),
+      value: game.platforms.length > 0 && <GamePlatforms platforms={game.platforms} />,
+    },
     {
       id: 'squadSize',
       label: t('facts.squadSize'),
@@ -119,6 +121,21 @@ function ReleaseDate({ date }: { readonly date: string }) {
     <time dateTime={date}>
       {format.dateTime(new Date(`${date}T00:00:00Z`), { dateStyle: 'long', timeZone: 'UTC' })}
     </time>
+  )
+}
+
+/** The platforms as the chips a Squad card wears: each one's mark and short name. */
+function GamePlatforms({ platforms }: { readonly platforms: readonly Platform[] }) {
+  const t = useTranslations('platforms')
+
+  return (
+    <ul className="flex flex-wrap gap-1.5">
+      {platforms.map((platform) => (
+        <li key={platform} className="flex">
+          <Tag variant="platform-glass" platform={platform} label={t(platform)} />
+        </li>
+      ))}
+    </ul>
   )
 }
 

@@ -1,6 +1,8 @@
 import { useTranslations } from 'next-intl'
+import { Tag } from '@/components/ds/tag'
 import { AppLink } from '@/components/layout/app-link'
 import { useSession } from '@/hooks/use-session'
+import { languageBadgeKey } from '@/lib/language-badge'
 import { lobbyHref } from '@/lib/squad-links'
 import { cn } from '@/lib/utils'
 import type { PublicSquad } from '@/types'
@@ -27,8 +29,8 @@ const ROW_CLASSES =
   'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-mint'
 
 /**
- * A Squad in a list of one game's Squads: its name, its language and tags, its seats and its count. It
- * names no game, and it follows the Squad card's rules: a link to the Lobby for a member, a button that
+ * A Squad in a list of one game's Squads: its name, its language and platform chips, its seats and its
+ * count. It names no game, and it follows the Squad card's rules: a link to the Lobby for a member, a button that
  * joins for an open Squad, and a disabled one for a full Squad the viewer has not joined.
  */
 export function SquadRow({ squad, onJoin, isLoading }: SquadRowProps) {
@@ -64,13 +66,20 @@ export function SquadRow({ squad, onJoin, isLoading }: SquadRowProps) {
 }
 
 function SquadRowBody({ squad }: { readonly squad: PublicSquad }) {
-  const t = useTranslations('squads.row')
+  const t = useTranslations()
 
   return (
     <>
       <span className="block text-[17px]/[1.3] font-extrabold wrap-break-word">{squad.name}</span>
-      <span className="text-text-3 mt-0.75 line-clamp-2 block text-sm wrap-break-word">
-        {t(`languages.${squad.language}`)}.{squad.tags.map((tag) => ` #${tag}`)}
+      <span className="mt-2 flex flex-wrap items-center gap-1.5">
+        <Tag variant="lang-glass" label={t(languageBadgeKey(squad.language))} />
+        {squad.platform && (
+          <Tag
+            variant="platform-glass"
+            platform={squad.platform}
+            label={t(`platforms.${squad.platform}`)}
+          />
+        )}
       </span>
       <SquadRowSeats squad={squad} />
     </>

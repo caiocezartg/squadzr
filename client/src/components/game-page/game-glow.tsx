@@ -1,14 +1,8 @@
 'use client'
 
-import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useGameMedia } from './game-media'
-
-/** The image lighting the page, and the one it took over from, which stays under it as it fades in. */
-interface Light {
-  readonly current: string
-  readonly previous: string | null
-}
+import { useCrossfade } from './use-crossfade'
 
 const IMAGE_CLASSES =
   'absolute -inset-x-[10%] -top-[10%] h-[95%] w-[120%] max-w-none object-cover blur-[90px] brightness-80 saturate-[1.7]'
@@ -21,9 +15,7 @@ const IMAGE_CLASSES =
  */
 export function GameGlow() {
   const { images, coverUrl, selected } = useGameMedia()
-  const image = images[selected]?.thumbUrl ?? coverUrl
-  const [light, setLight] = useState<Light>({ current: image, previous: null })
-  if (light.current !== image) setLight({ current: image, previous: light.current })
+  const light = useCrossfade(images[selected]?.thumbUrl ?? coverUrl)
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-1 overflow-clip">

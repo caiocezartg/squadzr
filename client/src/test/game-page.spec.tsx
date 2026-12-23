@@ -89,6 +89,14 @@ async function showGamePage(slug: string, locale: Locale = 'en'): Promise<string
   return html
 }
 
+/** A fact's text, with the entries of a list, such as the platform chips, apart. */
+function factValue(value: Element | null): string {
+  const entries = [...(value?.querySelectorAll('li') ?? [])]
+  return entries.length > 0
+    ? entries.map((entry) => entry.textContent).join(', ')
+    : (value?.textContent ?? '')
+}
+
 /** The facts, as term → description text. */
 function facts(): Record<string, string> {
   const list = document.querySelector('dl')
@@ -96,7 +104,7 @@ function facts(): Record<string, string> {
   return Object.fromEntries(
     [...list.querySelectorAll('dt')].map((term) => [
       term.textContent,
-      term.nextElementSibling?.textContent ?? '',
+      factValue(term.nextElementSibling),
     ])
   )
 }

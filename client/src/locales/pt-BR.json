@@ -396,12 +396,6 @@
       "label": "{name} — {game}, {language}, {members} de {max} jogadores",
       "labelPlatform": "{name} — {game}, {language}, {platform}, {members} de {max} jogadores"
     },
-    "row": {
-      "languages": {
-        "pt-br": "Português",
-        "en": "Inglês"
-      }
-    },
     "authModal": {
       "title": "Login necessário",
       "description": "Você pode explorar a lista de squads como convidado, mas entrar em um squad e ver detalhes completos requer login com Discord.",
@@ -1425,6 +1419,8 @@
       "trailerTitle": "Trailer de {name}",
       "images": "Imagens de {name}",
       "image": "Imagem {index} de {count}",
+      "imagePause": "Imagem {index} de {count}, pausar a troca automática",
+      "imageResume": "Imagem {index} de {count}, retomar a troca automática",
       "imageAlt": "{name}, imagem {index} de {count}",
       "cover": "Capa de {name}"
     },

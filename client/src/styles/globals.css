@@ -125,6 +125,13 @@
   */
   --animate-glow-in: glow-in 500ms ease both;
 
+  /*
+    The Game Page player's slide bar (src/components/game-page/game-player.tsx): it fills once while an
+    image is on, and its end brings the next one, so this duration is the time each image stays. The
+    player renders it only for a viewer who takes motion.
+  */
+  --animate-slide-progress: slide-progress 7s linear both;
+
   @keyframes halo {
     0% {
       opacity: 0.45;
@@ -369,6 +376,11 @@
   @keyframes glow-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes slide-progress {
+    from {
+      transform: scaleX(0);
     }
   }
   @keyframes line-draw {
