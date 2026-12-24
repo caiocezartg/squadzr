@@ -160,7 +160,8 @@ first, or the bug comes back.
 
 ## Backup and restore
 
-Dokploy runs `games-import` at **04:00 UTC** and `db-backup` at **06:00 UTC** each day.
+Dokploy runs `games-import` on **Saturdays at 04:00 UTC** (`0 4 * * 6`) and `db-backup`
+at **06:00 UTC** each day.
 Use **Schedules** for a manual run. The backup schedule rebuilds its image when
 cleanup has removed it. The two jobs share a lock with edge token rotation. Over SSH,
 choose the job you need.
@@ -247,9 +248,10 @@ manual imports with `CATALOG_IMPORT_UNAVAILABLE`.
 A run brings every released multiplayer game IGDB has, about 41,000, in about 250
 requests, and takes about five minutes. It peaked at about 300 MB of the job's 512 MB
 limit and 340 MB inside the API (measured 2026-12-23). Popularity reads IGDB, Steam's
-most played chart and Twitch's top games. A chart that fails or changed its shape is
-logged as `Catalog Import goes on without ...` and the run succeeds without it: if
-that repeats for days, check the chart before anything else.
+most played chart and Twitch's top games. A chart that fails, changed its shape or
+answers without any IGDB game is logged as `Catalog Import goes on without ...` and the
+run succeeds without it. Scheduled runs are a week apart, so check the chart as soon as
+that line appears.
 
 Check the panel history (`catalog_import_runs`) and schedule logs. A scheduled run
 skips with exit 0 and no new row if a run is requested or running. A safety stop or

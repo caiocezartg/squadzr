@@ -63,14 +63,19 @@ async function readTwitchRanks({ client, accessToken }: ChartRanksInput) {
   return ranks
 }
 
-/** A chart that cannot be read leaves no ranks: a run never fails because of one. */
+/**
+ * A chart that cannot be read, or that answers without any IGDB game, counts as
+ * failed and leaves no ranks: a run never fails because of one.
+ */
 async function readChart(
   chart: PopularityChart,
   read: () => Promise<Map<number, number>>,
   onFailure: ChartFailureListener
 ): Promise<Map<number, number>> {
   try {
-    return await read()
+    const ranks = await read()
+    if (ranks.size === 0) throw new Error(`The ${chart} chart answered without any IGDB game`)
+    return ranks
   } catch (error) {
     onFailure(chart, error)
     return new Map()

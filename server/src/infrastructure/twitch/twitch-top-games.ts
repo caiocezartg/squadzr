@@ -49,6 +49,5 @@ export async function fetchTwitchTopGames(
     cursor = page.data.length > 0 ? page.pagination?.cursor : undefined
   } while (cursor && places < PLACES_READ)
 
-  if (places === 0) throw new Error('Twitch top games came back empty')
   return games.filter((game) => game.rank <= PLACES_READ)
 }

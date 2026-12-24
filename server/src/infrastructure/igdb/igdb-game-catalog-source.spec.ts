@@ -906,6 +906,24 @@ describe('IgdbGameCatalogSource', () => {
       expect(harness.chartFailures.map((failure) => failure.chart)).toEqual(['twitch'])
     })
 
+    it.each<[PopularityChart, string, HarnessOptions]>([
+      ['steam', 'IGDB maps none of its ids', { external: () => Response.json([]) }],
+      ['twitch', 'every igdb_id is empty', { twitch: () => twitchPage(['', '']) }],
+    ])('counts the %s chart as failed when %s', async (chart, _case, answer) => {
+      const harness = createHarness(catalog, { ...bothCharts, ...answer })
+
+      const { candidates } = await fetchAll(harness.source)
+
+      expect(candidates[0]?.popularitySignals).toEqual({
+        playing: 2,
+        steamRank: chart === 'steam' ? null : 1,
+        twitchRank: chart === 'twitch' ? null : 1,
+      })
+      expect(
+        harness.chartFailures.map((failure) => [failure.chart, (failure.error as Error).message])
+      ).toEqual([[chart, `The ${chart} chart answered without any IGDB game`]])
+    })
+
     it('drops the whole Twitch chart when a later page fails', async () => {
       let pages = 0
       const harness = createHarness(catalog, {
