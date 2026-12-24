@@ -1,5 +1,12 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import {
+  GAME_SLUG_MAX_LENGTH,
+  gameBySlugResponseSchema,
+  gameSlugParamSchema,
+  popularGamesResponseSchema,
+  type GameBySlugResponse,
+  type GameDetailsDto,
+  type GameSlugParam,
   MEMBER_PREVIEW_LIMIT,
   IGDB_PLATFORM_IDS,
   PLATFORMS,
@@ -754,5 +761,168 @@ describe('Player Profile contract', () => {
     expect(playerProfileParamsSchema.safeParse({ id: 'a'.repeat(255) }).success).toBe(true)
     expect(playerProfileParamsSchema.safeParse({ id: '' }).success).toBe(false)
     expect(playerProfileParamsSchema.safeParse({ id: 'a'.repeat(256) }).success).toBe(false)
+  })
+})
+
+describe('gameSlugParamSchema', () => {
+  it('trims whitespace and accepts lowercase letters, digits and hyphens from 1 to 100 characters', () => {
+    const longest = 'a'.repeat(GAME_SLUG_MAX_LENGTH)
+
+    expect(GAME_SLUG_MAX_LENGTH).toBe(100)
+    expect(gameSlugParamSchema.parse({ slug: 'league-of-legends' })).toEqual({
+      slug: 'league-of-legends',
+    })
+    expect(gameSlugParamSchema.parse({ slug: '  cs2  ' })).toEqual({ slug: 'cs2' })
+    expect(gameSlugParamSchema.parse({ slug: 'a' })).toEqual({ slug: 'a' })
+    expect(gameSlugParamSchema.parse({ slug: `  ${longest}  ` })).toEqual({ slug: longest })
+    expectTypeOf<GameSlugParam>().toEqualTypeOf<{ slug: string }>()
+  })
+
+  it.each([
+    ['an empty string', ''],
+    ['whitespace only', '   '],
+    ['more than 100 characters', 'a'.repeat(101)],
+    ['uppercase letters', 'League-of-Legends'],
+    ['an underscore', 'counter_strike'],
+    ['a space inside', 'counter strike'],
+    ['an accented character', 'pokémon'],
+    ['a dot', 'dota.2'],
+    ['a slash', 'a/b'],
+  ])('rejects %s', (_label, slug) => {
+    expect(gameSlugParamSchema.safeParse({ slug }).success).toBe(false)
+  })
+})
+
+describe('gameBySlugResponseSchema', () => {
+  const game = {
+    id: GAME_ID,
+    name: 'Counter-Strike 2',
+    slug: 'cs2',
+    genres: [{ slug: 'shooter', name: 'Shooter' }],
+    platforms: ['pc'],
+    coverUrl: 'https://cdn.squadzr.test/cs2.webp',
+    coverThumbUrl: 'https://cdn.squadzr.test/cs2-thumb.webp',
+    minPlayers: 2,
+    maxPlayers: 5,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+  }
+  const popularEntry = {
+    game,
+    openSquadCount: 3,
+    topTags: ['ranked', 'chill'],
+  }
+
+  it('wraps the PopularGame shape under game and infers its response type', () => {
+    const parsed = gameBySlugResponseSchema.parse({ game: popularEntry })
+
+    expect(parsed).toEqual({ game: popularEntry })
+    expectTypeOf<GameBySlugResponse['game']['openSquadCount']>().toEqualTypeOf<number>()
+    expectTypeOf<GameBySlugResponse['game']['topTags']>().toEqualTypeOf<string[]>()
+  })
+
+  it('preserves slug ownership on popular entries and accepts earlier responses without it', () => {
+    const response = {
+      totalGames: 2,
+      games: [{ ...popularEntry, isCanonicalForSlug: false }, popularEntry],
+    }
+    expect(popularGamesResponseSchema.parse(response)).toEqual(response)
+    expect(
+      popularGamesResponseSchema.safeParse({
+        totalGames: 1,
+        games: [{ ...popularEntry, isCanonicalForSlug: 'false' }],
+      }).success
+    ).toBe(false)
+  })
+
+  it('rejects a flat game, negative squad count, or more than three tags', () => {
+    expect(gameBySlugResponseSchema.safeParse({ game }).success).toBe(false)
+    expect(
+      gameBySlugResponseSchema.safeParse({ game: { ...popularEntry, openSquadCount: -1 } }).success
+    ).toBe(false)
+    expect(
+      gameBySlugResponseSchema.safeParse({
+        game: { ...popularEntry, topTags: ['a', 'b', 'c', 'd'] },
+      }).success
+    ).toBe(false)
+  })
+})
+
+describe('gameBySlugResponseSchema details (#230)', () => {
+  const popularEntry = {
+    game: {
+      id: GAME_ID,
+      name: 'Counter-Strike 2',
+      slug: 'cs2',
+      genres: [],
+      platforms: ['pc'],
+      coverUrl: 'https://cdn.squadzr.test/cs2.webp',
+      coverThumbUrl: 'https://cdn.squadzr.test/cs2-thumb.webp',
+      minPlayers: 2,
+      maxPlayers: 5,
+      createdAt: CREATED_AT,
+      updatedAt: CREATED_AT,
+    },
+    openSquadCount: 0,
+    topTags: [],
+  }
+  const screenshot = {
+    url: 'https://cdn.squadzr.test/shot.jpg',
+    thumbUrl: 'https://cdn.squadzr.test/shot-thumb.jpg',
+  }
+  const similarGame = {
+    name: 'Valorant',
+    slug: 'valorant',
+    coverUrl: 'https://cdn.squadzr.test/valorant.jpg',
+  }
+  const details = {
+    summary: 'First line.\nSecond line.',
+    releaseDate: '2023-09-27',
+    developers: ['Valve'],
+    gameModes: [{ slug: 'multiplayer', name: 'Multiplayer' }],
+    perspectives: [{ slug: 'first-person', name: 'First person' }],
+    screenshots: [screenshot],
+    trailerVideoId: 's6BNHro0vSg',
+    links: { officialSite: 'https://www.counter-strike.net/cs2', steam: null },
+    similarGames: [similarGame],
+  }
+  const accepts = (override: Record<string, unknown>) =>
+    gameBySlugResponseSchema.safeParse({ game: popularEntry, details: { ...details, ...override } })
+      .success
+
+  it('carries the details beside the game', () => {
+    const response = { game: popularEntry, details }
+
+    expect(gameBySlugResponseSchema.parse(response)).toEqual(response)
+    expectTypeOf<NonNullable<GameBySlugResponse['details']>>().toEqualTypeOf<GameDetailsDto>()
+  })
+
+  it('accepts the answer of an API without details and details with nothing in them', () => {
+    expect(gameBySlugResponseSchema.parse({ game: popularEntry })).toEqual({ game: popularEntry })
+    expect(
+      accepts({
+        summary: null,
+        releaseDate: null,
+        developers: [],
+        gameModes: [],
+        perspectives: [],
+        screenshots: [],
+        trailerVideoId: null,
+        links: { officialSite: null, steam: null },
+        similarGames: [],
+      })
+    ).toBe(true)
+  })
+
+  it.each([
+    ['a release date with a time', { releaseDate: '2023-09-27T00:00:00.000Z' }],
+    ['more than 8 screenshots', { screenshots: Array.from({ length: 9 }, () => screenshot) }],
+    ['a video id that is not 11 characters', { trailerVideoId: 'short' }],
+    ['a video id with a slash', { trailerVideoId: 'abcde/ghijk' }],
+    ['an http link', { links: { officialSite: 'http://example.com', steam: null } }],
+    ['a javascript link', { links: { officialSite: null, steam: 'javascript:alert(1)' } }],
+    ['more than 5 similar games', { similarGames: Array.from({ length: 6 }, () => similarGame) }],
+  ])('rejects %s', (_label, override) => {
+    expect(accepts(override)).toBe(false)
   })
 })

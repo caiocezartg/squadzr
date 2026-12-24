@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import type { IGameRepository } from '@domain/repositories/game.repository'
-import { games } from '@infrastructure/database/schema'
+import { gameDetails, games } from '@infrastructure/database/schema'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
 import {
   CatalogImportSafetyError,
@@ -13,9 +13,10 @@ import {
 import { GAME_CATALOG_IMPORT } from '@config/constants'
 import { createCatalogImportUseCase } from '@interface/factories/catalog-import.factory'
 import { CURATED_GAMES } from '@interface/catalog/curated-games'
-import { failAtRelist } from '@test/harness/failing-game-repository'
+import { failAfterStoringSimilarGames, failAtRelist } from '@test/harness/failing-game-repository'
 import { createCandidate, FakeGameCatalogSource } from '@test/harness/game-catalog-source'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
+import { createMockGameDetails } from '@test/mocks'
 
 // CCC-89: one Catalog Import run brings the Game Catalog in line with the
 // candidates of a Game Catalog Source, in one transaction, with the safety
@@ -63,6 +64,35 @@ async function catalog() {
   return server.app.db.select().from(games)
 }
 
+async function detailsByIgdbId() {
+  const rows = await server.app.db
+    .select({ igdbId: games.igdbId, details: gameDetails })
+    .from(gameDetails)
+    .innerJoin(games, eq(games.id, gameDetails.gameId))
+    .orderBy(games.igdbId)
+  return new Map(rows.map((row) => [row.igdbId, row.details]))
+}
+
+/** The stored similar games of each detailed game, both as IGDB ids. */
+async function rankedByIgdbId(): Promise<Map<number | null, (number | null | undefined)[]>> {
+  const igdbIds = new Map((await catalog()).map((row) => [row.id, row.igdbId]))
+
+  return new Map(
+    [...(await detailsByIgdbId())].map(([igdbId, details]) => [
+      igdbId,
+      details.similarGameIds.map((id) => igdbIds.get(id)),
+    ])
+  )
+}
+
+/** Candidates the earlier the more popular, so equal overlaps rank by IGDB id. */
+function byPopularity(count: number, start = 2000) {
+  return candidates(count, start).map((candidate) => ({
+    ...candidate,
+    popularitySignals: { playing: 10_000 - candidate.igdbId, steamPeakPlayers: null },
+  }))
+}
+
 async function seedListedGames(count: number): Promise<void> {
   const values = Array.from({ length: count }, (_, index) => {
     const igdbId = 5000 + index
@@ -102,6 +132,11 @@ function createGatedRepository(inner: IGameRepository, gate: LockGate): IGameRep
     findAll: () => inner.findAll(),
     search: (input) => inner.search(input),
     findPopular: (input) => inner.findPopular(input),
+    findBySlug: (input) => inner.findBySlug(input),
+    findDetails: (gameId) => inner.findDetails(gameId),
+    findListedSimilarGames: (input) => inner.findListedSimilarGames(input),
+    findRankingGames: () => inner.findRankingGames(),
+    replaceSimilarGames: (rankings) => inner.replaceSimilarGames(rankings),
     countListed: () => inner.countListed(),
     upsertByIgdbId: (input) => inner.upsertByIgdbId(input),
     delistByIgdbIds: (igdbIds) => inner.delistByIgdbIds(igdbIds),
@@ -556,6 +591,138 @@ describe('CatalogImportUseCase', () => {
       // featuredRank and updatedAt.
       expect(row).toEqual(before.get(row.id))
     }
+  })
+
+  it('stores the details of each candidate and replaces them on the next run', async () => {
+    const [first, second] = candidates(2)
+    const details = createMockGameDetails({
+      summary: 'A game.',
+      developers: ['Valve'],
+      similarIgdbIds: [second!.igdbId],
+    })
+    source.withCandidates([{ ...first!, details }, second!])
+    await buildUseCase().execute()
+    expect(await detailsByIgdbId()).toEqual(
+      new Map([
+        [first!.igdbId, expect.objectContaining({ summary: 'A game.', developers: ['Valve'] })],
+        [second!.igdbId, expect.objectContaining({ summary: null, developers: [] })],
+      ])
+    )
+
+    // The source dropped the summary: it leaves the catalog on this run.
+    source.withCandidates([
+      { ...first!, details: createMockGameDetails({ developers: ['Valve', 'Virtuos'] }) },
+      second!,
+    ])
+    await buildUseCase().execute()
+
+    expect((await detailsByIgdbId()).get(first!.igdbId)).toMatchObject({
+      summary: null,
+      developers: ['Valve', 'Virtuos'],
+      similarIgdbIds: [],
+    })
+  })
+
+  it('leaves games and details untouched when a run fails mid-transaction', async () => {
+    const stored = createMockGameDetails({ summary: 'Before the run.' })
+    source.withCandidates([createCandidate({ igdbId: 4001, details: stored })])
+    await buildUseCase().execute()
+    const before = { games: await catalog(), details: await detailsByIgdbId() }
+
+    source.withCandidates([
+      createCandidate({ igdbId: 4001, details: createMockGameDetails({ summary: 'After.' }) }),
+      createCandidate({ igdbId: 4002 }),
+    ])
+    const useCase = new CatalogImportUseCase(
+      source,
+      failAtRelist(new DrizzleGameRepository(server.app.db, server.app.clock)),
+      [],
+      SMALL_CATALOG_SAFETY,
+      new Map()
+    )
+
+    await expect(useCase.execute()).rejects.toThrow('relist failed after delist')
+
+    expect({ games: await catalog(), details: await detailsByIgdbId() }).toEqual(before)
+  })
+
+  it('stores the similar games of every Listed Game that has details', async () => {
+    source.withCandidates(byPopularity(3))
+
+    await buildUseCase().execute()
+
+    expect(await rankedByIgdbId()).toEqual(
+      new Map([
+        [2000, [2001, 2002]],
+        [2001, [2000, 2002]],
+        [2002, [2000, 2001]],
+      ])
+    )
+  })
+
+  it('replaces the stored similar games on the next run, without a delisted one', async () => {
+    source.withCandidates(byPopularity(3))
+    await buildUseCase().execute()
+
+    // 2000 leaves the catalog and 2003 enters it, naming 2002.
+    source.withCandidates([
+      ...byPopularity(2, 2001),
+      {
+        ...byPopularity(1, 2003)[0]!,
+        details: createMockGameDetails({ similarIgdbIds: [2002] }),
+      },
+    ])
+    await buildUseCase().execute()
+
+    const ranked = await rankedByIgdbId()
+    expect(ranked.get(2001)).toEqual([2002, 2003])
+    expect(ranked.get(2002)).toEqual([2001, 2003])
+    expect(ranked.get(2003)).toEqual([2002, 2001])
+  })
+
+  it('empties the stored similar games of a game nothing is similar to any more', async () => {
+    source.withCandidates(candidates(2))
+    await buildUseCase().execute()
+
+    source.withCandidates([
+      candidates(1)[0]!,
+      createCandidate({
+        igdbId: 2001,
+        slug: 'game-2001',
+        genres: [{ slug: 'sport', name: 'Sport' }],
+      }),
+    ])
+    await buildUseCase().execute()
+
+    expect(await rankedByIgdbId()).toEqual(
+      new Map([
+        [2000, []],
+        [2001, []],
+      ])
+    )
+  })
+
+  it.each([
+    ['before the ranking', failAtRelist],
+    ['after the ranking is written', failAfterStoringSimilarGames],
+  ])('keeps the previous catalog and similar games when a run fails %s', async (_when, failing) => {
+    source.withCandidates(candidates(2))
+    await buildUseCase().execute()
+    const before = { games: await catalog(), details: await detailsByIgdbId() }
+    expect((await rankedByIgdbId()).get(2000)).toEqual([2001])
+
+    source.withCandidates(candidates(3))
+    const useCase = new CatalogImportUseCase(
+      source,
+      failing(new DrizzleGameRepository(server.app.db, server.app.clock)),
+      [],
+      SMALL_CATALOG_SAFETY,
+      new Map()
+    )
+
+    await expect(useCase.execute()).rejects.toThrow()
+
+    expect({ games: await catalog(), details: await detailsByIgdbId() }).toEqual(before)
   })
 
   it('counts duplicate candidates as received but not as written games', async () => {

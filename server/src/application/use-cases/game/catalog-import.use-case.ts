@@ -6,6 +6,7 @@ import type {
   IGameCatalogSource,
 } from '@domain/services/game-catalog-source.interface'
 import { computePopularityScores } from '@application/use-cases/game/popularity-score'
+import { rankSimilarGames } from '@application/use-cases/game/rank-similar-games'
 
 /** No Squad can exceed 40 players; larger capacities are lobby sizes, not squads. */
 const MAX_SQUAD_SIZE = 40
@@ -140,13 +141,15 @@ function toUpsertInput(
     minPlayers: squadSize.minPlayers,
     maxPlayers: squadSize.maxPlayers,
     featuredRank: curated?.featuredRank ?? null,
+    details: candidate.details,
   }
 }
 
 /**
  * One Catalog Import run: fetch every candidate, then decide whether the
- * catalog survives the swap and upsert, delist and relist inside one locked
- * transaction. Anything that throws leaves the catalog exactly as it was.
+ * catalog survives the swap and upsert, delist, relist and rank the similar
+ * games inside one locked transaction. Anything that throws leaves the catalog
+ * and its ranking exactly as they were.
  */
 export class CatalogImportUseCase implements ICatalogImportUseCase {
   constructor(
@@ -208,6 +211,10 @@ export class CatalogImportUseCase implements ICatalogImportUseCase {
 
       const delisted = await repository.delistByIgdbIds(delistIds)
       const relisted = await repository.relistByIgdbIds(relistIds)
+
+      // Last, so it ranks the catalog exactly as this run leaves it.
+      const rankings = await rankSimilarGames(await repository.findRankingGames())
+      await repository.replaceSimilarGames(rankings)
 
       return { created, updated, delisted, relisted }
     })

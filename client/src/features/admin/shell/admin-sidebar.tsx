@@ -2,11 +2,12 @@
 
 import { ArrowUpRight, House } from 'lucide-react'
 import { usePathname } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { AppLink } from '@/components/layout/app-link'
 import { LanguageToggle } from '@/components/layout/language-toggle'
 import { UserMenu } from '@/components/layout/user-menu'
 import { useSession } from '@/hooks/use-session'
+import { localizedPath } from '@/i18n/public-paths'
 import { cn } from '@/lib/utils'
 import { adminNavFor, isCurrentSection } from './admin-nav'
 
@@ -32,19 +33,25 @@ interface AdminSidebarContentProps {
 }
 
 /**
- * What the admin sidebar holds, top to bottom (reference, Admin panel): the logo with the ADMIN mark,
- * the panel's sections the viewer opens, then past a thin line "Squad Board" (out of the panel, to the board), the
+ * What the admin sidebar holds, top to bottom (reference, Admin panel): the logo with the ADMIN mark
+ * (the logo links to the landing in the current language), the panel's sections the viewer opens, then past a thin line "Squad Board" (out of the panel, to the board), the
  * language switch and the account button. The fixed column and the drawer both render it.
  */
 export function AdminSidebarContent({ onNavigate }: AdminSidebarContentProps) {
   const t = useTranslations('admin')
+  const locale = useLocale()
   const pathname = usePathname()
   const role = useSession()?.user.role
 
   return (
     <div className="flex h-full min-h-full flex-col px-4 pt-5.5 pb-5">
       <div className="flex flex-col items-start gap-3 px-2 pb-5">
-        <AppLink href="/" aria-label={t('home')} onClick={onNavigate} className="block">
+        <AppLink
+          href={localizedPath('/', locale)}
+          aria-label={t('home')}
+          onClick={onNavigate}
+          className="block"
+        >
           <img src="/squadzr-logo.svg" alt="" className="block w-26" />
         </AppLink>
         <AdminBadge />

@@ -291,7 +291,7 @@
         },
         {
           "title": "Encontre ou crie um squad",
-          "description": "Busque por jogo, idioma ou tag. Não achou? Crie o seu com o link de convite do seu servidor."
+          "description": "Busque por jogo, idioma ou tag. Não achou? Crie o seu com o link de convite de uma call do Discord."
         },
         {
           "title": "Feche o time e jogue",
@@ -321,42 +321,42 @@
         {
           "id": "free",
           "question": "O Squadzr é gratuito?",
-          "answer": "Sim, 100% gratuito. Sem cartão de crédito, sem planos premium. Basta entrar com sua conta do Discord e começar a jogar."
+          "answer": "Sim, o Squadzr é 100% gratuito. Sem cartão de crédito e sem planos pagos — basta entrar com o Discord e começar a jogar."
         },
         {
           "id": "account",
           "question": "Preciso criar uma conta?",
-          "answer": "Você entra com sua conta do Discord com um clique — sem formulários, sem senhas extras. Seu avatar e nome de usuário do Discord são sua identidade no Squadzr."
+          "answer": "Não é preciso criar uma conta separada: você entra com o Discord, sem formulário nem senha extra. Seu avatar e nome de usuário do Discord viram sua identidade no Squadzr."
         },
         {
           "id": "squad-limit",
           "question": "Quantos squads posso criar?",
-          "answer": "Sem limite. Você pode criar quantos squads quiser, para qualquer jogo disponível na plataforma."
+          "answer": "Você pode criar um squad aberto por vez e participar de até três squads abertos ao mesmo tempo, contando o que você criou. Quando um squad completa ou é encerrado, a vaga volta a ficar livre."
         },
         {
           "id": "discord-link",
           "question": "Quando o link do Discord é compartilhado?",
-          "answer": "O convite do servidor Discord é compartilhado assim que o squad atinge o número máximo de jogadores. Quando a última vaga é preenchida, todos os membros recebem acesso ao link."
+          "answer": "Assim que o squad completa o número máximo de jogadores. Até lá o convite fica bloqueado, e quando a última vaga é preenchida, todos os membros recebem acesso ao link da call no Discord."
         },
         {
           "id": "host-leaves",
           "question": "O que acontece se o dono sair?",
-          "answer": "Se o criador do squad sair, o squad é encerrado e todos os membros são removidos. Membros comuns podem sair sem afetar o squad."
+          "answer": "Se o dono sair por conta própria, o squad aberto é encerrado e todos os membros são removidos. Se outro squad do dono completar, ele sai automaticamente dos squads abertos e o membro mais antigo vira o novo dono. Membros comuns podem sair de um squad aberto sem afetá-lo; depois que o time fecha, não é mais possível sair."
         },
         {
           "id": "player-count",
           "question": "Posso escolher o número de jogadores?",
-          "answer": "Sim. Por padrão, o número de jogadores corresponde ao máximo do jogo selecionado, mas você pode personalizar de 2 a 40 ao criar um squad."
+          "answer": "Sim, de 2 a 40 jogadores. Por padrão, o squad usa o número máximo de jogadores do jogo escolhido, mas você pode personalizar esse limite ao criar um squad."
         },
         {
           "id": "supported-games",
           "question": "Quais jogos são suportados?",
-          "answer": "O Squadzr oferece um catálogo crescente de jogos multiplayer populares, e a lista é constantemente atualizada."
+          "answer": "Counter-Strike 2, League of Legends, Valorant, Fortnite, Dota 2, Minecraft e vários outros jogos multiplayer. O catálogo vem do IGDB e continua crescendo."
         },
         {
           "id": "join-by-code",
           "question": "Posso entrar em um squad por código?",
-          "answer": "Sim. Cada squad tem um código único de 6 caracteres que pode ser compartilhado. Basta digitar o código para entrar no squad diretamente."
+          "answer": "Sim — cada squad tem um código único de 6 caracteres que pode ser compartilhado. Basta digitar o código ou abrir o link para entrar no squad diretamente."
         }
       ]
     },
@@ -1141,7 +1141,8 @@
           "paragraphs": [],
           "items": [
             "Para criar e manter a sua conta e fazer funcionar os Squads, as notificações e o seu perfil. Base legal: execução do contrato com você (LGPD, art. 7º, V).",
-            "Para manter o seu login seguro, evitar abusos e manter a moderação responsável (sessões, endereço IP, user agent e registros de auditoria). Base legal: o nosso legítimo interesse (LGPD, art. 7º, IX)."
+            "Para manter o seu login seguro, evitar abusos e manter a moderação responsável (sessões, endereço IP, user agent e registros de auditoria). Base legal: o nosso legítimo interesse (LGPD, art. 7º, IX).",
+            "Para contar as visitas e medir a velocidade das páginas, e assim melhorar o Squadzr. Base legal: o nosso legítimo interesse (LGPD, art. 7º, IX)."
           ],
           "notes": [
             "Não vendemos os seus dados, não os usamos para publicidade e não montamos perfis de marketing."
@@ -1154,9 +1155,11 @@
           ],
           "items": [
             "A Cloudflare gerencia o domínio e a rede de borda, hospeda o site no Cloudflare Workers e armazena os backups do banco de dados no R2.",
+            "Cloudflare Web Analytics: contagem de visitas e velocidade das páginas. Um script nas nossas páginas informa à Cloudflare qual página você abriu, qual site trouxe você até aqui, e o seu navegador, tipo de dispositivo e país. Ele não usa cookies, não guarda nada no seu navegador e não identifica você.",
             "A Hostinger hospeda a API e o banco de dados PostgreSQL em um servidor virtual privado (VPS).",
             "Discord: o login. A política de privacidade do próprio Discord vale para a sua conta do Discord.",
-            "IGDB (da Twitch): nomes e capas dos jogos. Não enviamos a ele nenhum dado sobre você."
+            "IGDB (da Twitch): nomes, capas, imagens e detalhes dos jogos, como o resumo e a data de lançamento. Não enviamos a ele nenhum dado sobre você, mas o seu navegador carrega as imagens dos servidores dele, que recebem o seu endereço IP.",
+            "YouTube (do Google): trailers dos jogos. O player do YouTube só carrega quando você dá play em um trailer. A partir daí, o YouTube recebe o seu endereço IP e dados do seu navegador, pode guardar dados nele, e vale a política de privacidade do Google."
           ],
           "notes": [
             "O provedor anterior ainda armazena uma cópia do banco de dados da época da migração. Essa cópia está desconectada do Squadzr e não recebe novos dados.",
@@ -1323,5 +1326,143 @@
         }
       ]
     }
+  },
+  "about": {
+    "link": "Sobre o Squadzr",
+    "meta": {
+      "title": "Sobre o Squadzr",
+      "description": "O Squadzr é um app web gratuito para fechar o time em jogos multiplayer. Entre com o Discord, ache ou crie um squad e receba o link do Discord quando ele completar."
+    },
+    "title": "<lead>Sobre o</lead> <name>Squadzr</name>",
+    "lead": "O Squadzr é um app web gratuito para fechar o time em jogos multiplayer. Jogadores abrem squads, outros entram em tempo real e, quando a última vaga é preenchida, o link do Discord do squad é liberado para todos os membros.",
+    "exploreSquads": "Explorar squads",
+    "audience": {
+      "title": "Para quem é",
+      "text": "O Squadzr é para quem precisa completar o time, de uma dupla a um grupo de 40 jogadores. O catálogo tem League of Legends, Counter-Strike 2, Valorant, Dota 2, Fortnite, Minecraft e muitos outros jogos multiplayer. Ele vem do IGDB e continua crescendo."
+    },
+    "howItWorks": {
+      "title": "Como funciona",
+      "summary": "Você entra com o Discord, acha ou cria um squad e recebe o link do Discord do squad quando ele completa.",
+      "steps": [
+        {
+          "title": "Entre com o Discord",
+          "description": "Um clique com a sua conta do Discord, sem formulário e sem senha."
+        },
+        {
+          "title": "Ache ou crie um squad",
+          "description": "Busque squads abertos por jogo, idioma ou tag e entre em um em tempo real, ou crie o seu com o link de convite da sua call no Discord."
+        },
+        {
+          "title": "Feche o time e jogue",
+          "description": "Quando a última vaga é preenchida, o link do Discord do squad é liberado para todos os membros. É só entrar na call e começar a partida."
+        }
+      ]
+    },
+    "rules": {
+      "title": "As regras",
+      "price": {
+        "term": "Preço",
+        "fact": "<value>Grátis</value> para todo mundo, sem planos pagos."
+      },
+      "signIn": {
+        "term": "Login",
+        "fact": "<value>Discord</value> é o único jeito de entrar, sem formulário e sem senha."
+      },
+      "squadSize": {
+        "term": "Tamanho do squad",
+        "fact": "<value>2 a 40</value> jogadores por squad, à escolha de quem cria."
+      },
+      "hosted": {
+        "term": "Squads como host",
+        "fact": "<value>1</value> squad aberto por vez."
+      },
+      "joined": {
+        "term": "Squads abertos por jogador",
+        "fact": "<value>3</value> ao mesmo tempo, contando aquele em que você é o host."
+      },
+      "code": {
+        "term": "Código do squad",
+        "fact": "<value>6</value> caracteres fáceis de compartilhar ou digitar."
+      }
+    },
+    "credits": {
+      "title": "Discord e IGDB",
+      "notAffiliated": "O Squadzr não é afiliado, endossado nem patrocinado pela Discord Inc.",
+      "igdb": "Nomes, capas e dados dos jogos vêm do <igdb>IGDB</igdb>. Os jogos e suas marcas pertencem aos respectivos donos."
+    },
+    "contact": {
+      "title": "Contato",
+      "text": "Mande um e-mail para {email} com dúvidas, sugestões ou pedidos de privacidade."
+    }
+  },
+  "seo": {
+    "title": "Squadzr — Encontre seu squad para jogar",
+    "description": "Feche o time no LoL, CS, Valorant, Dota e muito mais. Ache quem falta no seu squad, entre com o Discord e caia na partida ainda hoje. Grátis.",
+    "openGraphLocale": "pt_BR"
+  },
+  "games": {
+    "meta": {
+      "title": "{name}: Squads",
+      "description": "Ache jogadores de {name} no Squadzr. {name} é um jogo para {players}{hasPlatforms, select, yes {, disponível em {platforms}} other {}}. Entre em um squad aberto ou crie o seu com o Discord. Grátis."
+    },
+    "breadcrumb": {
+      "home": "Squadzr",
+      "games": "Jogos"
+    },
+    "players": "{min} a {max} jogadores",
+    "playersExact": "{count, plural, one {# jogador} other {# jogadores}}",
+    "byline": {
+      "both": "Desenvolvido por {studios} para {platforms}.",
+      "studios": "Desenvolvido por {studios}.",
+      "platforms": "Para {platforms}."
+    },
+    "player": {
+      "watchTrailer": "Ver trailer",
+      "trailerTitle": "Trailer de {name}",
+      "images": "Imagens de {name}",
+      "image": "Imagem {index} de {count}",
+      "imagePause": "Imagem {index} de {count}, pausar a troca automática",
+      "imageResume": "Imagem {index} de {count}, retomar a troca automática",
+      "imageAlt": "{name}, imagem {index} de {count}",
+      "cover": "Capa de {name}"
+    },
+    "facts": {
+      "releaseDate": "Lançamento",
+      "studios": "{count, plural, one {Estúdio} other {Estúdios}}",
+      "genres": "{count, plural, one {Gênero} other {Gêneros}}",
+      "perspectives": "{count, plural, one {Câmera} other {Câmeras}}",
+      "gameModes": "{count, plural, one {Modo} other {Modos}}",
+      "platforms": "{count, plural, one {Plataforma} other {Plataformas}}",
+      "squadSize": "Squad padrão",
+      "links": "Links",
+      "officialSite": "Site oficial",
+      "steam": "Steam"
+    },
+    "gameModes": {
+      "single-player": "Um jogador",
+      "multiplayer": "Multiplayer",
+      "co-operative": "Cooperativo",
+      "split-screen": "Tela dividida",
+      "massively-multiplayer-online-mmo": "MMO",
+      "battle-royale": "Battle royale"
+    },
+    "perspectives": {
+      "first-person": "Primeira pessoa",
+      "third-person": "Terceira pessoa",
+      "bird-view-slash-isometric": "Vista aérea ou isométrica",
+      "side-view": "Vista lateral",
+      "text": "Texto",
+      "auditory": "Áudio",
+      "virtual-reality": "Realidade virtual"
+    },
+    "similar": "Jogos parecidos",
+    "live": {
+      "label": "Squads abertos",
+      "count": "{count, plural, one {# squad aberto} other {# squads abertos}}",
+      "emptyTitle": "Nenhum squad aberto agora",
+      "emptyDescription": "Crie o primeiro. Ele aparece aqui na hora para quem abrir esta página."
+    },
+    "tower": "{name}, {genre}: encontrar squad",
+    "towerNoGenre": "{name}: encontrar squad"
   }
 }

@@ -119,6 +119,19 @@
   */
   --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
 
+  /*
+    The Game Page's player and its glow (src/components/game-page/game-player.tsx, game-glow.tsx): the
+    next image fades in over the one before it. Used behind `motion-safe:` only.
+  */
+  --animate-glow-in: glow-in 500ms ease both;
+
+  /*
+    The Game Page player's slide bar (src/components/game-page/game-player.tsx): it fills once while an
+    image is on, and its end brings the next one, so this duration is the time each image stays. The
+    player renders it only for a viewer who takes motion.
+  */
+  --animate-slide-progress: slide-progress 7s linear both;
+
   @keyframes halo {
     0% {
       opacity: 0.45;
@@ -358,6 +371,16 @@
     }
     30% {
       transform: translateY(-3px);
+    }
+  }
+  @keyframes glow-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes slide-progress {
+    from {
+      transform: scaleX(0);
     }
   }
   @keyframes line-draw {

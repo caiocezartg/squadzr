@@ -5,7 +5,7 @@ This context owns the concepts and rules used to form and coordinate Squads.
 ## Language
 
 **Squad**:
-A group being formed for a multiplayer match, with a fixed capacity, the Platform it plays on (when its Game has any), a code to join it, the Voice Call its Discord invite points to (stored with the Squad when it is created, its name shown to members) and, once Ready, that invite for its members. Every Squad payload carries a summary of its Game, including the Game's aliases as stored, so the Squad Board can search by them without asking the catalog.
+A group being formed for a multiplayer match, with a fixed capacity, the Platform it plays on (when its Game has any), a code to join it, the Voice Call its Discord invite points to (stored with the Squad when it is created, its name shown to members) and, once Ready, that invite for its members (withheld in member API responses and realtime snapshots while Open, for the host too). Every Squad payload carries a summary of its Game, including the Game's aliases as stored, so the Squad Board can search by them without asking the catalog.
 _Avoid_: Room, party, premade, lobby
 
 **Platform**:
@@ -76,12 +76,20 @@ _Avoid_: Server info, invite metadata, Discord card
 A multiplayer title in the Game Catalog that a Squad can be formed for. Its squad size and featured placement follow the Catalog Import's curated rules, not the raw source data, and its Platforms are the supported ones the source lists for it. It also carries aliases, the nicknames and acronyms (IGDB's alternative names, without the executable names and paths it also lists, plus a manual list) that Game Search matches next to its name.
 _Avoid_: Title, product, game entry
 
+**Game Details**:
+What the Game Page presents about a Game beyond what Squads need: summary, release date, developers, game modes, player perspectives, up to eight screenshots or artworks, a trailer (a YouTube video id), the official site and Steam links (`https:` only) and similar games. Texts are the source's, in English. They live apart from the Game, so catalog and board reads never load them, and only the slug read returns them; a Game no Catalog Import has detailed has none. Its similar games are ranked by each Catalog Import and stored with them (see **Similar Games**).
+_Avoid_: Game metadata, game info
+
+**Similar Games**:
+The at most five games a Game Page suggests next to a Game. The Catalog Import ranks them: after its upserts, delistings and relistings, in the same transaction, it stores the ten best of every Listed Game that has Game Details, as Game ids in order, so the ranking and the catalog it was made from commit together. A slug read only reads those games. A candidate is a Listed Game other than the Game that shares at least one genre with it, owns its slug and can have a Game Page; one without Game Details still counts. Its score adds what the two share (genres weigh 3, player perspectives 1, game modes 1), 1 when the source names it similar, and 2 × Popularity / 10000. Each shared signal is a weighted overlap: the weight of the values both have over the weight of the values either has, where a value weighs `ln(Listed Games / Listed Games that have it)`, so a rare one counts for more. Equal scores go to the higher Popularity, then the lowest id. The slug read leaves out a stored game that is no longer listed, puts those with an Open Squad first and otherwise keeps the stored order; a game outside the stored ten never gets in for having one. A Game shows none while it has no Game Details of its own or no import has stored its ten.
+_Avoid_: Related games, recommendations
+
 **Game Catalog**:
 The set of Games Squads can be formed for, brought in line by the Catalog Import instead of a static seed. A Game is identified by its IGDB id.
 _Avoid_: Game list, games table, catalog list
 
 **Listed Game**:
-A Game that appears in the Game Catalog and can be chosen when forming a Squad. A delisted Game keeps its row so existing Squads still render, but the Catalog Import does not count it as today's catalog and only the Catalog Import relists it.
+A Game that appears in the Game Catalog and can be chosen when forming a Squad. A delisted Game keeps its row so existing Squads still render, but the Catalog Import does not count it as today's catalog and only the Catalog Import relists it. `GET /api/games/slug/:slug` (public) looks up a Listed Game by its trimmed lowercase `[a-z0-9-]` slug (1 to 100 characters; anything else answers 400) and returns it with its Open Squad count and up to three top tags; slugs are not unique, so ties among Listed Games break by highest Popularity then lowest id, and an unknown or delisted-only slug answers 404 `GAME_NOT_FOUND`.
 _Avoid_: Active game, visible game, enabled game
 
 **Game Search**:
@@ -97,7 +105,7 @@ A Listed Game the curated list highlights, ordered by its featured rank.
 _Avoid_: Highlight, promoted game, top game
 
 **Catalog Import**:
-One run that brings the Game Catalog in line with the candidates of a Game Catalog Source: it upserts, delists and relists Games, applies the curated squad sizes and featured ranks, stores each Game's Platforms, and changes nothing when a safety check or a write fails. Each run is recorded as a Catalog Import Run, whoever started it.
+One run that brings the Game Catalog in line with the candidates of a Game Catalog Source: it upserts, delists and relists Games, applies the curated squad sizes and featured ranks, stores each Game's Platforms, replaces its Game Details and ranks its Similar Games, and changes nothing when a safety check or a write fails. The details come in the same source queries as the candidates, and a detail the source does not have, or one that is unusable, leaves its field empty without dropping the candidate. Each run is recorded as a Catalog Import Run, whoever started it.
 _Avoid_: Seed, sync job, IGDB import
 
 **Catalog Import Run**:

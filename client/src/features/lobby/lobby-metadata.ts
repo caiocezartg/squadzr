@@ -11,7 +11,8 @@ import {
   type SquadPreviewKey,
 } from '@squadzr/schemas'
 import { lobbyHref } from '@/lib/squad-links'
-import { DEFAULT_PREVIEW, SITE_OPEN_GRAPH, SITE_TITLE } from '@/lib/site-metadata'
+import { DEFAULT_LOCALE } from '@/i18n/locales'
+import { defaultPreview, SITE_OPEN_GRAPH, siteTitle } from '@/lib/site-metadata'
 import en from '@/locales/en.json'
 import ptBR from '@/locales/pt-BR.json'
 import { publicSquadSource } from './server-squad-source'
@@ -22,12 +23,12 @@ const NOINDEX_ROBOTS: Metadata['robots'] = { index: false, follow: true }
 
 /**
  * The metadata of a page with no Squad to preview: a missing, Ready or expired Squad, or a failed read.
- * It shows the landing's preview, never Squad details.
+ * It shows the landing's English preview, never Squad details.
  */
 const GENERIC_METADATA: Metadata = {
-  title: { absolute: SITE_TITLE },
+  title: { absolute: siteTitle(DEFAULT_LOCALE) },
   robots: NOINDEX_ROBOTS,
-  ...DEFAULT_PREVIEW,
+  ...defaultPreview(DEFAULT_LOCALE),
 }
 
 /**

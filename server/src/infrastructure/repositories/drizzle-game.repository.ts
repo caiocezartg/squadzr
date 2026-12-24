@@ -1,7 +1,21 @@
 import { normalizeSearchText } from '@squadzr/schemas'
-import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm'
-import type { Game, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
+import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm'
+import { alias } from 'drizzle-orm/pg-core'
 import type {
+  Game,
+  GameDetails,
+  GameFacet,
+  PopularGame,
+  PopularGames,
+  RankingGame,
+  SimilarGamesRanking,
+  StoredGameDetails,
+  StoredSimilarGame,
+  UpsertGameInput,
+} from '@domain/entities/game.entity'
+import type {
+  FindGameBySlugInput,
+  FindListedSimilarGamesInput,
   FindPopularGamesInput,
   IGameRepository,
   SearchGamesInput,
@@ -9,6 +23,7 @@ import type {
 import type { Clock } from '@domain/services/clock.interface'
 import type { Database } from '@infrastructure/database/drizzle'
 import { buildSearchText, normalizeAliases } from '@domain/services/search-text'
+import { gameDetails } from '@infrastructure/database/schema/game-details'
 import { games, type GameRow } from '@infrastructure/database/schema/games'
 import { rooms } from '@infrastructure/database/schema/rooms'
 import {
@@ -17,6 +32,7 @@ import {
   runGameSearch,
   type SearchExecutor,
 } from './game-search-sql'
+import { mapDetailsRow, toDetailsColumns } from './game-details-mapping'
 import { validOpenRoomCondition } from './open-room-rules'
 
 /**
@@ -52,8 +68,23 @@ type DatabaseExecutor = Pick<Database, 'select' | 'insert' | 'update' | 'delete'
  */
 const CATALOG_IMPORT_LOCK_KEY = 89_001
 
+/** How many games one read for the ranking maps, so it never holds the event loop for long. */
+const RANKING_READ_PAGE = 5_000
+
+/** How many stored similar games one statement writes: two parameters each. */
+const SIMILAR_GAMES_WRITE_BATCH = 1_000
+
 /** How many tags the landing shows next to a Game. */
 const POPULAR_GAME_TAG_LIMIT = 3
+
+// The slug lookup and the popular list use the same Listed candidates and
+// tie-break. A Game can lead by Open Squads while another owns its slug.
+const slugCandidate = alias(games, 'slug_candidate')
+const slugOrder = [desc(slugCandidate.popularity), asc(slugCandidate.id)]
+
+function listedBySlug(slug: string | typeof games.slug) {
+  return and(eq(slugCandidate.listed, true), eq(slugCandidate.slug, slug))
+}
 
 /**
  * Ranks the tags of a Game's Open Squads by how many Squads use them, then
@@ -74,6 +105,76 @@ function rankTopTags(roomTags: readonly (readonly string[])[]): string[] {
     })
     .slice(0, POPULAR_GAME_TAG_LIMIT)
     .map(([tag]) => tag)
+}
+
+/**
+ * Aggregates valid Open Squads per Game into a subquery shared by `findPopular`
+ * and `findBySlug`. JSON keeps each Open Squad's tag array; PostgreSQL's
+ * `array_agg` refuses empty arrays and mixed dimensionalities.
+ */
+function buildOpenSquadsSubquery(executor: DatabaseExecutor, now: Date) {
+  return executor
+    .select({
+      gameId: rooms.gameId,
+      openSquadCount: sql<number>`count(*)`.mapWith(Number).as('open_squad_count'),
+      roomTags: sql<string[][]>`jsonb_agg(${rooms.tags})`.as('room_tags'),
+    })
+    .from(rooms)
+    .where(validOpenRoomCondition(now))
+    .groupBy(rooms.gameId)
+    .as('open_squads')
+}
+
+/** The Open Squad columns of a Game joined to that subquery; zero and empty without one. */
+function openSquadColumns(openSquads: ReturnType<typeof buildOpenSquadsSubquery>) {
+  return {
+    openSquadCount: sql<number>`coalesce(${openSquads.openSquadCount}, 0)`.mapWith(Number),
+    roomTags: sql<string[][]>`coalesce(${openSquads.roomTags}, '[]'::jsonb)`,
+  }
+}
+
+/** The Open Squad count of each of these Games that has one; no tags are read. */
+function buildOpenSquadCountSubquery(
+  executor: DatabaseExecutor,
+  gameIds: readonly string[],
+  now: Date
+) {
+  return executor
+    .select({
+      gameId: rooms.gameId,
+      openSquadCount: sql<number>`count(*)`.mapWith(Number).as('open_squad_count'),
+    })
+    .from(rooms)
+    .where(and(inArray(rooms.gameId, [...gameIds]), validOpenRoomCondition(now)))
+    .groupBy(rooms.gameId)
+    .as('open_squad_counts')
+}
+
+/**
+ * Whether the `games` row of the outer statement owns its slug: one indexed
+ * lookup per returned row, under the slug lookup's tie-break.
+ */
+function ownsSlug(executor: DatabaseExecutor) {
+  const ownerId = executor
+    .select({ id: slugCandidate.id })
+    .from(slugCandidate)
+    .where(listedBySlug(games.slug))
+    .orderBy(...slugOrder)
+    .limit(1)
+
+  return sql<boolean>`${games.id} = (${ownerId})`
+}
+
+function mapPopularGameRow(row: {
+  game: GameRow
+  openSquadCount: number
+  roomTags: string[][]
+}): PopularGame {
+  return {
+    game: mapRowToEntity(row.game),
+    openSquadCount: row.openSquadCount,
+    topTags: rankTopTags(row.roomTags),
+  }
 }
 
 export function mapRowToEntity(row: GameRow): Game {
@@ -147,20 +248,9 @@ export class DrizzleGameRepository implements IGameRepository {
   async findPopular({ limit, now }: FindPopularGamesInput): Promise<PopularGames> {
     // Aggregate first, over the Open Rooms only: a Game with no Open Squad
     // never enters this grouping, and the LEFT JOIN below gives it a zero count.
-    // JSON keeps each Open Squad's tag array; PostgreSQL's array_agg refuses
-    // empty arrays and mixed dimensionalities.
-    const openSquads = this.executor
-      .select({
-        gameId: rooms.gameId,
-        openSquadCount: sql<number>`count(*)`.mapWith(Number).as('open_squad_count'),
-        roomTags: sql<string[][]>`jsonb_agg(${rooms.tags})`.as('room_tags'),
-      })
-      .from(rooms)
-      .where(validOpenRoomCondition(now))
-      .groupBy(rooms.gameId)
-      .as('open_squads')
+    const openSquads = buildOpenSquadsSubquery(this.executor, now)
+    const squadColumns = openSquadColumns(openSquads)
 
-    const openSquadCount = sql<number>`coalesce(${openSquads.openSquadCount}, 0)`.mapWith(Number)
     // One cheap count over the catalog, not a window over every aggregated Game.
     const totalGames =
       sql<number>`(select count(*) from ${games} where ${games.listed} = true)`.mapWith(Number)
@@ -168,15 +258,16 @@ export class DrizzleGameRepository implements IGameRepository {
     const result = await this.executor
       .select({
         game: games,
-        openSquadCount,
-        roomTags: sql<string[][]>`coalesce(${openSquads.roomTags}, '[]'::jsonb)`,
+        ...squadColumns,
+        // Resolved per row, even when the owner falls outside the popular page.
+        isCanonicalForSlug: ownsSlug(this.executor),
         totalGames,
       })
       .from(games)
       .leftJoin(openSquads, eq(openSquads.gameId, games.id))
       .where(eq(games.listed, true))
       .orderBy(
-        desc(openSquadCount),
+        desc(squadColumns.openSquadCount),
         // PostgreSQL sorts ascending NULLs last, so the Featured Games fill the
         // list first on a quiet day and the rest follow by popularity and name.
         asc(games.featuredRank),
@@ -189,14 +280,125 @@ export class DrizzleGameRepository implements IGameRepository {
     return {
       totalGames: result[0]?.totalGames ?? 0,
       games: result.map((row) => ({
-        game: mapRowToEntity(row.game),
-        openSquadCount: row.openSquadCount,
-        topTags: rankTopTags(row.roomTags),
+        ...mapPopularGameRow(row),
+        isCanonicalForSlug: row.isCanonicalForSlug,
       })),
     }
   }
 
+  async findBySlug({ slug, now }: FindGameBySlugInput): Promise<PopularGame[]> {
+    const openSquads = buildOpenSquadsSubquery(this.executor, now)
+
+    const result = await this.executor
+      .select({ game: slugCandidate, ...openSquadColumns(openSquads) })
+      .from(slugCandidate)
+      .leftJoin(openSquads, eq(openSquads.gameId, slugCandidate.id))
+      .where(listedBySlug(slug))
+      .orderBy(...slugOrder)
+
+    return result.map(mapPopularGameRow)
+  }
+
+  async findDetails(gameId: string): Promise<StoredGameDetails | null> {
+    const [row] = await this.executor
+      .select()
+      .from(gameDetails)
+      .where(eq(gameDetails.gameId, gameId))
+      .limit(1)
+
+    return row ? mapDetailsRow(row) : null
+  }
+
+  async findListedSimilarGames({
+    ids,
+    now,
+  }: FindListedSimilarGamesInput): Promise<StoredSimilarGame[]> {
+    if (ids.length === 0) return []
+
+    const openSquads = buildOpenSquadCountSubquery(this.executor, ids, now)
+
+    return this.executor
+      .select({
+        id: games.id,
+        name: games.name,
+        slug: games.slug,
+        coverUrl: games.coverUrl,
+        openSquadCount: sql<number>`coalesce(${openSquads.openSquadCount}, 0)`.mapWith(Number),
+      })
+      .from(games)
+      .leftJoin(openSquads, eq(openSquads.gameId, games.id))
+      .where(and(inArray(games.id, [...ids]), eq(games.listed, true)))
+  }
+
+  async findRankingGames(): Promise<RankingGame[]> {
+    const found: RankingGame[] = []
+    let page: RankingGame[]
+    do {
+      page = await this.readRankingPage(found.at(-1)?.id)
+      found.push(...page)
+    } while (page.length === RANKING_READ_PAGE)
+
+    return found
+  }
+
+  private async readRankingPage(afterId: string | undefined): Promise<RankingGame[]> {
+    return this.executor
+      .select({
+        id: games.id,
+        igdbId: games.igdbId,
+        slug: games.slug,
+        popularity: games.popularity,
+        genres: games.genres,
+        gameModes: sql<GameFacet[]>`coalesce(${gameDetails.gameModes}, '[]'::jsonb)`,
+        perspectives: sql<GameFacet[]>`coalesce(${gameDetails.perspectives}, '[]'::jsonb)`,
+        similarIgdbIds: gameDetails.similarIgdbIds,
+      })
+      .from(games)
+      .leftJoin(gameDetails, eq(gameDetails.gameId, games.id))
+      .where(and(eq(games.listed, true), afterId ? gt(games.id, afterId) : undefined))
+      .orderBy(asc(games.id))
+      .limit(RANKING_READ_PAGE)
+  }
+
+  async replaceSimilarGames(rankings: readonly SimilarGamesRanking[]): Promise<void> {
+    for (let start = 0; start < rankings.length; start += SIMILAR_GAMES_WRITE_BATCH) {
+      const rows = rankings
+        .slice(start, start + SIMILAR_GAMES_WRITE_BATCH)
+        .map(
+          ({ gameId, similarGameIds }) =>
+            sql`(${gameId}::uuid, ${sql.param([...similarGameIds])}::uuid[])`
+        )
+
+      // SET takes the column's bare name; drizzle would qualify it.
+      await this.executor.execute(sql`
+        update ${gameDetails}
+        set ${sql.identifier(gameDetails.similarGameIds.name)} = ranked.similar_game_ids
+        from (values ${sql.join(rows, sql`, `)}) as ranked (game_id, similar_game_ids)
+        where ${gameDetails.gameId} = ranked.game_id
+      `)
+    }
+  }
+
   async upsertByIgdbId(input: UpsertGameInput): Promise<Game> {
+    // The game and its details commit together, also for a caller outside a transaction.
+    if (this.executor === this.db) {
+      return this.runInTransaction((repository) => repository.upsertByIgdbId(input))
+    }
+
+    const game = await this.upsertGameRow(input)
+    await this.replaceDetails(game.id, input.details)
+    return game
+  }
+
+  private async replaceDetails(gameId: string, details: GameDetails): Promise<void> {
+    const columns = toDetailsColumns(details)
+    await this.executor
+      .insert(gameDetails)
+      .values({ gameId, ...columns })
+      .onConflictDoUpdate({ target: gameDetails.gameId, set: columns })
+  }
+
+  private async upsertGameRow(input: UpsertGameInput): Promise<Game> {
     const aliases = normalizeAliases(input.name, input.aliases)
     const searchText = buildSearchText(input.name, aliases)
     const result = await this.executor

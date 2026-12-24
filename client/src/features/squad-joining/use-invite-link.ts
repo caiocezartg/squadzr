@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import type { SessionDto } from '@squadzr/schemas'
-import type { SquadSearchAccess } from '@/features/squad-list'
 
 interface UseInviteLinkOptions {
-  search: SquadSearchAccess
+  /** The `?join=` code of the page's URL, when it has one. */
+  joinCode: string | undefined
   session: SessionDto | null
   /** Opens the Squad's Lobby, where a non-member chooses whether to join. */
   openLobby: (code: string) => void
@@ -15,8 +15,7 @@ interface UseInviteLinkOptions {
  * "Join squad". The URL stays the public entry point for shared invites; visitors get the sign-in prompt
  * instead (see `useSquadJoining`).
  */
-export function useInviteLink({ search, session, openLobby }: UseInviteLinkOptions): void {
-  const joinCode = search.search.join
+export function useInviteLink({ joinCode, session, openLobby }: UseInviteLinkOptions): void {
   const openedCodeRef = useRef<string | null>(null)
 
   useEffect(() => {

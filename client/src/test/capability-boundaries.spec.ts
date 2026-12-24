@@ -41,7 +41,16 @@ const TEST_FILE_PATTERN = /\.(spec|test)\.[^.]+$/
 // barrel exports only commands, so the page is never reached through it. `server` is the entry of a
 // layout that reads a capability's data without rendering its client view (the shell's squad count). `join` is
 // the joining capability's light entry: the join request without its sign-in prompt, for the Lobby's bundle.
-const PUBLIC_ENTRY_POINTS = new Set(['', 'index', 'skeleton', 'page', 'server', 'join'])
+// `game-squads` is the board's live list for one game, for the Game Page, which must not carry the board.
+const PUBLIC_ENTRY_POINTS = new Set([
+  '',
+  'index',
+  'skeleton',
+  'page',
+  'server',
+  'join',
+  'game-squads',
+])
 
 function toPosix(path: string): string {
   return path.split(sep).join('/')

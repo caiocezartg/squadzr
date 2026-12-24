@@ -1,9 +1,7 @@
 'use client'
 
-import { Suspense, useState } from 'react'
+import { Suspense } from 'react'
 import { useTranslations } from 'next-intl'
-import { WS_URL } from '@/env'
-import { useWebSocket } from '@/hooks/use-websocket'
 import { useNotificationEvents } from '@/hooks/use-notification-events'
 import { useAppSquadSearch, useSquadFilters } from '@/features/squad-list'
 import { useSquadJoining } from '@/features/squad-joining'
@@ -13,8 +11,7 @@ import { BoardLoadError } from './board-load-error'
 import { SquadBoardResults } from './squad-board-results'
 import { SquadCount } from './squad-count'
 import { SquadBoardSkeleton, SquadCountSkeleton } from './skeleton'
-import { useDiscardFailedBoardReads, useSquadBoardBaseline } from './use-squad-board-data'
-import { useSquadBoardEvents } from './use-squad-board-events'
+import { useLiveSquadBoard } from './use-live-squad-board'
 
 /**
  * The Squad Board. It owns the public navigation state (filters, pagination and the shared `?join=`
@@ -26,19 +23,7 @@ import { useSquadBoardEvents } from './use-squad-board-events'
  */
 export function SquadBoardView() {
   const t = useTranslations()
-  const discardFailedReads = useDiscardFailedBoardReads()
-  const baseline = useSquadBoardBaseline()
-  // A new attempt remounts the board's error boundaries, so they leave the failure they showed.
-  const [attempt, setAttempt] = useState(0)
-  const retry = () => {
-    discardFailedReads()
-    setAttempt((current) => current + 1)
-  }
-
-  // WebSocket for real-time squad list updates
-  const { on, subscribe } = useWebSocket(WS_URL)
-
-  useSquadBoardEvents({ subscribe })
+  const { baseline, attempt, retry, on } = useLiveSquadBoard()
   useNotificationEvents({ on })
 
   const search = useAppSquadSearch()

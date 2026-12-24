@@ -291,7 +291,7 @@
         },
         {
           "title": "Find or create a squad",
-          "description": "Search by game, language or tag. Nothing there? Create yours with your server's invite link."
+          "description": "Search by game, language or tag. Nothing there? Create yours with a Discord voice call invite link."
         },
         {
           "title": "Close the team and play",
@@ -321,42 +321,42 @@
         {
           "id": "free",
           "question": "Is Squadzr free?",
-          "answer": "Yes, 100% free. No credit card required, no premium plans. Just sign in with your Discord account and start playing."
+          "answer": "Yes, Squadzr is 100% free. There are no credit cards or paid plans — just sign in with Discord and start playing."
         },
         {
           "id": "account",
           "question": "Do I need to create an account?",
-          "answer": "You sign in with your Discord account in one click — no forms, no extra passwords. Your Discord avatar and username are your identity on Squadzr."
+          "answer": "No separate account needed: you sign in with Discord, with no form or extra password. Your Discord avatar and username become your identity on Squadzr."
         },
         {
           "id": "squad-limit",
           "question": "How many squads can I create?",
-          "answer": "There is no limit. You can create as many squads as you want, for any game available on the platform."
+          "answer": "You can host one open squad at a time and be in up to three open squads in total, including the one you host. Once a squad fills up or closes, that slot frees up again."
         },
         {
           "id": "discord-link",
           "question": "When is the Discord link shared?",
-          "answer": "The Discord server invite is shared as soon as the squad reaches its max player count. When the last slot is filled, all members get access to the invite link."
+          "answer": "As soon as the squad fills up and reaches its max player count. Until then the invite stays locked, and once the last slot is taken, every member gets access to the Discord voice call link."
         },
         {
           "id": "host-leaves",
           "question": "What happens if the host leaves?",
-          "answer": "If the squad creator leaves, the squad is closed and all members are removed. Regular members can leave without affecting the squad."
+          "answer": "If the host leaves on their own, the open squad is closed and all members are removed. If another of the host's squads fills up, they leave their open squads automatically and the longest-standing member becomes the new host. Regular members can leave an open squad without affecting it; once a squad is full, leaving is locked."
         },
         {
           "id": "player-count",
           "question": "Can I choose the number of players?",
-          "answer": "Yes. By default, the player count matches the selected game's max players, but you can customize it from 2 to 40 when creating a squad."
+          "answer": "Yes, anywhere from 2 to 40 players. By default, the squad uses the selected game's max player count, and you can adjust it when creating a squad."
         },
         {
           "id": "supported-games",
           "question": "What games are supported?",
-          "answer": "Squadzr supports a growing catalog of popular multiplayer games, and the list is constantly updated."
+          "answer": "Counter-Strike 2, League of Legends, Valorant, Fortnite, Dota 2, Minecraft, and many other multiplayer games. The catalog comes from IGDB and keeps growing."
         },
         {
           "id": "join-by-code",
           "question": "Can I join a squad by code?",
-          "answer": "Yes. Every squad has a unique 6-character code that can be shared. Just enter the code to join the squad directly."
+          "answer": "Yes — every squad has a unique 6-character code you can share. Just enter the code or open its link to join the squad directly."
         }
       ]
     },
@@ -1141,7 +1141,8 @@
           "paragraphs": [],
           "items": [
             "To create and keep your account and to run Squads, notifications and your profile. Legal basis: performance of the contract with you (LGPD, art. 7, V).",
-            "To keep you signed in securely, prevent abuse and keep moderation accountable (sessions, IP address, user agent and audit records). Legal basis: our legitimate interest (LGPD, art. 7, IX)."
+            "To keep you signed in securely, prevent abuse and keep moderation accountable (sessions, IP address, user agent and audit records). Legal basis: our legitimate interest (LGPD, art. 7, IX).",
+            "To count visits and measure how fast the pages load, so we can improve Squadzr. Legal basis: our legitimate interest (LGPD, art. 7, IX)."
           ],
           "notes": [
             "We do not sell your data, use it for advertising or build marketing profiles."
@@ -1154,9 +1155,11 @@
           ],
           "items": [
             "Cloudflare manages the domain and network edge, hosts the website on Cloudflare Workers and stores database backups in R2.",
+            "Cloudflare Web Analytics: visit counts and page speed. A script on our pages tells Cloudflare which page you opened, which site brought you here, and your browser, device type and country. It uses no cookies, stores nothing in your browser and does not identify you.",
             "Hostinger hosts the API and the PostgreSQL database on a virtual private server (VPS).",
             "Discord: sign-in. Discord's own privacy policy applies to your Discord account.",
-            "IGDB (owned by Twitch): game names and covers. We send it no data about you."
+            "IGDB (owned by Twitch): game names, covers, images and details, such as the summary and the release date. We send it no data about you, but your browser loads the pictures from its servers, which receive your IP address.",
+            "YouTube (owned by Google): game trailers. YouTube’s player loads only when you play a trailer. From then on, YouTube receives your IP address and data about your browser, may store data in it, and Google’s privacy policy applies."
           ],
           "notes": [
             "Our previous provider still stores a copy of the database from the time of the migration. This copy is disconnected from Squadzr and receives no new data.",
@@ -1323,5 +1326,143 @@
         }
       ]
     }
+  },
+  "about": {
+    "link": "About Squadzr",
+    "meta": {
+      "title": "About Squadzr",
+      "description": "Squadzr is a free web app for filling a team in multiplayer games. Sign in with Discord, find or create a squad and get its Discord link when it fills."
+    },
+    "title": "<lead>About</lead> <name>Squadzr</name>",
+    "lead": "Squadzr is a free web app for filling a team in multiplayer games. Players open squads, others join in real time, and when the last slot fills, the squad's Discord link opens to every member.",
+    "exploreSquads": "Explore squads",
+    "audience": {
+      "title": "Who it is for",
+      "text": "Squadzr is for players missing the rest of a team, from a duo partner to a 40-player raid. The catalog includes League of Legends, Counter-Strike 2, Valorant, Dota 2, Fortnite, Minecraft and many other multiplayer games. It comes from IGDB and keeps growing."
+    },
+    "howItWorks": {
+      "title": "How it works",
+      "summary": "You sign in with Discord, find or create a squad, and get the squad's Discord link once it fills.",
+      "steps": [
+        {
+          "title": "Sign in with Discord",
+          "description": "One click with your Discord account, with no form and no password."
+        },
+        {
+          "title": "Find or create a squad",
+          "description": "Search open squads by game, language or tag and join one in real time, or create your own with the invite link to your Discord voice call."
+        },
+        {
+          "title": "Fill the team and play",
+          "description": "When the last slot fills, the squad's Discord link opens to every member. Join the call and start the match."
+        }
+      ]
+    },
+    "rules": {
+      "title": "The rules",
+      "price": {
+        "term": "Price",
+        "fact": "<value>Free</value> for every player, with no paid plans."
+      },
+      "signIn": {
+        "term": "Sign-in",
+        "fact": "<value>Discord</value> is the only way in, with no form and no password."
+      },
+      "squadSize": {
+        "term": "Squad size",
+        "fact": "<value>2 to 40</value> players per squad, chosen by whoever creates it."
+      },
+      "hosted": {
+        "term": "Squads you host",
+        "fact": "<value>1</value> open squad at a time."
+      },
+      "joined": {
+        "term": "Open squads per player",
+        "fact": "<value>3</value> at a time, the one you host included."
+      },
+      "code": {
+        "term": "Squad code",
+        "fact": "<value>6</value> characters long, easy to share or type in."
+      }
+    },
+    "credits": {
+      "title": "Discord and IGDB",
+      "notAffiliated": "Squadzr is not affiliated with, endorsed by, or sponsored by Discord Inc.",
+      "igdb": "Game names, covers and details come from <igdb>IGDB</igdb>. The games and their trademarks belong to their owners."
+    },
+    "contact": {
+      "title": "Contact",
+      "text": "Email {email} with questions, feedback or privacy requests."
+    }
+  },
+  "seo": {
+    "title": "Squadzr — Find your gaming squad",
+    "description": "Fill your team for LoL, CS, Valorant, Dota and more. Find the players your squad is missing, sign in with Discord and get into the match tonight. Free.",
+    "openGraphLocale": "en_US"
+  },
+  "games": {
+    "meta": {
+      "title": "{name} Squads",
+      "description": "Find {name} players on Squadzr. {name} is a game for {players}{hasPlatforms, select, yes { on {platforms}} other {}}. Join an open squad or create your own with Discord. Free."
+    },
+    "breadcrumb": {
+      "home": "Squadzr",
+      "games": "Games"
+    },
+    "players": "{min}–{max} players",
+    "playersExact": "{count, plural, one {# player} other {# players}}",
+    "byline": {
+      "both": "Developed by {studios} for {platforms}.",
+      "studios": "Developed by {studios}.",
+      "platforms": "For {platforms}."
+    },
+    "player": {
+      "watchTrailer": "Watch trailer",
+      "trailerTitle": "{name} trailer",
+      "images": "Images of {name}",
+      "image": "Image {index} of {count}",
+      "imagePause": "Image {index} of {count}, pause the slideshow",
+      "imageResume": "Image {index} of {count}, resume the slideshow",
+      "imageAlt": "{name}, image {index} of {count}",
+      "cover": "{name} cover"
+    },
+    "facts": {
+      "releaseDate": "Release date",
+      "studios": "{count, plural, one {Studio} other {Studios}}",
+      "genres": "{count, plural, one {Genre} other {Genres}}",
+      "perspectives": "{count, plural, one {Perspective} other {Perspectives}}",
+      "gameModes": "{count, plural, one {Mode} other {Modes}}",
+      "platforms": "{count, plural, one {Platform} other {Platforms}}",
+      "squadSize": "Default squad",
+      "links": "Links",
+      "officialSite": "Official site",
+      "steam": "Steam"
+    },
+    "gameModes": {
+      "single-player": "Single-player",
+      "multiplayer": "Multiplayer",
+      "co-operative": "Co-op",
+      "split-screen": "Split screen",
+      "massively-multiplayer-online-mmo": "MMO",
+      "battle-royale": "Battle royale"
+    },
+    "perspectives": {
+      "first-person": "First person",
+      "third-person": "Third person",
+      "bird-view-slash-isometric": "Bird’s-eye or isometric",
+      "side-view": "Side view",
+      "text": "Text",
+      "auditory": "Audio",
+      "virtual-reality": "Virtual reality"
+    },
+    "similar": "Similar games",
+    "live": {
+      "label": "Open squads",
+      "count": "{count, plural, one {# open squad} other {# open squads}}",
+      "emptyTitle": "No open squads right now",
+      "emptyDescription": "Create the first one. It shows up here right away for anyone who opens this page."
+    },
+    "tower": "{name}, {genre}: find a squad",
+    "towerNoGenre": "{name}: find a squad"
   }
 }

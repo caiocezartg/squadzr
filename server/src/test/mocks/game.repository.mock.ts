@@ -1,6 +1,18 @@
 import { vi, type Mock } from 'vitest'
-import type { Game, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
 import type {
+  Game,
+  GameDetails,
+  PopularGame,
+  PopularGames,
+  RankingGame,
+  SimilarGamesRanking,
+  StoredGameDetails,
+  StoredSimilarGame,
+  UpsertGameInput,
+} from '@domain/entities/game.entity'
+import type {
+  FindGameBySlugInput,
+  FindListedSimilarGamesInput,
   FindPopularGamesInput,
   IGameRepository,
   SearchGamesInput,
@@ -28,6 +40,55 @@ export function createMockGame(overrides?: Partial<Game>): Game {
   }
 }
 
+/** Details with nothing in them; override only what the test cares about. */
+export function createMockGameDetails(overrides?: Partial<GameDetails>): GameDetails {
+  return {
+    summary: null,
+    releaseDate: null,
+    developers: [],
+    gameModes: [],
+    perspectives: [],
+    screenshots: [],
+    trailerVideoId: null,
+    links: { officialSite: null, steam: null },
+    similarIgdbIds: [],
+    ...overrides,
+  }
+}
+
+export function createMockStoredGameDetails(
+  overrides?: Partial<StoredGameDetails>
+): StoredGameDetails {
+  return { ...createMockGameDetails(), similarGameIds: [], ...overrides }
+}
+
+export function createMockRankingGame(overrides?: Partial<RankingGame>): RankingGame {
+  return {
+    id: 'game-uuid-1',
+    igdbId: null,
+    slug: 'league-of-legends',
+    popularity: 0,
+    genres: [{ slug: 'moba', name: 'MOBA' }],
+    gameModes: [],
+    perspectives: [],
+    similarIgdbIds: [],
+    ...overrides,
+  }
+}
+
+export function createMockStoredSimilarGame(
+  overrides?: Partial<StoredSimilarGame>
+): StoredSimilarGame {
+  return {
+    id: 'game-uuid-1',
+    name: 'League of Legends',
+    slug: 'league-of-legends',
+    coverUrl: 'https://images.igdb.com/lol/cover.jpg',
+    openSquadCount: 0,
+    ...overrides,
+  }
+}
+
 export type MockGameRepository = {
   [K in Exclude<keyof IGameRepository, 'runInTransaction'>]: Mock<IGameRepository[K]>
 } & {
@@ -44,6 +105,19 @@ export function createMockGameRepository(): MockGameRepository {
     findPopular: vi
       .fn<(input: FindPopularGamesInput) => Promise<PopularGames>>()
       .mockResolvedValue({ totalGames: 0, games: [] }),
+    findBySlug: vi
+      .fn<(input: FindGameBySlugInput) => Promise<PopularGame[]>>()
+      .mockResolvedValue([]),
+    findDetails: vi
+      .fn<(gameId: string) => Promise<StoredGameDetails | null>>()
+      .mockResolvedValue(null),
+    findListedSimilarGames: vi
+      .fn<(input: FindListedSimilarGamesInput) => Promise<StoredSimilarGame[]>>()
+      .mockResolvedValue([]),
+    findRankingGames: vi.fn<() => Promise<RankingGame[]>>().mockResolvedValue([]),
+    replaceSimilarGames: vi
+      .fn<(rankings: readonly SimilarGamesRanking[]) => Promise<void>>()
+      .mockResolvedValue(undefined),
     countListed: vi.fn<() => Promise<number>>().mockResolvedValue(0),
     upsertByIgdbId: vi.fn<(input: UpsertGameInput) => Promise<Game>>().mockImplementation((input) =>
       Promise.resolve(

@@ -8,8 +8,10 @@ import {
   createRoomResponseSchema,
   discordPreviewResponseSchema,
   errorResponseSchema as errorResponse,
+  gameBySlugResponseSchema,
   gameIdParamSchema,
   gameResponseSchema,
+  gameSlugParamSchema,
   gamesQuerySchema,
   gamesResponseSchema,
   joinRoomResponseSchema,
@@ -52,13 +54,29 @@ export async function roomRoutes(fastify: FastifyInstance): Promise<void> {
       tags: ['Games'],
       summary: 'List popular games',
       description:
-        'Returns the Listed Games with the most Open Squads right now, ranked by open Squads, featured rank, popularity and name. On a quiet day the Featured Games fill the list. Each entry carries the open count and up to three most used tags, and the response carries the total of Listed Games.',
+        'Returns the Listed Games with the most Open Squads right now, ranked by open Squads, featured rank, popularity and name. On a quiet day the Featured Games fill the list. Each entry carries the open count, up to three most used tags and isCanonicalForSlug, which identifies the winner among Listed Games sharing a slug. Check the slug format separately before linking to a game page. The response includes the total of Listed Games.',
       querystring: popularGamesQuerySchema,
       response: {
         200: popularGamesResponseSchema,
       },
     },
     handler: gameController.popular.bind(gameController),
+  })
+
+  app.get('/api/games/slug/:slug', {
+    schema: {
+      tags: ['Games'],
+      summary: 'Get a Listed Game by slug',
+      description:
+        'Returns the Listed Game matching the slug with its Open Squad count right now and up to three most used tags. When several Listed Games share a slug, the one with the highest popularity wins, breaking ties by lowest ID. `details` carries what the Catalog Import stored about the Game, with up to five similar games, and is absent until an import has detailed it. An unknown or delisted-only slug answers 404.',
+      params: gameSlugParamSchema,
+      response: {
+        200: gameBySlugResponseSchema,
+        400: errorResponse,
+        404: errorResponse,
+      },
+    },
+    handler: gameController.getBySlug.bind(gameController),
   })
 
   app.get('/api/games/:id', {

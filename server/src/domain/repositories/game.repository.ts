@@ -1,4 +1,13 @@
-import type { Game, PopularGames, UpsertGameInput } from '@domain/entities/game.entity'
+import type {
+  Game,
+  PopularGame,
+  PopularGames,
+  RankingGame,
+  SimilarGamesRanking,
+  StoredGameDetails,
+  StoredSimilarGame,
+  UpsertGameInput,
+} from '@domain/entities/game.entity'
 
 export interface SearchGamesInput {
   /** The player's text; empty, absent or only punctuation lists the Featured Games first, then by popularity. */
@@ -10,6 +19,20 @@ export interface SearchGamesInput {
 export interface FindPopularGamesInput {
   /** The maximum number of games to return. */
   readonly limit: number
+  /** The instant the Open Room window is measured from. */
+  readonly now: Date
+}
+
+export interface FindGameBySlugInput {
+  /** The exact lowercase slug to look up. */
+  readonly slug: string
+  /** The instant the Open Room window is measured from. */
+  readonly now: Date
+}
+
+export interface FindListedSimilarGamesInput {
+  /** The stored similar games of one Game. */
+  readonly ids: readonly string[]
   /** The instant the Open Room window is measured from. */
   readonly now: Date
 }
@@ -32,9 +55,36 @@ export interface IGameRepository {
    * popularity and name, with their Open Squad count and most used tags.
    */
   findPopular(input: FindPopularGamesInput): Promise<PopularGames>
+  /**
+   * The Listed Games sharing `slug` (sorted by popularity descending, then id
+   * ascending), each with its Open Squad count and most used tags. Slugs are
+   * not unique, so several Listed Games may match; the caller picks one.
+   */
+  findBySlug(input: FindGameBySlugInput): Promise<PopularGame[]>
+  /** The Game's details; null until a Catalog Import has stored them. */
+  findDetails(gameId: string): Promise<StoredGameDetails | null>
+  /**
+   * The Listed Games among `ids`, in no particular order, each with its Open
+   * Squad count.
+   */
+  findListedSimilarGames(input: FindListedSimilarGamesInput): Promise<StoredSimilarGame[]>
+  /**
+   * Every Listed Game, in no particular order, with what the similar games
+   * ranking reads. One without stored details has no modes and no perspectives.
+   */
+  findRankingGames(): Promise<RankingGame[]>
+  /**
+   * Replaces the stored similar games of each of these Games that has details.
+   * Call it on the repository handed to `runInTransaction`: the writes go in
+   * batches and only a transaction commits them together.
+   */
+  replaceSimilarGames(rankings: readonly SimilarGamesRanking[]): Promise<void>
   /** How many Games are listed right now. */
   countListed(): Promise<number>
-  /** Inserts or updates an imported game by its IGDB id. Slugs are not unique. */
+  /**
+   * Inserts or updates an imported game by its IGDB id and replaces its details,
+   * both or neither. Slugs are not unique.
+   */
   upsertByIgdbId(input: UpsertGameInput): Promise<Game>
   /** Delists the listed imported games with these IGDB ids; returns how many changed. */
   delistByIgdbIds(igdbIds: readonly number[]): Promise<number>

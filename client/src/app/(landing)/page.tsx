@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { connection } from 'next/server'
+import { getLocale } from 'next-intl/server'
 import { CTABanner } from '@/components/landing/cta-banner'
 import { FAQSection } from '@/components/landing/faq-section'
 import { HeroSection } from '@/components/landing/hero-section'
@@ -7,11 +8,15 @@ import { HowItWorks } from '@/components/landing/how-it-works'
 import { LandingFooter } from '@/components/landing/landing-footer'
 import { LandingNav } from '@/components/landing/landing-nav'
 import { PopularGames } from '@/components/landing/popular-games'
+import { LandingJsonLd } from '@/components/seo/json-ld'
 import { MotionProvider } from '@/components/ui/motion-provider'
 import { loadPopularGames } from '@/lib/server/games'
-import { LANDING_METADATA } from '@/lib/site-metadata'
+import { landingMetadata } from '@/lib/site-metadata'
 
-export const metadata: Metadata = LANDING_METADATA
+/** The landing's metadata in the language of its URL: `/` in English, `/pt-br` in Portuguese. */
+export async function generateMetadata(): Promise<Metadata> {
+  return landingMetadata(await getLocale())
+}
 
 /**
  * The landing. The games come from the server, and every section renders in the server HTML, so the
@@ -25,14 +30,17 @@ export default async function LandingPage() {
   const { games } = await loadPopularGames()
 
   return (
-    <MotionProvider>
-      <LandingNav />
-      <HeroSection />
-      <PopularGames games={games} />
-      <HowItWorks />
-      <FAQSection />
-      <CTABanner />
-      <LandingFooter />
-    </MotionProvider>
+    <>
+      <LandingJsonLd />
+      <MotionProvider>
+        <LandingNav />
+        <HeroSection />
+        <PopularGames games={games} />
+        <HowItWorks />
+        <FAQSection />
+        <CTABanner />
+        <LandingFooter />
+      </MotionProvider>
+    </>
   )
 }

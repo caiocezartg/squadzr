@@ -18,6 +18,17 @@ export function parseSquadCode(input: string): string | null {
   return SQUAD_CODE_PATTERN.test(code) ? code.toUpperCase() : null
 }
 
+/** Asks the shell to open the create dialog, as in `?create=1`. */
+export const CREATE_PARAMETER = 'create'
+
+/** The slug of the game the create dialog starts with, beside `CREATE_PARAMETER`. */
+export const CREATE_GAME_PARAMETER = 'game'
+
+/** The board with the create dialog open on a game's details. */
+export function createSquadForGameHref(gameSlug: string): string {
+  return `/squads?${CREATE_PARAMETER}=1&${CREATE_GAME_PARAMETER}=${encodeURIComponent(gameSlug)}`
+}
+
 /** The Squad Board's invite link for a code: signed-in viewers land on its Lobby, visitors are asked to sign in. */
 export function joinHref(squadCode: string): string {
   return `/squads?join=${encodeURIComponent(squadCode)}`

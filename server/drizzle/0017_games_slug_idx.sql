@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS "games_slug_idx" ON "games" USING btree ("slug");

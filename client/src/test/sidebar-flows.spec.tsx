@@ -21,7 +21,8 @@ import {
 } from './fixtures'
 import { createTestQueryClient, renderSquadsFlow } from './harness'
 import type { RenderSquadsFlowOptions } from './harness'
-import { countHttpCalls, httpOk, onHttp } from './http-router'
+import { countHttpCalls, httpError, httpOk, onHttp } from './http-router'
+import type { MockHttpResponse } from './http-router'
 import { mockMediaQuery } from './media-query'
 import { authStore } from './stubs'
 import type { RoomsResponse } from '@/types'
@@ -174,6 +175,120 @@ describe('?create=1', () => {
   })
 })
 
+describe('?create=1&game=<slug>', () => {
+  /** Answers the slug read as the API does, for the two games of the board's catalog. */
+  function registerSlugs(): void {
+    onHttp('GET', '/api/games/slug/:slug', ({ params }) => {
+      const game = boardGames.games.find((candidate) => candidate.slug === params.slug)
+      return game
+        ? httpOk({ game: { game, openSquadCount: 0, topTags: [] } })
+        : httpError(404, { error: 'GAME_NOT_FOUND', message: 'Game not found' })
+    })
+  }
+
+  const slugReads = () => countHttpCalls('GET', '/api/games/slug/:slug')
+
+  /** The dialog on its game step, with no game selected. */
+  async function expectGameStep(): Promise<void> {
+    expect(await screen.findByText('Choose the game')).toBeInTheDocument()
+    expect(screen.getByLabelText('Which game will you play?')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+  }
+
+  beforeEach(registerSlugs)
+
+  it('opens on the details step with the game selected, as if the player had picked it', async () => {
+    const { user, navigation } = renderShell('/squads?language=en&create=1&game=lol')
+
+    const dialog = within(await screen.findByRole('dialog', { name: 'Squad details' }))
+    expect(dialog.getByText('League of Legends')).toBeInTheDocument()
+    // The game's own maximum and its only platform.
+    expect(dialog.getByText('5')).toBeInTheDocument()
+    expect(dialog.getByRole('radio', { name: 'PC' })).toBeChecked()
+    // Both parameters go, and the board keeps its filter.
+    await waitFor(() => expect(navigation.history.location.search).toBe('?language=en'))
+
+    await user.click(dialog.getByRole('button', { name: 'Change game' }))
+    expect(await screen.findByLabelText('Which game will you play?')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
+  })
+
+  it('gives a visitor the sign-in prompt, whose return path keeps the game', async () => {
+    const { user } = renderShell('/squads?create=1&game=lol', { user: null })
+
+    expect(await screen.findByText('Sign in required')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Continue with Discord' }))
+
+    expect(authStore.signInSocialCalls).toEqual([
+      { provider: 'discord', callbackURL: `${window.location.origin}/squads?create=1&game=lol` },
+    ])
+    expect(slugReads()).toBe(0)
+  })
+
+  it('drops both parameters when the visitor closes the prompt, and keeps the filters', async () => {
+    const { user, navigation } = renderShell('/squads?create=1&game=lol&tag=ranked', { user: null })
+    await screen.findByText('Sign in required')
+
+    await user.click(screen.getByRole('button', { name: 'Maybe later' }))
+
+    await waitFor(() => expect(navigation.history.location.search).toBe('?tag=ranked'))
+  })
+
+  it('opens on the game step with nothing selected for an unknown slug', async () => {
+    const { navigation } = renderShell('/squads?create=1&game=no-such-game')
+
+    await expectGameStep()
+    expect(slugReads()).toBe(1)
+    expect(navigation.history.location.search).toBe('')
+  })
+
+  it('opens on the game step for a slug outside the contract, without asking the API', async () => {
+    renderShell('/squads?create=1&game=Not%20a%20slug')
+
+    await expectGameStep()
+    expect(slugReads()).toBe(0)
+  })
+
+  it.each([
+    ['answers 500', () => httpError(500, { error: 'INTERNAL', message: 'Down' })],
+    ['breaks the contract', () => httpOk({ game: null })],
+    ['loses the network', () => Promise.reject(new TypeError('Failed to fetch'))],
+  ])('opens on the game step when the read %s', async (_case, answer) => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    onHttp('GET', '/api/games/slug/:slug', answer)
+    renderShell('/squads?create=1&game=lol')
+
+    await expectGameStep()
+  })
+
+  it('keeps the dialog the player opened while a slow game read was still running', async () => {
+    let answer = (_response: MockHttpResponse): void => undefined
+    onHttp(
+      'GET',
+      '/api/games/slug/:slug',
+      () => new Promise<MockHttpResponse>((resolve) => (answer = resolve))
+    )
+    const { user } = renderShell('/squads?create=1&game=lol')
+    await waitFor(() => expect(slugReads()).toBe(1))
+
+    await user.click(sidebar().getByRole('button', { name: 'Create squad' }))
+    await expectGameStep()
+    await act(async () => {
+      answer(httpOk({ game: { game: boardGames.games[0], openSquadCount: 0, topTags: [] } }))
+      await Promise.resolve()
+    })
+
+    await expectGameStep()
+  })
+
+  it('leaves the plain ?create=1 and the sidebar button on the game step', async () => {
+    renderShell('/squads?create=1')
+
+    await expectGameStep()
+    expect(slugReads()).toBe(0)
+  })
+})
+
 describe('?join=', () => {
   it('opens the sign-in prompt for a visitor, which returns to the invite link', async () => {
     const { user } = renderShell('/squads?join=ABC123', { user: null })
@@ -259,7 +374,7 @@ describe('the code form', () => {
 
 describe('the language switch', () => {
   it('writes the cookie and refreshes the route from the sidebar', async () => {
-    const { user, navigation } = renderShell('/')
+    const { user, navigation } = renderShell('/squads')
 
     await user.click(sidebar().getByRole('button', { name: 'PT' }))
 

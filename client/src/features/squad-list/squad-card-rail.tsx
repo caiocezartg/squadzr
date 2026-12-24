@@ -10,6 +10,12 @@ import type { CardRail, ViewerSeat, ViewerSeatMode } from './viewer-first-rail'
 const ARRIVAL_STAGGER_MS = 250
 const ARRIVAL_PING_MS = 120
 
+/** A seat's fixed size in pixels, one of the avatar's. */
+type SeatSize = 36 | 44
+
+const SEAT_SIZES: Record<SeatSize, string> = { 36: 'size-9', 44: 'size-11' }
+const SEAT_WIDTHS: Record<SeatSize, string> = { 36: 'w-9', 44: 'w-11' }
+
 interface SquadCardRailProps {
   readonly rail: CardRail
   /** Where the viewer's seat is: drawn first for a member, folded until hover on an open card. */
@@ -20,6 +26,12 @@ interface SquadCardRailProps {
   readonly arriving: readonly number[]
   /** Restarts the arrival's animation for each new arrival. */
   readonly arrivalId: number | null
+  /**
+   * Draws the seats at one size at every width, for a rail on a ground of one colour. Each ring is thin
+   * and each player's initials keep clear of the next seat. Without it the rail is the card's: 28px
+   * seats, 36px when wide.
+   */
+  readonly size?: SeatSize
 }
 
 /**
@@ -36,6 +48,7 @@ export function SquadCardRail({
   hoverViewer,
   arriving,
   arrivalId,
+  size,
 }: SquadCardRailProps) {
   const viewer = seat === 'seated' ? rail.viewer : seat === 'on-hover' ? hoverViewer : null
   const { railRef, shown } = useFittingCircles(rail.slots.length, rail.extra > 0, seat)
@@ -47,7 +60,14 @@ export function SquadCardRail({
       ref={railRef}
       className="-my-5 -ml-5 flex min-w-0 flex-1 items-center overflow-hidden py-5 pr-0.5 pl-5"
     >
-      {viewer && <ViewerSeatCircle viewer={viewer} folded={seat === 'on-hover'} />}
+      {viewer && (
+        <ViewerSeatCircle
+          viewer={viewer}
+          folded={seat === 'on-hover'}
+          covered={size !== undefined && shown > 0}
+          size={size}
+        />
+      )}
       {rail.slots.slice(0, shown).map((slot, index) => {
         const order = arriving.indexOf(index)
         return (
@@ -56,7 +76,9 @@ export function SquadCardRail({
             slot={slot}
             first={index === 0 && !viewer}
             folds={seat === 'on-hover' && index === shown - 1}
+            covered={size !== undefined && index < shown - 1}
             arrivalOrder={order >= 0 ? order : null}
+            size={size}
           />
         )
       })}
@@ -65,6 +87,11 @@ export function SquadCardRail({
       )}
     </span>
   )
+}
+
+/** The box that fits the avatar to its seat: at a fixed size they match, on the card 36px shrinks to 28px. */
+function avatarFit(size: SeatSize | undefined): string {
+  return size ? 'block size-full' : 'block size-9 origin-top-left scale-[0.7778] lg:scale-100'
 }
 
 /**
@@ -76,9 +103,13 @@ export function SquadCardRail({
 function ViewerSeatCircle({
   viewer,
   folded,
+  covered,
+  size,
 }: {
   readonly viewer: ViewerSeat
   readonly folded: boolean
+  readonly covered: boolean
+  readonly size: SeatSize | undefined
 }) {
   return (
     <span
@@ -88,15 +119,20 @@ function ViewerSeatCircle({
         'relative block shrink-0',
         folded
           ? 'mr-1.5 w-0 scale-40 opacity-0 transition-[width,margin-right,opacity,scale] [transition-duration:350ms,350ms,200ms,450ms] [transition-timing-function:var(--ease-out),var(--ease-out),ease,var(--ease-spring)] card-lit:mr-0 card-lit:w-7 card-lit:scale-100 card-lit:opacity-100 lg:card-lit:w-9'
-          : 'w-7 lg:w-9'
+          : size
+            ? SEAT_WIDTHS[size]
+            : 'w-7 lg:w-9'
       )}
     >
       <span
         data-rail-viewer-face=""
-        className="relative block size-7 rounded-full shadow-[0_0_0_2px_var(--color-mint),0_0_0_4px_var(--color-squad-cut),0_0_14px_rgba(0,255,162,0.4)] lg:size-9"
+        className={cn(
+          'relative block rounded-full shadow-[0_0_0_2px_var(--color-mint),0_0_0_4px_var(--color-squad-cut),0_0_14px_rgba(0,255,162,0.4)]',
+          size ? SEAT_SIZES[size] : 'size-7 lg:size-9'
+        )}
       >
-        <span className="block size-9 origin-top-left scale-[0.7778] lg:scale-100">
-          <ViewerFace viewer={viewer} labelled={!folded} />
+        <span className={avatarFit(size)}>
+          <ViewerFace viewer={viewer} labelled={!folded} covered={covered} size={size} />
         </span>
         {folded && (
           <span className="pointer-events-none absolute -inset-1.5 rounded-full border-2 border-mint opacity-0 motion-safe:card-lit:animate-card-viewer-ping" />
@@ -109,9 +145,13 @@ function ViewerSeatCircle({
 function ViewerFace({
   viewer,
   labelled,
+  covered,
+  size = 36,
 }: {
   readonly viewer: ViewerSeat
   readonly labelled: boolean
+  readonly covered: boolean
+  readonly size: SeatSize | undefined
 }) {
   const t = useTranslations('squads.card')
 
@@ -119,7 +159,7 @@ function ViewerFace({
     return (
       <span
         aria-hidden="true"
-        className="flex size-9 items-center justify-center rounded-full bg-mint text-xs font-extrabold text-mint-ink"
+        className="flex size-full items-center justify-center rounded-full bg-mint text-xs font-extrabold text-mint-ink"
       >
         {t('you')}
       </span>
@@ -128,11 +168,12 @@ function ViewerFace({
 
   return (
     <Avatar
-      size={36}
+      size={size}
       playerId={viewer.id}
       name={viewer.name}
       image={viewer.image}
       label={labelled ? viewer.name : undefined}
+      covered={covered}
     />
   )
 }
@@ -148,13 +189,18 @@ function RailCircle({
   slot,
   first,
   folds,
+  covered,
   arrivalOrder,
+  size,
 }: {
   readonly slot: RailSlot
   readonly first: boolean
   readonly folds: boolean
+  /** The next circle covers this one's right edge, so its initials move clear of it. */
+  readonly covered: boolean
   /** This seat's turn in a live arrival, or `null` when it is not arriving. */
   readonly arrivalOrder: number | null
+  readonly size: SeatSize | undefined
 }) {
   const arriving = arrivalOrder !== null
   const fillDelay = (arrivalOrder ?? 0) * ARRIVAL_STAGGER_MS
@@ -164,22 +210,25 @@ function RailCircle({
       data-rail-circle=""
       data-arriving={arriving ? '' : undefined}
       className={cn(
-        'relative block size-7 shrink-0 rounded-full shadow-[0_0_0_3px_var(--color-squad-cut)] lg:size-9',
+        'relative block shrink-0 rounded-full',
+        size
+          ? cn('shadow-[0_0_0_2px_var(--color-squad-cut)]', SEAT_SIZES[size])
+          : 'size-7 shadow-[0_0_0_3px_var(--color-squad-cut)] lg:size-9',
         !first && '-ml-1.5',
         folds &&
           'transition-[width,margin-left,opacity,scale] [transition-duration:350ms,350ms,200ms,300ms] ease-out card-lit:ml-0 card-lit:w-0 card-lit:scale-40 card-lit:opacity-0'
       )}
     >
-      <span className="block size-9 origin-top-left scale-[0.7778] lg:scale-100">
+      <span className={avatarFit(size)}>
         {arriving ? (
           <span
             className="block motion-safe:animate-card-seat-fill"
             style={{ animationDelay: `${fillDelay}ms` } satisfies CSSProperties}
           >
-            <RailAvatar slot={slot} />
+            <RailAvatar slot={slot} covered={covered} size={size} />
           </span>
         ) : (
-          <RailAvatar slot={slot} />
+          <RailAvatar slot={slot} covered={covered} size={size} />
         )}
       </span>
       {arriving && (
@@ -193,21 +242,30 @@ function RailCircle({
   )
 }
 
-function RailAvatar({ slot }: { readonly slot: RailSlot }) {
+function RailAvatar({
+  slot,
+  covered,
+  size = 36,
+}: {
+  readonly slot: RailSlot
+  readonly covered: boolean
+  readonly size: SeatSize | undefined
+}) {
   switch (slot.kind) {
     case 'member':
       return (
         <Avatar
-          size={36}
+          size={size}
           playerId={slot.member.id}
           name={slot.member.name}
           image={slot.member.image}
           label={slot.member.name}
+          covered={covered}
         />
       )
     case 'filled':
-      return <span className="block size-9 rounded-full bg-faint" />
+      return <span className="block size-full rounded-full bg-faint" />
     case 'vacant':
-      return <Avatar size={36} state="vacant" />
+      return <Avatar size={size} state="vacant" />
   }
 }

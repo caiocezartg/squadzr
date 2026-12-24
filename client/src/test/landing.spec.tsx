@@ -19,8 +19,13 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SessionDto } from '@squadzr/schemas'
-import LandingPage, { metadata } from '@/app/(landing)/page'
+import { NextIntlClientProvider } from 'next-intl'
+import LandingPage, { generateMetadata } from '@/app/(landing)/page'
+import PortugueseLandingPage, {
+  generateMetadata as generatePortugueseMetadata,
+} from '@/app/(landing)/pt-br/page'
 import { NARROW_QUERY } from '@/components/ds/use-media-query'
+import { FAQSection } from '@/components/landing/faq-section'
 import { HowItWorks } from '@/components/landing/how-it-works'
 import { stepAt } from '@/components/landing/how-it-works-stage'
 import { PopularGames } from '@/components/landing/popular-games'
@@ -29,12 +34,18 @@ import { MotionProvider } from '@/components/ui/motion-provider'
 import { mockMediaQuery } from './media-query'
 import type { PopularGame } from '@/types'
 import { gameLol, popularGames } from './fixtures'
+import en from '@/locales/en.json'
+import ptBR from '@/locales/pt-BR.json'
 import { httpOk, onHttp } from './http-router'
 import { EnglishIntlProvider } from './intl'
 import { fakeSession, signInAsFakeUser } from './stubs'
 
 // `connection()` marks a render as a request. The suite renders outside one, so the marker is a no-op here.
 vi.mock('next/server', () => ({ connection: () => Promise.resolve() }))
+
+// The render locale, which the proxy decided from the URL and the metadata reads on the server.
+const request = vi.hoisted(() => ({ locale: 'en' as 'en' | 'pt-BR' }))
+vi.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve(request.locale) }))
 
 const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const LANDING_ROUTE_DIR = join(SRC_DIR, 'app/(landing)')
@@ -96,31 +107,119 @@ describe('landing server HTML', () => {
     expect(screen.queryByText(/42 GAMES/)).not.toBeInTheDocument()
   })
 
-  it('renders a tower per popular game, the first one open, each linking to its squads', async () => {
+  it('renders a tower per popular game, the first one open, each linking to its Game Page', async () => {
     await showServerHtml()
     // The hero carousel names games of its own, so the games are read in their section.
     const games = within(document.getElementById('jogos') as HTMLElement)
-    const lol = games.getByRole('link', { name: 'League of Legends, MOBA: see its squads' })
-    const cs2 = games.getByRole('link', { name: 'Counter-Strike 2, Shooter: see its squads' })
+    const lol = games.getByRole('link', { name: 'League of Legends, MOBA: find a squad' })
+    const cs2 = games.getByRole('link', { name: 'Counter-Strike 2, Shooter: find a squad' })
 
     expect(games.getByRole('heading', { level: 2 })).toHaveTextContent(
       'From 2v2 to a 40-player raid.'
     )
-    expect(lol).toHaveAttribute('href', '/squads?search=League%20of%20Legends')
-    expect(cs2).toHaveAttribute('href', '/squads?search=Counter-Strike%202')
+    expect(lol).toHaveAttribute('href', '/games/lol')
+    expect(cs2).toHaveAttribute('href', '/games/cs2')
     expect(lol).toHaveAttribute('data-open', 'true')
     expect(cs2).toHaveAttribute('data-open', 'false')
   })
 
-  it('renders the eight FAQ items as collapsed accordion triggers', async () => {
+  it('links a tower to the Game Page in the landing’s language, and a slug outside the contract to the board', () => {
+    const wario: PopularGame = {
+      game: {
+        ...gameLol,
+        id: '33333333-3333-4333-8333-333333333333',
+        slug: 'warioware-inc-dot-mega-microgame$',
+        name: 'WarioWare, Inc.: Mega Microgame$!',
+        genres: [],
+      },
+      openSquadCount: 0,
+      topTags: [],
+    }
+    document.body.innerHTML = renderToStaticMarkup(
+      <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+        <MotionProvider>
+          <PopularGames games={[...popularGames.games, wario]} />
+        </MotionProvider>
+      </NextIntlClientProvider>
+    )
+
+    expect(
+      screen.getByRole('link', { name: 'League of Legends, MOBA: encontrar squad' })
+    ).toHaveAttribute('href', '/pt-br/games/lol')
+    expect(
+      screen.getByRole('link', { name: 'WarioWare, Inc.: Mega Microgame$!: ver os squads' })
+    ).toHaveAttribute('href', '/squads?search=WarioWare%2C%20Inc.%3A%20Mega%20Microgame%24!')
+  })
+
+  it('renders the eight FAQ items as collapsed accordion triggers with answers in the server HTML', async () => {
     await showServerHtml()
     const faq = within(document.getElementById('faq') as HTMLElement)
     const triggers = faq.getAllByRole('button')
+    const panels = document.querySelectorAll('#faq [role="region"][aria-labelledby]')
 
     expect(faq.getByRole('heading', { level: 2 })).toHaveTextContent('Got questions?')
     expect(triggers).toHaveLength(8)
     expect(triggers[0]).toHaveTextContent('Is Squadzr free?')
     for (const trigger of triggers) expect(trigger).toHaveAttribute('aria-expanded', 'false')
+
+    expect(panels).toHaveLength(8)
+    for (const panel of panels) expect(panel).toHaveAttribute('hidden')
+    for (const item of en.landing.faq.items) {
+      expect(faq.getByText(item.answer)).toBeInTheDocument()
+    }
+  })
+
+  it('mounts closed FAQ panels with hidden="until-found" and toggles them open on click', () => {
+    render(
+      <EnglishIntlProvider>
+        <FAQSection />
+      </EnglishIntlProvider>
+    )
+
+    const triggers = screen.getAllByRole('button')
+    const panels = document.querySelectorAll('#faq [role="region"][aria-labelledby]')
+
+    expect(panels).toHaveLength(8)
+    for (const panel of panels) expect(panel).toHaveAttribute('hidden', 'until-found')
+
+    fireEvent.click(triggers[0]!)
+    expect(triggers[0]).toHaveAttribute('aria-expanded', 'true')
+    expect(panels[0]).not.toHaveAttribute('hidden')
+  })
+
+  it('renders one JSON-LD script with WebSite, Organization, WebApplication and the locale FAQ entries', async () => {
+    await showServerHtml()
+    const scripts = document.querySelectorAll('script[type="application/ld+json"]')
+
+    expect(scripts).toHaveLength(1)
+    const raw = scripts[0]?.textContent ?? ''
+    expect(raw).not.toContain('<')
+
+    const parsed = JSON.parse(raw) as {
+      '@context': string
+      '@graph': Array<Record<string, unknown>>
+    }
+    expect(parsed['@context']).toBe('https://schema.org')
+    expect(parsed['@graph'].map((node) => node['@type'])).toEqual([
+      'WebSite',
+      'Organization',
+      'WebApplication',
+      'FAQPage',
+    ])
+
+    const faqPage = parsed['@graph'].find((node) => node['@type'] === 'FAQPage') as {
+      mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }>
+    }
+    expect(faqPage.mainEntity).toEqual(
+      en.landing.faq.items.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      }))
+    )
   })
 
   it('ends with the call to explore squads', async () => {
@@ -189,9 +288,19 @@ describe('landing server HTML', () => {
   it('keeps the hero squad and the solo life out of the accessibility tree, and has no code field', async () => {
     await showServerHtml()
     const section = within(hero())
+    const heading = section.getByRole('heading', { level: 1 })
 
-    // The struck word is read once, not letter by letter.
-    expect(section.getAllByText('solo')).toHaveLength(1)
+    // The struck word is read once via sr-only, while each animated letter is aria-hidden.
+    const srOnlySolo = section.getAllByText('solo')
+    expect(srOnlySolo).toHaveLength(1)
+    expect(srOnlySolo[0]).toHaveClass('sr-only')
+    const struckContainer = srOnlySolo[0]!.parentElement as HTMLElement
+    const hiddenLetters = [...struckContainer.querySelectorAll('span[aria-hidden="true"]')]
+      .map((el) => el.textContent)
+      .filter((text) => text !== '')
+    expect(hiddenLetters).toEqual(['s', 'o', 'l', 'o'])
+    expect(heading).toHaveAccessibleName('Stop playing solo Build your squad')
+
     for (const decoration of ['solo queue', 'duo invite', 'YOU', 'mia.f', 'luiza']) {
       expect(section.getByText(decoration).closest('[aria-hidden="true"]')).not.toBeNull()
     }
@@ -321,8 +430,8 @@ describe('landing games section', () => {
   /** The towers of the fixture's two games. */
   function fixtureTowers() {
     return {
-      lol: screen.getByRole('link', { name: 'League of Legends, MOBA: see its squads' }),
-      cs2: screen.getByRole('link', { name: 'Counter-Strike 2, Shooter: see its squads' }),
+      lol: screen.getByRole('link', { name: 'League of Legends, MOBA: find a squad' }),
+      cs2: screen.getByRole('link', { name: 'Counter-Strike 2, Shooter: find a squad' }),
     }
   }
 
@@ -536,7 +645,7 @@ describe('landing how it works', () => {
     expect(stepTitles(cards)).toEqual(STEP_TITLES)
     expect(
       within(cards).getByText(
-        "Search by game, language or tag. Nothing there? Create yours with your server's invite link."
+        'Search by game, language or tag. Nothing there? Create yours with a Discord voice call invite link.'
       )
     ).toBeInTheDocument()
     // The cards' mockups are in their final state: none of them is an animated one.
@@ -701,8 +810,28 @@ describe('landing how it works', () => {
 })
 
 describe('landing page', () => {
-  it('has its own absolute title, so the root template never doubles the app name', () => {
-    expect(metadata.title).toEqual({ absolute: 'Squadzr — Find your gaming squad' })
+  afterEach(() => {
+    request.locale = 'en'
+  })
+
+  it('has its own absolute title, so the root template never doubles the app name', async () => {
+    expect((await generateMetadata()).title).toEqual({
+      absolute: 'Squadzr — Find your gaming squad',
+    })
+  })
+
+  it('takes its title, canonical and preview from the language of its URL', async () => {
+    request.locale = 'pt-BR'
+    const metadata = await generateMetadata()
+
+    expect(metadata.title).toEqual({ absolute: 'Squadzr — Encontre seu squad para jogar' })
+    expect(metadata.alternates?.canonical).toBe('https://squadzr.app/pt-br')
+    expect(metadata.openGraph).toMatchObject({ locale: 'pt_BR', url: 'https://squadzr.app/pt-br' })
+  })
+
+  it('serves /pt-br with the same page and metadata as /, not a copy', () => {
+    expect(PortugueseLandingPage).toBe(LandingPage)
+    expect(generatePortugueseMetadata).toBe(generateMetadata)
   })
 
   it('has no route-level loading state, so a cached landing never flashes a skeleton', () => {
@@ -710,5 +839,6 @@ describe('landing page', () => {
     // the content on every client navigation even when its data is already cached.
     expect(existsSync(join(SRC_DIR, 'app/loading.tsx'))).toBe(false)
     expect(existsSync(join(LANDING_ROUTE_DIR, 'loading.tsx'))).toBe(false)
+    expect(existsSync(join(LANDING_ROUTE_DIR, 'pt-br/loading.tsx'))).toBe(false)
   })
 })
