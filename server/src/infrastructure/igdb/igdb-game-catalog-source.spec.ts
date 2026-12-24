@@ -6,6 +6,7 @@ import {
   IgdbRequestError,
   isSearchableAlternativeName,
 } from './igdb-game-catalog-source'
+import type { PopularityChart } from './popularity-chart-ranks'
 
 // CCC-90: the IGDB adapter is the only code that talks to IGDB. These tests stub
 // `fetch` (as the Discord sign-in suite does) and inject a clock, so neither the
@@ -14,11 +15,12 @@ import {
 const NOW = new Date('2026-10-23T12:00:00.000Z')
 const RELEASED_BEFORE_SECONDS = Math.floor(NOW.getTime() / 1000)
 const DAY_MS = 24 * 60 * 60 * 1000
-// #101: the recent-release window opens 180 days before the run's `NOW`.
-const RECENT_RELEASE_SINCE_SECONDS = Math.floor((NOW.getTime() - 180 * DAY_MS) / 1000)
 const TOKEN_URL = 'https://id.twitch.tv/oauth2/token'
 const GAMES_URL = 'https://api.igdb.com/v4/games'
 const PRIMITIVES_URL = 'https://api.igdb.com/v4/popularity_primitives'
+const EXTERNAL_URL = 'https://api.igdb.com/v4/external_games'
+const STEAM_URL = 'https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/'
+const TWITCH_URL = 'https://api.twitch.tv/helix/games/top'
 const PAGE_SIZE = 500
 
 interface RecordedRequest {
@@ -31,10 +33,12 @@ type Responder = (request: RecordedRequest, index: number) => Response | Promise
 
 interface HarnessOptions {
   readonly curatedIgdbIds?: readonly number[]
-  readonly popularityThreshold?: number
-  readonly hypeThreshold?: number
   /** Answers the popularity primitives requests; no signals by default. */
   readonly primitives?: Responder
+  /** Answer the chart requests; by default the charts hold no game of the catalog. */
+  readonly steam?: Responder
+  readonly external?: Responder
+  readonly twitch?: Responder
 }
 
 function tokenResponse(): Response {
@@ -54,15 +58,46 @@ function game(overrides: Record<string, unknown> = {}): Record<string, unknown> 
     genres: [{ id: 12, name: 'Role-playing (RPG)', slug: 'role-playing-rpg' }],
     multiplayer_modes: [{ onlinecoopmax: 4, onlinemax: 8 }],
     first_release_date: 1_600_000_000,
-    total_rating_count: 120,
     ...overrides,
   }
+}
+
+/** Steam's chart as Steam answers it: app ids, most played first. */
+function steamChart(...appIds: readonly number[]): Response {
+  return Response.json({
+    response: {
+      rollup_date: 1_766_448_000,
+      ranks: appIds.map((appid, index) => ({ rank: index + 1, appid, peak_in_game: 1 })),
+    },
+  })
+}
+
+/** One page of Twitch's top games; an empty string is a category IGDB does not know. */
+function twitchPage(igdbIds: readonly string[], cursor?: string): Response {
+  return Response.json({
+    data: igdbIds.map((igdbId, index) => ({ id: String(index), name: 'x', igdb_id: igdbId })),
+    pagination: cursor ? { cursor } : {},
+  })
+}
+
+/** Every batch of one run put together. */
+async function fetchAll(source: IgdbGameCatalogSource) {
+  const candidates = []
+  const batches = []
+  let invalid = 0
+  for await (const batch of source.fetchCandidates()) {
+    batches.push(batch.candidates.map((candidate) => candidate.igdbId))
+    candidates.push(...batch.candidates)
+    invalid += batch.invalid
+  }
+  return { candidates, invalid, batches }
 }
 
 function createHarness(respond: Responder, options: HarnessOptions = {}) {
   const clock = new FakeClock(NOW)
   const requests: RecordedRequest[] = []
   const sleeps: number[] = []
+  const chartFailures: { chart: PopularityChart; error: unknown }[] = []
 
   const fetch = vi.fn(async (input: string | URL | Request, init: RequestInit = {}) => {
     const url =
@@ -72,6 +107,10 @@ function createHarness(respond: Responder, options: HarnessOptions = {}) {
     const index = requests.length - 1
     if (url === PRIMITIVES_URL)
       return (options.primitives ?? (() => Response.json([])))(request, index)
+    if (url === STEAM_URL) return (options.steam ?? (() => steamChart(1)))(request, index)
+    if (url === EXTERNAL_URL) return (options.external ?? (() => Response.json([])))(request, index)
+    if (url.startsWith(TWITCH_URL))
+      return (options.twitch ?? (() => twitchPage([''])))(request, index)
     return respond(request, index)
   })
   vi.stubGlobal('fetch', fetch)
@@ -79,17 +118,16 @@ function createHarness(respond: Responder, options: HarnessOptions = {}) {
   const source = new IgdbGameCatalogSource({
     clientId: 'test-client-id',
     clientSecret: 'test-client-secret',
-    popularityThreshold: options.popularityThreshold ?? 42,
-    hypeThreshold: options.hypeThreshold ?? 30,
     curatedIgdbIds: options.curatedIgdbIds ?? [],
     clock,
     sleep: async (ms) => {
       sleeps.push(ms)
       clock.advance(ms)
     },
+    onChartFailure: (chart, error) => chartFailures.push({ chart, error }),
   })
 
-  return { clock, requests, sleeps, source, fetch }
+  return { clock, requests, sleeps, source, fetch, chartFailures }
 }
 
 function tokenRequests(requests: readonly RecordedRequest[]): RecordedRequest[] {
@@ -118,14 +156,11 @@ describe('IgdbGameCatalogSource', () => {
       (request) => (request.url === TOKEN_URL ? tokenResponse() : Response.json([game()])),
       {
         primitives: () =>
-          Response.json([
-            { id: 1, game_id: 2000, popularity_type: 3, value: 12.5 },
-            { id: 2, game_id: 2000, popularity_type: 5, value: 48_000 },
-          ]),
+          Response.json([{ id: 1, game_id: 2000, popularity_type: 3, value: 12.5 }]),
       }
     )
 
-    const result = await harness.source.fetchCandidates()
+    const result = await fetchAll(harness.source)
 
     expect(tokenRequests(harness.requests)).toHaveLength(1)
     const token = tokenRequests(harness.requests)[0]!
@@ -151,7 +186,7 @@ describe('IgdbGameCatalogSource', () => {
         coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cover-2000.jpg',
         thumbnailUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_small_2x/cover-2000.jpg',
         multiplayer: { onlineCoopMax: 4, onlineMax: 8 },
-        popularitySignals: { playing: 12.5, steamPeakPlayers: 48_000 },
+        popularitySignals: { playing: 12.5, steamRank: null, twitchRank: null },
         details: {
           summary: null,
           releaseDate: '2020-09-13',
@@ -183,7 +218,7 @@ describe('IgdbGameCatalogSource', () => {
       { curatedIgdbIds: [2000] }
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     expect(candidates[0]?.details).toMatchObject({
       summary: 'A game.',
@@ -227,7 +262,7 @@ describe('IgdbGameCatalogSource', () => {
         : Response.json([game({ id: 9999, name: 'Last Game', slug: 'last-game' })])
     })
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     const pages = gamesRequests(harness.requests)
     expect(pages).toHaveLength(2)
@@ -246,15 +281,18 @@ describe('IgdbGameCatalogSource', () => {
         : Response.json([game({ id: 9999 })])
     })
 
-    await harness.source.fetchCandidates()
+    await fetchAll(harness.source)
 
-    // Token, two games pages and the popularity primitives (501 ids = 3 batches).
-    const instants = harness.requests.map((request) => request.at)
-    expect(instants).toHaveLength(6)
+    // Token, the external games of the Steam chart, the Twitch chart, two games pages and their
+    // popularity primitives (500 ids = 2 batches, then 1). Steam itself is not IGDB's to pace.
+    const instants = harness.requests
+      .filter((request) => request.url !== STEAM_URL)
+      .map((request) => request.at)
+    expect(instants).toHaveLength(8)
     for (let index = 1; index < instants.length; index += 1) {
       expect(instants[index]! - instants[index - 1]!).toBeGreaterThanOrEqual(250)
     }
-    expect(harness.sleeps).toEqual([250, 250, 250, 250, 250])
+    expect(harness.sleeps).toEqual([250, 250, 250, 250, 250, 250, 250])
   })
 
   it('retries 429 and 5xx with bounded backoff, then succeeds', async () => {
@@ -267,13 +305,13 @@ describe('IgdbGameCatalogSource', () => {
       return Response.json([game()])
     })
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     expect(attempts).toBe(3)
     expect(candidates).toHaveLength(1)
-    // 250ms is the pacing wait before the first page and again before the popularity
+    // 250ms is the pacing wait before each chart, the first page and the popularity
     // primitives; 500ms and 1000ms are backoff.
-    expect(harness.sleeps).toEqual([250, 500, 1_000, 250])
+    expect(harness.sleeps).toEqual([250, 250, 250, 500, 1_000, 250])
   })
 
   it('fails after the retry budget when a page keeps returning 429', async () => {
@@ -284,13 +322,13 @@ describe('IgdbGameCatalogSource', () => {
       return new Response('slow down', { status: 429 })
     })
 
-    await expect(harness.source.fetchCandidates()).rejects.toMatchObject({
+    await expect(fetchAll(harness.source)).rejects.toMatchObject({
       name: 'IgdbRequestError',
       status: 429,
     })
 
     expect(attempts).toBe(4)
-    expect(harness.sleeps).toEqual([250, 500, 1_000, 2_000])
+    expect(harness.sleeps).toEqual([250, 250, 250, 500, 1_000, 2_000])
   })
 
   it('fails immediately on a status that is neither 429 nor 5xx', async () => {
@@ -301,13 +339,13 @@ describe('IgdbGameCatalogSource', () => {
       return new Response('unauthorized', { status: 401 })
     })
 
-    await expect(harness.source.fetchCandidates()).rejects.toEqual(
+    await expect(fetchAll(harness.source)).rejects.toEqual(
       new IgdbRequestError(GAMES_URL, 401, 'unauthorized')
     )
     expect(attempts).toBe(1)
   })
 
-  it('sends the filter, the thresholds and the curated ids in the IGDB query', async () => {
+  it('asks for every released multiplayer game, without theme 42, and the curated ids', async () => {
     const harness = createHarness(
       (request) => {
         if (request.url === TOKEN_URL) return tokenResponse()
@@ -315,46 +353,27 @@ describe('IgdbGameCatalogSource', () => {
           ? Response.json([game({ id: 1036, name: 'Curated Game', slug: 'curated-game' })])
           : Response.json([])
       },
-      { popularityThreshold: 42, hypeThreshold: 30, curatedIgdbIds: [1036, 235_288] }
+      { curatedIgdbIds: [1036, 235_288] }
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     const [filtered, curated] = gamesRequests(harness.requests)
-    expect(bodyOf(filtered!)).toContain('game_modes = (2,3,5,6)')
-    expect(bodyOf(filtered!)).toContain('game_type = (0,4,8,9,10)')
-    expect(bodyOf(filtered!)).toContain('version_parent = null')
-    expect(bodyOf(filtered!)).toContain('cover != null')
-    expect(bodyOf(filtered!)).toContain('slug != null')
-    expect(bodyOf(filtered!)).toContain(`first_release_date < ${RELEASED_BEFORE_SECONDS}`)
     expect(bodyOf(filtered!)).toContain(
-      `(total_rating_count >= 42 | (first_release_date >= ${RECENT_RELEASE_SINCE_SECONDS} & hypes >= 30))`
+      `where game_modes = (2,3,5,6) & game_type = (0,4,8,9,10) & version_parent = null & cover != null & slug != null & first_release_date < ${RELEASED_BEFORE_SECONDS} & themes != (42);`
     )
+    expect(bodyOf(filtered!)).not.toContain('total_rating_count >=')
+    expect(bodyOf(filtered!)).not.toContain('hypes')
     expect(bodyOf(filtered!)).toContain('limit 500;')
     expect(bodyOf(filtered!)).toContain('sort id asc;')
 
     expect(bodyOf(curated!)).toContain('where id = (1036,235288);')
-    expect(bodyOf(curated!)).not.toContain('total_rating_count >=')
-    expect(bodyOf(curated!)).not.toContain('hypes')
-    expect(bodyOf(curated!)).not.toContain('first_release_date >=')
+    expect(bodyOf(curated!)).not.toContain('themes')
 
     expect(candidates.map((candidate) => candidate.igdbId)).toEqual([1036])
   })
 
-  it('sends a hype threshold of 0 as the floor of the window, admitting every recent release that has hypes', async () => {
-    const harness = createHarness(
-      (request) => (request.url === TOKEN_URL ? tokenResponse() : Response.json([])),
-      { hypeThreshold: 0 }
-    )
-
-    await harness.source.fetchCandidates()
-
-    expect(bodyOf(gamesRequests(harness.requests)[0]!)).toContain(
-      `(first_release_date >= ${RECENT_RELEASE_SINCE_SECONDS} & hypes >= 0)`
-    )
-  })
-
-  it('reads the clock once per run, so every page filters on the same window', async () => {
+  it('reads the clock once per run, so every page filters on the same release bound', async () => {
     const firstPage = Array.from({ length: PAGE_SIZE }, (_, index) =>
       game({ id: 6000 + index, name: `Game ${6000 + index}`, slug: `game-${6000 + index}` })
     )
@@ -366,16 +385,36 @@ describe('IgdbGameCatalogSource', () => {
       return isFirstPage ? Response.json(firstPage) : Response.json([game({ id: 9998 })])
     })
 
-    await harness.source.fetchCandidates()
+    await fetchAll(harness.source)
 
     const pages = gamesRequests(harness.requests)
     expect(pages).toHaveLength(2)
     for (const page of pages) {
       expect(bodyOf(page)).toContain(`first_release_date < ${RELEASED_BEFORE_SECONDS} &`)
-      expect(bodyOf(page)).toContain(
-        `(first_release_date >= ${RECENT_RELEASE_SINCE_SECONDS} & hypes >= 30)`
-      )
     }
+  })
+
+  it('hands over one batch per page, and no game twice when the curated query repeats it', async () => {
+    const firstPage = Array.from({ length: PAGE_SIZE }, (_, index) =>
+      game({ id: 7000 + index, name: `Game ${7000 + index}`, slug: `game-${7000 + index}` })
+    )
+    const harness = createHarness(
+      (request) => {
+        if (request.url === TOKEN_URL) return tokenResponse()
+        if (bodyOf(request).includes('where id =')) {
+          return Response.json([game({ id: 7000 }), game({ id: 8000 })])
+        }
+        return bodyOf(request).includes('offset 0;')
+          ? Response.json(firstPage)
+          : Response.json([game({ id: 7999 })])
+      },
+      { curatedIgdbIds: [7000, 8000] }
+    )
+
+    const { batches } = await fetchAll(harness.source)
+
+    expect(batches.map((batch) => batch.length)).toEqual([PAGE_SIZE, 1, 1])
+    expect(batches[2]).toEqual([8000])
   })
 
   it('maps a recorded page and counts the candidates missing their name, slug or cover', async () => {
@@ -383,7 +422,7 @@ describe('IgdbGameCatalogSource', () => {
       request.url === TOKEN_URL ? tokenResponse() : Response.json(recordedPage)
     )
 
-    const result = await harness.source.fetchCandidates()
+    const result = await fetchAll(harness.source)
 
     expect(result.candidates).toHaveLength(6)
     expect(result.candidates[0]).toEqual({
@@ -396,7 +435,7 @@ describe('IgdbGameCatalogSource', () => {
       coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co20gb.jpg',
       thumbnailUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_small_2x/co20gb.jpg',
       multiplayer: { onlineCoopMax: null, onlineMax: null },
-      popularitySignals: { playing: null, steamPeakPlayers: null },
+      popularitySignals: { playing: null, steamRank: null, twitchRank: null },
       // Recorded before the detail fields existed: only the release date is there.
       details: {
         summary: null,
@@ -421,7 +460,7 @@ describe('IgdbGameCatalogSource', () => {
       igdbId: 134710,
       genres: [],
       multiplayer: { onlineCoopMax: null, onlineMax: null },
-      popularitySignals: { playing: null, steamPeakPlayers: null },
+      popularitySignals: { playing: null, steamRank: null, twitchRank: null },
     })
     expect(result.invalid).toBe(3)
   })
@@ -431,7 +470,7 @@ describe('IgdbGameCatalogSource', () => {
       request.url === TOKEN_URL ? tokenResponse() : Response.json(recordedPage)
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     const aliasesOf = (igdbId: number) =>
       candidates.find((candidate) => candidate.igdbId === igdbId)?.aliases
@@ -445,7 +484,7 @@ describe('IgdbGameCatalogSource', () => {
       request.url === TOKEN_URL ? tokenResponse() : Response.json([game()])
     )
 
-    await harness.source.fetchCandidates()
+    await fetchAll(harness.source)
 
     expect(bodyOf(gamesRequests(harness.requests)[0]!)).toContain(',alternative_names.name,')
   })
@@ -469,7 +508,7 @@ describe('IgdbGameCatalogSource', () => {
           ])
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     expect(candidates.map((candidate) => [candidate.igdbId, candidate.aliases])).toEqual([
       [91, ['LoL', 'Legends']],
@@ -498,7 +537,7 @@ describe('IgdbGameCatalogSource', () => {
           ])
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     expect(candidates[0]?.aliases).toEqual(['CS2', 'R6S', 'DBD'])
   })
@@ -510,7 +549,7 @@ describe('IgdbGameCatalogSource', () => {
         : Response.json([game({ id: 93, alternative_names: ['CS2'] })])
     )
 
-    await expect(harness.source.fetchCandidates()).rejects.toThrow('Invalid IGDB games page')
+    await expect(fetchAll(harness.source)).rejects.toThrow('Invalid IGDB games page')
   })
 
   it('asks IGDB for the platform ids of every game', async () => {
@@ -518,7 +557,7 @@ describe('IgdbGameCatalogSource', () => {
       request.url === TOKEN_URL ? tokenResponse() : Response.json([game()])
     )
 
-    await harness.source.fetchCandidates()
+    await fetchAll(harness.source)
 
     expect(bodyOf(gamesRequests(harness.requests)[0]!)).toContain(',platforms,')
   })
@@ -534,7 +573,7 @@ describe('IgdbGameCatalogSource', () => {
           ])
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     expect(candidates[0]?.platforms).toEqual([
       'pc',
@@ -560,7 +599,7 @@ describe('IgdbGameCatalogSource', () => {
           ])
     )
 
-    const result = await harness.source.fetchCandidates()
+    const result = await fetchAll(harness.source)
 
     expect(result.candidates.map((candidate) => [candidate.igdbId, candidate.platforms])).toEqual([
       [71, []],
@@ -578,17 +617,17 @@ describe('IgdbGameCatalogSource', () => {
         : Response.json([game({ id: 81, platforms: ['pc'] })])
     )
 
-    await expect(harness.source.fetchCandidates()).rejects.toThrow('Invalid IGDB games page')
+    await expect(fetchAll(harness.source)).rejects.toThrow('Invalid IGDB games page')
   })
 
-  it('queries the Playing and Steam Peak primitives of the candidates with the run token', async () => {
+  it('queries the Playing primitives of the candidates with the run token', async () => {
     const harness = createHarness((request) =>
       request.url === TOKEN_URL
         ? tokenResponse()
         : Response.json([game({ id: 11 }), game({ id: 12, name: 'Game 12', slug: 'game-12' })])
     )
 
-    await harness.source.fetchCandidates()
+    await fetchAll(harness.source)
 
     const [primitives] = primitivesRequests(harness.requests)
     expect(primitivesRequests(harness.requests)).toHaveLength(1)
@@ -598,7 +637,7 @@ describe('IgdbGameCatalogSource', () => {
       'Bearer app-access-token'
     )
     expect(bodyOf(primitives!)).toBe(
-      'fields game_id,popularity_type,value; where popularity_type = (3,5) & game_id = (11,12); limit 500; offset 0; sort id asc;'
+      'fields game_id,popularity_type,value; where popularity_type = 3 & game_id = (11,12); limit 500; offset 0; sort id asc;'
     )
     expect(tokenRequests(harness.requests)).toHaveLength(1)
   })
@@ -611,7 +650,7 @@ describe('IgdbGameCatalogSource', () => {
         : Response.json([game({ id: 700 })])
     })
 
-    await harness.source.fetchCandidates()
+    await fetchAll(harness.source)
 
     const batches = primitivesRequests(harness.requests).map((request) => {
       const ids = /game_id = \(([\d,]+)\)/.exec(bodyOf(request))![1]!.split(',')
@@ -636,11 +675,11 @@ describe('IgdbGameCatalogSource', () => {
                   value: index,
                 }))
               )
-            : Response.json([{ game_id: 52, popularity_type: 5, value: 4_000 }]),
+            : Response.json([{ game_id: 52, popularity_type: 3, value: 4_000 }]),
       }
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     expect(
       primitivesRequests(harness.requests).map(
@@ -648,8 +687,8 @@ describe('IgdbGameCatalogSource', () => {
       )
     ).toEqual(['0', '500'])
     expect(candidates.map((candidate) => [candidate.igdbId, candidate.popularitySignals])).toEqual([
-      [51, { playing: PAGE_SIZE - 1, steamPeakPlayers: null }],
-      [52, { playing: null, steamPeakPlayers: 4_000 }],
+      [51, { playing: PAGE_SIZE - 1, steamRank: null, twitchRank: null }],
+      [52, { playing: 4_000, steamRank: null, twitchRank: null }],
     ])
   })
 
@@ -660,48 +699,48 @@ describe('IgdbGameCatalogSource', () => {
         : Response.json([game({ id: 21, cover: null }), game({ id: 22, name: null })])
     )
 
-    const result = await harness.source.fetchCandidates()
+    const result = await fetchAll(harness.source)
 
     expect(result.candidates).toEqual([])
     expect(result.invalid).toBe(2)
     expect(primitivesRequests(harness.requests)).toHaveLength(0)
   })
 
-  it('maps each game to its own signals, with null for the ones IGDB does not have', async () => {
+  it('maps each game to its own signals, with null for the ones it does not have', async () => {
     const harness = createHarness(
       (request) =>
         request.url === TOKEN_URL
           ? tokenResponse()
-          : Response.json([
-              game({ id: 31 }),
-              game({ id: 32, name: 'Game 32', slug: 'game-32' }),
-              game({ id: 33, name: 'Game 33', slug: 'game-33' }),
-              game({ id: 34, name: 'Game 34', slug: 'game-34' }),
-            ]),
+          : Response.json([31, 32, 33, 34].map((id) => game({ id, slug: `game-${id}` }))),
       {
         primitives: () =>
           Response.json([
             { game_id: 31, popularity_type: 3, value: 80.25 },
-            { game_id: 31, popularity_type: 5, value: 1_200 },
             { game_id: 32, popularity_type: 3, value: 5 },
-            { game_id: 33, popularity_type: 5, value: 30_000 },
             { game_id: 999, popularity_type: 3, value: 1 },
             { game_id: 34, popularity_type: 1, value: 77 },
           ]),
+        steam: () => steamChart(730, 570),
+        external: () =>
+          Response.json([
+            { game: 33, uid: '730' },
+            { game: 31, uid: '570' },
+          ]),
+        twitch: () => twitchPage(['', '32', '31']),
       }
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     expect(candidates.map((candidate) => [candidate.igdbId, candidate.popularitySignals])).toEqual([
-      [31, { playing: 80.25, steamPeakPlayers: 1_200 }],
-      [32, { playing: 5, steamPeakPlayers: null }],
-      [33, { playing: null, steamPeakPlayers: 30_000 }],
-      [34, { playing: null, steamPeakPlayers: null }],
+      [31, { playing: 80.25, steamRank: 2, twitchRank: 3 }],
+      [32, { playing: 5, steamRank: null, twitchRank: 2 }],
+      [33, { playing: null, steamRank: 1, twitchRank: null }],
+      [34, { playing: null, steamRank: null, twitchRank: null }],
     ])
   })
 
-  it('keeps the highest value when a game has several rows of the same type', async () => {
+  it('keeps the highest value when a game has several Playing rows', async () => {
     const harness = createHarness(
       (request) =>
         request.url === TOKEN_URL ? tokenResponse() : Response.json([game({ id: 41 })]),
@@ -711,15 +750,195 @@ describe('IgdbGameCatalogSource', () => {
             { game_id: 41, popularity_type: 3, value: 10 },
             { game_id: 41, popularity_type: 3, value: 90.5 },
             { game_id: 41, popularity_type: 3, value: 30 },
-            { game_id: 41, popularity_type: 5, value: 700 },
-            { game_id: 41, popularity_type: 5, value: 200 },
           ]),
       }
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
-    expect(candidates[0]?.popularitySignals).toEqual({ playing: 90.5, steamPeakPlayers: 700 })
+    expect(candidates[0]?.popularitySignals.playing).toBe(90.5)
+  })
+
+  describe('the Steam chart', () => {
+    const catalog = (request: RecordedRequest) =>
+      request.url === TOKEN_URL ? tokenResponse() : Response.json([game({ id: 61 })])
+
+    it('reads it without credentials and maps its app ids with IGDB external games', async () => {
+      const harness = createHarness(catalog, {
+        steam: () => steamChart(730, 570),
+        external: () => Response.json([{ game: 61, uid: '570' }]),
+      })
+
+      const { candidates } = await fetchAll(harness.source)
+
+      const steam = harness.requests.find((request) => request.url === STEAM_URL)!
+      expect(new Headers(steam.init.headers).has('Authorization')).toBe(false)
+      const external = harness.requests.find((request) => request.url === EXTERNAL_URL)!
+      expect(bodyOf(external)).toBe(
+        'fields game,uid; where external_game_source = 1 & uid = ("730","570"); limit 500; sort id asc;'
+      )
+      expect(new Headers(external.init.headers).get('Authorization')).toBe(
+        'Bearer app-access-token'
+      )
+      expect(candidates[0]?.popularitySignals.steamRank).toBe(2)
+    })
+
+    it('keeps the best place of a game with several app ids, and ignores rows without a game', async () => {
+      const harness = createHarness(catalog, {
+        steam: () => steamChart(10, 20, 30),
+        external: () =>
+          Response.json([
+            { game: 61, uid: '30' },
+            { game: 61, uid: '20' },
+            { uid: '10' },
+            { game: 62 },
+          ]),
+      })
+
+      const { candidates } = await fetchAll(harness.source)
+
+      expect(candidates[0]?.popularitySignals.steamRank).toBe(2)
+    })
+  })
+
+  describe('the Twitch chart', () => {
+    const catalog = (request: RecordedRequest) =>
+      request.url === TOKEN_URL
+        ? tokenResponse()
+        : Response.json([71, 72, 73].map((id) => game({ id, slug: `game-${id}` })))
+
+    /** 100 places of games the catalog does not have, with `entries` put at their positions. */
+    const page = (entries: Readonly<Record<number, string>>) =>
+      Array.from({ length: 100 }, (_, index) => entries[index] ?? String(100_000 + index))
+
+    it('follows the cursor down to place 500, with the run token', async () => {
+      let pages = 0
+      const harness = createHarness(catalog, {
+        twitch: () => {
+          pages += 1
+          if (pages === 1) return twitchPage(page({ 0: '', 1: '71' }), 'second')
+          if (pages === 5) return twitchPage(page({ 99: '72' }), 'sixth')
+          return twitchPage(page({}), 'next')
+        },
+      })
+
+      const { candidates } = await fetchAll(harness.source)
+
+      const requests = harness.requests.filter((request) => request.url.startsWith(TWITCH_URL))
+      expect(requests).toHaveLength(5)
+      expect(requests[0]!.url).toBe(`${TWITCH_URL}?first=100`)
+      expect(requests[1]!.url).toBe(`${TWITCH_URL}?first=100&after=second`)
+      expect(new Headers(requests[0]!.init.headers).get('Client-ID')).toBe('test-client-id')
+      expect(new Headers(requests[0]!.init.headers).get('Authorization')).toBe(
+        'Bearer app-access-token'
+      )
+      expect(candidates.map((candidate) => candidate.popularitySignals.twitchRank)).toEqual([
+        2,
+        500,
+        null,
+      ])
+    })
+
+    it('stops where the chart ends, and keeps the best place of a repeated game', async () => {
+      const harness = createHarness(catalog, {
+        twitch: () => twitchPage(['73', '', '73']),
+      })
+
+      const { candidates } = await fetchAll(harness.source)
+
+      expect(harness.requests.filter((request) => request.url.startsWith(TWITCH_URL))).toHaveLength(
+        1
+      )
+      expect(candidates[2]?.popularitySignals.twitchRank).toBe(1)
+    })
+  })
+
+  describe('a chart that cannot be read', () => {
+    const catalog = (request: RecordedRequest) =>
+      request.url === TOKEN_URL ? tokenResponse() : Response.json([game({ id: 81 })])
+    const bothCharts = {
+      primitives: () => Response.json([{ game_id: 81, popularity_type: 3, value: 2 }]),
+      steam: () => steamChart(730),
+      external: () => Response.json([{ game: 81, uid: '730' }]),
+      twitch: () => twitchPage(['81']),
+    } satisfies HarnessOptions
+    const offline = () => {
+      throw new TypeError('fetch failed')
+    }
+
+    it.each<[string, HarnessOptions]>([
+      ['is down', { steam: () => new Response('down', { status: 503 }) }],
+      ['cannot be reached', { steam: offline }],
+      ['changes its shape', { steam: () => Response.json({ response: {} }) }],
+      ['comes back empty', { steam: () => steamChart() }],
+      ['answers no JSON', { steam: () => new Response('<html>') }],
+      ['cannot be mapped to IGDB', { external: () => new Response('no', { status: 400 }) }],
+      ['is mapped by an answer of another shape', { external: () => Response.json({}) }],
+    ])('goes on without the Steam signal when Steam %s', async (_case, broken) => {
+      const harness = createHarness(catalog, { ...bothCharts, ...broken })
+
+      const { candidates } = await fetchAll(harness.source)
+
+      expect(candidates[0]?.popularitySignals).toEqual({
+        playing: 2,
+        steamRank: null,
+        twitchRank: 1,
+      })
+      expect(harness.chartFailures.map((failure) => failure.chart)).toEqual(['steam'])
+    })
+
+    it.each<[string, Responder]>([
+      ['is down', () => new Response('down', { status: 500 })],
+      ['refuses the request', () => new Response('no', { status: 401 })],
+      ['cannot be reached', offline],
+      ['changes its shape', () => Response.json({ data: [{ id: '1' }] })],
+      ['comes back empty', () => twitchPage([])],
+    ])('goes on without the Twitch signal when Twitch %s', async (_case, twitch) => {
+      const harness = createHarness(catalog, { ...bothCharts, twitch })
+
+      const { candidates } = await fetchAll(harness.source)
+
+      expect(candidates[0]?.popularitySignals).toEqual({
+        playing: 2,
+        steamRank: 1,
+        twitchRank: null,
+      })
+      expect(harness.chartFailures.map((failure) => failure.chart)).toEqual(['twitch'])
+    })
+
+    it('drops the whole Twitch chart when a later page fails', async () => {
+      let pages = 0
+      const harness = createHarness(catalog, {
+        ...bothCharts,
+        twitch: () => {
+          pages += 1
+          return pages === 1 ? twitchPage(['81'], 'next') : new Response('no', { status: 400 })
+        },
+      })
+
+      const { candidates } = await fetchAll(harness.source)
+
+      expect(candidates[0]?.popularitySignals.twitchRank).toBeNull()
+      expect(harness.chartFailures.map((failure) => failure.chart)).toEqual(['twitch'])
+    })
+
+    it('warns on the console when nobody else listens', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const harness = createHarness(catalog, { steam: offline, twitch: offline })
+      const source = new IgdbGameCatalogSource({
+        clientId: 'test-client-id',
+        clientSecret: 'test-client-secret',
+        curatedIgdbIds: [],
+        clock: harness.clock,
+        sleep: async (ms) => harness.clock.advance(ms),
+      })
+
+      const { candidates } = await fetchAll(source)
+
+      expect(candidates).toHaveLength(1)
+      expect(warn).toHaveBeenCalledTimes(2)
+      warn.mockRestore()
+    })
   })
 
   it('fails when a primitives page is malformed', async () => {
@@ -728,7 +947,7 @@ describe('IgdbGameCatalogSource', () => {
       { primitives: () => Response.json([{ game_id: 2000, popularity_type: 3, value: 'many' }]) }
     )
 
-    await expect(harness.source.fetchCandidates()).rejects.toThrow(
+    await expect(fetchAll(harness.source)).rejects.toThrow(
       'Invalid IGDB popularity primitives page'
     )
   })
@@ -747,7 +966,7 @@ describe('IgdbGameCatalogSource', () => {
       }
     )
 
-    const { candidates } = await harness.source.fetchCandidates()
+    const { candidates } = await fetchAll(harness.source)
 
     expect(primitiveAttempts).toBe(2)
     expect(candidates[0]?.popularitySignals.playing).toBe(3)
@@ -762,7 +981,7 @@ describe('IgdbGameCatalogSource', () => {
   it('fails when the token response is malformed', async () => {
     const harness = createHarness(() => Response.json({ token: 'not-an-access-token' }))
 
-    await expect(harness.source.fetchCandidates()).rejects.toThrow('Invalid IGDB token response')
+    await expect(fetchAll(harness.source)).rejects.toThrow('Invalid IGDB token response')
     expect(gamesRequests(harness.requests)).toHaveLength(0)
   })
 
@@ -771,7 +990,7 @@ describe('IgdbGameCatalogSource', () => {
       request.url === TOKEN_URL ? tokenResponse() : Response.json({ games: [] })
     )
 
-    await expect(harness.source.fetchCandidates()).rejects.toThrow('Invalid IGDB games page')
+    await expect(fetchAll(harness.source)).rejects.toThrow('Invalid IGDB games page')
   })
 })
 

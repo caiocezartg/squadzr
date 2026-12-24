@@ -207,7 +207,7 @@ describe('GetGameBySlugUseCase', () => {
       expect(mockGameRepository.findBySlug).toHaveBeenCalledOnce()
       expect(mockGameRepository.findDetails).toHaveBeenCalledOnce()
       expect(mockGameRepository.findListedSimilarGames).toHaveBeenCalledOnce()
-      expect(mockGameRepository.findAll).not.toHaveBeenCalled()
+      expect(mockGameRepository.findCatalogEntries).not.toHaveBeenCalled()
       expect(mockGameRepository.findRankingGames).not.toHaveBeenCalled()
     })
   })

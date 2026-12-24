@@ -74,7 +74,6 @@ export const igdbGameSchema = z.object({
   alternative_names: z.array(igdbAlternativeNameSchema).nullable().optional(),
   multiplayer_modes: z.array(igdbMultiplayerModeSchema).nullable().optional(),
   first_release_date: z.number().int().nullable().optional(),
-  total_rating_count: z.number().int().nonnegative().nullable().optional(),
   summary: z.string().nullable().optional(),
   involved_companies: z.array(igdbInvolvedCompanySchema).nullable().optional(),
   game_modes: z.array(igdbFacetSchema).nullable().optional(),
@@ -83,7 +82,7 @@ export const igdbGameSchema = z.object({
   artworks: z.array(igdbImageSchema).nullable().optional(),
   videos: z.array(igdbVideoSchema).nullable().optional(),
   websites: z.array(igdbWebsiteSchema).nullable().optional(),
-  // Game ids (not expanded): the endpoint resolves them against the catalog on read.
+  // Game ids (not expanded): the import ranks them with the other signals.
   similar_games: z.array(z.number().int().positive()).nullable().optional(),
 })
 
@@ -105,3 +104,11 @@ export const igdbPopularityPrimitiveSchema = z.object({
 export type IgdbPopularityPrimitive = z.infer<typeof igdbPopularityPrimitiveSchema>
 
 export const igdbPopularityPrimitivesPageSchema = z.array(igdbPopularityPrimitiveSchema)
+
+/** `external_games` rows: the IGDB game a store's id (`uid`) belongs to. */
+export const igdbExternalGamesPageSchema = z.array(
+  z.object({
+    game: z.number().int().positive().optional(),
+    uid: z.string().optional(),
+  })
+)

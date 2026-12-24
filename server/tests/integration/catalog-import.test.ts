@@ -1,7 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { eq, sql } from 'drizzle-orm'
 import type { IGameRepository } from '@domain/repositories/game.repository'
 import { gameDetails, games } from '@infrastructure/database/schema'
+import { IgdbGameCatalogSource } from '@infrastructure/igdb/igdb-game-catalog-source'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
 import {
   CatalogImportSafetyError,
@@ -41,6 +42,7 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
+  vi.unstubAllGlobals()
   await server.close()
 })
 
@@ -89,7 +91,12 @@ async function rankedByIgdbId(): Promise<Map<number | null, (number | null | und
 function byPopularity(count: number, start = 2000) {
   return candidates(count, start).map((candidate) => ({
     ...candidate,
-    popularitySignals: { playing: 10_000 - candidate.igdbId, steamPeakPlayers: null },
+    // Halving keeps the scores apart on the logarithmic scale.
+    popularitySignals: {
+      playing: 2 ** (2000 - candidate.igdbId),
+      steamRank: null,
+      twitchRank: null,
+    },
   }))
 }
 
@@ -129,7 +136,7 @@ interface LockGate {
 function createGatedRepository(inner: IGameRepository, gate: LockGate): IGameRepository {
   return {
     findById: (id) => inner.findById(id),
-    findAll: () => inner.findAll(),
+    findCatalogEntries: () => inner.findCatalogEntries(),
     search: (input) => inner.search(input),
     findPopular: (input) => inner.findPopular(input),
     findBySlug: (input) => inner.findBySlug(input),
@@ -191,7 +198,7 @@ describe('CatalogImportUseCase', () => {
         coverUrl: 'https://images.igdb.com/cover/drg.webp',
         thumbnailUrl: 'https://images.igdb.com/thumb/drg.webp',
         multiplayer: { onlineCoopMax: 8, onlineMax: null },
-        popularitySignals: { playing: 250, steamPeakPlayers: null },
+        popularitySignals: { playing: 250, steamRank: null, twitchRank: null },
       }),
     ])
 
@@ -215,7 +222,8 @@ describe('CatalogImportUseCase', () => {
       minPlayers: 4,
       maxPlayers: 40,
       featuredRank: 1,
-      popularity: 6667,
+      // ln(1 + 100 / 100) / ln(1 + 250 / 100)
+      popularity: 5533,
       listed: true,
     })
     expect(rows.find((row) => row.igdbId === 1002)).toMatchObject({
@@ -335,7 +343,7 @@ describe('CatalogImportUseCase', () => {
         genres: [{ slug: 'moba', name: 'MOBA' }],
         coverUrl: 'https://images.igdb.com/cover/lol-2.webp',
         thumbnailUrl: 'https://images.igdb.com/thumb/lol-2.webp',
-        popularitySignals: { playing: null, steamPeakPlayers: null },
+        popularitySignals: { playing: null, steamRank: null, twitchRank: null },
       }),
     ])
     const updated = await buildUseCase().execute()
@@ -547,7 +555,11 @@ describe('CatalogImportUseCase', () => {
     source.withCandidates([
       createCandidate({ igdbId: 4001 }),
       createCandidate({ igdbId: 4002 }),
-      createCandidate({ igdbId: 4003, name: 'x'.repeat(256) }),
+      // Longer than the column of a YouTube id: the database refuses it mid-run.
+      createCandidate({
+        igdbId: 4003,
+        details: createMockGameDetails({ trailerVideoId: 'x'.repeat(12) }),
+      }),
     ])
 
     await expect(buildUseCase().execute()).rejects.toThrow()
@@ -568,7 +580,7 @@ describe('CatalogImportUseCase', () => {
         name: 'Seeded 5000 updated',
         slug: 'seeded-5000-updated',
         genres: [{ slug: 'shooter', name: 'Shooter' }],
-        popularitySignals: { playing: 999, steamPeakPlayers: null },
+        popularitySignals: { playing: 999, steamRank: null, twitchRank: null },
         multiplayer: { onlineCoopMax: null, onlineMax: 12 },
       }),
       createCandidate({ igdbId: 4001 }),
@@ -756,6 +768,65 @@ describe('CatalogImportUseCase', () => {
       created: 2,
     })
     expect(await catalog()).toHaveLength(2)
+  })
+
+  it('imports every batch, and skips and counts the candidates it cannot hold', async () => {
+    source
+      .withCandidates([
+        createCandidate({ igdbId: 6201, slug: 'kept-one' }),
+        createCandidate({ igdbId: 6202, slug: 'a'.repeat(101) }),
+        createCandidate({ igdbId: 6203, name: 'n'.repeat(256) }),
+        createCandidate({ igdbId: 6204, slug: 'a'.repeat(100), name: 'n'.repeat(255) }),
+        createCandidate({ igdbId: 6205, slug: 'kept-three' }),
+      ])
+      .inBatchesOf(2)
+
+    const summary = await buildUseCase().execute()
+
+    expect(summary).toMatchObject({ created: 3, received: 3, invalid: 2 })
+    expect((await catalog()).map((row) => row.igdbId).sort()).toEqual([6201, 6204, 6205])
+  })
+
+  it('imports without a chart that fails or changed its shape', async () => {
+    const igdbGames = [6301, 6302].map((id) => ({
+      id,
+      name: `Game ${id}`,
+      slug: `game-${id}`,
+      cover: { image_id: `cover-${id}` },
+    }))
+    vi.stubGlobal('fetch', async (input: string, init: RequestInit = {}) => {
+      if (input.includes('oauth2/token')) return Response.json({ access_token: 'token' })
+      if (input.includes('steampowered')) return Response.json({ response: {} })
+      if (input.includes('helix/games/top')) return new Response('down', { status: 400 })
+      if (input.endsWith('popularity_primitives')) {
+        return Response.json([{ game_id: 6301, popularity_type: 3, value: 1 }])
+      }
+      return Response.json(String(init.body).includes('where id =') ? [] : igdbGames)
+    })
+    const failed: string[] = []
+    const igdb = new IgdbGameCatalogSource({
+      clientId: 'id',
+      clientSecret: 'secret',
+      curatedIgdbIds: [],
+      clock: server.app.clock,
+      sleep: async () => undefined,
+      onChartFailure: (chart) => failed.push(chart),
+    })
+
+    const summary = await new CatalogImportUseCase(
+      igdb,
+      new DrizzleGameRepository(server.app.db, server.app.clock),
+      [],
+      SMALL_CATALOG_SAFETY,
+      new Map()
+    ).execute()
+
+    expect(failed).toEqual(['steam', 'twitch'])
+    expect(summary).toMatchObject({ created: 2, invalid: 0 })
+    expect((await catalog()).map((row) => [row.igdbId, row.popularity]).sort()).toEqual([
+      [6301, 10_000],
+      [6302, 0],
+    ])
   })
 
   it('wires the curated list and the safety limits through the factory', async () => {

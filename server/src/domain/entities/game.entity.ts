@@ -73,6 +73,9 @@ export interface PopularGame {
 /** Another Game as the Game Page lists it next to one. */
 export type SimilarGame = Pick<Game, 'name' | 'slug' | 'coverUrl'>
 
+/** A stored Game as a Catalog Import reads it to decide what to delist and relist. */
+export type CatalogEntry = Pick<Game, 'igdbId' | 'listed'>
+
 /** A Listed Game as a Catalog Import reads it to rank the similar games. */
 export interface RankingGame
   extends

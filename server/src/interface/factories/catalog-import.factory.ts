@@ -7,6 +7,7 @@ import { CatalogImportRunRecorder } from '@application/use-cases/game/catalog-im
 import { DrizzleCatalogImportRunRepository } from '@infrastructure/repositories/drizzle-catalog-import-run.repository'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
 import { IgdbGameCatalogSource } from '@infrastructure/igdb/igdb-game-catalog-source'
+import type { ChartFailureListener } from '@infrastructure/igdb/popularity-chart-ranks'
 import type { Env } from '@config/env'
 import { CATALOG_IMPORT_RUN, GAME_CATALOG_IMPORT } from '@config/constants'
 import {
@@ -67,8 +68,8 @@ export function createCatalogImportRunRecorder(
 export interface IgdbGameCatalogSourceConfig {
   readonly clientId: string
   readonly clientSecret: string
-  readonly popularityThreshold: number
-  readonly hypeThreshold: number
+  /** Told when a popularity chart cannot be read; the process console by default. */
+  readonly onChartFailure?: ChartFailureListener
 }
 
 /**
@@ -91,11 +92,9 @@ export function createIgdbGameCatalogSource(
  * both set: the manual Catalog Import is then unavailable and the cron keeps its own environment.
  */
 export function createApiGameCatalogSource(
-  env: Pick<
-    Env,
-    'IGDB_CLIENT_ID' | 'IGDB_CLIENT_SECRET' | 'IGDB_POPULARITY_THRESHOLD' | 'IGDB_HYPE_THRESHOLD'
-  >,
-  clock: Clock
+  env: Pick<Env, 'IGDB_CLIENT_ID' | 'IGDB_CLIENT_SECRET'>,
+  clock: Clock,
+  onChartFailure?: ChartFailureListener
 ): IgdbGameCatalogSource | null {
   if (!env.IGDB_CLIENT_ID || !env.IGDB_CLIENT_SECRET) return null
 
@@ -103,8 +102,7 @@ export function createApiGameCatalogSource(
     {
       clientId: env.IGDB_CLIENT_ID,
       clientSecret: env.IGDB_CLIENT_SECRET,
-      popularityThreshold: env.IGDB_POPULARITY_THRESHOLD,
-      hypeThreshold: env.IGDB_HYPE_THRESHOLD,
+      onChartFailure,
     },
     clock
   )

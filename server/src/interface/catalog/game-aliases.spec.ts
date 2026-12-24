@@ -54,7 +54,7 @@ describe('GAME_ALIASES', () => {
     expect(GAME_ALIASES.get(igdbIdOf('Rainbow Six Siege'))).toEqual(['r6', 'r6s'])
   })
 
-  it('maps "mw4" to Call of Duty: Modern Warfare 4, which only the hype import adds (#101)', () => {
+  it('maps "mw4" to Call of Duty: Modern Warfare 4 (#101)', () => {
     expect(GAME_ALIASES.get(403310)).toEqual(['mw4'])
   })
 })
