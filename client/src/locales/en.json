@@ -1141,7 +1141,8 @@
           "paragraphs": [],
           "items": [
             "To create and keep your account and to run Squads, notifications and your profile. Legal basis: performance of the contract with you (LGPD, art. 7, V).",
-            "To keep you signed in securely, prevent abuse and keep moderation accountable (sessions, IP address, user agent and audit records). Legal basis: our legitimate interest (LGPD, art. 7, IX)."
+            "To keep you signed in securely, prevent abuse and keep moderation accountable (sessions, IP address, user agent and audit records). Legal basis: our legitimate interest (LGPD, art. 7, IX).",
+            "To count visits and measure how fast the pages load, so we can improve Squadzr. Legal basis: our legitimate interest (LGPD, art. 7, IX)."
           ],
           "notes": [
             "We do not sell your data, use it for advertising or build marketing profiles."
@@ -1154,6 +1155,7 @@
           ],
           "items": [
             "Cloudflare manages the domain and network edge, hosts the website on Cloudflare Workers and stores database backups in R2.",
+            "Cloudflare Web Analytics: visit counts and page speed. A script on our pages tells Cloudflare which page you opened, which site brought you here, and your browser, device type and country. It uses no cookies, stores nothing in your browser and does not identify you.",
             "Hostinger hosts the API and the PostgreSQL database on a virtual private server (VPS).",
             "Discord: sign-in. Discord's own privacy policy applies to your Discord account.",
             "IGDB (owned by Twitch): game names, covers, images and details, such as the summary and the release date. We send it no data about you, but your browser loads the pictures from its servers, which receive your IP address.",
