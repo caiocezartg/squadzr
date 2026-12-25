@@ -9,7 +9,7 @@ import {
 import { api } from '@/lib/api'
 import { catalogRunsQueryKey } from './catalog-query'
 
-/** How often the history is read again while a run is queued or running. */
+/** How often the history is read again while a run is queued or running, or its window is about to open. */
 export const ACTIVE_RUN_POLL_MS = 3_000
 
 /** The longest delay `setTimeout` takes; a later instant is simply not waited for. */
@@ -48,16 +48,17 @@ export function useCatalogImportRuns(page: number) {
 
   const availableAt =
     query.data?.manualRun.available === false ? query.data.manualRun.availableAt : null
-  const { refetch } = query
+  const { refetch, dataUpdatedAt } = query
   // Left open across the end of the 24 h window, the panel would keep showing a past instant: read the
-  // history once more at that instant, then the fresh answer says it is available. No polling in between.
+  // history once more at that instant. If the server's clock still holds the window closed, the next answer
+  // waits again, never less than a poll apart.
   useEffect(() => {
     if (!availableAt) return
     const delay = new Date(availableAt).getTime() - Date.now()
     if (delay > MAX_TIMER_MS) return
-    const timer = setTimeout(() => void refetch(), Math.max(delay, 0))
+    const timer = setTimeout(() => void refetch(), Math.max(delay, ACTIVE_RUN_POLL_MS))
     return () => clearTimeout(timer)
-  }, [availableAt, refetch])
+  }, [availableAt, dataUpdatedAt, refetch])
 
   return query
 }

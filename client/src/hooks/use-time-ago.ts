@@ -1,17 +1,12 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import { useClock } from './use-clock'
-
-/**
- * The viewer's own zone. next-intl reports a date formatted without one, and these dates have always
- * been the browser's local dates, so the zone is passed explicitly.
- */
-export const VIEWER_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
+import { useViewerTimeZone } from './use-viewer-time-zone'
 
 type TimeAgoKey = 'timeAgo.justNow' | 'timeAgo.minutesAgo' | 'timeAgo.hoursAgo' | 'timeAgo.daysAgo'
 type Translate = (key: TimeAgoKey, values?: { count: number }) => string
 type Format = ReturnType<typeof useFormatter>
 
-function getTimeAgo(date: Date, now: Date, t: Translate, format: Format): string {
+function getTimeAgo(date: Date, now: Date, t: Translate, format: Format, timeZone: string): string {
   const diffMs = now.getTime() - date.getTime()
   const diffSec = Math.floor(diffMs / 1000)
   const diffMin = Math.floor(diffSec / 60)
@@ -26,7 +21,7 @@ function getTimeAgo(date: Date, now: Date, t: Translate, format: Format): string
     year: 'numeric',
     month: 'numeric',
     day: 'numeric',
-    timeZone: VIEWER_TIME_ZONE,
+    timeZone,
   })
 }
 
@@ -38,7 +33,8 @@ export function useTimeAgo(date: Date | string | undefined): string {
   const t = useTranslations()
   const format = useFormatter()
   const now = useClock()
+  const timeZone = useViewerTimeZone()
 
   if (!date) return ''
-  return getTimeAgo(new Date(date), now, t, format)
+  return getTimeAgo(new Date(date), now, t, format, timeZone)
 }

@@ -8,7 +8,7 @@
 
 import { act, screen, waitFor, within } from '@testing-library/react'
 import type { PlayerProfileDto } from '@squadzr/schemas'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestQueryClient, renderSquadsFlow } from './harness'
 import {
   boardSquads,
@@ -191,6 +191,22 @@ describe('closing the profile', () => {
 
     act(() => navigation.history.forward())
     expect(await profileDialog()).toBeInTheDocument()
+  })
+
+  it('gives each opened profile a history state of its own', async () => {
+    const { user } = await openLobby({ [guestPlayer.id]: anaProfile })
+    const pushState = vi.spyOn(window.history, 'pushState')
+    const open = () => user.click(screen.getByRole('button', { name: "View Ana's profile" }))
+
+    await open()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await open()
+
+    // Next writes its own keys into the state it receives, so a shared object would carry them over.
+    const [first, second] = pushState.mock.calls.map(([state]) => state)
+    expect(second).toEqual({ squadzrPlayerProfile: true })
+    expect(second).not.toBe(first)
   })
 
   it('opens again after it was closed', async () => {

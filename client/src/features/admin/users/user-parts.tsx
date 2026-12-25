@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl'
 import type { UserRole } from '@squadzr/schemas'
-import { VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
+import { useViewerTimeZone } from '@/hooks/use-viewer-time-zone'
 import { cn } from '@/lib/utils'
 
 const ROLE_PILL: Record<UserRole, string> = {
@@ -29,10 +29,11 @@ export function RolePill({ role }: { readonly role: UserRole }) {
 
 export function JoinedDate({ joinedAt }: { readonly joinedAt: string }) {
   const format = useFormatter()
+  const timeZone = useViewerTimeZone()
 
   return (
     <time dateTime={joinedAt} className="whitespace-nowrap">
-      {format.dateTime(new Date(joinedAt), { dateStyle: 'medium', timeZone: VIEWER_TIME_ZONE })}
+      {format.dateTime(new Date(joinedAt), { dateStyle: 'medium', timeZone })}
     </time>
   )
 }

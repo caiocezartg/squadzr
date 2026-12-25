@@ -4,7 +4,7 @@
  * highlighted.
  */
 
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 import ptBR from '@/locales/pt-BR.json'
@@ -98,5 +98,15 @@ describe('game option release year', () => {
       screen.getByRole('option', { name: 'League of Legends · 2009, MOBA · 1–5 jogadores' })
     ).toBeInTheDocument()
     expect(screen.getByText('· 2009')).toBeInTheDocument()
+  })
+})
+
+describe('game option initials', () => {
+  it('keeps an emoji whole when a word starts with one', () => {
+    const option = renderOption({ ...gameLol, name: '🎮 Arena Party' }, '')
+    // The initials stand in for a cover that failed to load.
+    fireEvent.error(within(option).getByRole('presentation'))
+
+    expect(within(option).getByTestId('game-initials')).toHaveTextContent('🎮A')
   })
 })
