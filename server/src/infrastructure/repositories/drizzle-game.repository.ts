@@ -1,5 +1,5 @@
 import { normalizeSearchText } from '@squadzr/schemas'
-import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, getTableColumns, gt, inArray, sql } from 'drizzle-orm'
 import { alias, union } from 'drizzle-orm/pg-core'
 import type {
   CatalogEntry,
@@ -9,6 +9,7 @@ import type {
   PopularGame,
   PopularGames,
   RankingGame,
+  SearchedGame,
   SimilarGamesRanking,
   StoredGameDetails,
   StoredSimilarGame,
@@ -29,12 +30,33 @@ import { games, type GameRow } from '@infrastructure/database/schema/games'
 import { rooms } from '@infrastructure/database/schema/rooms'
 import {
   gameSearchMatch,
-  gameSearchRelevance,
+  hasExactListedGame,
+  playerSearchRelevance,
   runGameSearch,
   type SearchExecutor,
 } from './game-search-sql'
 import { mapDetailsRow, toDetailsColumns } from './game-details-mapping'
 import { validOpenRoomCondition } from './open-room-rules'
+
+/**
+ * The rows Game Search reads: a Game with the year of the release date its details hold,
+ * null without details or without a date. A subquery, not a join: PostgreSQL then reads the
+ * details of the Games within the limit only, not of every match it sorts.
+ */
+function selectSearchRows(executor: SearchExecutor) {
+  const releaseYear = executor
+    .select({ year: sql`EXTRACT(YEAR FROM ${gameDetails.releaseDate})::int` })
+    .from(gameDetails)
+    .where(eq(gameDetails.gameId, games.id))
+
+  return executor
+    .select({ ...getTableColumns(games), releaseYear: sql<number | null>`(${releaseYear})` })
+    .from(games)
+}
+
+function mapSearchRow(row: GameRow & { releaseYear: number | null }): SearchedGame {
+  return { ...mapRowToEntity(row), releaseYear: row.releaseYear }
+}
 
 /**
  * The Listed Games matching a normalized `term`, ranked by how it matched. With
@@ -46,15 +68,13 @@ async function selectGamesByTerm(
   term: string,
   limit: number,
   withSimilarity: boolean
-): Promise<Game[]> {
-  const result = await executor
-    .select()
-    .from(games)
+): Promise<SearchedGame[]> {
+  const result = await selectSearchRows(executor)
     .where(and(eq(games.listed, true), gameSearchMatch(term, withSimilarity)))
-    .orderBy(...gameSearchRelevance(term), desc(games.popularity), asc(games.name), asc(games.id))
+    .orderBy(...playerSearchRelevance(term), desc(games.popularity), asc(games.name), asc(games.id))
     .limit(limit)
 
-  return result.map(mapRowToEntity)
+  return result.map(mapSearchRow)
 }
 
 /**
@@ -227,33 +247,33 @@ export class DrizzleGameRepository implements IGameRepository {
     return this.executor.select({ igdbId: games.igdbId, listed: games.listed }).from(games)
   }
 
-  async search({ search = '', limit }: SearchGamesInput): Promise<Game[]> {
+  async search({ search = '', limit }: SearchGamesInput): Promise<SearchedGame[]> {
     const term = normalizeSearchText(search)
     return term === '' ? this.listSuggestions(limit) : this.searchByTerm(term, limit)
   }
 
   /** No usable term: the Featured Games first, then the rest by popularity. */
-  private async listSuggestions(limit: number): Promise<Game[]> {
-    const result = await this.executor
-      .select()
-      .from(games)
+  private async listSuggestions(limit: number): Promise<SearchedGame[]> {
+    const result = await selectSearchRows(this.executor)
       .where(eq(games.listed, true))
       .orderBy(...listedOrder)
       .limit(limit)
 
-    return result.map(mapRowToEntity)
+    return result.map(mapSearchRow)
   }
 
   /**
    * `term` is already normalized, so it holds no LIKE wildcard. A Game matches
    * when its search text contains the term or, from three letters on, when a word
-   * of it is similar enough: 0.7 for three or four letters, 0.5 from five. Results
-   * are ranked by how the term matched.
+   * of it is similar enough: 0.7 for three or four letters, 0.5 from five. When a
+   * Listed Game has the term as its name or an alias, the similar ones are left
+   * out. Results are ranked by how the term matched.
    */
-  private async searchByTerm(term: string, limit: number): Promise<Game[]> {
-    return runGameSearch(this.db, term, (executor, withSimilarity) =>
-      selectGamesByTerm(executor, term, limit, withSimilarity)
-    )
+  private async searchByTerm(term: string, limit: number): Promise<SearchedGame[]> {
+    return runGameSearch(this.db, term, async (executor, withSimilarity) => {
+      const keepsSimilar = withSimilarity && !(await hasExactListedGame(executor, term))
+      return selectGamesByTerm(executor, term, limit, keepsSimilar)
+    })
   }
 
   async findPopular({ limit, now }: FindPopularGamesInput): Promise<PopularGames> {

@@ -1,5 +1,5 @@
 import type { GameDetailsDto, GameDto, GameSummaryDto, PopularGameDto } from '@squadzr/schemas'
-import type { Game, GameSummary, PopularGame } from '@domain/entities/game.entity'
+import type { Game, GameSummary, PopularGame, SearchedGame } from '@domain/entities/game.entity'
 import type { ResolvedGameDetails } from '@application/use-cases/game/get-game-by-slug.use-case'
 
 /**
@@ -28,6 +28,14 @@ export function toGameDto(game: Game): GameDto {
     maxPlayers: game.maxPlayers,
     createdAt: game.createdAt.toISOString(),
     updatedAt: game.updatedAt.toISOString(),
+  }
+}
+
+/** A Game Search result: the catalog Game plus its release year, absent without a date. */
+export function toSearchedGameDto(game: SearchedGame): GameDto {
+  return {
+    ...toGameDto(game),
+    ...(game.releaseYear !== null && { releaseYear: game.releaseYear }),
   }
 }
 

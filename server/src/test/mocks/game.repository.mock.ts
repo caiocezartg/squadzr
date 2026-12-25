@@ -4,6 +4,7 @@ import type {
   Game,
   GameDetails,
   PopularGame,
+  SearchedGame,
   PopularGames,
   RankingGame,
   SimilarGamesRanking,
@@ -102,7 +103,7 @@ export function createMockGameRepository(): MockGameRepository {
   const repository: MockGameRepository = {
     findById: vi.fn<(id: string) => Promise<Game | null>>().mockResolvedValue(null),
     findCatalogEntries: vi.fn<() => Promise<CatalogEntry[]>>().mockResolvedValue([]),
-    search: vi.fn<(input: SearchGamesInput) => Promise<Game[]>>().mockResolvedValue([]),
+    search: vi.fn<(input: SearchGamesInput) => Promise<SearchedGame[]>>().mockResolvedValue([]),
     findPopular: vi
       .fn<(input: FindPopularGamesInput) => Promise<PopularGames>>()
       .mockResolvedValue({ totalGames: 0, games: [] }),

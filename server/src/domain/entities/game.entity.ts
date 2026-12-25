@@ -59,6 +59,12 @@ export interface Game {
   readonly updatedAt: Date
 }
 
+/** A Game as Game Search lists it, with the year that tells same-name Games apart. */
+export interface SearchedGame extends Game {
+  /** The year of the Game's release date, in UTC; null when the catalog has no date for it. */
+  readonly releaseYear: number | null
+}
+
 /** One entry of the landing's popular games list. */
 export interface PopularGame {
   readonly game: Game

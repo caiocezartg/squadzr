@@ -362,6 +362,14 @@ describe('game platforms', () => {
     updatedAt: CREATED_AT,
   }
 
+  it('carries a release year on a Game only when one is sent', () => {
+    const dated = { ...game, platforms: [], releaseYear: 2018 }
+
+    expect(gameSchema.parse(dated).releaseYear).toBe(2018)
+    expect(gameSchema.parse({ ...game, platforms: [] })).not.toHaveProperty('releaseYear')
+    expect(gameSchema.safeParse({ ...dated, releaseYear: '2018' }).success).toBe(false)
+  })
+
   it('requires the platforms list on a Game, and accepts an empty one', () => {
     expect(gameSchema.parse({ ...game, platforms: ['pc', 'ps5'] }).platforms).toEqual(['pc', 'ps5'])
     expect(gameSchema.parse({ ...game, platforms: [] }).platforms).toEqual([])

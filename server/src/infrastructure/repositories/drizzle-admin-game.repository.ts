@@ -72,7 +72,8 @@ export class DrizzleAdminGameRepository implements IAdminGameRepository {
 
   async list(query: ListAdminGamesQuery): Promise<AdminGamePage> {
     const term = searchTerm(query.search)
-    // The same terms and the same ranking as the player search; a delisted Game is searched too.
+    // The terms the player search folds and matches, delisted Games too. Unlike it, the catalog
+    // keeps the similar names next to an exact one and ranks them by similarity alone (#245).
     return term === undefined
       ? this.selectPage(query, this.db, undefined, [])
       : runGameSearch(this.db, term, (executor, withSimilarity) =>

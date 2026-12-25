@@ -1,5 +1,5 @@
 import type { Game, GameDetails, GameGenre } from '@domain/entities/game.entity'
-import { POPULARITY_SCORE_SCALE } from './popularity-score'
+import { POPULARITY_SCORE_SCALE } from '@domain/services/popularity'
 
 /** The values two Games can share. */
 export interface SimilarityTraits extends Pick<GameDetails, 'gameModes' | 'perspectives'> {

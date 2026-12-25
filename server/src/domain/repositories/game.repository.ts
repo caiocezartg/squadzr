@@ -7,6 +7,7 @@ import type {
   SimilarGamesRanking,
   StoredGameDetails,
   StoredSimilarGame,
+  SearchedGame,
   UpsertGameInput,
 } from '@domain/entities/game.entity'
 
@@ -47,11 +48,12 @@ export interface IGameRepository {
    * folded (no case, accents or punctuation); a Game matches when its text
    * contains the term or is similar to it: 1 to 2 characters never use
    * similarity, 3 to 4 need a `word_similarity` of 0.7, 5 or more need 0.5.
-   * Ranked exact name or alias, name prefix, contains, similarity only, then
-   * popularity, name and id. Without a term (absent, blank or only punctuation): featured rank
+   * When a Listed Game has the term as its name or an alias, no similar one is
+   * returned. Ranked exact name or alias, name prefix, contains, similarity only
+   * (similarity and Popularity combined), then popularity, name and id. Without a term (absent, blank or only punctuation): featured rank
    * (unranked last), then popularity.
    */
-  search(input: SearchGamesInput): Promise<Game[]>
+  search(input: SearchGamesInput): Promise<SearchedGame[]>
   /**
    * Listed Games ranked by Open Squads descending, then featured rank,
    * popularity and name, with their Open Squad count and most used tags.
