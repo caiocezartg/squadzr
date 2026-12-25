@@ -148,6 +148,7 @@ describe('GET /api/rooms/:code', () => {
     expect(response.statusCode).toBe(200)
     const body = roomResponseSchema.parse(response.json())
     expect(body.room.memberPreview).toEqual(firstFive(ordered))
+    expect(body.room.memberCount).toBe(ordered.length)
     expect(body).not.toHaveProperty('players')
     expect(body.room).not.toHaveProperty('discordLink')
     expect(response.body).not.toContain(DISCORD_INVITE)

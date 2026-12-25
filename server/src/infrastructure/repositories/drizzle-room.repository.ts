@@ -92,13 +92,25 @@ export class DrizzleRoomRepository implements IRoomRepository {
 
   async findByCode(code: string): Promise<Room | null> {
     const result = await this.db
-      .select({ room: rooms, game: gameSummaryColumns, memberPreview: memberPreviewColumn })
+      .select({
+        room: rooms,
+        game: gameSummaryColumns,
+        memberPreview: memberPreviewColumn,
+        memberCount: count(roomMembers.id),
+      })
       .from(rooms)
       .innerJoin(games, eq(games.id, rooms.gameId))
+      .leftJoin(roomMembers, eq(rooms.id, roomMembers.roomId))
       .where(eq(rooms.code, code))
+      .groupBy(rooms.id, games.id)
       .limit(1)
     const row = result[0]
-    return row ? mapRoomRowToEntity(row.room, row.game, row.memberPreview) : null
+    return row
+      ? {
+          ...mapRoomRowToEntity(row.room, row.game, row.memberPreview),
+          memberCount: row.memberCount,
+        }
+      : null
   }
 
   async findByIds(ids: readonly string[]): Promise<Room[]> {
