@@ -11,7 +11,7 @@ const VALORANT: PreviewGame = {
 
 const COVER = { tile: 'data:image/jpeg;base64,AAAA', backdrop: 'data:image/jpeg;base64,BBBB' }
 
-const imageUrl = (path: string) => `https://squadzr.app/og/squad/v1/${path}`
+const imageUrl = (path: string) => `https://squadzr.app/og/squad/v2/${path}`
 
 function deps(game: PreviewGame | null = VALORANT) {
   const rendered: SquadImageInput[] = []
@@ -75,7 +75,7 @@ describe('handleImageRequest', () => {
   })
 
   it.each([
-    ['a path that is not a key', 'https://squadzr.app/og/squad/v1/valorant.jpg'],
+    ['a path that is not a key', 'https://squadzr.app/og/squad/v2/valorant.jpg'],
     ['a key without the design version', `https://squadzr.app/og/squad/${VALORANT.id}/2-5/en.jpg`],
     ['a key with more filled slots than the total', imageUrl(`${VALORANT.id}/6-5/en.jpg`)],
     ['a key over 40 slots', imageUrl(`${VALORANT.id}/2-41/en.jpg`)],

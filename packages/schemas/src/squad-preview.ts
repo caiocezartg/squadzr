@@ -19,7 +19,7 @@ export const SQUAD_PREVIEW_PATH_PREFIX = '/og/squad/'
  * looks bumps this version: every Squad then points at new keys, and no cached picture of the old design
  * is served for them.
  */
-export const SQUAD_PREVIEW_DESIGN_VERSION = 'v1'
+export const SQUAD_PREVIEW_DESIGN_VERSION = 'v2'
 
 export const SQUAD_PREVIEW_IMAGE_SIZE = { width: 1200, height: 630 } as const
 
