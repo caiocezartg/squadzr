@@ -1,10 +1,5 @@
 import { z } from 'zod'
-import {
-  igdbClientIdSchema,
-  igdbClientSecretSchema,
-  igdbHypeThresholdSchema,
-  igdbPopularityThresholdSchema,
-} from './catalog-import-env'
+import { igdbClientIdSchema, igdbClientSecretSchema } from './catalog-import-env'
 
 // An unset variable and an empty one both mean "not configured".
 function optionalIgdbCredential<Schema extends z.ZodType>(schema: Schema) {
@@ -93,11 +88,9 @@ const envSchema = z.object({
 
   // IGDB, for the manual Catalog Import run from the admin panel. Optional: without the credentials the
   // API boots and answers 503 `CATALOG_IMPORT_UNAVAILABLE`, while the cron keeps its own environment.
-  // Same rules as the cron's (`catalog-import-env.ts`), same thresholds.
+  // Same rules as the cron's (`catalog-import-env.ts`).
   IGDB_CLIENT_ID: optionalIgdbCredential(igdbClientIdSchema),
   IGDB_CLIENT_SECRET: optionalIgdbCredential(igdbClientSecretSchema),
-  IGDB_POPULARITY_THRESHOLD: igdbPopularityThresholdSchema,
-  IGDB_HYPE_THRESHOLD: igdbHypeThresholdSchema,
 })
 
 export type Env = z.infer<typeof envSchema>

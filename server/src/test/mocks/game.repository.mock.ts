@@ -1,5 +1,6 @@
 import { vi, type Mock } from 'vitest'
 import type {
+  CatalogEntry,
   Game,
   GameDetails,
   PopularGame,
@@ -100,7 +101,7 @@ export type MockGameRepository = {
 export function createMockGameRepository(): MockGameRepository {
   const repository: MockGameRepository = {
     findById: vi.fn<(id: string) => Promise<Game | null>>().mockResolvedValue(null),
-    findAll: vi.fn<() => Promise<Game[]>>().mockResolvedValue([]),
+    findCatalogEntries: vi.fn<() => Promise<CatalogEntry[]>>().mockResolvedValue([]),
     search: vi.fn<(input: SearchGamesInput) => Promise<Game[]>>().mockResolvedValue([]),
     findPopular: vi
       .fn<(input: FindPopularGamesInput) => Promise<PopularGames>>()

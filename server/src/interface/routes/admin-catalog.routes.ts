@@ -23,7 +23,7 @@ export async function adminCatalogRoutes(fastify: FastifyInstance): Promise<void
       tags: ['Admin'],
       summary: 'List Catalog Import Runs',
       description:
-        'Returns the recorded Catalog Import Runs newest first, 20 per page. A page past the end gives no items and the real total. A run is `scheduled` (the daily cron) or `manual`; its status is `requested`, `running`, `succeeded`, `safety_stop`, `failed` or `interrupted`; only a succeeded run carries a summary of counts. Besides the page it carries `manualRun` (`available`, or `available: false` with the `availableAt` instant a manual run may be requested again) and `activeRun`, the run holding the slot (`requested` or `running`) whatever the page, or null. Requires the admin or owner role (a moderator is refused).',
+        'Returns the recorded Catalog Import Runs newest first, 20 per page. A page past the end gives no items and the real total. A run is `scheduled` (the weekly cron, Saturdays at 04:00 UTC) or `manual`; its status is `requested`, `running`, `succeeded`, `safety_stop`, `failed` or `interrupted`; only a succeeded run carries a summary of counts. Besides the page it carries `manualRun` (`available`, or `available: false` with the `availableAt` instant a manual run may be requested again) and `activeRun`, the run holding the slot (`requested` or `running`) whatever the page, or null. Requires the admin or owner role (a moderator is refused).',
       security: [{ session: [] }],
       querystring: pageQuerySchema,
       response: {

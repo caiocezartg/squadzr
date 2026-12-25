@@ -6,7 +6,7 @@ type Overrides = (inner: IGameRepository) => Partial<IGameRepository>
 function overriding(inner: IGameRepository, overrides: Overrides): IGameRepository {
   return {
     findById: (id) => inner.findById(id),
-    findAll: () => inner.findAll(),
+    findCatalogEntries: () => inner.findCatalogEntries(),
     search: (input) => inner.search(input),
     findPopular: (input) => inner.findPopular(input),
     findBySlug: (input) => inner.findBySlug(input),

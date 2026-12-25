@@ -1,6 +1,6 @@
 import type {
+  GameCatalogBatch,
   GameCatalogCandidate,
-  GameCatalogFetchResult,
   IGameCatalogSource,
 } from '@domain/services/game-catalog-source.interface'
 import { createMockGameDetails } from '@test/mocks/game.repository.mock'
@@ -19,21 +19,28 @@ export function createCandidate(
     coverUrl: 'https://images.igdb.com/igdb/image/upload/t_cover_big/lol.webp',
     thumbnailUrl: 'https://images.igdb.com/igdb/image/upload/t_thumb/lol.webp',
     multiplayer: { onlineCoopMax: null, onlineMax: 5 },
-    popularitySignals: { playing: 100, steamPeakPlayers: null },
+    popularitySignals: { playing: 100, steamRank: null, twitchRank: null },
     details: createMockGameDetails(),
     ...overrides,
   }
 }
 
-/** In-memory Game Catalog Source for the Catalog Import integration suite. */
+/** In-memory Game Catalog Source for the Catalog Import suites. */
 export class FakeGameCatalogSource implements IGameCatalogSource {
   candidates: GameCatalogCandidate[] = []
   invalid = 0
   failure: Error | null = null
   calls = 0
+  private batchSize = Number.MAX_SAFE_INTEGER
 
   withCandidates(candidates: readonly GameCatalogCandidate[]): this {
     this.candidates = [...candidates]
+    return this
+  }
+
+  /** Delivers the candidates in batches of this many, as IGDB pages do. */
+  inBatchesOf(size: number): this {
+    this.batchSize = size
     return this
   }
 
@@ -48,9 +55,18 @@ export class FakeGameCatalogSource implements IGameCatalogSource {
     return this
   }
 
-  async fetchCandidates(): Promise<GameCatalogFetchResult> {
+  async *fetchCandidates(): AsyncIterable<GameCatalogBatch> {
     this.calls += 1
     if (this.failure) throw this.failure
-    return { candidates: [...this.candidates], invalid: this.invalid }
+
+    const candidates = [...this.candidates]
+    let start = 0
+    do {
+      yield {
+        candidates: candidates.slice(start, start + this.batchSize),
+        invalid: start === 0 ? this.invalid : 0,
+      }
+      start += this.batchSize
+    } while (start < candidates.length)
   }
 }

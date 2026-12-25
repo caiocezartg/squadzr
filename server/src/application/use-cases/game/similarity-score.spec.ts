@@ -50,11 +50,11 @@ function createSimilarityScore(own: SimilarityReference, listed: readonly Simila
 }
 
 describe('createSimilarityScorer', () => {
-  it('adds genres 3, perspectives 1, game modes 1, the IGDB list 1 and popularity 2', () => {
+  it('adds genres 3, perspectives 1, game modes 1, the IGDB list 1 and popularity 3', () => {
     const own = traits(['shooter'], ['multiplayer'], ['first-person'])
     const score = createSimilarityScore(reference(own, [7]), [own, ...others(3, traits(['sport']))])
 
-    expect(score(candidate(own, { igdbId: 7, popularity: 10_000 }))).toBeCloseTo(8)
+    expect(score(candidate(own, { igdbId: 7, popularity: 10_000 }))).toBeCloseTo(9)
   })
 
   it.each([
@@ -110,7 +110,7 @@ describe('createSimilarityScorer', () => {
     const own = traits(['shooter'], ['multiplayer'], ['first-person'])
     const score = createSimilarityScore(reference(own), [own, traits(['sport'])])
 
-    expect(score(candidate(traits(['shooter']), { popularity: 5_000 }))).toBeCloseTo(3 + 1)
+    expect(score(candidate(traits(['shooter']), { popularity: 5_000 }))).toBeCloseTo(3 + 1.5)
   })
 
   it('gives nothing for a signal neither game has a value for', () => {

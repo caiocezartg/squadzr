@@ -16,7 +16,7 @@ const SIGNAL_WEIGHTS = {
   perspectives: 1,
   gameModes: 1,
   sourceList: 1,
-  popularity: 2,
+  popularity: 3,
 } as const
 
 type ValueSignal = keyof SimilarityTraits

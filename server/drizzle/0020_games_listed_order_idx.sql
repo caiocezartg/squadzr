@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS "games_listed_order_idx" ON "games" USING btree ("featured_rank","popularity" DESC NULLS FIRST,"name","id") WHERE "games"."listed" = true;

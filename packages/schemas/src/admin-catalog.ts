@@ -5,7 +5,7 @@ import { paginatedResponseSchema } from './pagination'
 // The Catalog Import Run contracts (#122). A run is one recorded execution of the Catalog Import; the
 // history lists them newest first and the Overview shows the last one.
 
-/** Who started a run: the daily cron or an admin from the panel. */
+/** Who started a run: the weekly cron or an admin from the panel. */
 export const CATALOG_IMPORT_RUN_TRIGGERS = ['scheduled', 'manual'] as const
 
 export const catalogImportRunTriggerSchema = z.enum(CATALOG_IMPORT_RUN_TRIGGERS)

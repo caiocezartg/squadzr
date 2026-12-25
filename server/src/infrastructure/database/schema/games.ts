@@ -61,6 +61,12 @@ export const games = pgTable(
     ),
     // Lookup by slug (`GET /api/games/slug/:slug`); slugs are not unique.
     slugIdx: index('games_slug_idx').on(table.slug),
+    // The order of the Listed Games without a search and of the popular ones, so
+    // their first page is read without sorting the catalog. NULLs as the queries
+    // sort them: last ascending, first descending.
+    listedOrderIdx: index('games_listed_order_idx')
+      .on(table.featuredRank, table.popularity.desc().nullsFirst(), table.name, table.id)
+      .where(sql`${table.listed} = true`),
   })
 )
 

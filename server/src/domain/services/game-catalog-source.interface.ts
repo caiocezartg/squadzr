@@ -17,8 +17,10 @@ export interface GameMultiplayerCapacity {
 export interface GamePopularitySignals {
   /** Players currently playing the game, as the source's own platform counts them. */
   readonly playing: number | null
-  /** Highest number of concurrent Steam players over the last 24 hours. */
-  readonly steamPeakPlayers: number | null
+  /** Its place on Steam's most played chart, 1 first. */
+  readonly steamRank: number | null
+  /** Its place among Twitch's top games, 1 first. */
+  readonly twitchRank: number | null
 }
 
 /** One game the Catalog Import may create, update or relist. */
@@ -39,9 +41,8 @@ export interface GameCatalogCandidate {
   readonly details: GameDetails
 }
 
-/** One candidate list as fetched by a source, plus what it could not use. */
-export interface GameCatalogFetchResult {
-  /** Every usable candidate, fetched fresh on every run. */
+/** Part of the candidates of one run, plus what the source could not use in it. */
+export interface GameCatalogBatch {
   readonly candidates: readonly GameCatalogCandidate[]
   /** Entries discarded by the source because a required field was missing. */
   readonly invalid: number
@@ -52,6 +53,9 @@ export interface GameCatalogFetchResult {
  * production implementation queries IGDB (CCC-90); tests use a fake source.
  */
 export interface IGameCatalogSource {
-  /** Every candidate the source currently knows, fetched fresh on every run. */
-  fetchCandidates(): Promise<GameCatalogFetchResult>
+  /**
+   * Every candidate the source currently knows, fetched fresh on every run and
+   * handed over in batches, so no run holds them all at once.
+   */
+  fetchCandidates(): AsyncIterable<GameCatalogBatch>
 }

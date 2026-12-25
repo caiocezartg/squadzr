@@ -1,47 +1,52 @@
 import type { GamePopularitySignals } from '@domain/services/game-catalog-source.interface'
 
-/** The score is a percentile scaled to this integer range: 0 (no signal) to 10000 (top). */
+/** The score is this integer range: 0 (no signal) to 10000 (top). */
 export const POPULARITY_SCORE_SCALE = 10_000
 
-/**
- * The percentile of every value among the values that exist: the share of
- * them that are lower than or equal to it. The top value is 1.0 and equal
- * values share one percentile.
- */
-function percentiles(values: readonly number[]): Map<number, number> {
-  const sorted = [...values].sort((a, b) => a - b)
-  const byValue = new Map<number, number>()
+/** How many places each chart has; the last one is worth half of the first. */
+const STEAM_CHART_PLACES = 100
+const TWITCH_CHART_PLACES = 500
 
-  sorted.forEach((value, index) => {
-    // The last index of a run of equal values counts every value up to it.
-    byValue.set(value, (index + 1) / sorted.length)
-  })
+/** One large streamer can lift a game for a day, so Twitch counts a little less. */
+const TWITCH_WEIGHT = 0.9
 
-  return byValue
+/** 1 for the first place of a chart, 0.5 for its last one, 0 for a game not on it. */
+function chartValue(rank: number | null, places: number): number {
+  return rank === null ? 0 : 1 - (0.5 * Math.log(rank)) / Math.log(places)
 }
 
-function presentValues(
-  signals: readonly GamePopularitySignals[],
-  pick: (signal: GamePopularitySignals) => number | null
-): number[] {
-  return signals.map(pick).filter((value): value is number => value !== null)
+/**
+ * How the Playing values compare, 0 to 1: `ln(1 + v / min) / ln(1 + max / min)`
+ * over the values above 0, so the distance between games shows.
+ */
+function playingScale(signals: readonly GamePopularitySignals[]): (value: number | null) => number {
+  let min = Infinity
+  let max = 0
+  for (const { playing } of signals) {
+    if (playing === null || playing <= 0) continue
+    min = Math.min(min, playing)
+    max = Math.max(max, playing)
+  }
+
+  return (value) =>
+    value === null || value <= 0 ? 0 : Math.log1p(value / min) / Math.log1p(max / min)
 }
 
 /**
  * Turns the raw popularity signals of a candidate list into one integer score
- * per game, in the same order. Each signal is ranked only among the games that
- * have it, a game without a signal gets 0 for it, and the better of the two
- * percentiles becomes `round(max × 10000)`.
+ * per game, in the same order: the best of Playing, the Steam chart and the
+ * Twitch chart, times 10000. A missing signal is 0.
  */
 export function computePopularityScores(signals: readonly GamePopularitySignals[]): number[] {
-  const playing = percentiles(presentValues(signals, (signal) => signal.playing))
-  const steam = percentiles(presentValues(signals, (signal) => signal.steamPeakPlayers))
+  const playing = playingScale(signals)
 
   return signals.map((signal) => {
-    const playingPercentile = signal.playing === null ? 0 : (playing.get(signal.playing) ?? 0)
-    const steamPercentile =
-      signal.steamPeakPlayers === null ? 0 : (steam.get(signal.steamPeakPlayers) ?? 0)
+    const best = Math.max(
+      playing(signal.playing),
+      chartValue(signal.steamRank, STEAM_CHART_PLACES),
+      TWITCH_WEIGHT * chartValue(signal.twitchRank, TWITCH_CHART_PLACES)
+    )
 
-    return Math.round(Math.max(playingPercentile, steamPercentile) * POPULARITY_SCORE_SCALE)
+    return Math.round(best * POPULARITY_SCORE_SCALE)
   })
 }

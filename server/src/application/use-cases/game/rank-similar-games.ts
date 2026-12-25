@@ -1,6 +1,6 @@
-import { gameSlugParamSchema } from '@squadzr/schemas'
 import type { RankingGame, SimilarGamesRanking } from '@domain/entities/game.entity'
 import { createEventLoopPacer } from './event-loop-pacer'
+import { canNameGamePage } from './game-page-slug'
 import { byPopularityThenId } from './popularity-order'
 import {
   createSimilarityScorer,
@@ -38,12 +38,6 @@ interface Scored {
   readonly score: number
 }
 
-/** A slug that passes the API's contract as it is; the contract trims, so a padded one does not. */
-function canNameGamePage(slug: string): boolean {
-  const parsed = gameSlugParamSchema.safeParse({ slug })
-  return parsed.success && parsed.data.slug === slug
-}
-
 const genreSlugs = (game: RankingGame) => game.genres.map(({ slug }) => slug).sort()
 
 /** The games a Game Page can link to: those that own their slug and have one that can name a page. */
@@ -53,7 +47,7 @@ async function prepareCandidates(
   pause: () => Promise<void>
 ): Promise<Candidates> {
   const takenSlugs = new Set<string>()
-  const byGenres = new Map<string, GenreGroup>()
+  const byGenres = new Map<number, GenreGroup>()
   const byIgdbId = new Map<number, Candidate>()
 
   // Most popular first: that is the order a group is scanned in, and of the
@@ -61,9 +55,9 @@ async function prepareCandidates(
   for (const game of [...listed].sort(byPopularityThenId)) {
     if (!takenSlugs.has(game.slug) && canNameGamePage(game.slug)) {
       const candidate = { game, prepared: scorer.prepare(game) }
-      const genres = genreSlugs(game)
-      const key = genres.join()
-      const group = byGenres.get(key) ?? { genres, candidates: [] }
+      // The prepared id is one per distinct set of genres, whatever their slugs spell.
+      const key = candidate.prepared.genres
+      const group = byGenres.get(key) ?? { genres: genreSlugs(game), candidates: [] }
       group.candidates.push(candidate)
       byGenres.set(key, group)
       if (game.igdbId !== null) byIgdbId.set(game.igdbId, candidate)

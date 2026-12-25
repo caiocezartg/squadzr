@@ -863,7 +863,7 @@
       },
       "empty": {
         "title": "No runs yet",
-        "description": "The Catalog Import runs every day; each run shows up here with what it changed."
+        "description": "The Catalog Import runs once a week; each run shows up here with what it changed."
       },
       "pastEnd": {
         "title": "No runs on this page",
