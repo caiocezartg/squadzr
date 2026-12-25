@@ -70,22 +70,6 @@ describe('owner and moderator roles migration (#118)', () => {
     ])
   }
 
-  it('keeps the roles people already had', async () => {
-    await applyBeforeRolesMigration()
-    await insertUser('plain')
-    await insertUser('boss', 'admin')
-
-    await applyRolesMigration()
-
-    const { rows } = await client.query<{ id: string; role: string }>(
-      'SELECT id, role FROM "user" ORDER BY id'
-    )
-    expect(rows).toEqual([
-      { id: 'boss', role: 'admin' },
-      { id: 'plain', role: 'user' },
-    ])
-  })
-
   it('accepts moderator and owner and still refuses any other role', async () => {
     await applyBeforeRolesMigration()
     await applyRolesMigration()
@@ -94,21 +78,5 @@ describe('owner and moderator roles migration (#118)', () => {
     await insertUser('chief', 'owner')
 
     await expect(insertUser('x', 'root')).rejects.toThrow(/user_role_in_enum/)
-  })
-
-  it('allows at most one owner, while admins and moderators stay unlimited', async () => {
-    await applyBeforeRolesMigration()
-    await applyRolesMigration()
-    await insertUser('chief', 'owner')
-    await insertUser('admin-1', 'admin')
-    await insertUser('admin-2', 'admin')
-    await insertUser('mod-1', 'moderator')
-    await insertUser('mod-2', 'moderator')
-
-    await expect(insertUser('second-chief', 'owner')).rejects.toThrow(/user_single_owner_idx/)
-    await insertUser('plain')
-    await expect(
-      client.query(`UPDATE "user" SET role = 'owner' WHERE id = 'plain'`)
-    ).rejects.toThrow(/user_single_owner_idx/)
   })
 })

@@ -535,9 +535,9 @@ describe('GET /api/rooms/:code', () => {
   })
 
   it('serves the lobby to a member of a Ready Room during retention', async () => {
-    const { room } = await createFullRoom(host)
+    const { room, members } = await createFullRoom(host)
 
-    const response = await get(server, `/api/rooms/${room.code}`, host)
+    const response = await get(server, `/api/rooms/${room.code}`, members[0]!)
 
     expect(response.statusCode).toBe(200)
     const body = response.json<{ room: { discordLink: string }; players: unknown[] }>()

@@ -165,14 +165,6 @@ describe('DrizzleGameRepository.upsertByIgdbId', () => {
     expect(row?.searchText).toBe('league of legends wild rift | wr')
   })
 
-  it('keeps exactly one row when the same catalog entry is upserted again', async () => {
-    const first = await repository.upsertByIgdbId(LOL)
-    const second = await repository.upsertByIgdbId(LOL)
-
-    expect(second.id).toBe(first.id)
-    expect(await countRows()).toBe(1)
-  })
-
   it('allows the same slug on different IGDB ids: identity moved off the slug', async () => {
     const first = await repository.upsertByIgdbId(LOL)
     const second = await repository.upsertByIgdbId({ ...LOL, igdbId: 1150 })

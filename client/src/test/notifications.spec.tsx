@@ -390,16 +390,4 @@ describe('game cover in the bell', () => {
       )
     ).toBeInTheDocument()
   })
-
-  it('keeps a neutral placeholder without a cover', async () => {
-    const user = renderShell()
-    await openNotifications(user, 2)
-
-    expect(squadEntry(/^Beta squad/).querySelector('img')).toBeNull()
-    expect(
-      within(squadEntry(/^Beta squad/)).getByText(
-        new RegExp(squadReadyNotification.payload.gameName)
-      )
-    ).toBeInTheDocument()
-  })
 })

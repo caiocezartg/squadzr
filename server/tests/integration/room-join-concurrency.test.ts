@@ -8,13 +8,13 @@ import { DrizzleRoomRepository } from '@infrastructure/repositories/drizzle-room
 import { DrizzleRoomMemberRepository } from '@infrastructure/repositories/drizzle-room-member.repository'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
 import { signIn, signInMany } from '@test/harness/auth'
+import { COMPLETION_LIMIT_MS, withinDeadline } from '@test/harness/locks'
 import { roomReadyPayload } from '@test/harness/notifications'
 import { createRoom, insertGame } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
 const POOL_SIZE = 10
 const JOIN_COUNT = 12
-const COMPLETION_LIMIT_MS = 5_000
 
 let server: TestServer
 let pool: pg.Pool
@@ -46,23 +46,6 @@ afterEach(async () => {
   await pool.end()
   await server.close()
 })
-
-async function withinDeadline<T>(work: Promise<T>, description: string): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    return await Promise.race([
-      work,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error(`${description} did not finish within ${COMPLETION_LIMIT_MS}ms`)),
-          COMPLETION_LIMIT_MS
-        )
-      }),
-    ])
-  } finally {
-    clearTimeout(timer)
-  }
-}
 
 async function waitForFullPool(): Promise<void> {
   const deadline = performance.now() + COMPLETION_LIMIT_MS

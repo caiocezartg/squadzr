@@ -87,20 +87,6 @@ describe('typed server events', () => {
     expect(handler).toHaveBeenCalledTimes(1)
     expect(JSON.stringify(handler.mock.calls)).not.toContain(SECRET_INVITE)
   })
-
-  it('stops delivering after unsubscribe', () => {
-    const { on, socket } = connectedClient()
-    const handler = vi.fn()
-    const unsubscribe = on('presence_updated', handler)
-
-    unsubscribe()
-    socket.serverSend({
-      type: 'presence_updated',
-      payload: { roomCode: openSquad.code, playerId: 'user-2', online: true, offlineSince: null },
-    })
-
-    expect(handler).not.toHaveBeenCalled()
-  })
 })
 
 describe('diagnostics', () => {

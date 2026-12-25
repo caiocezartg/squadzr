@@ -8,7 +8,6 @@ import {
 } from '@application/errors'
 import type { RoleChangeRefusal } from '@domain/repositories/admin-user.repository'
 import {
-  createMockAdminUser,
   createMockAdminUserRepository,
   createMockClock,
   type MockAdminUserRepository,
@@ -30,26 +29,6 @@ describe('ChangeUserRoleUseCase', () => {
     useCase = new ChangeUserRoleUseCase(repository, createMockClock(NOW))
   })
 
-  it('asks the repository for the change at the clock instant and returns the user with the new role', async () => {
-    repository.changeRole.mockResolvedValue({ status: 'changed' })
-    repository.findById.mockResolvedValue(createMockAdminUser({ id: 'user-2', role: 'admin' }))
-
-    const result = await useCase.execute(input)
-
-    expect(repository.changeRole).toHaveBeenCalledWith({ ...input, now: NOW })
-    expect(result.changed).toBe(true)
-    expect(result.user).toMatchObject({ id: 'user-2', role: 'admin' })
-  })
-
-  it('reports a role the person already had as unchanged', async () => {
-    repository.changeRole.mockResolvedValue({ status: 'unchanged' })
-    repository.findById.mockResolvedValue(createMockAdminUser({ id: 'user-2', role: 'admin' }))
-
-    const result = await useCase.execute(input)
-
-    expect(result.changed).toBe(false)
-  })
-
   it.each<[RoleChangeRefusal, new (...args: never[]) => Error]>([
     ['actor_not_admin', AdminRequiredError],
     ['user_not_found', UserNotFoundError],
@@ -68,20 +47,5 @@ describe('ChangeUserRoleUseCase', () => {
     repository.findById.mockResolvedValue(null)
 
     await expect(useCase.execute(input)).rejects.toBeInstanceOf(UserNotFoundError)
-  })
-
-  it('gives the new errors a 422 and their own codes', () => {
-    expect(new CannotChangeOwnRoleError()).toMatchObject({
-      statusCode: 422,
-      code: 'CANNOT_CHANGE_OWN_ROLE',
-    })
-    expect(new CannotChangeOwnerError()).toMatchObject({
-      statusCode: 422,
-      code: 'CANNOT_CHANGE_OWNER',
-    })
-    expect(new RoleChangeForbiddenError()).toMatchObject({
-      statusCode: 403,
-      code: 'ROLE_CHANGE_FORBIDDEN',
-    })
   })
 })

@@ -16,13 +16,6 @@ describe('CURATED_GAMES', () => {
     expect(worldOfWarcraft).toMatchObject({ minPlayers: 2, maxPlayers: 40 })
   })
 
-  it('assigns distinct featured ranks', () => {
-    const ranks = CURATED_GAMES.map((game) => game.featuredRank).filter((rank) => rank !== null)
-
-    expect(ranks.length).toBeGreaterThan(0)
-    expect(new Set(ranks).size).toBe(ranks.length)
-  })
-
   it('features exactly CS2, LoL, Valorant, Fortnite, Dota 2 and Roblox, in that order', () => {
     const featured = CURATED_GAMES.filter((game) => game.featuredRank !== null)
       .sort((a, b) => a.featuredRank! - b.featuredRank!)

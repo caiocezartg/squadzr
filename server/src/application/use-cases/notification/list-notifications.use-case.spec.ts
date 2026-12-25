@@ -33,9 +33,6 @@ function createNotification(overrides: Partial<RoomReadyNotification> = {}): Roo
 function createMockNotificationRepository() {
   return {
     findByUserId: vi.fn<(userId: string, limit?: number) => Promise<UserNotification[]>>(),
-    markAsRead: vi.fn(),
-    markAllAsRead: vi.fn(),
-    delete: vi.fn(),
   } as unknown as IUserNotificationRepository & {
     findByUserId: ReturnType<typeof vi.fn>
   }

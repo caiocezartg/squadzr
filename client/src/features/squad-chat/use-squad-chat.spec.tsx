@@ -24,6 +24,7 @@ import {
 } from './squad-chat-cache'
 import { useSquadChatCommands } from './squad-chat-commands'
 import { useSquadChat } from './use-squad-chat'
+import { deferred } from '@/test/deferred'
 
 const CODE = 'ABC123'
 const ANA = { id: 'ana', name: 'Ana', image: null }
@@ -107,6 +108,14 @@ function renderChat(queryClient: QueryClient, enabled = true, initial: Partial<C
   return { ...view, live, setChannel }
 }
 
+/** A chat whose history was read. */
+async function readyChat(initial: Partial<ChannelProps> = {}) {
+  const queryClient = createTestQueryClient()
+  const view = renderChat(queryClient, true, initial)
+  await waitFor(() => expect(view.result.current.status).toBe('ready'))
+  return { ...view, queryClient }
+}
+
 /** Newest-first pages, as the server answers them. */
 function fakePage(from: number, to: number, hasMore: boolean): ChatHistoryResponse {
   const items = []
@@ -114,14 +123,6 @@ function fakePage(from: number, to: number, hasMore: boolean): ChatHistoryRespon
     items.push(stored(`m${n}`, `2026-01-01T10:${String(n).padStart(2, '0')}:00.000Z`))
   }
   return { items, hasMore }
-}
-
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>((done) => {
-    resolve = done
-  })
-  return { promise, resolve }
 }
 
 beforeEach(() => {
@@ -142,15 +143,6 @@ describe('reading the history', () => {
 
     expect(result.current.messages.map((message) => message.id)).toEqual([uid('a'), uid('b')])
     expect(result.current.messages.every((message) => !message.pending)).toBe(true)
-  })
-
-  it('does not read for a viewer who is not a member', async () => {
-    const { result } = renderChat(createTestQueryClient(), false)
-
-    await act(async () => {})
-
-    expect(result.current.status).toBe('loading')
-    expect(countHttpCalls('GET', '/api/rooms/:code/messages')).toBe(0)
   })
 
   it('opens ready at once on a warm cache, with no loading state at any render', async () => {
@@ -276,9 +268,7 @@ describe('reconnecting', () => {
       pages: [history(stored('old', '2026-01-01T09:00:00.000Z'))],
       pageParams: [undefined],
     })
-    const statuses: string[] = []
     const { result } = renderChat(queryClient)
-    statuses.push(result.current.status)
 
     expect(result.current.status).toBe('ready')
     await waitFor(() =>
@@ -321,12 +311,6 @@ describe('reconnecting', () => {
 })
 
 describe('sending', () => {
-  async function readyChat(queryClient = createTestQueryClient()) {
-    const view = renderChat(queryClient)
-    await waitFor(() => expect(view.result.current.status).toBe('ready'))
-    return { ...view, queryClient }
-  }
-
   it('shows a pending message at once and replaces it with the server message', async () => {
     const reply = deferred<MockHttpResponse>()
     onHttp('POST', '/api/rooms/:code/messages', () => reply.promise)
@@ -616,15 +600,6 @@ describe('live messages', () => {
     id: uid('live'),
   }
 
-  async function readyChat(
-    initial: Partial<ChannelProps> = {},
-    queryClient = createTestQueryClient()
-  ) {
-    const view = renderChat(queryClient, true, initial)
-    await waitFor(() => expect(view.result.current.status).toBe('ready'))
-    return { ...view, queryClient }
-  }
-
   it('merges a message of this Squad into the history in order', async () => {
     const { result, live } = await readyChat()
 
@@ -681,6 +656,7 @@ describe('live messages', () => {
     await live.emit('chat_message', { message: FROM_ANA })
     rerender({ status: 'open', membershipRevoked: false, open: false })
 
+    expect(result.current.status).toBe('loading')
     expect(result.current.messages).toEqual([])
     expect(countHttpCalls('GET', '/api/rooms/:code/messages')).toBe(0)
   })
@@ -752,12 +728,6 @@ describe('the author echo and the HTTP response', () => {
 describe('the unread count', () => {
   const FROM_ANA = stored('live', '2026-01-01T10:03:00.000Z')
 
-  async function readyChat(initial: Partial<ChannelProps> = {}) {
-    const view = renderChat(createTestQueryClient(), true, initial)
-    await waitFor(() => expect(view.result.current.status).toBe('ready'))
-    return view
-  }
-
   it('counts messages from others while the window is closed', async () => {
     const { result, live } = await readyChat()
 
@@ -810,13 +780,6 @@ describe('the unread count', () => {
 })
 
 describe('losing access', () => {
-  async function readyChat() {
-    const queryClient = createTestQueryClient()
-    const view = renderChat(queryClient)
-    await waitFor(() => expect(view.result.current.status).toBe('ready'))
-    return { ...view, queryClient }
-  }
-
   it('does not read the history again once the Membership is revoked', async () => {
     const { queryClient, setChannel } = await readyChat()
     const reads = countHttpCalls('GET', '/api/rooms/:code/messages')
@@ -866,12 +829,6 @@ describe('older history', () => {
       httpOk(query.get('before') === uid('m6') ? fakePage(1, 5, false) : fakePage(6, 8, true))
     )
   })
-
-  async function readyChat() {
-    const view = renderChat(createTestQueryClient())
-    await waitFor(() => expect(view.result.current.status).toBe('ready'))
-    return view
-  }
 
   it('reports more history, and none for a short one', async () => {
     onHttp('GET', '/api/rooms/:code/messages', () => httpOk(fakePage(1, 2, false)))

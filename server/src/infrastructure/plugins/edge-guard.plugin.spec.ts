@@ -9,12 +9,18 @@ describe('isHealthPath', () => {
     }
   )
 
-  it.each(['/', '/health/', '/health/ready/', '/health/live', '/healthz', '/api/health', '/ws'])(
-    'does not exempt %s',
-    (url) => {
-      expect(isHealthPath(url)).toBe(false)
-    }
-  )
+  it.each([
+    '/',
+    '/health/',
+    '/health/ready/',
+    '/health/live',
+    '/healthz',
+    '/HEALTH',
+    '/api/health',
+    '/ws',
+  ])('does not exempt %s', (url) => {
+    expect(isHealthPath(url)).toBe(false)
+  })
 
   it('does not let the query string stand in for the path', () => {
     expect(isHealthPath('/api/rooms?next=/health')).toBe(false)
@@ -28,7 +34,7 @@ describe('hasEdgeToken', () => {
     expect(hasEdgeToken(TOKEN, TOKEN)).toBe(true)
   })
 
-  it.each([undefined, '', 'wrong', `${TOKEN}x`, TOKEN.slice(1), [TOKEN]])(
+  it.each([undefined, '', 'wrong', 'x'.repeat(TOKEN.length), `${TOKEN}x`, TOKEN.slice(1), [TOKEN]])(
     'refuses %j',
     (received) => {
       expect(hasEdgeToken(received, TOKEN)).toBe(false)

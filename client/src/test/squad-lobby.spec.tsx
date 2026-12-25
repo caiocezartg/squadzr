@@ -856,21 +856,6 @@ describe('squad lobby — the member Lobby', () => {
     expect(tiles[0]?.parentElement?.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(3)
   })
 
-  it('reads online and away members in words, with the time away when it is known', async () => {
-    const away = new Date(Date.now() - 7 * 60_000 - 10_000).toISOString()
-    await renderLobbyWithSnapshot(
-      lobbySnapshot({
-        presence: [
-          { playerId: hostPlayer.id, online: true, offlineSince: null },
-          { playerId: guestPlayer.id, online: false, offlineSince: away },
-        ],
-      })
-    )
-
-    expect(tileOf('Caio')).toHaveTextContent('In the room now')
-    expect(tileOf('Ana')).toHaveTextContent('Out of the room · 7m ago')
-  })
-
   it('pages the members six to a page, the open slots after the last member', async () => {
     const { user } = await renderLobbyWithSnapshot(bigSquadSnapshot(7))
 

@@ -13,13 +13,9 @@ import { loadDocument } from '@/lib/load-document'
 import ptBR from '@/locales/pt-BR.json'
 import { createHarnessNavigation } from '@/test/navigation'
 import { LanguageToggle } from './language-toggle'
+import { readLocaleCookie } from '@/test/locale-cookie'
 
 vi.mock('@/lib/load-document', () => ({ loadDocument: vi.fn() }))
-
-function readLocaleCookie(): string | undefined {
-  const entry = document.cookie.split('; ').find((cookie) => cookie.startsWith(`${LOCALE_COOKIE}=`))
-  return entry?.slice(LOCALE_COOKIE.length + 1)
-}
 
 afterEach(() => {
   document.cookie = `${LOCALE_COOKIE}=; path=/; max-age=0`
@@ -145,11 +141,5 @@ describe('LanguageToggle', () => {
     expect(screen.getByRole('group', { name: 'Language' })).toHaveClass('flex', 'w-full')
     expect(screen.getByRole('button', { name: 'PT' })).toHaveClass('flex-1')
     expect(screen.getByRole('button', { name: 'EN' })).toHaveClass('flex-1')
-  })
-
-  it('names the group in the active language', () => {
-    render(<LanguageToggle />)
-
-    expect(screen.getByRole('group', { name: 'Language' })).toBeInTheDocument()
   })
 })

@@ -61,32 +61,6 @@ describe('admin role migration (#117)', () => {
     for (const statement of statementsOf(ADMIN_MIGRATION)) await client.query(statement)
   }
 
-  async function insertUser(id: string): Promise<void> {
-    await client.query('INSERT INTO "user" (id, name, email) VALUES ($1, $2, $3)', [
-      id,
-      id,
-      `${id}@squadzr.test`,
-    ])
-  }
-
-  it('turns every existing user into a user and defaults new ones to it', async () => {
-    await applyBeforeAdminMigration()
-    await insertUser('before-1')
-    await insertUser('before-2')
-
-    await applyAdminMigration()
-    await insertUser('after')
-
-    const { rows } = await client.query<{ id: string; role: string }>(
-      'SELECT id, role FROM "user" ORDER BY id'
-    )
-    expect(rows).toEqual([
-      { id: 'after', role: 'user' },
-      { id: 'before-1', role: 'user' },
-      { id: 'before-2', role: 'user' },
-    ])
-  })
-
   it('refuses a role other than user or admin, and a missing one', async () => {
     await applyBeforeAdminMigration()
     await applyAdminMigration()

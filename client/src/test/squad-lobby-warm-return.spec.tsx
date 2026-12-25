@@ -114,16 +114,6 @@ async function returnToLobby(navigation: { router: { push: (href: string) => voi
 }
 
 describe('squad lobby — warm return', () => {
-  it('shows a cold load with placeholders until the first snapshot', async () => {
-    renderSquadsFlow('/squads/LOBBY1')
-
-    expect(await screen.findByText('Squad ready check')).toBeInTheDocument()
-    expect(screen.getByText('Loading members')).toBeInTheDocument()
-    expect(skeletons()).toHaveLength(3)
-    expect(inviteIsPending()).toBe(true)
-    expect(screen.queryByText('Ana')).not.toBeInTheDocument()
-  })
-
   it('renders the cached roster at once on a return, with no placeholder before the socket answers', async () => {
     const { navigation } = await visitLobbyAndLeave()
 

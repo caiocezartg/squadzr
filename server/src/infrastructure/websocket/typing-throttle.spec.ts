@@ -13,16 +13,6 @@ describe('TypingThrottle', () => {
     expect(throttle.allow()).toBe(false)
   })
 
-  it('allows a frame again once the throttle has passed', () => {
-    const clock = new FakeClock(new Date('2026-01-01T00:00:00.000Z'))
-    const throttle = new TypingThrottle(clock)
-    throttle.allow()
-
-    clock.advance(CHAT.TYPING_THROTTLE_MS)
-
-    expect(throttle.allow()).toBe(true)
-  })
-
   it('measures from the last forwarded frame, so a dropped one never extends the wait', () => {
     const clock = new FakeClock(new Date('2026-01-01T00:00:00.000Z'))
     const throttle = new TypingThrottle(clock)

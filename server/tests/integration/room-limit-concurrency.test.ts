@@ -8,6 +8,7 @@ import { DrizzleRoomMemberRepository } from '@infrastructure/repositories/drizzl
 import { validOpenRoomCondition } from '@infrastructure/repositories/open-room-rules'
 import { signIn, signInMany } from '@test/harness/auth'
 import { FakeClock } from '@test/harness/clock'
+import { waitForLockedSessions, withinDeadline } from '@test/harness/locks'
 import {
   createRoom,
   findRoomRow,
@@ -22,8 +23,6 @@ import { buildTestServer, type TestServer } from '@test/harness/test-server'
 // Both limits are decided inside the transaction that writes the row, under a lock on the user row.
 // Lock barriers force the writes to overlap inside the 5s deadline.
 
-const COMPLETION_LIMIT_MS = 5_000
-
 let server: TestServer
 let control: pg.Client
 
@@ -37,46 +36,6 @@ afterEach(async () => {
   await control.end()
   await server.close()
 })
-
-async function withinDeadline<T>(work: Promise<T>, description: string): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    return await Promise.race([
-      work,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error(`${description} did not finish within ${COMPLETION_LIMIT_MS}ms`)),
-          COMPLETION_LIMIT_MS
-        )
-      }),
-    ])
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
-/** PostgreSQL caches activity snapshots until the control transaction ends. */
-async function waitForLockedSessions(
-  expected: number,
-  queryPatterns = ['%for update', '%for no key update']
-): Promise<void> {
-  const deadline = performance.now() + COMPLETION_LIMIT_MS
-  while (performance.now() < deadline) {
-    await control.query('SELECT pg_stat_clear_snapshot()')
-    const { rows } = await control.query<{ waiting: number }>(
-      `
-      SELECT count(*)::int AS waiting FROM pg_stat_activity
-      WHERE datname = current_database()
-        AND wait_event_type = 'Lock'
-        AND query LIKE ANY($1::text[])
-    `,
-      [queryPatterns]
-    )
-    if ((rows[0]?.waiting ?? 0) >= expected) return
-    await new Promise((resolve) => setTimeout(resolve, 10))
-  }
-  throw new Error(`Not all ${expected} sessions reached the lock barrier`)
-}
 
 /** Memberships counted by the join limit: valid Open Rooms only. */
 async function activeMemberships(userId: string): Promise<number> {
@@ -148,7 +107,7 @@ describe('active room limits under a concurrent race', () => {
       targets.map((room) => roomAction(server, player!, room.code, 'join'))
     )
     try {
-      await waitForLockedSessions(targets.length)
+      await waitForLockedSessions(control, targets.length)
       await control.query('COMMIT')
       transactionOpen = false
       const responses = await withinDeadline(pending, 'Concurrent joins')
@@ -191,9 +150,9 @@ describe('active room limits under a concurrent race', () => {
       const firstPending = first === 'create' ? create() : join()
       let secondPending: ReturnType<typeof create> | undefined
       try {
-        await waitForLockedSessions(1, ['insert into "rooms"%', 'update "rooms"%'])
+        await waitForLockedSessions(control, 1, ['insert into "rooms"%', 'update "rooms"%'])
         secondPending = first === 'create' ? join() : create()
-        await waitForLockedSessions(2, [
+        await waitForLockedSessions(control, 2, [
           '%for no key update',
           'insert into "rooms"%',
           'update "rooms"%',
@@ -261,7 +220,7 @@ describe('active room limits under a concurrent race', () => {
     await control.query('SELECT id FROM "user" WHERE id = $1 FOR UPDATE', [player.id])
     const pending = repository.joinOpenRoom({ roomId: target.id, userId: player.id })
     try {
-      await waitForLockedSessions(1, ['%for no key update', 'insert into "room_members"%'])
+      await waitForLockedSessions(control, 1, ['%for no key update', 'insert into "room_members"%'])
       clock.advance(2)
       await control.query('COMMIT')
       transactionOpen = false
@@ -309,7 +268,7 @@ describe('active room limits under a concurrent race', () => {
       discordCall: { id: '1234567890123456', name: 'Squad call' },
     })
     try {
-      await waitForLockedSessions(1)
+      await waitForLockedSessions(control, 1)
       clock.advance(2)
       await control.query('COMMIT')
       transactionOpen = false
@@ -357,7 +316,11 @@ describe('active room limits under a concurrent race', () => {
       postRoom(server, host, { gameId: game.id }),
     ])
     try {
-      await waitForLockedSessions(2, ['%for update', '%for no key update', 'insert into "rooms"%'])
+      await waitForLockedSessions(control, 2, [
+        '%for update',
+        '%for no key update',
+        'insert into "rooms"%',
+      ])
       await control.query('COMMIT')
       transactionOpen = false
       const responses = await withinDeadline(pending, 'Concurrent creations')

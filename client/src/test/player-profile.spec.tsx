@@ -303,9 +303,6 @@ describe('a profile that cannot be shown', () => {
 
   it('offers another try when the read fails', async () => {
     let failing = true
-    onHttp('GET', '/api/rooms', () => httpOk(boardSquads))
-    onHttp('GET', '/api/rooms/my', () => httpOk({ hosted: [], joined: [] }))
-    onHttp('GET', '/api/notifications', () => httpOk({ notifications: [] }))
     onHttp('GET', '/api/users/:id/profile', () =>
       failing
         ? httpError(500, { error: 'INTERNAL_SERVER_ERROR', message: 'Boom' })
@@ -329,9 +326,6 @@ describe('a profile that cannot be shown', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
-    onHttp('GET', '/api/rooms', () => httpOk(boardSquads))
-    onHttp('GET', '/api/rooms/my', () => httpOk({ hosted: [], joined: [] }))
-    onHttp('GET', '/api/notifications', () => httpOk({ notifications: [] }))
     onHttp('GET', '/api/users/:id/profile', async () => {
       await gate
       return httpOk({ profile: anaProfile })
@@ -349,7 +343,6 @@ describe('a profile that cannot be shown', () => {
 
 describe('a Squad that fills', () => {
   it("reads the viewer's profile again when its notification is pushed", async () => {
-    registerRoutes()
     const queryClient = createTestQueryClient()
     queryClient.setQueryData(['player-profile', 'user-1'], emptyProfile('user-1', 'Caio'))
     queryClient.setQueryData(['player-profile', guestPlayer.id], anaProfile)

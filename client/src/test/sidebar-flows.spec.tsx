@@ -531,7 +531,6 @@ describe('the bell', () => {
   it('is in the sidebar on the Lobby at 1024px and up, once', async () => {
     mockMediaQuery(WIDE_QUERY, true)
     const { navigation } = renderShell('/')
-    expect(navigation).toBeDefined()
     act(() => navigation.history.push(`/squads/${lobbySquad.code}`))
 
     await screen.findByRole('button', { name: 'Notifications, 1 unread' })

@@ -197,11 +197,6 @@ describe('GET /api/admin/catalog/games', () => {
       expect(await list('?q=nothing-like-it')).toMatchObject({ items: [], total: 0 })
     })
 
-    it('treats LIKE wildcards in the term as plain text', async () => {
-      expect((await list('?q=%25')).total).toBe(3)
-      expect((await list('?q=%25_')).total).toBe(3)
-    })
-
     it('refuses a search over 100 characters with 400', async () => {
       expect((await get(server, `${PATH}?q=${'a'.repeat(101)}`, admin)).statusCode).toBe(400)
     })

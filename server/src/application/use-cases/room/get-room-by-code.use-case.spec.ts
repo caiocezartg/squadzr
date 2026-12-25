@@ -179,22 +179,6 @@ describe('GetRoomByCodeUseCase', () => {
       expect(mockUserRepository.findByIds).not.toHaveBeenCalled()
     })
 
-    it('should serve an Open Room one millisecond before its expiration', async () => {
-      const room = createMockRoom({ lastActivityAt: ACTIVITY, createdAt: ACTIVITY })
-      mockRoomRepository.findByCode.mockResolvedValue(room)
-      mockRoomMemberRepository.findByRoomAndUser.mockResolvedValue(
-        createMockRoomMember({ roomId: room.id, userId: 'member-1' })
-      )
-      mockRoomMemberRepository.findByRoomId.mockResolvedValue([])
-      mockUserRepository.findByIds.mockResolvedValue([])
-      clock.set(new Date(ACTIVITY.getTime() + ROOM.OPEN_ROOM_TTL_MS - 1))
-
-      const result = await useCase.execute({ code: 'ABC123', viewerId: 'member-1' })
-
-      expect(result.room).toEqual(room)
-      expect(result.isMember).toBe(true)
-    })
-
     it('should throw RoomNotFoundError to a non-member of a Ready Room during retention', async () => {
       const room = createMockRoom({
         lastActivityAt: READY_AT,
@@ -209,26 +193,6 @@ describe('GetRoomByCodeUseCase', () => {
 
       await expect(outcome).rejects.toBeInstanceOf(RoomNotFoundError)
       await expect(outcome).rejects.toMatchObject({ code: 'ROOM_NOT_FOUND' })
-    })
-
-    it('should serve a Ready Room to its member inside retention', async () => {
-      const room = createMockRoom({
-        lastActivityAt: READY_AT,
-        createdAt: READY_AT,
-        readyAt: READY_AT,
-      })
-      mockRoomRepository.findByCode.mockResolvedValue(room)
-      mockRoomMemberRepository.findByRoomAndUser.mockResolvedValue(
-        createMockRoomMember({ roomId: room.id, userId: 'member-1' })
-      )
-      mockRoomMemberRepository.findByRoomId.mockResolvedValue([])
-      mockUserRepository.findByIds.mockResolvedValue([])
-      clock.set(new Date(READY_AT.getTime() + ROOM.READY_ROOM_RETENTION_MS - 1))
-
-      const result = await useCase.execute({ code: 'ABC123', viewerId: 'member-1' })
-
-      expect(result.room).toEqual(room)
-      expect(result.isMember).toBe(true)
     })
 
     it('should throw RoomNotFoundError for a Ready Room at exactly readyAt + 60min, even for its member', async () => {

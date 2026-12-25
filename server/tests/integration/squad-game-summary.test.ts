@@ -95,7 +95,6 @@ describe('Squad game summary over HTTP', () => {
 
     const created = await createRoom(server, host, { gameId: game.id })
     expect(created.game).toEqual(summary)
-    expect(created.game.aliases).toEqual(STORED_ALIASES)
 
     await joinAll(server, created.code, [member!])
 

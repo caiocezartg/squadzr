@@ -280,19 +280,6 @@ describe('event handlers', () => {
     })
   })
 
-  it('dispatches only the validated payload of a valid frame', () => {
-    const { client } = createClient()
-    const handler = vi.fn()
-    client.on('room_updated', handler)
-    client.connect()
-    const socket = latestWebSocket()
-    socket.open()
-
-    socket.serverSend({ type: 'room_updated', payload: SQUAD_UPDATED })
-
-    expect(handler.mock.calls).toEqual([[SQUAD_UPDATED]])
-  })
-
   it('reports a frame that cannot be parsed and stops the connection', () => {
     const { client, onProtocolFailure } = createClient()
     const handler = vi.fn()

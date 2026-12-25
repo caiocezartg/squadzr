@@ -33,12 +33,12 @@ async function openInRoom(user: TestUser): Promise<RealtimeSession> {
   return session
 }
 
-function send(actor: TestUser, body: string, roomCode = code) {
+function send(actor: TestUser, body: string, roomCode = code, id = randomUUID()) {
   return server.app.inject({
     method: 'POST',
     url: `/api/rooms/${roomCode}/messages`,
     headers: actor.headers,
-    payload: { id: randomUUID(), body },
+    payload: { id, body },
   })
 }
 
@@ -108,16 +108,9 @@ describe('chat_message delivery', () => {
   it('does not deliver a retry of a stored send twice', async () => {
     const hostTab = await openInRoom(host)
     const id = randomUUID()
-    const post = () =>
-      server.app.inject({
-        method: 'POST',
-        url: `/api/rooms/${code}/messages`,
-        headers: member.headers,
-        payload: { id, body: 'uma vez só' },
-      })
 
-    expect((await post()).statusCode).toBe(201)
-    expect((await post()).statusCode).toBe(200)
+    expect((await send(member, 'uma vez só', code, id)).statusCode).toBe(201)
+    expect((await send(member, 'uma vez só', code, id)).statusCode).toBe(200)
 
     expect(chatMessages(await hostTab.drain())).toHaveLength(1)
   })

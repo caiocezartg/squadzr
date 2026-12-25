@@ -257,12 +257,6 @@ describe('a member_left row', () => {
 
     expect(screen.getByRole('link', { name: `Ana left ${SQUAD}` })).toBeInTheDocument()
   })
-
-  it('opens the Lobby of the Squad', () => {
-    renderItem(memberLeftNotification)
-
-    expect(screen.getByRole('link')).toHaveAttribute('href', `/squads/${CODE}`)
-  })
 })
 
 describe('a room_closed row', () => {

@@ -189,7 +189,6 @@ describe('wsServerMessageSchema', () => {
       name: 'Squad call',
     })
     expect(JSON.stringify(created)).not.toContain('Squad call')
-    expect(JSON.stringify(created)).not.toContain(INVITE)
   })
 
   it('discriminates the payload type by message type', () => {

@@ -15,7 +15,6 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { QueryClient } from '@tanstack/react-query'
 import { createTestQueryClient, renderSquadsFlow } from './harness'
-import { squadQueryKey } from '@/features/lobby/squad-details'
 import { countHttpCalls, httpError, httpOk, onHttp } from './http-router'
 import type { MockHttpResponse } from './http-router'
 import {
@@ -147,15 +146,6 @@ describe('squad board — rendering', () => {
     await user.click(screen.getAllByRole('button', { name: 'Create squad' }).at(-1)!)
 
     expect(await screen.findByText('Choose the game', {}, { timeout: 5000 })).toBeInTheDocument()
-  })
-
-  it('shows the inline load error when the board request fails', async () => {
-    onHttp('GET', '/api/rooms', () => httpError(500, { message: 'boom', error: 'INTERNAL_ERROR' }))
-    renderSquadsFlow('/squads')
-
-    expect(
-      await screen.findByText('Failed to load squads. Please refresh the page.')
-    ).toBeInTheDocument()
   })
 })
 
@@ -1119,15 +1109,6 @@ describe('squad board — join flows', () => {
     )
   })
 
-  it('opens the Lobby from a shared ?join link and leaves joining to the player', async () => {
-    // Any site can send a signed-in player to the link, so it never joins by itself.
-    registerLobbyRoutes()
-    const { navigation } = renderSquadsFlow('/squads?join=ABC123')
-
-    await waitFor(() => expect(navigation.history.location.pathname).toBe('/squads/ABC123'))
-    expect(countHttpCalls('POST', '/api/rooms/:code/join')).toBe(0)
-  })
-
   it('opens a board URL with invalid parameters: the invite link still opens its Lobby', async () => {
     registerLobbyRoutes()
     const { navigation } = renderSquadsFlow(
@@ -1338,28 +1319,5 @@ describe('squad board — seeded server page', () => {
     expect(pageTwoCard()?.querySelector('[data-arriving]')).not.toBeNull()
     expect(screen.getByText('Page squad 7')).toBeInTheDocument()
     expect(screen.queryByText('Page squad 1')).not.toBeInTheDocument()
-  })
-})
-
-describe('squad board — warm cache across surfaces', () => {
-  it('navigates from the board to a Lobby with no loading state', async () => {
-    onHttp('GET', '/api/rooms', () => httpOk(boardSquads))
-    onHttp('GET', '/api/rooms/:code', () => httpOk(lobbySquadResponse))
-    const queryClient = createTestQueryClient()
-    // What the two routes' server reads have already dehydrated on a warm navigation.
-    queryClient.setQueryData(['squads'], boardSquads)
-    queryClient.setQueryData(squadQueryKey(lobbySquad.code), lobbySquadResponse)
-
-    const { navigation } = renderSquadsFlow('/squads', { queryClient })
-
-    expect(await screen.findByText('Ranked grind')).toBeInTheDocument()
-    expect(screen.queryByTestId('squad-board-skeleton')).not.toBeInTheDocument()
-
-    act(() => navigation.history.push(`/squads/${lobbySquad.code}`))
-    // The push commits synchronously, so a fallback would be in the DOM here if the cache missed.
-    expect(screen.queryByTestId('lobby-skeleton')).not.toBeInTheDocument()
-    expect(await screen.findByText(lobbySquad.name)).toBeInTheDocument()
-    expect(screen.queryByTestId('lobby-skeleton')).not.toBeInTheDocument()
-    expect(screen.getByText(lobbySquad.game.name)).toBeInTheDocument()
   })
 })

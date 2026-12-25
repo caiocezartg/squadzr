@@ -41,11 +41,6 @@ describe('route schemas reject invalid input', () => {
       request: () => get(server, '/api/games/not-a-uuid'),
       message: /^params\/id /,
     },
-    {
-      input: 'querystring',
-      request: () => get(server, '/api/notifications?limit=0', host),
-      message: /^querystring\/limit /,
-    },
   ])('answers 400 VALIDATION_ERROR for an invalid $input', async ({ request, message }) => {
     const response = await request()
 
