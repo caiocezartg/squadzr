@@ -5,10 +5,6 @@ import type { UserRole } from '@squadzr/schemas'
 import { VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
 import { cn } from '@/lib/utils'
 
-/**
- * Each role's pill colours (reference, Admin panel): the owner in solid mint, an admin in mint on a
- * mint tint, a moderator in Discord blue on its tint, a user muted.
- */
 const ROLE_PILL: Record<UserRole, string> = {
   owner: 'bg-mint text-mint-ink',
   admin: 'bg-mint/8 text-mint',
@@ -16,7 +12,6 @@ const ROLE_PILL: Record<UserRole, string> = {
   user: 'bg-raised-2 text-muted',
 }
 
-/** The role as a pill, its colours from `ROLE_PILL`. */
 export function RolePill({ role }: { readonly role: UserRole }) {
   const t = useTranslations('admin.users.roles')
 
@@ -32,7 +27,6 @@ export function RolePill({ role }: { readonly role: UserRole }) {
   )
 }
 
-/** The day the person joined. */
 export function JoinedDate({ joinedAt }: { readonly joinedAt: string }) {
   const format = useFormatter()
 

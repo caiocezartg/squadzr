@@ -7,7 +7,6 @@ const TWITCH_TOP_GAMES_URL = 'https://api.twitch.tv/helix/games/top'
 /** The most one page holds. */
 const PAGE_SIZE = 100
 
-/** How far down the chart the import reads. */
 const PLACES_READ = 500
 
 const twitchTopGamesPageSchema = z.object({

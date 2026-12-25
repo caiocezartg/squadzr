@@ -139,7 +139,6 @@ function GamePlatforms({ platforms }: { readonly platforms: readonly Platform[] 
   )
 }
 
-/** The game's pages elsewhere, each in a new tab. */
 function GameLinks({ links }: { readonly links: GameDetailsDto['links'] }) {
   const t = useTranslations('games.facts')
   const targets = [

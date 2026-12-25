@@ -10,10 +10,7 @@ export interface SquadChatCommands {
   discardSquadChat: (squadCode: string) => void
 }
 
-/**
- * The chat command other capabilities need. The Lobby tears the chat down on a revoked Membership, so the
- * cache is dropped here without the Lobby knowing the chat's query key.
- */
+/** Lets the Lobby drop the cache without knowing the query key. */
 export function useSquadChatCommands(): SquadChatCommands {
   const queryClient = useQueryClient()
   return useMemo(

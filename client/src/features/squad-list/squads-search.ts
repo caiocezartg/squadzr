@@ -59,7 +59,6 @@ export type SquadsSearch = z.infer<typeof squadsSearchSchema>
 /** A search with every list parameter resolved to a value. */
 export type ResolvedSquadsSearch = Required<Omit<SquadsSearch, 'join'>>
 
-/** The search the lists show when the URL leaves a parameter out. */
 export const SQUADS_SEARCH_DEFAULTS: ResolvedSquadsSearch = {
   search: '',
   filter: 'all',
@@ -109,7 +108,6 @@ function parseValue<T extends z.ZodMiniType>(schema: T, value: unknown): z.outpu
   return result.success ? result.data : undefined
 }
 
-/** Narrow a raw control value to a filter, or `undefined` when it is not one. */
 export const parseStatusFilter = (value: unknown) => parseValue(filterSchema, value)
 export const parseSort = (value: unknown) => parseValue(sortSchema, value)
 export const parseLanguageFilter = (value: unknown) => parseValue(languageSchema, value)

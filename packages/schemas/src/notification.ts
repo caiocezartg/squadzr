@@ -18,7 +18,7 @@ const notificationSquadFields = {
   roomCode: z.string().length(6),
   roomName: z.string(),
   gameName: z.string(),
-  // Absent in notifications written before the catalog gained covers (CCC-95).
+  // Absent in older notifications, written without covers.
   gameCoverUrl: z.url().optional(),
 }
 
@@ -124,7 +124,6 @@ export const listNotificationsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
 })
 
-// Notification HTTP responses
 export const notificationsResponseSchema = z.object({
   notifications: z.array(userNotificationSchema),
 })

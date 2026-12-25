@@ -6,11 +6,7 @@ import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest'
 import pg from 'pg'
 import { databaseUrl, type PostgresHarnessContext } from '@test/harness/postgres'
 
-// CCC-35 data safety: replays the whole migration chain on a real PostgreSQL
-// database — the three migrations that produced the current schema, seed rows
-// for users/accounts/sessions plus disposable room data, then the lifecycle
-// migration. It proves auth data survives, disposable rows are deleted on
-// purpose, and the new schema and idempotency index are in place.
+// Auth data must survive the lifecycle migration; room data is deleted on purpose.
 
 const { Client } = pg
 const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url))

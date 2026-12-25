@@ -1,12 +1,6 @@
 /**
- * Characterization of the typed transport `WebSocketClient`: connection
- * lifecycle, runtime validation of outbound frames, exponential backoff with
- * jitter, subscription replay after reconnects, handler lifetime, protocol
- * handshake detection and message parsing.
- *
- * The global `WebSocket` is the deterministic `MockWebSocket` (src/test/setup.ts).
- * `random: () => 0` pins the jitter to the capped exponential delay so the
- * timers stay deterministic.
+ * `random: () => 0` pins the jitter to the capped exponential delay. Global WebSocket is
+ * MockWebSocket.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'

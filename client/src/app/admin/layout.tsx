@@ -15,7 +15,6 @@ const ADMIN_METADATA: Metadata = {
   robots: { index: false, follow: false },
 }
 
-/** The panel's metadata for an admin; anyone else's not-found page gets the not-found head. */
 export function generateMetadata(): Promise<Metadata> {
   return adminMetadata(ADMIN_METADATA)
 }

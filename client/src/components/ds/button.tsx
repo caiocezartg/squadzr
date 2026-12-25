@@ -15,7 +15,6 @@ export type ButtonVariant =
 
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
-/** The ground, text colour and hover of each variant (reference, Button). */
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary: 'bg-mint text-mint-ink hover-fine:bg-mint-hover',
   secondary: 'bg-raised-2 text-text hover-fine:bg-track',
@@ -34,7 +33,6 @@ const HEAVY_VARIANTS: readonly ButtonVariant[] = ['primary', 'light', 'dark']
 /** Quiet variants have no ground, so their disabled state has none either. */
 const QUIET_VARIANTS: readonly ButtonVariant[] = ['ghost', 'link']
 
-/** Disabled ground `track`, text `faint` (reference, Button). */
 const DISABLED_CLASSES = 'bg-track text-faint'
 const DISABLED_QUIET_CLASSES = 'bg-transparent text-faint'
 
@@ -84,7 +82,6 @@ interface ButtonOptions {
   readonly iconPosition?: 'start' | 'end'
   /** Squad codes and other mono text. */
   readonly mono?: boolean
-  /** Fills the width of its container. */
   readonly full?: boolean
   readonly disabled?: boolean
   readonly className?: string
@@ -117,8 +114,8 @@ type LinkButtonProps = ButtonOptions &
 export type ButtonProps = ActionButtonProps | LinkButtonProps
 
 /**
- * The Redesign v2 button (reference, Components). It renders a link when it has an `href` and a
- * button otherwise. Hover applies to fine pointers only, and the press feedback comes from `press`.
+ * Renders a link when it has an `href` and a button otherwise. Hover applies to fine pointers only,
+ * and the press feedback comes from `press`.
  */
 export function Button(props: ButtonProps) {
   return props.href === undefined ? <ActionButton {...props} /> : <LinkButton {...props} />

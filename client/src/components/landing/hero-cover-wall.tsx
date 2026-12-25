@@ -27,11 +27,8 @@ function WallColumn({ index }: { readonly index: number }) {
 }
 
 /**
- * The hero's backdrop: a wall of game covers, tilted, its columns drifting slowly in turn up and down. It
- * is kept almost out of sight (low opacity, desaturated, and a dark pool under the headline) so it says
- * "every game" without competing with the copy or the squads. The page ground closes it at the bottom, so
- * the hero runs into the next section with no edge, and it reaches up under the clear sticky header.
- * Reduced motion holds it still. It is all decoration.
+ * The hero's decorative wall of covers, kept faint so it never competes with the copy. It reaches
+ * up under the clear sticky header, and reduced motion holds it still.
  */
 export function HeroCoverWall() {
   return (

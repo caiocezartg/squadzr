@@ -32,12 +32,8 @@ function stepButtonClasses(atBound: boolean): string {
 }
 
 /**
- * The player count as a stepper: − and + around a value the player can type. The text keeps what is
- * typed (digits only, two at most) until it is committed on blur or Enter, when it is clamped to the
- * bounds and written to the form; an empty field restores the last valid value. The arrow keys step by
- * one within the bounds. A separate polite live region announces the count as it changes, so the input
- * is not a live region itself. At a bound a button stays focusable and does nothing (`aria-disabled`),
- * so the keyboard focus does not vanish when the last step is taken.
+ * Typed text is committed and clamped on blur/Enter. A separate live region announces the count;
+ * bound buttons use aria-disabled so focus is not lost.
  */
 export function PlayerStepper({ labelledBy, value, min, max, onChange }: PlayerStepperProps) {
   const t = useTranslations('ds.createSquad')

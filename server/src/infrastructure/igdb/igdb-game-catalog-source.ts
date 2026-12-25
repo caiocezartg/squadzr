@@ -113,7 +113,7 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 }
 
 /**
- * The IGDB implementation of the Game Catalog Source (CCC-90): one Twitch app
+ * The IGDB implementation of the Game Catalog Source: one Twitch app
  * access token per run, paced and retried IGDB v4 games pages, the popularity
  * signals of every candidate (IGDB Playing and the Steam and Twitch charts), and
  * IGDB image URLs. Nothing outside `infrastructure/igdb` talks to IGDB or builds

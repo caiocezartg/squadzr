@@ -12,10 +12,6 @@ interface SquadsRowListProps {
   readonly onOpen: OpenSquad
 }
 
-/**
- * The Open Squads below 640px: one card per Squad, each a button that opens its side panel, with the
- * table's fields stacked under the name. Nothing scrolls sideways.
- */
 export function SquadsRowList({ squads, selectedId, onOpen }: SquadsRowListProps) {
   const t = useTranslations('admin.squads')
 

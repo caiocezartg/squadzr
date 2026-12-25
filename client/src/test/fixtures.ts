@@ -36,7 +36,6 @@ export function previewMembers(
   )
 }
 
-/** ISO 8601 string, as transport dates travel in JSON. */
 function hoursAgo(hours: number): string {
   // Two extra minutes of margin keep the rendered label exactly "Xh ago".
   return new Date(Date.now() - hours * 3_600_000 - 120_000).toISOString()
@@ -104,7 +103,6 @@ export const popularGames: PopularGamesResponse = {
   ],
 }
 
-/** Open squad with free slots — joinable by a signed-in user. */
 export const openSquad: Squad = {
   id: 'aaaaaaaa-0000-4000-8000-000000000001',
   code: 'ABC123',
@@ -126,7 +124,6 @@ export const openSquad: Squad = {
   updatedAt: hoursAgo(2),
 }
 
-/** Squad already at capacity — join is disabled for non-members. */
 export const fullSquad: Squad = {
   id: 'aaaaaaaa-0000-4000-8000-000000000002',
   code: 'XYZ789',
@@ -147,7 +144,6 @@ export const fullSquad: Squad = {
   updatedAt: hoursAgo(4),
 }
 
-/** Squad the signed-in user already belongs to. */
 export const memberSquad: Squad = {
   id: 'aaaaaaaa-0000-4000-8000-000000000003',
   code: 'MEM111',
@@ -260,10 +256,7 @@ export const createdSquad: Squad = {
 
 type LobbySnapshot = WsServerEventPayload<'room_snapshot'>
 
-/**
- * Authoritative squad snapshot as the server sends it after every subscribe or resubscribe: member
- * projection, complete roster, readiness, expiration and per-member Presence.
- */
+/** The snapshot the server sends after every subscribe or resubscribe. */
 export function lobbySnapshot(overrides: Partial<LobbySnapshot> = {}): LobbySnapshot {
   const players = overrides.players ?? [hostPlayer, guestPlayer]
   return {
@@ -286,7 +279,6 @@ export function lobbySnapshot(overrides: Partial<LobbySnapshot> = {}): LobbySnap
   }
 }
 
-/** Snapshot of a full room whose last Membership made it ready. */
 export function readyLobbySnapshot(overrides: Partial<LobbySnapshot> = {}): LobbySnapshot {
   const base = lobbySnapshot({
     readyAt: new Date().toISOString(),
@@ -364,7 +356,6 @@ export const memberLeftNotification: Extract<UserNotification, { type: 'member_l
   },
 }
 
-/** An admin closed the viewer's Squad and gave a reason. */
 export const roomClosedByAdminNotification: Extract<
   UserNotification,
   { type: 'room_closed_by_admin' }

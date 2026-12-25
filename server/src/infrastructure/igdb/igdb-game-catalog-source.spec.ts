@@ -8,10 +8,6 @@ import {
 } from './igdb-game-catalog-source'
 import type { PopularityChart } from './popularity-chart-ranks'
 
-// CCC-90: the IGDB adapter is the only code that talks to IGDB. These tests stub
-// `fetch` (as the Discord sign-in suite does) and inject a clock, so neither the
-// network nor real time is involved.
-
 const NOW = new Date('2026-10-23T12:00:00.000Z')
 const RELEASED_BEFORE_SECONDS = Math.floor(NOW.getTime() / 1000)
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -80,7 +76,6 @@ function twitchPage(igdbIds: readonly string[], cursor?: string): Response {
   })
 }
 
-/** Every batch of one run put together. */
 async function fetchAll(source: IgdbGameCatalogSource) {
   const candidates = []
   const batches = []
@@ -1012,8 +1007,7 @@ describe('IgdbGameCatalogSource', () => {
   })
 })
 
-// #106: IGDB lists executable names and paths as alternative names; they are not aliases a
-// player types.
+// IGDB lists executable names and paths as alternative names; players do not type them.
 describe('isSearchableAlternativeName', () => {
   it.each(['CS2', 'R6S', 'DBD', 'GTA Online', 'Half-Life 2: Episode 1', 'Mac.App Store', 'sh'])(
     'keeps %s',

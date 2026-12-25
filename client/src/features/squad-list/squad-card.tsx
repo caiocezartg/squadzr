@@ -45,10 +45,9 @@ const LIT_FRAME =
   ' focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint'
 
 /**
- * The Redesign v2 Squad card (reference, Components, SquadCard). It is a link to the Lobby for a
- * member, a button that joins for an open Squad, and a disabled card for a full Squad the viewer
- * has not joined; a preview is none of these. The medium size is the default; the large one takes
- * over at wide widths, where the board lays two cards in a row.
+ * A link to the Lobby for a member, a button that joins for an open Squad, and a disabled card for
+ * a full Squad the viewer has not joined; a preview is none of these. The large size takes over at
+ * wide widths, where the board lays two cards in a row.
  */
 export function SquadCard({ squad, onJoin, isLoading, preview = false }: SquadCardProps) {
   const t = useTranslations()
@@ -243,7 +242,6 @@ function Poster({
   )
 }
 
-/** The poster and the info column, which every state of the card shares. */
 function SquadCardBody({
   squad,
   members,

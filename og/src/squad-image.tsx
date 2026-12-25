@@ -25,10 +25,8 @@ const { width: WIDTH, height: HEIGHT } = SQUAD_PREVIEW_IMAGE_SIZE
  */
 const MARGIN = 84
 
-/** The cover as box art, vertically centred in the left margin. */
 const TILE = { left: MARGIN, width: 270, height: 360, top: (HEIGHT - 360) / 2 } as const
 
-/** The text column, from the box art to the right margin. */
 const COLUMN = {
   left: TILE.left + TILE.width + 76,
   right: MARGIN,
@@ -36,7 +34,6 @@ const COLUMN = {
   bottom: 70,
 } as const
 
-/** What one image shows: the key, plus the game's name and cover. */
 export interface SquadImageInput {
   readonly previewKey: SquadPreviewKey
   readonly gameName: string
@@ -224,7 +221,6 @@ function BoxArt({ cover }: { cover: string }) {
   )
 }
 
-/** The whole picture of one key. */
 export function SquadImage({ previewKey, gameName, cover }: SquadImageInput): ReactElement {
   const { filled, total, language } = previewKey
   const copy = imageCopy(language, filled, total)

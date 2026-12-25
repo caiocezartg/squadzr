@@ -18,10 +18,6 @@ import {
 } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #122: the read-only Games view of the admin Catalog. GET /api/admin/catalog/games lists every Game of
-// the catalog, listed or not, with its usage; /summary counts them and names what the last succeeded
-// import changed; /:id is one Game with its Open Squads. All three are admin-or-owner routes.
-
 const PATH = '/api/admin/catalog/games'
 
 let server: TestServer

@@ -1,9 +1,3 @@
-/**
- * The shared button (CCC-102). Specs read the accessible name, role and state: a label names the
- * button, an icon-only square needs its own name, a disabled button does nothing, and a button that
- * navigates is a link.
- */
-
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Copy } from 'lucide-react'

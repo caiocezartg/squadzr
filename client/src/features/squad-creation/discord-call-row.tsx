@@ -6,9 +6,8 @@ export interface DiscordCallRowProps {
 }
 
 /**
- * The Voice Call behind the typed invite, as the foot of the server row: a speaker under the server's
- * icon and the call's name under the server's name. Channel names run long and mix in emoji, so the
- * name truncates instead of widening the dialog.
+ * The Voice Call behind the invite. Channel names run long, so the name truncates instead of
+ * widening the dialog.
  */
 export function DiscordCallRow({ name }: DiscordCallRowProps) {
   const t = useTranslations('ds.createSquad')

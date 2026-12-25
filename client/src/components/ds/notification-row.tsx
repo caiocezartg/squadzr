@@ -121,11 +121,9 @@ export interface NotificationRowProps {
 }
 
 /**
- * The structure every notification shares (reference, Components): the media, an eyebrow in the
- * type's tone, the title, the message, and the game with the relative time. Unread shows an edge in
- * the type's tone and a hidden "unread" text; read dims the media and the eyebrow. It is a list item,
- * so the parent is a `ul` or `ol`. The dismiss button is a small X in the top right corner: it shows
- * on hover and on focus, and always on a touch screen, which has no hover.
+ * The structure every notification shares. It is a list item, so the parent is a `ul` or `ol`.
+ * Unread also has a hidden "unread" text. The dismiss button shows on hover and focus, and always
+ * on a touch screen, which has no hover.
  */
 export function NotificationRow({
   type,

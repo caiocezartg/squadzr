@@ -1,10 +1,8 @@
 import { normalizeSearchText } from '@squadzr/schemas'
 
 /**
- * Locates, in a game name, the part a typed term matches. The folding is the shared
- * `normalizeSearchText` from `@squadzr/schemas` (the one Game Search applies on the server);
- * `foldWithOrigins` below produces the same text and also remembers where each character
- * came from, so the match can be marked in the original name.
+ * Folds like the server's `normalizeSearchText`, keeping origins so the match can be marked in the
+ * original name.
  */
 
 const MARK = /^\p{M}$/u

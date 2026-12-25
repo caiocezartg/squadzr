@@ -7,8 +7,7 @@ const REQUIRED_ENV = {
   IGDB_CLIENT_SECRET: 'igdb-client-secret',
 }
 
-// CCC-90: the import owns a small environment schema. It must not require the
-// API's auth or Discord variables, and the narrowing override is optional.
+// The import must not require the API's auth or Discord variables.
 describe('loadCatalogImportEnv', () => {
   beforeEach(() => {
     vi.spyOn(process, 'exit').mockImplementation((code) => {

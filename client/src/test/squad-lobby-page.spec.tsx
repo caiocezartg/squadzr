@@ -66,10 +66,7 @@ function withProviders(page: ReactNode, queryClient: QueryClient) {
   )
 }
 
-/**
- * Renders the page as Next does: the server component's output, awaited as the server awaits it, inside the
- * providers of the root layout.
- */
+/** Renders as Next does: the awaited server component inside the root providers. */
 async function renderLobbyRoute(code: string, queryClient: QueryClient = createTestQueryClient()) {
   createHarnessNavigation(`/squads/${code}`)
   const page = await LobbyRoute({ params: Promise.resolve({ code }) })

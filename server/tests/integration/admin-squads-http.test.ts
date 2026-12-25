@@ -23,9 +23,6 @@ import {
 } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #119: the admin Squads list and detail read Open Squads only, and closing one deletes it, tells every
-// member with the reason and audits it, in one transaction.
-
 let server: TestServer
 let admin: TestUser
 let player: TestUser
@@ -71,7 +68,6 @@ async function squadWith(host: TestUser, options: Omit<CreateRoomBody, 'gameId'>
   return createRoom(server, host, { gameId, maxPlayers: 5, ...options })
 }
 
-/** A Squad with its host and `joiners` more members. */
 async function squadWithMembers(
   host: TestUser,
   joiners: TestUser[],

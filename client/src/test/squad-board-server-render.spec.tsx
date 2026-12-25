@@ -1,5 +1,5 @@
 /**
- * The Squad Board's server render (CCC-79). The page renders the list the server read for the viewer,
+ * The Squad Board's server render. The page renders the list the server read for the viewer,
  * so the HTML the server sends already shows the viewer's squads as joined, with no join action on them.
  */
 

@@ -41,7 +41,6 @@ export function CatalogEmpty({ title, description, action }: CatalogEmptyProps) 
   )
 }
 
-/** The run history's inline error: what failed, and a button that reads the page again. */
 export function CatalogLoadError({ onRetry }: { readonly onRetry: () => void }) {
   const t = useTranslations('admin.catalog')
 

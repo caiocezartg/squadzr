@@ -1,8 +1,3 @@
-/**
- * The App Router not-found page (CCC-83). It replaces the old router's not-found component: it has
- * its own title, and its content is in the server HTML instead of starting at zero opacity.
- */
-
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'

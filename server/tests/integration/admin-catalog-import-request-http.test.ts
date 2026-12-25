@@ -10,9 +10,7 @@ import { get, insertGame } from '@test/harness/rooms'
 import { buildTestServer, createTestEnv, KNOWN_INVITES } from '@test/harness/test-server'
 import type { TestServer } from '@test/harness/test-server'
 
-// #123: POST /api/admin/catalog-import/runs queues a manual Catalog Import Run (admin or owner only) and
-// an executor inside the API runs it through the shared run recorder. A fake catalog source keeps every
-// run offline; manual-limit scenarios write their runs directly with instants relative to now.
+// Manual-limit scenarios write their runs directly, with instants relative to now.
 
 const PATH = '/api/admin/catalog-import/runs'
 const HOUR = 3_600_000

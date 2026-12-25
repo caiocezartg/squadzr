@@ -7,13 +7,11 @@ import {
 import { adminSquadsPath, type AdminSquadsParams } from '@/lib/admin-squads-path'
 import { api } from '@/lib/api'
 
-/** The cache key of one page of the Open Squads list for a search, filters and sort. */
 export function adminSquadsQueryKey(params: AdminSquadsParams) {
   const { search, gameId, platform, language, sort, page } = params
   return ['admin', 'squads', 'list', search, gameId, platform, language, sort, page] as const
 }
 
-/** The cache key of one Open Squad's detail. */
 export function adminSquadQueryKey(id: string) {
   return ['admin', 'squads', 'detail', id] as const
 }
@@ -25,10 +23,8 @@ type UrlValue = string | readonly string[] | null | undefined
 const first = (value: UrlValue) => (Array.isArray(value) ? value[0] : value) ?? undefined
 
 /**
- * The search, filters, sort and page a URL's `?q=&gameId=&platform=&language=&sort=&page=` values ask
- * for, through the shared contract: an absent or invalid page is the first, an invalid game, platform
- * or language is no filter, an invalid sort is `newest`, an absent or too long search is no search. A
- * value that breaks the contract never takes the others with it.
+ * Reads the URL's values through the shared contract. Each invalid value falls back alone: page 1,
+ * no filter, `newest`, no search.
  */
 export function adminSquadsParamsFrom(values: {
   readonly q?: UrlValue
@@ -67,7 +63,6 @@ export function useAdminSquads(params: AdminSquadsParams) {
   })
 }
 
-/** One Open Squad with its roster and full Discord invite; read when its side panel opens. */
 export function useAdminSquad(id: string | null) {
   return useQuery({
     queryKey: adminSquadQueryKey(id ?? ''),

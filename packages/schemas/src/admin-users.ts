@@ -9,7 +9,6 @@ import { profileGameSchema } from './user'
 
 export const ADMIN_USER_SEARCH_MAX_LENGTH = 100
 
-/** How many completed Squads the user page lists. */
 export const ADMIN_USER_LATEST_COMPLETED_LIMIT = 5
 
 // `q` matches a name by any part of it, or a Discord id or a user id exactly; absent or empty it

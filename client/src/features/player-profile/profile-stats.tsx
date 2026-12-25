@@ -13,10 +13,6 @@ interface ProfileStatsProps {
 const CELL = 'min-w-0 px-4 py-3.5'
 const LABEL = 'type-label text-muted'
 
-/**
- * The three numbers under the identity: completed Squads, Games, and the last Squad. In the sheet the
- * last Squad takes a row of its own.
- */
 export function ProfileStats({ profile, compact }: ProfileStatsProps) {
   const t = useTranslations('playerProfile.stats')
   const value = cn(

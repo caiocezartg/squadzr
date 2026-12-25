@@ -4,8 +4,7 @@
  *
  * The roster, readiness, Presence and the authorized Discord link come only
  * from the WebSocket squad snapshot and the events that follow it. HTTP squad
- * data supplies static metadata and never overwrites live state, so the old
- * HTTP/WS race (`playersInitialized`) is gone.
+ * data supplies static metadata and never overwrites live state.
  *
  * Covers the snapshot handshake, duplicate snapshots, Presence, the Discord
  * invite disclosure gated by snapshot readiness, the leave flow (member and
@@ -80,7 +79,6 @@ function registerLobbyRoutes(): void {
   onHttp('POST', '/api/rooms/:code/leave', () => httpOk({ ok: true }))
 }
 
-/** The tile of a member, by the name it shows. */
 function tileOf(name: string): HTMLElement {
   const tile = screen.getByText(name).closest('li')
   if (!tile) throw new Error(`${name} has no member tile`)

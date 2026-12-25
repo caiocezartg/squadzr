@@ -33,14 +33,11 @@ export const SOCKET_OPERATION_LIMIT = 8
 
 /** What one client address may do with the socket route. A limit of 0 is no limit. */
 export interface WsLimits {
-  /** Upgrades one address may start per minute. */
   readonly upgradesPerMinute: number
-  /** Sockets one address may hold open at once. */
   readonly connectionsPerAddress: number
 }
 
 const UPGRADE_WINDOW_MS = 60_000
-/** Close code 1013, "try again later". */
 const WS_TRY_AGAIN_LATER = 1013
 /** Close code 1009, "message too big": what `ws` itself sends when it enforces `maxPayload`. */
 const WS_MESSAGE_TOO_BIG = 1009

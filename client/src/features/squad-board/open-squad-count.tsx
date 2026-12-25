@@ -7,14 +7,8 @@ import { squadBoardQueryKey } from './squad-board-cache'
 import { readSquadBoard } from './squad-board-read'
 
 /**
- * The number of squads on the board, for the shell's "All squads" link. It reads the board's own cache
- * entry (the unfiltered list), so on the board it moves with the list, and it reads again when the
- * window regains focus and when the viewer navigates to another page. The server reads the list for
- * the first render, so a full load shows the count in its HTML. A visit with nothing cached shows a
- * placeholder until the read lands, and a failed read leaves the link without a count.
- *
- * The count reads without suspending: a second suspending reader of the list next to the board's own
- * parts keeps React retrying the render while the list is pending.
+ * Reads the board's unfiltered list without suspending: a second suspending reader keeps React
+ * retrying the render while it is pending.
  */
 export function OpenSquadCount({ className }: { readonly className?: string }) {
   const pathname = usePathname()

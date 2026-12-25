@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CURATED_GAMES } from './curated-games'
 
-// CCC-89: the curated list starts as today's 19 seed games with their seed-era
-// ranges. Roblox keeps 50 in the data so the Catalog Import's 40 clamp is real.
+// Roblox keeps 50 in the data so the Catalog Import's 40 clamp is real.
 describe('CURATED_GAMES', () => {
   it('keeps the 19 seed games with unique IGDB ids', () => {
     expect(CURATED_GAMES).toHaveLength(19)

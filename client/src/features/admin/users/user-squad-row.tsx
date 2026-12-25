@@ -8,7 +8,6 @@ interface UserSquadRowProps {
   readonly end: ReactNode
 }
 
-/** One Squad on a person's page: the game's poster, the name with its details, and a value at the right. */
 export function UserSquadRow({ coverUrl, name, meta, end }: UserSquadRowProps) {
   return (
     <span className="flex items-center gap-3">

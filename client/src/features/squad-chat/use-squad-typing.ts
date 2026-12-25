@@ -9,7 +9,6 @@ export interface TypingMember {
   readonly name: string
 }
 
-/** What typing needs of the Lobby's channel: the socket's event registration and a revoked Membership. */
 export type SquadTypingChannel = Pick<SquadChatChannel, 'membershipRevoked' | 'on'>
 
 export interface UseSquadTypingOptions {

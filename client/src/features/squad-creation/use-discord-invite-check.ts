@@ -79,7 +79,6 @@ export type DiscordInviteState =
   | {
       readonly status: 'valid'
       readonly server: ValidInviteCheck['server']
-      /** The Voice Call the invite points to. */
       readonly call: ValidInviteCheck['call']
       readonly expires: boolean
     }

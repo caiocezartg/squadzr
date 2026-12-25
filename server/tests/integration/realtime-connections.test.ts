@@ -1,7 +1,6 @@
 /**
- * CCC-33 characterizations updated for CCC-37's protocol v2: authoritative room
- * snapshots, Membership events after commit and member-based Presence. Identity,
- * catalog privacy and retention checks remain covered through in-memory sockets.
+ * Room snapshots, Membership events after commit and member-based Presence, with identity, catalog
+ * privacy and retention checks, through in-memory sockets.
  */
 import { afterEach, describe, expect, it } from 'vitest'
 import { signIn, signInMany } from '@test/harness/auth'

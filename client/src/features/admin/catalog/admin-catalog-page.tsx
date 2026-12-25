@@ -18,13 +18,7 @@ import { RunPanel } from './run-panel'
 import { RunsRowList } from './runs-row-list'
 import { RunsTable, type OpenRun } from './runs-table'
 
-/**
- * The admin Catalog page's Import runs tab (`/admin/catalog/runs`): the Catalog Import Run history,
- * newest first, 20 per page, the page held in the URL as `?page=`. A page the server or an earlier visit read renders at once, with no skeleton;
- * the skeleton is only for a page the cache has never held. Moving between pages keeps the previous
- * page on screen until the next one lands. A row opens the run's detail in a side panel. Above the
- * history, the manual run panel requests a run and follows it while it is queued or running.
- */
+/** The Import runs tab. Skeleton only for a page the cache never held. */
 export function AdminCatalogPage() {
   const [page, goTo] = useCatalogPage()
   const query = useCatalogImportRuns(page)
@@ -50,7 +44,6 @@ interface CatalogResultsProps {
   readonly onPageChange: (page: number) => void
 }
 
-/** The manual run panel, always above the history, whatever the history holds. */
 function CatalogResults({ data, page, onPageChange }: CatalogResultsProps) {
   return (
     <div className="flex flex-col gap-4.5">
@@ -60,7 +53,6 @@ function CatalogResults({ data, page, onPageChange }: CatalogResultsProps) {
   )
 }
 
-/** The run history: its empty state, the past-end state, or the table with its pagination. */
 function RunHistory({ data, page, onPageChange }: CatalogResultsProps) {
   const t = useTranslations('admin.catalog')
   const pageCount = Math.ceil(data.total / PAGE_SIZE)

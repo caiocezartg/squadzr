@@ -26,7 +26,6 @@ function initialsOf(name: string): string {
     .toUpperCase()
 }
 
-/** The cover, or the game's initials when the image does not load. */
 export function GameCover({ game, compact = false }: { game: Game; compact?: boolean }) {
   const [failed, setFailed] = useState(false)
   const size = compact ? 'h-10 w-7.5' : 'h-11 w-8.25'
@@ -68,7 +67,6 @@ interface GameOptionProps {
   onHover: () => void
 }
 
-/** One result of the game search: cover, name with the match highlighted, genre and squad size. */
 export function GameOption({
   id,
   game,

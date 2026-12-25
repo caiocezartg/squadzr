@@ -13,11 +13,9 @@ interface GameTowerProps {
   readonly timed: boolean
   /** Holds the open tower's timer where it is. */
   readonly paused: boolean
-  /** Opens this tower when it takes focus. */
   readonly onFocus: () => void
   /** Opens this tower when a mouse moves over it; the row decides whether that move counts. */
   readonly onMouseOpen: () => void
-  /** The open tower's timer ran out. */
   readonly onTimeUp: () => void
 }
 

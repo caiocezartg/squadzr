@@ -155,13 +155,8 @@ function SeriesLine({
 }
 
 /**
- * The Activity chart (reference, Admin panel, Overview), drawn by hand in SVG: the period in a 2px mint
- * line over the previous period's dashed muted one, on a five-line grid. A day with no data is never a
- * zero: the current period's are hatched bands, and each line bridges them with faint dots; with no data
- * on any day the chart says so over an empty grid. Pointing at a day, touching it
- * or focusing the chart and using the arrow keys stands a crosshair on it with a card of both values.
- * The same days are in the table view, which is how a screen reader reads them. The lines draw in from
- * the left over the grid whenever a series lands, never holding the chart back.
+ * Hand-drawn SVG. A day with no data is never a zero (hatched band, faint bridge); pointer, touch
+ * and arrow keys move a crosshair; screen readers use the table view.
  */
 export function ActivityChart({ rows, period, metric }: ActivityChartProps) {
   const t = useTranslations('admin.overview.activity')

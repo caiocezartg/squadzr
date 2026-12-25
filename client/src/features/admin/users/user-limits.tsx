@@ -9,11 +9,7 @@ type Usage = AdminUserDetailDto['squadLimits']['held']
 
 type UserLimitsProps = Pick<AdminUserDetailDto, 'squadLimits' | 'completedSquads' | 'gamesPlayed'>
 
-/**
- * The figures under the role, one two-by-two grid as in the mockup: Squads the person completed and the
- * games they played, then the Open Squads they hold (the hosted ones included) and the ones they host
- * against their Squad Limits, each a count and a meter that turns amber when full.
- */
+/** Open Squads held include the hosted ones. */
 export function UserLimits({ squadLimits, completedSquads, gamesPlayed }: UserLimitsProps) {
   const t = useTranslations('admin.users.detail.limits')
 

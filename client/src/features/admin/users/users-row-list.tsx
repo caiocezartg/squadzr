@@ -7,10 +7,6 @@ import { AppLink } from '@/components/layout/app-link'
 import { adminUserHref } from './user-links'
 import { DiscordId, JoinedDate, RolePill } from './user-parts'
 
-/**
- * The users below 640px: one card per person, each a link to their page, with the table's fields
- * stacked under the name. Nothing scrolls sideways.
- */
 export function UsersRowList({ users }: { readonly users: readonly AdminUserListItemDto[] }) {
   const t = useTranslations('admin.users')
 

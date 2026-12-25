@@ -98,7 +98,6 @@ function parseLocation(url: string | URL): HarnessLocation {
   return { pathname: resolved.pathname, search: resolved.search, hash: resolved.hash }
 }
 
-/** A small in-memory history: a stack of locations and the index of the current one. */
 function createHarnessHistory(initial: string): HarnessHistory {
   let entries = [parseLocation(initial)]
   let index = 0
@@ -185,7 +184,6 @@ export async function settleNavigation(): Promise<void> {
   })
 }
 
-/** Forgets the active navigation between tests. */
 export function resetHarnessNavigation(): void {
   cancelPendingNavigation()
   active = undefined
@@ -243,16 +241,12 @@ export class RedirectError extends Error {
   }
 }
 
-/**
- * `next/navigation`'s `redirect` for the suite: records the destination on the active location and
- * throws, as Next does, so the caller stops rendering where the real redirect would.
- */
+/** Records the destination and throws, as Next does, so rendering stops there. */
 export function redirect(href: string): never {
   active?.calls.push({ method: 'redirect', href })
   throw new RedirectError(href)
 }
 
-/** What the suite's `next/navigation` mock exports. */
 export const nextNavigationMock = {
   useRouter: useHarnessRouter,
   usePathname: useHarnessPathname,
@@ -276,11 +270,7 @@ function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>, anchor: HarnessL
   return event.button === 0 && !modified && sameWindow && anchor.download === undefined
 }
 
-/**
- * `next/link` for the suite. It stays an anchor with its `href`, so the browser keeps its normal
- * anchor semantics. A plain left click routes through the harness location, as the app's link routes
- * through the app router.
- */
+/** Stays an anchor; only a plain left click routes through the harness location. */
 function HarnessLink({ href, replace, onClick, children, ...anchor }: HarnessLinkProps) {
   const router = useHarnessRouter()
 
@@ -302,5 +292,4 @@ function HarnessLink({ href, replace, onClick, children, ...anchor }: HarnessLin
   )
 }
 
-/** What the suite's `next/link` mock exports. */
 export const nextLinkMock = { default: HarnessLink }

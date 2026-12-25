@@ -1,9 +1,6 @@
 /**
- * Loading skeleton of the lobby capability. It is the light public entry point
- * (`features/lobby/skeleton`) used by the `/squads/[code]` loading state and by
- * the Lobby's own Suspense fallback, so the markup stays identical while the
- * Squad loads. It must stay free of page dependencies (queries, realtime, i18n):
- * the loading chunk has to remain small.
+ * The Lobby's Suspense fallback. Keep it free of page dependencies (queries, realtime, i18n) so it
+ * stays small.
  */
 export function LobbySkeleton() {
   return (

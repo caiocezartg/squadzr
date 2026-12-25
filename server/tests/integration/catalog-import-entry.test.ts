@@ -9,10 +9,6 @@ import {
   type PostgresHarnessContext,
 } from '@test/harness/postgres'
 
-// CCC-89: the Catalog Import entry owns the pool and the exit code. It logs one
-// structured summary on success, reports failure as exit code 1, and always
-// closes the pool; no child process is involved.
-
 const { Client } = pg
 
 let context: PostgresHarnessContext

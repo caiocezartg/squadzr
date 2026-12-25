@@ -28,7 +28,6 @@ interface DriftingCoverColumnProps {
   /** Extra styles for the travelling strip, such as a start delay or a resting offset. */
   readonly style?: CSSProperties
   readonly className?: string
-  /** The space under each cover. */
   readonly gapClassName: string
   readonly imageClassName?: string
   /** Waits for the column to near the viewport before its covers load. */

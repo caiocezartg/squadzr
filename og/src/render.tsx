@@ -26,7 +26,6 @@ function initRenderer(): Promise<void> {
   return ready
 }
 
-/** Lays the picture out as SVG, rasterizes it and encodes it as a JPEG. */
 async function renderJpeg(input: SquadImageInput): Promise<Uint8Array<ArrayBuffer>> {
   await initRenderer()
   const { width, height } = SQUAD_PREVIEW_IMAGE_SIZE

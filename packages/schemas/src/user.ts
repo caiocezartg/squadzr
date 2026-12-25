@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { isoDateTimeSchema } from './date'
 import { gameSummarySchema } from './game'
 
-// User schema
 export const userSchema = z.object({
   id: z.string(),
   name: z.string(),

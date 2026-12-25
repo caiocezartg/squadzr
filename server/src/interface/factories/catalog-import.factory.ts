@@ -18,9 +18,8 @@ import { CURATED_GAMES } from '@interface/catalog/curated-games'
 import { GAME_ALIASES } from '@interface/catalog/game-aliases'
 
 /**
- * Composes one Catalog Import: the source is a production seam (IGDB in
- * CCC-90, a fake in tests) and the curated list and safety limits are wired
- * here, the only place concrete repositories are instantiated.
+ * Composes one Catalog Import. The source is the seam (IGDB in production, a fake in tests); the
+ * curated list, the limits and the repositories are wired here.
  */
 export function createCatalogImportUseCase(
   db: Database,

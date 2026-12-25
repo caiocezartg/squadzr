@@ -9,7 +9,6 @@ export type GameImage = GameScreenshotDto
 interface GameMedia {
   readonly images: readonly GameImage[]
   readonly coverUrl: string
-  /** The index of the image the player shows. */
   readonly selected: number
   readonly select: (index: number) => void
 }

@@ -47,7 +47,6 @@ async function withinDeadline<T>(work: Promise<T>, description: string): Promise
   }
 }
 
-/** Waits until `expected` sessions of this test database are parked on a lock. */
 async function waitForLockedSessions(expected: number, queryPatterns: string[]): Promise<void> {
   const deadline = performance.now() + COMPLETION_LIMIT_MS
   while (performance.now() < deadline) {
@@ -161,9 +160,8 @@ describe('two Squads that fill at once with a member in common', () => {
 
 describe('a create racing the Squad Release', () => {
   /**
-   * `owner` hosts B and joins the Squad that fills; `heir` is the only other member of B.
-   * The control connection holds the heir's user row, so both the heir's `create` and the
-   * release (which needs that row to know whether the heir already hosts) queue behind it.
+   * `owner` hosts B and joins the filling Squad; `heir` is B's only other member. Holding the
+   * heir's user row queues both `create` and release.
    */
   async function raceOnHeir(first: 'create' | 'release') {
     const [hostA, owner, heir] = await Promise.all(

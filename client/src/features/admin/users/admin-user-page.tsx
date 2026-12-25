@@ -16,11 +16,7 @@ import { UsersLoadError } from './users-states'
 
 const PANEL = 'bg-panel flex flex-col gap-5.5 p-5 shadow-[inset_0_0_0_1px_var(--color-line)]'
 
-/**
- * One person's page: who they are, their role, their Squad Limits, the Open Squads they are in and
- * what they completed. A person the server or an earlier visit read renders at once; the skeleton is
- * only for one the cache never held.
- */
+/** Skeleton only for a person the cache never held. */
 export function AdminUserPage({ id }: { readonly id: string }) {
   const t = useTranslations('admin.users.detail')
   const query = useAdminUser(id)

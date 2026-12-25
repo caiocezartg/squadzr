@@ -78,7 +78,6 @@ export function countHttpCalls(method: string, pattern: string): number {
   ).length
 }
 
-/** Installs the route table as the global `fetch`. */
 export function installHttpFetch(): void {
   vi.stubGlobal('fetch', httpFetch)
 }
@@ -193,7 +192,6 @@ function parseBody(data: unknown, method: string): unknown {
   }
 }
 
-/** A JSON response, or one without a body when the handler gave none. */
 function jsonResponse(
   status: number,
   body: unknown,

@@ -20,19 +20,17 @@ export interface SquadJoining {
    * get the sign-in prompt, authenticated users join the squad.
    */
   requestJoin: (squad: JoinableSquad) => void
-  /** Squad code with a join request in flight, for the card loading state. */
   joiningSquadCode: string | null
   /** The guest sign-in prompt; render once in the page. */
   authPrompt: ReactNode
 }
 
 /**
- * The join workflow for a list of Squads (the Squad Board, a Game Page): the mutation validates the
- * shared response contract, typed application errors become toasts, the board is refreshed before
- * navigating to the lobby, and the `?join=` invite link opens the Squad's Lobby once, where the
- * player chooses to join. A visitor who opens the invite link gets the sign-in prompt for its code.
- * The sign-in callback keeps the intended squad code so it survives the Discord round trip.
- * `invite` is the board's URL access; a page whose URL carries no invite passes none.
+ * The join workflow for a list of Squads. Typed errors become toasts and the board is refreshed
+ * before navigating to the Lobby. The `?join=` link opens the Squad's Lobby once, where the player
+ * chooses to join; a visitor gets the sign-in prompt, whose callback keeps the code through the
+ * Discord round trip. `invite` is the board's URL access; a page without an invite in its URL
+ * passes none.
  */
 export function useSquadJoining(invite?: SquadSearchAccess): SquadJoining {
   const navigateApp = useAppNavigation()
@@ -66,7 +64,6 @@ export function useSquadJoining(invite?: SquadSearchAccess): SquadJoining {
     }
   }
 
-  // A visitor who opens an invite link is asked to sign in for that squad before anything else.
   const visitorInviteCode =
     !session?.user && inviteCode && inviteCode !== dismissedInviteCode ? inviteCode : null
   const promptCode = pendingJoinCode ?? visitorInviteCode

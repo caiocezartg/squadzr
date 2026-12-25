@@ -99,8 +99,7 @@ export class JoinRoomUseCase implements IJoinRoomUseCase {
           departures: outcome.departures,
         }
       case 'full':
-        // Capacity is decided before readiness so the seat race loser keeps the
-        // established ROOM_FULL answer, exactly as before readiness existed.
+        // Capacity is decided before readiness so the seat race loser keeps the ROOM_FULL answer.
         throw new RoomFullError(room.id)
       case 'limit_reached':
         // The count and the insert were decided together under the user lock.

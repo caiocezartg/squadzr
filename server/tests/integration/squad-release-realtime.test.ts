@@ -12,10 +12,6 @@ import {
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import type { RoomDto } from '@squadzr/schemas'
 
-// #112: after the commit of a Squad Release, the members of each affected Squad get the new
-// snapshot, the people who left lose the channel, the board hears about every Squad and each
-// notification is pushed, with the invite only on `room_ready`.
-
 let server: TestServer
 let gameId: string
 const sessions: RealtimeSession[] = []

@@ -11,11 +11,6 @@ import { FakeClock, TickingClock } from '@test/harness/clock'
 import { createRoom, findRoomRow, insertGame, joinAll, setRoomLifecycle } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-36: proves in PostgreSQL that lifecycle writes are transactional and
-// clock-driven — Room Activity advances with durable Membership changes,
-// readiness and its notifications commit together, and both expiration clocks
-// decide reads/deletes at exact instants even before physical deletion.
-
 const FIXED_NOW = new Date('2026-06-01T12:00:00.000Z')
 const OPEN_TTL = ROOM.OPEN_ROOM_TTL_MS
 const READY_RETENTION = ROOM.READY_ROOM_RETENTION_MS

@@ -10,7 +10,6 @@ export function squadSnapshotQueryKey(squadCode: string) {
 export interface SquadSnapshotCache {
   /** The last snapshot this viewer saw for the Squad, or `null` on a cold cache. */
   read: (squadCode: string) => SquadSnapshot | null
-  /** Remembers the Squad's latest snapshot, replacing the previous one. */
   write: (squadCode: string, snapshot: SquadSnapshot) => void
   /** The viewer lost access to the Squad: the roster it holds is no longer theirs to show. */
   discard: (squadCode: string) => void

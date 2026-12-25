@@ -13,11 +13,6 @@ import {
 import { createLogCapture, type LogCapture } from '@test/harness/logging'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-62: HTTP input is validated once, by the route schema. Body, params and
-// querystring each answer 400 VALIDATION_ERROR in the standard shape, a lowercase
-// Squad code still resolves, and a persisted row that breaks its schema answers
-// 500 and is logged exactly once.
-
 let server: TestServer
 let capture: LogCapture
 let host: TestUser

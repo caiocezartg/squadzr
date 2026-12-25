@@ -39,7 +39,6 @@ export function GamesEmpty({ title, description, action }: GamesEmptyProps) {
   )
 }
 
-/** An inline error: what failed, and a button that reads it again. */
 export function GamesLoadError({
   message,
   onRetry,

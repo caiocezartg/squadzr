@@ -1,7 +1,5 @@
 /**
- * The message files: one namespace each, with the same keys, and the ICU syntax that replaces the
- * i18next forms renders the text the app showed before. The English file is also the type of
- * `useTranslations` (see ./next-intl.d.ts), so a key only English defines is caught by the type.
+ * en is also the type of `useTranslations` (./next-intl.d.ts), so en-only keys are caught by types.
  */
 
 import { describe, expect, it } from 'vitest'

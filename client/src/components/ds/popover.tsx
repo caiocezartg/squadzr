@@ -88,7 +88,6 @@ type AnchoredPanelProps = Required<Pick<PopoverProps, 'side' | 'align' | 'sideOf
     onOpenChange: (open: boolean) => void
   }
 
-/** The desktop surface: a floating panel placed beside the trigger. */
 function AnchoredPanel({
   side,
   align,

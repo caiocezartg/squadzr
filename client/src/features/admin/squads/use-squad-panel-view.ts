@@ -5,9 +5,7 @@ import type { AdminSquadDetailDto, AdminSquadDto } from '@squadzr/schemas'
 import { ApiClientError } from '@/lib/api-contract'
 import { useAdminSquad } from './squads-query'
 
-/** What the side panel shows. */
 export type SquadPanelView =
-  /** The detail: roster, language and invite. */
   | { readonly kind: 'detail'; readonly squad: AdminSquadDetailDto }
   /** The list row, while the detail is read for the first time. */
   | { readonly kind: 'row'; readonly squad: AdminSquadDto }
@@ -23,11 +21,7 @@ export interface SquadPanelState {
   readonly retry: () => void
 }
 
-/**
- * The open Squad's panel content: its detail once read (at once from the cache), else the list's row as
- * an instant placeholder, else the loading state; a 404 is a Squad that closed meanwhile. While the panel
- * leaves, the last view stays, so the exit does not empty it.
- */
+/** Detail, else list row, else loading; keeps the last view while the panel slides out. */
 export function useSquadPanelView(
   squadId: string | null,
   row: AdminSquadDto | null
@@ -48,7 +42,6 @@ export function useSquadPanelView(
   return { view: useLastWhileClosing(view), retry: () => void refetch() }
 }
 
-/** `value`, or the last non-null one while it is `null`. */
 function useLastWhileClosing<T>(value: T | null): T | null {
   const [last, setLast] = useState(value)
   if (value !== null && value !== last) setLast(value)

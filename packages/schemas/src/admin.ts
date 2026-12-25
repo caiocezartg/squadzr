@@ -23,7 +23,6 @@ export type AssignableRole = z.infer<typeof assignableRoleSchema>
 // A role as the session carries it: Better Auth types an additional field as a plain string.
 type RoleSubject = string | null | undefined
 
-/** Who opens the admin panel: a moderator, an admin or the owner. */
 export function canAccessAdminPanel(role: RoleSubject): boolean {
   return role === 'moderator' || role === 'admin' || role === 'owner'
 }

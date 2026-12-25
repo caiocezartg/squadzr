@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { adminSquadIdParamSchema } from '@squadzr/schemas'
 
-/** The URL parameter that holds the Squad whose side panel is open. */
 export const SQUAD_PARAM = 'squad'
 
 export interface SelectedSquad {

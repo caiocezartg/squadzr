@@ -4,7 +4,6 @@ import { Avatar } from '@/components/ds/avatar'
 import { SlotMeter } from '@/components/ds/slot-meter'
 import { cn } from '@/lib/utils'
 
-/** The empty squad under the copy has this many open seats. */
 const EMPTY_SLOTS = 5
 
 /**
@@ -25,11 +24,7 @@ interface NoticeScreenProps {
   className?: string
 }
 
-/**
- * A full-height notice that stands in for a page with nothing to show, such as a not-found. It speaks
- * the board's language: a display mark, the panel title, and an empty squad (vacant
- * seats, an unlit meter, `00/05`) that says nobody is here.
- */
+/** A full-height notice for a page with nothing to show, such as a not-found. */
 export function NoticeScreen({ mark, title, description, children, className }: NoticeScreenProps) {
   return (
     <div

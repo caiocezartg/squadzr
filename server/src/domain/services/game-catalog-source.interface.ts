@@ -50,7 +50,7 @@ export interface GameCatalogBatch {
 
 /**
  * The only seam between the Catalog Import and where games come from. The
- * production implementation queries IGDB (CCC-90); tests use a fake source.
+ * production implementation queries IGDB; tests use a fake source.
  */
 export interface IGameCatalogSource {
   /**

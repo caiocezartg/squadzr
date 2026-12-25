@@ -1,8 +1,3 @@
-/**
- * The dialog: a modal named by its title, with focus trapped inside, closed by Escape or its close
- * button, and focus handed back to the trigger.
- */
-
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'

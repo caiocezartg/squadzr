@@ -6,11 +6,8 @@ import { PlayerProfileDialog } from './player-profile-dialog'
 import { useCloseProfileFromUrl, usePlayerFromUrl } from './use-player-profile-link'
 
 /**
- * Owns the one profile dialog of the shell. The URL's `?player=<id>` is the only source of truth: the
- * dialog opens when the parameter appears (a tile, "My profile", a shared link, Forward) and closes when
- * it goes (the close button, Escape, the backdrop, Back). The page below never navigates, so the Lobby
- * keeps its live channel and Presence. The dialog is mounted while it is shown and keeps the last person
- * while it leaves, so its exit never flashes another profile.
+ * `?player=<id>` is the only source of truth. The page never navigates, so the Lobby keeps channel
+ * and Presence; the last person stays while the dialog leaves.
  */
 export function PlayerProfileLauncher({ children }: { readonly children: ReactNode }) {
   const requested = usePlayerFromUrl()

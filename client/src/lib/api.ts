@@ -15,7 +15,6 @@ interface RequestConfig {
   readonly signal?: AbortSignal
 }
 
-/** The API base URL and a path, joined by a single slash. */
 function absoluteUrl(path: string): string {
   return `${env.NEXT_PUBLIC_API_URL.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`
 }

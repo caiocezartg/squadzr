@@ -11,7 +11,6 @@ import {
   useAuditActionLabel,
 } from '../audit/audit-entry-parts'
 
-/** One recent action: who (as their avatar), what and on whom, and when. */
 function RecentAuditRow({ entry }: { readonly entry: AuditEntryDto }) {
   const actionLabel = useAuditActionLabel()
 

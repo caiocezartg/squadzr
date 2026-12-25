@@ -26,7 +26,6 @@ interface ReleaseInput {
   readonly now: Date
 }
 
-/** Removes every member of the Ready Squad from their other valid Open Squads. */
 export async function releaseMembersFromOtherOpenRooms(
   tx: DatabaseTransaction,
   input: ReleaseInput

@@ -18,11 +18,7 @@ interface PlayerProfileBodyProps {
   readonly compact: boolean
 }
 
-/**
- * What the profile dialog shows for the state of its read: the cached profile at once (a background
- * read that fails keeps it), the skeleton only while nothing is cached, "not found" for a missing
- * person and a retry for any other failure.
- */
+/** A cached profile wins over a failed background read; the skeleton is only for a cold cache. */
 export function PlayerProfileBody(props: PlayerProfileBodyProps) {
   // The dialog and the sheet are flex columns that scroll; one block child keeps the header from shrinking in them.
   return (

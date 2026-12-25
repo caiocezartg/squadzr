@@ -1,8 +1,3 @@
-/**
- * The search field: a labelled input, a clear button once there is a value, and a combobox mode
- * that announces the list it controls.
- */
-
 import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

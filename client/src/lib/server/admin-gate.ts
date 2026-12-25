@@ -4,12 +4,9 @@ import { canAccessAdminPanel, hasFullAdminAccess, type SessionDto } from '@squad
 import { getRequestSession } from './session'
 
 /**
- * The session of a viewer whose role passes `allowed`, or the app's not-found page for everyone else,
- * so the panel's existence is never revealed. It fails closed. A signed-out visitor, a viewer the rule
- * refuses, a session read that finds nothing and one that throws all end in not-found; there is no path
- * where an unreadable session shows the panel. (The root layout's own session read fails open, which is
- * right for the app and wrong here, so the gate decides from the role alone.) The read is React-cached,
- * so a gate adds no request. The role is checked again by the API on every `/api/admin/*` call.
+ * The session of a viewer whose role passes `allowed`, else not-found, so the panel is never
+ * revealed. Fails closed (the root layout's session read fails open), the read is React-cached, and
+ * the API checks the role again on every `/api/admin/*` call.
  */
 async function requireSessionWithRole(allowed: (role: string) => boolean): Promise<SessionDto> {
   let session: SessionDto | null

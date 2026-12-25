@@ -3,7 +3,7 @@ import { date, integer, jsonb, pgTable, text, uuid, varchar } from 'drizzle-orm/
 import type { GameFacet, GameScreenshot } from '@domain/entities/game.entity'
 import { games } from './games'
 
-// The Game Page details (#230), 1:1 with `games` and apart from it: every Game
+// The Game Page details, 1:1 with `games` and apart from it: every Game
 // read selects the whole `games` row, so these lists would load on every search
 // and board read. A Game has no row until a Catalog Import details it.
 export const gameDetails = pgTable('game_details', {

@@ -29,7 +29,6 @@ export function prefetchAdminUsersAndWait(
   })
 }
 
-/** The same for one user's page. */
 export function prefetchAdminUserAndWait(
   queryClient: QueryClient,
   viewer: RequestViewer,

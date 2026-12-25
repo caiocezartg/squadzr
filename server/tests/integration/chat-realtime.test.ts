@@ -13,8 +13,6 @@ import {
 import { FakeClock } from '@test/harness/clock'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// Squad Chat delivery over the realtime channel: who receives a stored message, and who must not.
-
 let server: TestServer
 let clock: FakeClock
 let host: TestUser

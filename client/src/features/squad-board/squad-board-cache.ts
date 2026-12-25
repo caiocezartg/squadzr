@@ -2,12 +2,7 @@ import { useCallback, useMemo } from 'react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { RoomsResponse } from '@/types'
 
-/**
- * The Squad Board's cache: its query key, the cache commands and the hook that
- * hands the commands to other capabilities. Confining them to one module lets
- * data, realtime and commands share the same key while callers describe intent
- * ("the board changed", "this squad is gone") without knowing it.
- */
+/** The query key and cache commands of the board: callers state intent, not keys. */
 export const squadBoardQueryKey = ['squads'] as const
 
 /**
@@ -55,11 +50,7 @@ export interface SquadBoardCommands {
   refreshSquads: () => Promise<void>
 }
 
-/**
- * The Squad Board commands other capabilities need. Exposing them through the
- * capability's public interface means callers describe what happened to the
- * board without knowing query keys or cache mutations.
- */
+/** The board commands other capabilities use. */
 export function useSquadBoardCommands(): SquadBoardCommands {
   const queryClient = useQueryClient()
 

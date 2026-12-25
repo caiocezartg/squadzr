@@ -66,13 +66,11 @@ const envSchema = z.object({
   WS_UPGRADES_PER_MINUTE: wholeNumber('WS_UPGRADES_PER_MINUTE', 20),
   WS_MAX_CONNECTIONS_PER_IP: wholeNumber('WS_MAX_CONNECTIONS_PER_IP', 10),
 
-  // Better Auth
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url().default('http://localhost:3000'),
   // Shares the session cookie with every subdomain of this parent domain. Unset: host-only cookies.
   BETTER_AUTH_COOKIE_DOMAIN: parentDomainSchema.optional(),
 
-  // Discord OAuth
   DISCORD_CLIENT_ID: z.string().min(1, 'DISCORD_CLIENT_ID is required'),
   DISCORD_CLIENT_SECRET: z.string().min(1, 'DISCORD_CLIENT_SECRET is required'),
   // The bot token of a Discord application, used only to authenticate the invite lookup so Discord rate-limits

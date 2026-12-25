@@ -55,10 +55,7 @@ export interface SquadChatChannel {
   readonly notifyTyping: (squadCode: string) => void
 }
 
-/**
- * What the history and its live messages need of the channel: the connection status, to read the history
- * again after a reconnect, whether the Membership was revoked, and the socket's event registration.
- */
+/** The status drives reading the history again after a reconnect. */
 export type ChatHistoryChannel = Pick<SquadChatChannel, 'status' | 'membershipRevoked' | 'on'>
 
 export interface SquadChat {
@@ -85,11 +82,8 @@ export interface SquadChat {
    * once the history is read again.
    */
   send: (text: string) => Promise<SendChatOutcome>
-  /** Reads the history again after it failed. */
   retry: () => void
-  /** Older messages exist beyond the ones held. */
   readonly hasMore: boolean
-  /** An older page is being read. */
   readonly isFetchingOlder: boolean
   /** The last older page could not be read; the reader can ask for it again. */
   readonly olderFailed: boolean

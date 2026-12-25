@@ -12,7 +12,6 @@ import { useSquadSnapshotCache } from './squad-snapshot-cache'
 
 interface UseSquadMembershipOptions {
   squadCode: string
-  /** Metadata of the Squad whose Membership is being left. */
   squad: PublicSquad | null
   userId: string | undefined
   board: SquadBoardCommands

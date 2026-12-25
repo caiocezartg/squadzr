@@ -11,9 +11,8 @@ const HEADER_CELL = 'type-label text-faint px-2.5 pb-2.5 text-left whitespace-no
 const CELL = 'px-2.5 py-3 align-middle xl:px-3 shadow-[inset_0_1px_0_#16171b]'
 
 /**
- * The users as a table, from 640px up: avatar and name, Discord id, joined date, role and Open Squads.
- * The name is the row's link, and it covers the whole row, so a click anywhere opens the person. Below
- * 1280px the joined date stays on the person's page, so the name and the Discord id keep one line.
+ * The name link covers the row. Below 1280px the joined date is dropped so name and Discord id keep
+ * one line.
  */
 export function UsersTable({ users }: { readonly users: readonly AdminUserListItemDto[] }) {
   const t = useTranslations('admin.users')

@@ -45,7 +45,6 @@ function squadNotification(
   }
 }
 
-/** The shell around a page: the bell in its top bar, the squad pages it opens and the page itself. */
 function ShellScene() {
   const pathname = usePathname()
 

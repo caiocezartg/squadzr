@@ -17,7 +17,6 @@ interface UseCreateSquadOptions {
  * and opens the new lobby.
  */
 export function useCreateSquad({ onClose }: UseCreateSquadOptions) {
-  // The lobby is still served by the old app, so the navigation goes through the shell's helper.
   const navigateApp = useAppNavigation()
   const { refreshSquads } = useSquadBoardCommands()
   const { refreshMySquads } = useMySquadsCommands()

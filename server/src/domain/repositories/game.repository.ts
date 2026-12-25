@@ -14,12 +14,10 @@ import type {
 export interface SearchGamesInput {
   /** The player's text; empty, absent or only punctuation lists the Featured Games first, then by popularity. */
   readonly search?: string
-  /** The maximum number of games to return. */
   readonly limit: number
 }
 
 export interface FindPopularGamesInput {
-  /** The maximum number of games to return. */
   readonly limit: number
   /** The instant the Open Room window is measured from. */
   readonly now: Date
@@ -83,7 +81,6 @@ export interface IGameRepository {
    * batches and only a transaction commits them together.
    */
   replaceSimilarGames(rankings: readonly SimilarGamesRanking[]): Promise<void>
-  /** How many Games are listed right now. */
   countListed(): Promise<number>
   /**
    * Inserts or updates an imported game by its IGDB id and replaces its details,

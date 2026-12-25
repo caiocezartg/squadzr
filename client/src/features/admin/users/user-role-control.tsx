@@ -41,13 +41,7 @@ interface UserRoleControlProps {
   readonly grantable: readonly AssignableRole[]
 }
 
-/**
- * The person's role as a User/Moderator/Admin switch, holding only the roles the viewer may give.
- * Picking another role asks first; once confirmed the change is sent, a status line says it is done
- * and the page reads the person again. A refused change shows its reason as an error toast. On the
- * viewer's own page, the owner's page, or an admin's page seen by an admin, the switch is locked and
- * says why.
- */
+/** Only grantable roles; a change asks first. Locked, with the reason, per `roleLock`. */
 export function UserRoleControl({ user, own, grantable }: UserRoleControlProps) {
   const t = useTranslations('admin.users')
   const tAll = useTranslations()

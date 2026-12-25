@@ -6,7 +6,6 @@ import { SlotMeter } from '@/components/ds/slot-meter'
 import { useTimeAgo, VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
 import { cn } from '@/lib/utils'
 
-/** The Game's poster, beside a Squad's name. */
 export function SquadThumb({
   url,
   large = false,
@@ -23,7 +22,6 @@ export function SquadThumb({
   )
 }
 
-/** "Game · Platform" of a Squad, the platform left out when it has none. */
 export function useSquadMeta(squad: Pick<AdminSquadDto, 'game' | 'platform'>): string {
   const t = useTranslations()
   return squad.platform
@@ -31,7 +29,6 @@ export function useSquadMeta(squad: Pick<AdminSquadDto, 'game' | 'platform'>): s
     : squad.game.name
 }
 
-/** The taken slots as a meter, with the count as its text. */
 export function SquadSlots({
   squad,
 }: {
@@ -54,7 +51,6 @@ export function SquadSlots({
   )
 }
 
-/** A moment as the relative time, with the full date and time as its tooltip. */
 export function RelativeTime({ at }: { readonly at: string }) {
   const format = useFormatter()
   const timeAgo = useTimeAgo(at)

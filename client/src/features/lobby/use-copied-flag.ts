@@ -3,11 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 /** How long a "copied" confirmation stays on screen unless the button asks for another time. */
 const COPIED_CONFIRMATION_MS = 2_000
 
-/**
- * The "copied" state of a copy button. `markCopied` turns the confirmation on, and one effect turns it off
- * again after `durationMs`, two seconds by default. A copy made while the confirmation shows restarts the timer, and leaving the page
- * clears it.
- */
+/** A copy while the confirmation shows restarts the timer. */
 export function useCopiedFlag(
   durationMs = COPIED_CONFIRMATION_MS
 ): [copied: boolean, markCopied: () => void] {

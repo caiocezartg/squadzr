@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-/** The languages the app ships messages for. */
 export const localeSchema = z.enum(['en', 'pt-BR'])
 
 export type Locale = z.infer<typeof localeSchema>

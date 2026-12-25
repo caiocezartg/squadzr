@@ -18,14 +18,9 @@ interface LobbyActionsProps {
   onLeave: () => Promise<void>
 }
 
-/** In a row narrower than 656px the label goes and the button is the icon alone (reference, Responsive). */
 const ICON_ON_NARROW = '@max-[41rem]:size-11 @max-[41rem]:px-0'
 
-/**
- * The Lobby's header actions (reference, Lobby): the way back to the board, a lost connection, the
- * squad link, and the leave action. The host ends the Squad, a member leaves it, and
- * both go through the same leave flow; once the Squad is Ready nobody can leave.
- */
+/** Host ends and member leaves through the same flow; nobody leaves a Ready Squad. */
 export function LobbyActions({
   squadCode,
   connectionStatus,

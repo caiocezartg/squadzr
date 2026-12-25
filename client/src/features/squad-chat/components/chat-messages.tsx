@@ -17,13 +17,10 @@ const STICK_THRESHOLD = 32
 const OLDER_THRESHOLD = 64
 
 interface OlderHistory {
-  /** Older messages exist beyond the ones held. */
   readonly hasMore: boolean
-  /** An older page is being read. */
   readonly isFetchingOlder: boolean
   /** The last older page could not be read. Reaching the top no longer reads it; the retry button does. */
   readonly olderFailed: boolean
-  /** Reads the page before the oldest message held. */
   readonly onReachTop: () => void
 }
 

@@ -23,9 +23,8 @@ export interface GameStepProps {
   selectedGame: Game | null
   onSelect: (game: Game) => void
   /**
-   * Tells the dialog whether the list owns the next Escape, i.e. it is open. The dialog then cancels its own
-   * dismissal, so the first Escape reaches the list
-   * without depending on event propagation (see CreateSquadDialog).
+   * True while the list is open. The dialog then cancels its own dismissal, so the first Escape
+   * reaches the list without depending on event propagation (see CreateSquadDialog).
    */
   onEscapeOwnerChange: (owns: boolean) => void
 }
@@ -98,9 +97,8 @@ export function GameStep({ selectedGame, onSelect, onEscapeOwnerChange }: GameSt
     return () => onEscapeOwnerChange(false)
   }, [onEscapeOwnerChange, ownsEscape])
 
-  // The first Escape closes the open list. The dialog cancels its own Escape dismissal while the
-  // list owns it (CreateSquadDialog), so the dialog stays open without relying on event
-  // propagation, whether or not focus is in the search.
+  // Closes the open list on the first Escape, whether or not focus is in the search. The dialog
+  // cancels its own dismissal meanwhile, so nothing relies on event propagation.
   useEffect(() => {
     if (!open) return
 

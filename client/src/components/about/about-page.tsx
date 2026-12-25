@@ -12,10 +12,6 @@ import { AboutSteps } from './about-steps'
 
 const IGDB_URL = 'https://www.igdb.com'
 
-/**
- * The page's opening: the one H1 ("About Squadzr", its first word as the mint eyebrow), what Squadzr is
- * in a sentence, and the way to the board.
- */
 function AboutHero() {
   const t = useTranslations('about')
 
@@ -38,9 +34,7 @@ function AboutHero() {
 }
 
 /**
- * The About page: what Squadzr is, who it is for and which games, how it works, its rules, the notice
- * that it is not Discord with the IGDB credit, and the contact address. Every section opens with its
- * fact and the whole page is static, so it renders in the server HTML in the language of its URL. The
+ * The About page. It is static, so it renders in the server HTML in the language of its URL. The
  * legal layout adds the footer below.
  */
 export function AboutPage() {

@@ -9,7 +9,6 @@ export const gameGenreSchema = z.object({
 
 export type GameGenreDto = z.infer<typeof gameGenreSchema>
 
-// Game schema
 export const gameSchema = z.object({
   id: z.uuid(),
   name: z.string(),
@@ -103,14 +102,12 @@ export const popularGamesResponseSchema = z.object({
 
 export type PopularGamesResponse = z.infer<typeof popularGamesResponseSchema>
 
-// Game HTTP responses
 export const gamesResponseSchema = z.object({ games: z.array(gameSchema) })
 
 export type GamesResponse = z.infer<typeof gamesResponseSchema>
 
 export const gameResponseSchema = z.object({ game: gameSchema })
 
-// How many images and similar games a Game's details can carry.
 export const GAME_SCREENSHOT_LIMIT = 8
 export const GAME_SIMILAR_LIMIT = 5
 

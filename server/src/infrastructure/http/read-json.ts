@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-/** The body of an external answer, once it matches its schema. */
 export async function readJson<T extends z.ZodType>(
   response: Response,
   schema: T,

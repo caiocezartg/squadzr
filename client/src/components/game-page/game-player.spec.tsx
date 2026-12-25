@@ -1,5 +1,5 @@
 /**
- * The Game Page's player (#231): the images it switches, the glow that follows them, and the trailer,
+ * The Game Page's player: the images it switches, the glow that follows them, and the trailer,
  * which asks nothing of YouTube before the visitor plays it.
  */
 

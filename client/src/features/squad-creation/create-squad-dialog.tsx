@@ -49,11 +49,8 @@ export interface CreateSquadDialogProps {
 }
 
 /**
- * The create-Squad wizard: three steps in the shared dialog (game, details, Discord invite). The
- * form values are inferred from the shared contract and live across steps, through "Back" and
- * "Change game" too; "Continue" validates the step it leaves, and the last step creates the
- * Squad. The creation mutation, its typed errors, the board refresh and the navigation to the new
- * lobby stay internal. Callers mount the dialog while it is shown and unmount it once it has left.
+ * Three-step wizard; values survive Back and "Change game". Mount while shown, unmount once it has
+ * left.
  */
 export function CreateSquadDialog({
   open,

@@ -46,10 +46,7 @@ function playNotificationSound() {
   }
 }
 
-/**
- * The three notification changes share one shape: a success refetches the notifications, and a
- * failure shows its message as an error toast.
- */
+/** Success refetches the notifications; failure toasts its message. */
 function useNotificationMutation<TData, TVariables = void>(
   mutationFn: (variables: TVariables) => Promise<TData>
 ) {

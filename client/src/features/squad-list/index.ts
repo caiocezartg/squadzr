@@ -1,10 +1,7 @@
 /**
- * Public interface of the shared squad list capability. The Squad Board and My Squads render the
- * same squad grid, squad card and filter bar and validate the same URL search contract behind these
- * exports. The list query, the URL debounce and the card's cover behavior stay internal. The URL
- * access reads and writes the caller's App Router location through `useAppSquadSearch`, so the list
- * itself does not own a router. A Game Page lists its game's Squads as `SquadRow`s. Callers that
- * need a different list composition build it from `SquadCard` rather than copying it.
+ * Public interface shared by the Squad Board and the Game Page. `useAppSquadSearch` reads and
+ * writes the caller's App Router location, so the list owns no router. Compose other lists from
+ * `SquadCard`.
  */
 export { SquadCard, type SquadCardProps } from './squad-card'
 export { SquadGrid, type SquadGridProps } from './squad-grid'

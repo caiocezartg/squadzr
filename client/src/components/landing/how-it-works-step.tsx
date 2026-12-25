@@ -11,7 +11,6 @@ interface StepNumeralProps {
   readonly index: number
   /** Filled mint; otherwise outlined. */
   readonly lit: boolean
-  /** The numeral's size. */
   readonly className: string
 }
 
@@ -45,7 +44,6 @@ export function StepNumeral({ index, lit, className }: StepNumeralProps) {
   )
 }
 
-/** The step's title and description. */
 export function StepCopy({ step }: { readonly step: HowItWorksStep }) {
   return (
     <div className="flex flex-col gap-2">

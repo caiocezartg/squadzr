@@ -21,7 +21,6 @@ interface SquadsResultsProps {
   readonly onClearFilters: () => void
 }
 
-/** One page of Open Squads, as a table from 640px up and as cards below, with the pages under it. */
 export function SquadsResults({
   data,
   filtered,

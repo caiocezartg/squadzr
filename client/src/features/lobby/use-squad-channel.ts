@@ -56,15 +56,10 @@ export interface SquadChannel {
 }
 
 /**
- * The Lobby's realtime channel. Owns the socket, the join/leave lifecycle of the squad channel, the
- * authoritative snapshot, Presence and the membership error state.
- *
- * The last snapshot of each Squad outlives the page in the query cache. A return to a Squad renders it at
- * once, and the fresh snapshot the join delivers replaces it entirely, Presence included. A Squad the
- * viewer lost access to, or is not a member of, drops its entry and renders none, so a stale roster never shows.
- *
- * Unmounting the Lobby only closes the channel: the server then drops this tab's Presence. Leaving the
- * Squad is a different workflow (see `use-squad-membership`), because it also ends the durable Membership.
+ * The Lobby's realtime channel. A cached snapshot renders at once and the join's snapshot replaces
+ * it entirely; a viewer without access drops it. Unmounting only closes the channel, which drops
+ * this tab's Presence. Leaving the Squad also ends the durable Membership (see
+ * `use-squad-membership`).
  */
 export function useSquadChannel({
   squadCode,
@@ -78,7 +73,6 @@ export function useSquadChannel({
   const [presence, setPresence] = useState<PresenceState>(() =>
     presenceOfCached(readCached(snapshotCache, enabled, squadCode))
   )
-  // The snapshot is the one the socket delivered, not the cached one it started from.
   const [snapshotIsLive, setSnapshotIsLive] = useState(false)
   const [errorCode, setErrorCode] = useState<string | null>(null)
   // The channel the live state above belongs to: its Squad, or none while the channel is disabled. It is adjusted

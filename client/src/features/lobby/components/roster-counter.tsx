@@ -7,7 +7,6 @@ interface RosterCounterProps {
   max: number
   /** The count swaps its digits with a fade once the viewer is watching live; before, it just reads. */
   live: boolean
-  /** A Ready Squad's count reads in mint. */
   ready: boolean
   /** The count is not known yet: its digits pulse as a placeholder until the roster arrives. */
   pending?: boolean

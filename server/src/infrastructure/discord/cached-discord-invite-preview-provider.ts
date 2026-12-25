@@ -26,11 +26,9 @@ interface Entry {
 }
 
 /**
- * Remembers what Discord said about each invite code so a popular Lobby never makes Discord hear from it
- * more than once per window: ten minutes for an invite found, a minute for one Discord does not know, and
- * ten seconds when Discord was unreachable. A rate-limited answer is kept for the wait Discord asked for,
- * at most ten seconds, and for ten seconds when it asked for none. It lives in memory, per process, and
- * holds at most `maxEntries` codes.
+ * Remembers Discord's answer per invite code, so a popular Lobby asks Discord at most once per
+ * window. A rate-limited answer is kept for the wait Discord asked for, at most the outage window,
+ * which is also the default. In memory, per process, at most `maxEntries` codes.
  */
 export class CachedDiscordInvitePreviewProvider implements DiscordInvitePreviewProvider {
   private readonly entries = new Map<string, Entry>()

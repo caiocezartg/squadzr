@@ -14,10 +14,6 @@ interface ProfileIdentityProps {
   readonly compact: boolean
 }
 
-/**
- * Who the person is, overlapping the header: the 88px photo (72px in the sheet), the
- * name in display type on one line (the full name in its tooltip) and when they joined.
- */
 export function ProfileIdentity({
   playerId,
   name,

@@ -18,10 +18,6 @@ import {
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import type { RoomDto } from '@squadzr/schemas'
 
-// #112: the join that makes a Squad Ready takes every member out of their other valid Open
-// Squads in the same transaction, and each Squad they leave hands its host over, closes or
-// is deleted. Everything below goes through the HTTP API and reads the stored rows.
-
 let server: TestServer
 let clock: FakeClock
 let gameId: string

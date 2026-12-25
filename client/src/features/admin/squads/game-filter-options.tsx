@@ -12,7 +12,6 @@ import { searchGames } from '@/lib/search-games'
 import { cn } from '@/lib/utils'
 import type { Game } from '@/types'
 
-/** How long the typing settles before the search asks the server. */
 const SEARCH_DEBOUNCE_MS = 250
 
 /** The picked Game, or `null` for every Game. */
@@ -24,11 +23,7 @@ interface GameFilterOptionsProps {
   readonly onPick: (game: GamePick) => void
 }
 
-/**
- * The game filter's content: a combobox over `GET /api/games`, "All games" first, then the popular
- * games while the field is empty and the matches while it is not. The input owns the keyboard: the
- * arrows move the active option and Enter picks it.
- */
+/** Combobox over `GET /api/games`; the input owns the keyboard (arrows move, Enter picks). */
 export function GameFilterOptions({ gameId, onPick }: GameFilterOptionsProps) {
   const t = useTranslations('admin.squads.gameFilter')
   const listboxId = useId()

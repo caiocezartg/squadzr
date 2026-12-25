@@ -74,15 +74,9 @@ interface SubscriptionEntry {
 }
 
 /**
- * Typed WebSocket transport.
- *
- * Owns the connection state machine, exponential backoff with jitter, frame
- * parsing, payload validation against @squadzr/schemas, and the replay of
- * active subscriptions after a reconnect. Callers only see typed payloads:
- * a frame whose type or payload breaks the contract never reaches them. A
- * frame that cannot be parsed at all, or a mismatched protocol announcement,
- * is reported through `onProtocolFailure` so the app can reload into the
- * matching build.
+ * Typed WebSocket transport. Callers only see payloads that pass @squadzr/schemas. A frame that
+ * cannot be parsed or a protocol mismatch goes to `onProtocolFailure`, so the app can reload into
+ * the matching build. Active subscriptions replay after a reconnect.
  */
 export class WebSocketClient {
   private ws: WebSocket | null = null

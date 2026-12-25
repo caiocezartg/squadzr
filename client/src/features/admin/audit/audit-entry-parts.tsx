@@ -59,7 +59,6 @@ export function AuditActorName({ entry }: { readonly entry: AuditEntryDto }) {
   return <span className="text-text">{entry.actorName}</span>
 }
 
-/** The entry's action as a person reads it. */
 export function useAuditActionLabel(): (entry: AuditEntryDto) => string {
   const t = useTranslations('admin.audit')
   return (entry) => t(`actions.${entry.action}`)

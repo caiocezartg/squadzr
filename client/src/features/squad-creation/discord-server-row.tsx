@@ -1,6 +1,5 @@
 import { useTranslations } from 'next-intl'
 
-/** Up to two initials of a server's name, for a server with no icon. */
 function initials(name: string): string {
   return name
     .split(/\s+/)
@@ -17,10 +16,7 @@ export interface DiscordServerRowProps {
   memberCount: number | null
 }
 
-/**
- * The Discord server behind the typed invite, as a compact row under the field: its icon (initials
- * when it has none), its name and how many members it has. It follows the Lobby's server card.
- */
+/** The Discord server behind the typed invite. It follows the Lobby's server card. */
 export function DiscordServerRow({ name, iconUrl, memberCount }: DiscordServerRowProps) {
   const t = useTranslations('ds.createSquad')
 

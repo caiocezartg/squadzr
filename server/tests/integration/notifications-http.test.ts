@@ -18,9 +18,6 @@ import {
 } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// Characterizes the in-app notification API, fed by the Room Ready flow that
-// runs when the last seat of a room is taken over HTTP.
-
 let server: TestServer
 let host: TestUser
 let member: TestUser

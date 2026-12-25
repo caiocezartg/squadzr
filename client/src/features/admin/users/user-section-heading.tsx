@@ -1,4 +1,3 @@
-/** A section's heading on a person's page: a mono caption over a Big Shoulders title. */
 export function UserSectionHeading({
   id,
   caption,

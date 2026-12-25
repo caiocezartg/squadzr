@@ -28,7 +28,7 @@ const igdbMultiplayerModeSchema = z.object({
   onlinemax: z.number().int().nonnegative().nullable().optional(),
 })
 
-// The detail fields (#230). Everything inside them is optional and nullable too:
+// The detail fields. Everything inside them is optional and nullable too:
 // an incomplete entry is skipped by the mapping, not treated as a malformed page.
 const igdbInvolvedCompanySchema = z.object({
   developer: z.boolean().nullable().optional(),

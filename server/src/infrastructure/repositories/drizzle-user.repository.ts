@@ -9,7 +9,6 @@ import { insertAuditEntry } from './audit-entry-writer'
 /** The provider id Better Auth stores on a Discord account row. */
 const DISCORD_PROVIDER_ID = 'discord'
 
-/** The unique index that allows a single owner. */
 const SINGLE_OWNER_INDEX = 'user_single_owner_idx'
 
 /** True when a Postgres error, or the error it is the cause of, is the single-owner index refusing a second owner. */

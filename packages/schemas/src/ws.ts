@@ -23,7 +23,6 @@ const wsMessageTypeSchema = z.enum([
   'room_snapshot',
   'presence_updated',
   'room_removed',
-  // Squad Chat
   'chat_message',
   'chat_typing',
 ])
@@ -86,7 +85,6 @@ const pongMessageSchema = baseWsMessageSchema.extend({
   type: z.literal('pong'),
 })
 
-// Lobby subscription messages
 const subscribeLobbyMessageSchema = baseWsMessageSchema.extend({
   type: z.literal('subscribe_lobby'),
 })
@@ -250,7 +248,6 @@ export type WsServerEventPayload<T extends WsServerEventType> = z.infer<
   (typeof wsServerEventPayloadSchemas)[T]
 >
 
-// Inferred types
 export type WsIncomingMessage = z.infer<typeof wsIncomingMessageSchema>
 /** Frame as callers build it, before defaults and transforms are applied. */
 export type WsIncomingMessageInput = z.input<typeof wsIncomingMessageSchema>

@@ -11,7 +11,6 @@ import { getUserFriendlyError } from '@/lib/error-messages'
 import { cn } from '@/lib/utils'
 import { useCloseSquad } from './squads-query'
 
-/** The Squad a close is about. */
 export interface CloseSquadTarget {
   readonly id: string
   readonly name: string
@@ -22,15 +21,10 @@ interface CloseSquadDialogProps {
   readonly open: boolean
   readonly squad: CloseSquadTarget
   readonly onCancel: () => void
-  /** The Squad is closed: the dialog and the panel go. */
   readonly onClosed: (name: string) => void
 }
 
-/**
- * Asks before closing an Open Squad: the reason its members read (3 to 280 characters after the trim)
- * with a live count, Cancel or Close Squad. A refused close keeps the dialog open with its reason; a
- * Squad that closed or left Open meanwhile also makes the list read again, so it drops out.
- */
+/** A refused close keeps the dialog open; a Squad that left Open also refetches the list. */
 export function CloseSquadDialog({ open, squad, onCancel, onClosed }: CloseSquadDialogProps) {
   const t = useTranslations('admin.squads.closeDialog')
   const tAll = useTranslations()

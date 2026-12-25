@@ -20,10 +20,7 @@ import {
 } from '@test/harness/realtime'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-34: public catalog/guest payloads never carry the Discord invite or the
-// full roster (CCC-104: only a preview of up to five members); both are lobby details delivered only to authenticated members of the
-// room. CCC-36 added the Ready Room access rules (404 for non-members, 60min
-// retention) and the user-targeted notification push.
+// Public payloads never carry the invite or full roster; only authenticated members do.
 
 const PRIVATE_ROOM_KEYS = ['discordLink', 'discordCall', 'readyAt', 'lastActivityAt']
 

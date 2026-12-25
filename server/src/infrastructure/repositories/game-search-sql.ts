@@ -21,7 +21,6 @@ const SHORT_TERM_SIMILARITY_THRESHOLD = 0.7
 /** Shorter terms match by text only: with 1 or 2 letters similarity matches almost everything. */
 const MIN_SIMILARITY_TERM_LENGTH = 3
 
-/** From this length on a term is "long" and uses {@link SEARCH_SIMILARITY_THRESHOLD}. */
 const LONG_TERM_LENGTH = 5
 
 /**
@@ -39,7 +38,7 @@ function similarityThresholdFor(term: string): number | null {
  * How much the most popular Game gains over an unplayed one among those found only by
  * similarity: it counts as if it were this much closer to the term. The gain grows with the
  * square of Popularity, so it goes to the games many people play and barely moves the rest.
- * Both were chosen on the full catalog (#245).
+ * Both were chosen on the full catalog.
  */
 const POPULARITY_WEIGHT = 0.3
 
@@ -86,10 +85,7 @@ function similarityTo(term: string): SQL {
   return sql`word_similarity(${term}, ${games.searchText})`
 }
 
-/**
- * The ordering that ranks the Games matching `term` by how it matched: an exact name or
- * alias, then a prefix, then a contained term, then the closest similarity.
- */
+/** Ranks by match kind, then by similarity. */
 export function gameSearchRelevance(term: string): SQL[] {
   return [matchKind(term), bySimilarityOnly(term, similarityTo(term))]
 }
@@ -106,7 +102,6 @@ export function playerSearchRelevance(term: string): SQL[] {
   return [matchKind(term), bySimilarityOnly(term, score)]
 }
 
-/** Whether a Listed Game has `term` as its name or one of its aliases. */
 export async function hasExactListedGame(executor: SearchExecutor, term: string): Promise<boolean> {
   const rows = await executor
     .select({ id: games.id })

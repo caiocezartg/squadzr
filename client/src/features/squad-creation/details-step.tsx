@@ -30,10 +30,6 @@ export interface DetailsStepProps {
   onChangeGame: () => void
 }
 
-/**
- * Step 2: the chosen game with "Change game", the platform (only when the game has platforms), the
- * name with its counter, the player stepper, the Squad language and the tags with their suggestions. Every control writes to the wizard's form.
- */
 export function DetailsStep({ selectedGame, onChangeGame }: DetailsStepProps) {
   const t = useTranslations()
   const tPlatforms = useTranslations('platforms')

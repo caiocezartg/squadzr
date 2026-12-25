@@ -1,8 +1,3 @@
-/**
- * The step indicator: a labelled item per step, finished steps announced as completed, and the
- * current step marked.
- */
-
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Steps } from './steps'

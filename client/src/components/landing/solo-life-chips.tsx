@@ -26,7 +26,6 @@ function placement(spots: HeroSpots, tilt: number): CSSProperties {
   return properties as CSSProperties
 }
 
-/** Keeps a chip out of the tiers it has no spot in. */
 function tierVisibility(spots: HeroSpots): string {
   return cn(
     !spots.phone && 'max-md:hidden',

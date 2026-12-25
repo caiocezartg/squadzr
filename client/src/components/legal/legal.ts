@@ -1,6 +1,5 @@
 import type { PublicPagePath } from '@/i18n/public-paths'
 
-/** The legal documents: the Privacy Policy and the Terms of Use. */
 export type LegalDocumentKind = 'privacy' | 'terms'
 
 /**

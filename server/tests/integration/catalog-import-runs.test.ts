@@ -19,10 +19,6 @@ import {
   type PostgresHarnessContext,
 } from '@test/harness/postgres'
 
-// #122: every Catalog Import run is recorded as a Catalog Import Run. The cron entry claims the slot as
-// `scheduled`, records the outcome in statements outside the import's transaction, and skips quietly
-// while another run holds the slot. A fake source and a fixed clock keep every instant exact.
-
 const { Client } = pg
 
 const NOW = new Date('2026-11-05T04:00:00.000Z')

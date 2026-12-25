@@ -161,13 +161,11 @@ describe('squad board — rendering', () => {
 
 const SEARCH_PLACEHOLDER = 'Search by game or squad name…'
 
-/** Opens the filters panel from the bar's button and returns the panel. */
 async function openFilters(user: ReturnType<typeof renderSquadsFlow>['user']) {
   await user.click(await screen.findByRole('button', { name: /^Filters/ }))
   return screen.findByRole('dialog', { name: 'Filters' })
 }
 
-/** The URL's `tag` values, in order. */
 function urlTags(navigation: { history: { location: { search: string } } }): string[] {
   return new URLSearchParams(navigation.history.location.search).getAll('tag')
 }
@@ -1191,7 +1189,6 @@ function seededClient(squads: RoomsResponse = boardSquads): QueryClient {
   return queryClient
 }
 
-/** The search parameters of the harness location, read the way the board reads them. */
 function locationParams(navigation: { history: { location: { search: string } } }) {
   return new URLSearchParams(navigation.history.location.search)
 }

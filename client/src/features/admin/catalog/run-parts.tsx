@@ -20,7 +20,6 @@ const STATUS_PILL: Record<CatalogImportRunStatus, string> = {
   interrupted: 'bg-raised-2 text-text-2',
 }
 
-/** The run's status as a pill with a dot, its colours from `STATUS_PILL`. */
 export function RunStatusPill({ status }: { readonly status: CatalogImportRunStatus }) {
   const t = useTranslations('admin.catalog.statuses')
 
@@ -62,7 +61,6 @@ export function RunInstant({ at }: { readonly at: string | null }) {
   )
 }
 
-/** An ISO instant as its date and time in the viewer's locale and zone, as the run history writes it. */
 export function useInstantLabel(): (at: string) => string {
   const format = useFormatter()
 
@@ -79,7 +77,6 @@ export function runStartOf(run: CatalogImportRunDto): string {
   return run.startedAt ?? run.requestedAt
 }
 
-/** How long the run took, as "3 min 12 s", or a dash while it has not finished. */
 export function RunDurationView({ run }: { readonly run: CatalogImportRunDto }) {
   const label = useRunDurationLabel()(run)
 
@@ -104,7 +101,6 @@ export function useRunDurationLabel(): (run: CatalogImportRunDto) => string | nu
   }
 }
 
-/** A count of the run in tabular figures, or a dash when the run has none. */
 export function RunCount({ value }: { readonly value: number | null | undefined }) {
   const format = useFormatter()
 

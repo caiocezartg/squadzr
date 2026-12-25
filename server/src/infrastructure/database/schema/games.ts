@@ -13,12 +13,8 @@ import {
 import type { Platform } from '@squadzr/schemas'
 import type { GameGenre } from '@domain/entities/game.entity'
 
-// The catalog can be imported from IGDB (CCC-86): `igdbId` is the external
-// identity, `genres` and `thumbnailUrl` feed the catalog UI, `popularity`
-// orders the listing and `listed` hides rows (legacy rows start delisted)
-// while Squads that still reference them keep rendering. `featuredRank` marks
-// the hand-picked highlights. `slug` is a display/search handle only: the
-// unique identity moved to `igdbId` when the Catalog Import replaced the seed.
+// `igdbId` is the external identity (`slug` is not unique). `listed` = false hides a row that
+// Squads may still reference, and `featuredRank` marks the hand-picked highlights.
 export const games = pgTable(
   'games',
   {
@@ -35,7 +31,7 @@ export const games = pgTable(
       .$type<Platform[]>()
       .notNull()
       .default(sql`ARRAY[]::text[]`),
-    // Game Search (#100): `aliases` are the normalized nicknames and acronyms;
+    // Game Search: `aliases` are the normalized nicknames and acronyms;
     // `searchText` is the normalized name followed by them, joined by " | ". The
     // repository computes both, which is why `searchText` has no default.
     aliases: text('aliases')

@@ -13,16 +13,11 @@ export type OpenSquad = (squad: AdminSquadDto, opener: HTMLElement) => void
 
 interface SquadsListProps {
   readonly squads: readonly AdminSquadDto[]
-  /** The Squad whose panel is open, marked in the list. */
   readonly selectedId: string | null
   readonly onOpen: OpenSquad
 }
 
-/**
- * The Open Squads as a table, from 640px up: poster, name and "Game · Platform", code, host, slots,
- * created and last activity. The name is the row's button, and it covers the whole row, so a click
- * anywhere opens the Squad's side panel.
- */
+/** The name button covers the whole row. */
 export function SquadsTable({ squads, selectedId, onOpen }: SquadsListProps) {
   const t = useTranslations('admin.squads')
 

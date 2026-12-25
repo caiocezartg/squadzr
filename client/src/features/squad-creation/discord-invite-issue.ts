@@ -9,7 +9,6 @@ export const DISCORD_SERVER_ERROR_CODES = [
 
 export type DiscordServerErrorCode = (typeof DISCORD_SERVER_ERROR_CODES)[number]
 
-/** Whether an error code from the server is one of the three that land on the invite field. */
 export function isDiscordServerErrorCode(code: unknown): code is DiscordServerErrorCode {
   return DISCORD_SERVER_ERROR_CODES.some((known) => known === code)
 }

@@ -11,10 +11,8 @@ import {
 const COUNT_PREFIX = /^\(\d+\) /
 
 /**
- * Puts the unread count in front of the active route's title. A route writes its title into the
- * document head (Next's metadata on an App Router page, React's `<title>` on a route of the old app),
- * and that can land after this component's own commit. The head is watched, so the count is added
- * again each time a route writes its title.
+ * Puts the unread count in front of the route's title. Next's metadata can write the title after
+ * this commit, so the head is watched and the count added again.
  */
 export function DocumentTitle() {
   const unread = useSyncExternalStore(

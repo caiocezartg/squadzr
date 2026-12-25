@@ -63,7 +63,6 @@ function registerRoutes(items: ChatMessageDto[] = HISTORY): void {
   onHttp('GET', '/api/rooms/:code/messages', () => httpOk({ items, hasMore: false }))
 }
 
-/** Opens the member Lobby with its snapshot, so the viewer is a member. */
 async function openMemberLobby(options: Parameters<typeof renderSquadsFlow>[1] = {}) {
   const flow = renderSquadsFlow(`/squads/${CODE}`, options)
   await screen.findByText('Squad ready check')
@@ -73,7 +72,6 @@ async function openMemberLobby(options: Parameters<typeof renderSquadsFlow>[1] =
   return flow
 }
 
-/** The socket drops and the client reconnects on its own, as a lost connection does. */
 function reconnectSocket(): void {
   const dropped = latestWebSocket()
   vi.useFakeTimers()
@@ -886,7 +884,6 @@ describe('the cooldown', () => {
     return within(chat).getByRole('textbox', { name: 'Message' })
   }
 
-  /** Four confirmed sends, then the fifth typed and ready to go. */
   async function typeUpToTheFifth(chat: HTMLElement): Promise<void> {
     for (let n = 1; n <= 4; n++) {
       await userEvent.type(field(chat), `msg ${n}{Enter}`)

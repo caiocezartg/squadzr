@@ -29,7 +29,6 @@ interface SearchFieldProps extends Omit<
   onClear?: () => void
 }
 
-/** A search input with a leading icon and a clear button once it has a value. */
 export function SearchField({
   label,
   value,

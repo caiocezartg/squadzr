@@ -14,10 +14,9 @@ export interface VoiceCallHelpDialogProps {
 const STEP_KEYS = ['step1', 'step2', 'step3'] as const
 
 /**
- * How to copy an invite that points to a voice call: the recording, three numbered steps, the mobile
- * hint and the vanity-link note. Rendered inside the create dialog's tree, so Base UI treats it as a
- * child dialog: Escape and its close button dismiss only this one, and the form keeps its state. The
- * panel is as wide as the recording plus its padding, so the GIF is shown at its own size.
+ * Rendered inside the create dialog's tree, so Base UI treats it as a child dialog: Escape
+ * dismisses only this one and the form keeps its state. The panel is as wide as the recording plus
+ * its padding, so the GIF shows at its own size.
  */
 export function VoiceCallHelpDialog({ open, onOpenChange }: VoiceCallHelpDialogProps) {
   const t = useTranslations('ds.createSquad.voiceCallHelp')

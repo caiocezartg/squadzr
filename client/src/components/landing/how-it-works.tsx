@@ -81,17 +81,12 @@ function useHydrated(): boolean {
 }
 
 /**
- * The landing's "Como funciona" (reference, Motion: "Como funciona"): the three steps from signing in
- * with Discord to a full team. At wide widths with motion they advance in a sticky stage as the
- * visitor scrolls, with the heading pinned above them so no empty viewport sits between the two; there
- * the section drops its own vertical padding, as the stage centres its content. Otherwise they are
- * stacked cards under the heading.
+ * The three steps to a full team: a sticky stage at wide widths with motion, which drops the
+ * section's vertical padding because it centres its content, and stacked cards otherwise.
  *
- * The server cannot know the width or the motion preference, so its HTML carries both layouts and CSS
- * shows the one that fits. The page then has its final height before any script runs, and a link to a
- * section below this one lands in place. Once hydrated, only the layout that fits stays mounted. A
- * window that later crosses 1024px swaps the layout, and the section's height with it, as any
- * responsive layout does; the mockups that have played stay played.
+ * The server cannot know which one fits, so its HTML carries both and CSS shows one: the page has
+ * its final height before any script runs, and section links land in place. After hydration only
+ * the one that fits stays mounted.
  */
 export function HowItWorks() {
   const t = useTranslations('landing.howItWorks')

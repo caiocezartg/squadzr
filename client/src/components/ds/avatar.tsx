@@ -76,7 +76,6 @@ const SIZE_STYLES: Record<AvatarSize, SizeStyle> = {
   },
 }
 
-/** What the circle looks like in each state, beyond its size. */
 const STATE_CLASSES: Record<AvatarState, string> = {
   online: 'ring-2 ring-mint',
   away: 'opacity-50 grayscale-[0.85] outline-2 outline-offset-2 outline-[#4a4c54] outline-dashed',
@@ -98,7 +97,6 @@ interface AvatarProps {
   readonly name?: string | null
   /** The player's Discord image. Initials show when it is missing or fails to load. */
   readonly image?: string | null
-  /** The crown of the Squad's host. */
   readonly host?: boolean
   /**
    * Names the avatar when no text next to it does. Without it the avatar is decorative, because its
@@ -111,10 +109,6 @@ interface AvatarProps {
   readonly covered?: boolean
 }
 
-/**
- * The Redesign v2 avatar (reference, Components): the player's Discord image or their initials on a
- * colour pair picked from their id, with the presence of a member or an open slot.
- */
 export function Avatar({
   size = 44,
   state = 'none',

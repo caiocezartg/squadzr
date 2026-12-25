@@ -1,8 +1,4 @@
-/**
- * The member tile (CCC-102). Presence is text, never colour alone: a row in the room now, a row out of
- * it (with how long ago when known) and an open slot each say so in words, as the row's accessible
- * text and tooltip.
- */
+/** Presence is text, never colour alone. */
 
 import { render, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

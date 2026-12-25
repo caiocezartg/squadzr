@@ -6,11 +6,8 @@ import { AdminSidebar } from './admin-sidebar'
 import { AdminTopBar } from './admin-top-bar'
 
 /**
- * The shell of the admin panel (reference, Admin panel), apart from the app shell: at 1024px and up the
- * 260px admin sidebar (the board sidebar's width) beside the page; below that the top bar, with the sidebar as its drawer. It stays
- * mounted while the admin moves between sections. The page takes the Squad Board's width: centred, at
- * most `max-w-7xl`, with the same side spacing. The profile launcher serves "My profile" in the
- * account menu, as it does in the app.
+ * Admin shell, apart from the app shell; stays mounted across sections. The profile launcher serves
+ * "My profile" in the account menu.
  */
 export function AdminShell({ children }: { readonly children: ReactNode }) {
   return (

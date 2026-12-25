@@ -32,7 +32,7 @@ const GAME_FIELDS = [
   'multiplayer_modes.onlinecoopmax',
   'multiplayer_modes.onlinemax',
   'first_release_date',
-  // The Game Page details (#230), read in the same query: no request per game.
+  // The Game Page details, read in the same query: no request per game.
   'summary',
   'involved_companies.developer',
   'involved_companies.company.name',

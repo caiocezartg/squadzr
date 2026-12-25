@@ -2,9 +2,8 @@ import { z } from 'zod'
 import { auditEntrySchema } from './admin'
 import { catalogImportRunSchema } from './admin-catalog'
 
-// The admin panel's Overview contracts (#120). Later tickets add to them without breaking a client:
-// a metric joins `ACTIVITY_METRICS` and the `metrics` map (#121 added peak online and peak Open Squads),
-// and a field joins the overview object (the last Catalog Import Run).
+// The admin panel's Overview contracts. To add without breaking a client: a metric joins
+// `ACTIVITY_METRICS` and the `metrics` map, and a field joins the overview object.
 
 /** The periods the Overview compares, in days. */
 export const OVERVIEW_PERIODS = [7, 30, 90] as const
@@ -16,10 +15,8 @@ export type OverviewPeriod = z.infer<typeof overviewPeriodSchema>
 // A period travels as `?period=7|30|90`; the query string is text, so it is coerced.
 export const overviewPeriodQuerySchema = z.coerce.number().pipe(overviewPeriodSchema)
 
-/** The Overview's default period. */
 export const DEFAULT_OVERVIEW_PERIOD: OverviewPeriod = 30
 
-/** How many audit entries the Overview lists. */
 export const OVERVIEW_AUDIT_LIMIT = 5
 
 export const overviewQuerySchema = z.object({
@@ -28,7 +25,6 @@ export const overviewQuerySchema = z.object({
 
 export type OverviewQuery = z.infer<typeof overviewQuerySchema>
 
-/** The metrics the Activity chart plots. */
 export const ACTIVITY_METRICS = ['completed', 'signups', 'online', 'open'] as const
 
 export const activityMetricSchema = z.enum(ACTIVITY_METRICS)

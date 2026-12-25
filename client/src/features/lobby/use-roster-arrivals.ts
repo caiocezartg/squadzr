@@ -18,10 +18,9 @@ export interface RosterArrivals {
 }
 
 /**
- * Which members a snapshot brought in, for their entrance. The roster is empty until the first snapshot, and
- * that one never animates: only a member who appears in a later snapshot is an arrival. An arrival counts
- * only until it has rendered once, so paging away and back never replays an entrance. An empty roster
- * forgets what was seen, so the first snapshot of another Squad starts from the room as it was too.
+ * The first snapshot never animates: only a member of a later one is an arrival. An arrival counts
+ * until it has rendered once, so paging back never replays an entrance. An empty roster forgets
+ * what was seen.
  */
 export function useRosterArrivals(players: readonly Player[]): RosterArrivals {
   const [memory, setMemory] = useState<RosterMemory>({ seen: null, arrivals: NO_ARRIVALS })

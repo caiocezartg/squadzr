@@ -2,9 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 
 interface CopySwapProps {
-  /** The resting face: a label and its icon. */
   readonly idle: ReactNode
-  /** The face that confirms the copy. */
   readonly done: ReactNode
   readonly copied: boolean
   /** The gap between a face's icon and label: the button's own gap, which a face does not inherit. @default 'gap-2' */
