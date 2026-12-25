@@ -24,6 +24,9 @@ export const gameSchema = z.object({
   maxPlayers: z.number().int(),
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
+  // The year of the release date, which tells same-name Games apart. Only
+  // `GET /api/games` sends it, and only for a Game the catalog has a date for.
+  releaseYear: z.number().int().optional(),
 })
 
 export type GameDto = z.infer<typeof gameSchema>

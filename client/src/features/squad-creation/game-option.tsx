@@ -58,6 +58,8 @@ export function GameCover({ game, compact = false }: { game: Game; compact?: boo
 interface GameOptionProps {
   id: string
   game: Game
+  /** The release year that tells the Game apart from a same-name one in the list. */
+  year?: number
   /** The term the shown results answer, highlighted inside the name. */
   term: string
   selected: boolean
@@ -70,6 +72,7 @@ interface GameOptionProps {
 export function GameOption({
   id,
   game,
+  year,
   term,
   selected,
   active,
@@ -81,13 +84,18 @@ export function GameOption({
   const sizes = { min: game.minPlayers, max: game.maxPlayers }
   const genre = game.genres[0]?.name
   const detail = genre ? t('gameDetail', { genre, ...sizes }) : t('gameDetailNoGenre', sizes)
+  // A string, so the message never formats the year as a quantity.
+  const yearLabel = year === undefined ? '' : t('gameYear', { year: String(year) })
 
   return (
     <li
       id={id}
       role="option"
       aria-selected={selected}
-      aria-label={t('gameOption', { name: game.name, detail })}
+      aria-label={t('gameOption', {
+        name: yearLabel ? `${game.name} ${yearLabel}` : game.name,
+        detail,
+      })}
       // Keep focus in the search field.
       onMouseDown={(event) => event.preventDefault()}
       onMouseEnter={onHover}
@@ -100,14 +108,18 @@ export function GameOption({
     >
       <GameCover game={game} />
       <span className="flex min-w-0 flex-1 flex-col gap-0.75">
-        <span className="truncate text-[15px] font-bold">
-          {before}
-          {hit && (
-            <mark className="text-mint bg-transparent underline decoration-1 underline-offset-3">
-              {hit}
-            </mark>
-          )}
-          {after}
+        {/* The year stays whole when a long name is cut. */}
+        <span className="flex min-w-0 items-baseline gap-1 text-[15px] font-bold">
+          <span className="truncate">
+            {before}
+            {hit && (
+              <mark className="text-mint bg-transparent underline decoration-1 underline-offset-3">
+                {hit}
+              </mark>
+            )}
+            {after}
+          </span>
+          {yearLabel && <span className="text-text-3 shrink-0">{yearLabel}</span>}
         </span>
         <span className="text-faint truncate text-xs">{detail}</span>
       </span>

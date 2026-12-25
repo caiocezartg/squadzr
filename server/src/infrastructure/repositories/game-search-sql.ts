@@ -1,4 +1,5 @@
-import { sql, type SQL } from 'drizzle-orm'
+import { and, eq, sql, type SQL } from 'drizzle-orm'
+import { POPULARITY_SCORE_SCALE } from '@application/use-cases/game/popularity-score'
 import { SEARCH_TEXT_SEPARATOR } from '@domain/services/search-text'
 import type { Database } from '@infrastructure/database/drizzle'
 import { games } from '@infrastructure/database/schema/games'
@@ -34,6 +35,14 @@ function similarityThresholdFor(term: string): number | null {
   return length < LONG_TERM_LENGTH ? SHORT_TERM_SIMILARITY_THRESHOLD : SEARCH_SIMILARITY_THRESHOLD
 }
 
+/**
+ * How much the most popular Game gains over an unplayed one among those found only by
+ * similarity: it counts as if it were this much closer to the term. The gain grows with the
+ * square of Popularity, so it goes to the games many people play and barely moves the rest.
+ * Both were chosen on the full catalog (#245).
+ */
+const POPULARITY_WEIGHT = 0.3
+
 /** The statements a search issues, on the root connection or on a transaction handle. */
 export type SearchExecutor = Pick<Database, 'select' | 'execute'>
 
@@ -53,23 +62,60 @@ export function gameSearchMatch(term: string, withSimilarity: boolean): SQL {
   return withSimilarity ? sql`(${contains} OR ${term} <% ${games.searchText})` : contains
 }
 
+/** The Game's folded name or one of its aliases is the term. */
+function isExactMatch(term: string): SQL {
+  return sql`(${term} = split_part(${games.searchText}, ${SEARCH_TEXT_SEPARATOR}, 1) OR ${term} = ANY(${games.aliases}))`
+}
+
+/** How the term matched: 0 an exact name or alias, 1 a prefix, 2 contained, 3 similarity only. */
+function matchKind(term: string): SQL {
+  return sql`CASE
+        WHEN ${isExactMatch(term)} THEN 0
+        WHEN starts_with(${games.searchText}, ${term}) THEN 1
+        WHEN ${containsTerm(term)} THEN 2
+        ELSE 3
+      END`
+}
+
+/** Orders the Games found only by similarity by `score`, highest first; text matches tie. */
+function bySimilarityOnly(term: string, score: SQL): SQL {
+  return sql`CASE WHEN ${containsTerm(term)} THEN 0 ELSE ${score} END DESC`
+}
+
+function similarityTo(term: string): SQL {
+  return sql`word_similarity(${term}, ${games.searchText})`
+}
+
 /**
  * The ordering that ranks the Games matching `term` by how it matched: an exact name or
  * alias, then a prefix, then a contained term, then the closest similarity.
  */
 export function gameSearchRelevance(term: string): SQL[] {
-  const contains = containsTerm(term)
-  const similarity = sql`word_similarity(${term}, ${games.searchText})`
+  return [matchKind(term), bySimilarityOnly(term, similarityTo(term))]
+}
 
-  return [
-    sql`CASE
-        WHEN ${term} = split_part(${games.searchText}, ${SEARCH_TEXT_SEPARATOR}, 1) OR ${term} = ANY(${games.aliases}) THEN 0
-        WHEN starts_with(${games.searchText}, ${term}) THEN 1
-        WHEN ${contains} THEN 2
-        ELSE 3
-      END`,
-    sql`CASE WHEN ${contains} THEN 0 ELSE ${similarity} END DESC`,
-  ]
+/**
+ * The player's ordering: {@link gameSearchRelevance}, except that Popularity adds to the
+ * similarity of the Games found only by similarity, so a typo does not put an unplayed
+ * Game with a closer name above the one everybody plays.
+ */
+export function playerSearchRelevance(term: string): SQL[] {
+  // From 0 to 1.
+  const popularity = sql`(${games.popularity}::real / ${POPULARITY_SCORE_SCALE})`
+  const score = sql`${similarityTo(term)} + ${POPULARITY_WEIGHT}::real * power(${popularity}, 2)`
+  return [matchKind(term), bySimilarityOnly(term, score)]
+}
+
+/** Whether a Listed Game has `term` as its name or one of its aliases. */
+export async function hasExactListedGame(executor: SearchExecutor, term: string): Promise<boolean> {
+  const rows = await executor
+    .select({ id: games.id })
+    .from(games)
+    // The contained term is what the trigram index finds; the exact test narrows it.
+    .where(and(eq(games.listed, true), containsTerm(term), isExactMatch(term)))
+    .limit(1)
+
+  return rows.length > 0
 }
 
 /**

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl'
 import { GAME_SEARCH_MAX_LENGTH } from '@squadzr/schemas'
 import { SearchField } from '@/components/ds/search-field'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
+import { releaseYearsToShow } from '@/lib/release-years'
 import { searchGames } from '@/lib/search-games'
 import { cn } from '@/lib/utils'
 import type { Game } from '@/types'
@@ -40,7 +41,9 @@ export function GameFilterOptions({ gameId, onPick }: GameFilterOptionsProps) {
     placeholderData: keepPreviousData,
     staleTime: 60_000,
   })
-  const options: readonly GamePick[] = [null, ...(gamesQuery.data ?? [])]
+  const games = gamesQuery.data ?? []
+  const options: readonly GamePick[] = [null, ...games]
+  const years = releaseYearsToShow(games)
   const optionId = (index: number) => `${listboxId}-option-${index}`
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -83,6 +86,7 @@ export function GameFilterOptions({ gameId, onPick }: GameFilterOptionsProps) {
       >
         {options.map((game, index) => {
           const selected = (game?.id ?? '') === gameId
+          const year = game ? years.get(game.id) : undefined
           return (
             <li
               key={game?.id ?? 'all'}
@@ -99,7 +103,12 @@ export function GameFilterOptions({ gameId, onPick }: GameFilterOptionsProps) {
                 selected && 'text-mint'
               )}
             >
-              <span className="min-w-0 break-words">{game ? game.name : t('all')}</span>
+              <span className="min-w-0 break-words">
+                {game ? game.name : t('all')}
+                {year !== undefined && (
+                  <span className="text-text-3"> {t('year', { year: String(year) })}</span>
+                )}
+              </span>
               {selected && (
                 <Check aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.6} />
               )}

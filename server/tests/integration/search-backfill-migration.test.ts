@@ -93,7 +93,11 @@ describe('search text backfill (#100)', () => {
       )
     }
 
-    await applyMigration(client, files[migrationIndex]!)
+    // Migration 0007 backfills these rows. The later ones run too: the server only serves a
+    // migrated database, and Game Search reads tables they create.
+    for (const file of files.slice(migrationIndex)) {
+      await applyMigration(client, file)
+    }
 
     // No Catalog Import runs: the backfilled search text alone answers.
     app = await buildApp({

@@ -1,8 +1,8 @@
-import type { Game } from '@domain/entities/game.entity'
+import type { SearchedGame } from '@domain/entities/game.entity'
 import type { IGameRepository, SearchGamesInput } from '@domain/repositories/game.repository'
 
 export interface ListGamesOutput {
-  readonly games: Game[]
+  readonly games: SearchedGame[]
 }
 
 export interface IListGamesUseCase {
