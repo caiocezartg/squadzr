@@ -1,10 +1,8 @@
 'use client'
 
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { AdminSquadDto } from '@squadzr/schemas'
 import { SlotMeter } from '@/components/ds/slot-meter'
-import { useTimeAgo } from '@/hooks/use-time-ago'
-import { useViewerTimeZone } from '@/hooks/use-viewer-time-zone'
 import { cn } from '@/lib/utils'
 
 export function SquadThumb({
@@ -49,22 +47,5 @@ export function SquadSlots({
         </span>
       </span>
     </span>
-  )
-}
-
-export function RelativeTime({ at }: { readonly at: string }) {
-  const format = useFormatter()
-  const timeZone = useViewerTimeZone()
-  const timeAgo = useTimeAgo(at)
-  const absolute = format.dateTime(new Date(at), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone,
-  })
-
-  return (
-    <time dateTime={at} title={absolute} className="whitespace-nowrap">
-      {timeAgo}
-    </time>
   )
 }

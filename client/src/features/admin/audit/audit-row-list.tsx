@@ -7,10 +7,10 @@ import {
   AuditActorName,
   AuditReasonView,
   AuditTargetView,
-  AuditTime,
   useAuditActionLabel,
   useAuditDetail,
 } from './audit-entry-parts'
+import { RelativeTime } from '../shared/time'
 
 /**
  * The audit below 640px (reference, Admin panel, Tables): one small card per entry with the table's
@@ -37,7 +37,7 @@ export function AuditRowList({ entries }: { readonly entries: readonly AuditEntr
               <div className="flex items-baseline justify-between gap-3">
                 <p className="text-text min-w-0 text-sm font-extrabold">{actionLabel(entry)}</p>
                 <span className="text-muted shrink-0 text-xs">
-                  <AuditTime createdAt={entry.createdAt} />
+                  <RelativeTime at={entry.createdAt} />
                 </span>
               </div>
               <p className="text-xs">

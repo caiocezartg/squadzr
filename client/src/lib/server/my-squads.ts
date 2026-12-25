@@ -1,11 +1,8 @@
 import 'server-only'
 import { myRoomsResponseSchema, type MyRoomsResponse } from '@squadzr/schemas'
 import { isUnauthorized } from '@/lib/api-contract'
-import { serverApi } from './api'
 import type { RequestViewer } from './viewer'
-
-// A slow Fastify holds the page for at most this long; the browser then reads the list itself.
-const MY_SQUADS_TIMEOUT_MS = 2_000
+import { readAsViewer } from './viewer-read'
 
 /**
  * The Squads the viewer hosts or belongs to, as Fastify lists them: hosted first, joined next,
@@ -15,16 +12,7 @@ const MY_SQUADS_TIMEOUT_MS = 2_000
  */
 export async function loadMySquads(viewer: RequestViewer): Promise<MyRoomsResponse | null> {
   try {
-    return await serverApi.get(
-      '/api/rooms/my',
-      myRoomsResponseSchema,
-      {
-        credentials: 'viewer',
-        caching: 'uncached',
-        cookie: viewer.cookie,
-      },
-      { timeoutMs: MY_SQUADS_TIMEOUT_MS }
-    )
+    return await readAsViewer(viewer, '/api/rooms/my', myRoomsResponseSchema)
   } catch (error) {
     if (isUnauthorized(error)) return null
     throw error

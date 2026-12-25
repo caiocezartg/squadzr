@@ -1,9 +1,10 @@
 'use client'
 
+import { Users } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import { ADMIN_USERS_HREF } from './user-links'
-import { UsersEmpty } from './users-states'
+import { ListEmpty } from '../shared/list-states'
 
 /** The page's loading state, only for a person nobody read before: the two panels' places. */
 export function UserPageSkeleton() {
@@ -22,7 +23,7 @@ export function UserNotFound() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <UsersEmpty title={t('notFound.title')} description={t('notFound.description')} />
+      <ListEmpty icon={Users} title={t('notFound.title')} description={t('notFound.description')} />
       <Button href={ADMIN_USERS_HREF} variant="secondary">
         {t('back')}
       </Button>

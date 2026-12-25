@@ -6,7 +6,7 @@ import { AppLink } from '@/components/layout/app-link'
 import { RunInstant, RunStatusPill } from '../run-parts'
 import { adminGameHref } from './game-links'
 import { useGamesListQuery } from './game-list-links'
-import { GameCount } from './game-parts'
+import { RunCount } from '../run-parts'
 
 type LastImport = NonNullable<AdminGamesSummaryDto['lastImport']>
 
@@ -61,7 +61,7 @@ function GameChange({
     <div className="flex min-w-0 flex-col gap-1.5">
       <dt className="type-label text-faint text-[10px]">{label}</dt>
       <dd className="font-display text-[26px] leading-none font-extrabold">
-        <GameCount value={change.total} />
+        <RunCount value={change.total} />
       </dd>
       {change.games.length > 0 && (
         <dd className="text-text-2 text-[12.5px] font-medium">

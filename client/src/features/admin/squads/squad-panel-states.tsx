@@ -1,6 +1,5 @@
 'use client'
 
-import { TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 
@@ -33,25 +32,6 @@ export function SquadPanelGone({ onClose }: { readonly onClose: () => void }) {
       <p className="type-body text-text-3">{t('gone.description')}</p>
       <Button variant="secondary" onClick={onClose}>
         {t('gone.action')}
-      </Button>
-    </div>
-  )
-}
-
-export function SquadPanelError({ onRetry }: { readonly onRetry: () => void }) {
-  const t = useTranslations('admin.squads')
-
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <div
-        role="alert"
-        className="bg-danger-ground text-danger flex w-full items-center gap-3 px-4 py-3.5 text-sm font-semibold"
-      >
-        <TriangleAlert aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.4} />
-        {t('panel.loadError')}
-      </div>
-      <Button variant="secondary" onClick={onRetry}>
-        {t('retry')}
       </Button>
     </div>
   )

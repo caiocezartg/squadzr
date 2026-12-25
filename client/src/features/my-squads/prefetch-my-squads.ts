@@ -1,6 +1,7 @@
 import 'server-only'
 import type { QueryClient } from '@tanstack/react-query'
 import { loadMySquads } from '@/lib/server/my-squads'
+import { prefetchLogged } from '@/lib/server/prefetch-logged'
 import type { RequestViewer } from '@/lib/server/viewer'
 import { mySquadsQueryKey } from './my-squads-cache'
 
@@ -14,16 +15,5 @@ export function prefetchMySquadsAndWait(
   queryClient: QueryClient,
   viewer: RequestViewer
 ): Promise<void> {
-  return queryClient.prefetchQuery({
-    queryKey: mySquadsQueryKey,
-    queryFn: async () => {
-      try {
-        return await loadMySquads(viewer)
-      } catch (error) {
-        console.error('My Squads read failed; the browser reads it instead:', error)
-        throw error
-      }
-    },
-    retry: false,
-  })
+  return prefetchLogged(queryClient, mySquadsQueryKey, 'My Squads', () => loadMySquads(viewer))
 }

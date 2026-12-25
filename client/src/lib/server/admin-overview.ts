@@ -7,13 +7,8 @@ import {
   type OverviewPeriod,
   type OverviewResponse,
 } from '@squadzr/schemas'
-import { serverApi } from './api'
 import type { RequestViewer } from './viewer'
-
-// A slow Fastify holds the page for at most this long; the browser then reads the data itself.
-const ADMIN_OVERVIEW_TIMEOUT_MS = 2_000
-
-const VIEWER_READ = { credentials: 'viewer', caching: 'uncached' } as const
+import { readAsViewer } from './viewer-read'
 
 /**
  * The Overview as the viewer may read it (a moderator gets no recent audit). The response is that
@@ -23,12 +18,7 @@ export function loadAdminOverview(
   viewer: RequestViewer,
   period: OverviewPeriod
 ): Promise<OverviewResponse> {
-  return serverApi.get(
-    `/api/admin/overview?period=${period}`,
-    overviewResponseSchema,
-    { ...VIEWER_READ, cookie: viewer.cookie },
-    { timeoutMs: ADMIN_OVERVIEW_TIMEOUT_MS }
-  )
+  return readAsViewer(viewer, `/api/admin/overview?period=${period}`, overviewResponseSchema)
 }
 
 /** One metric's per-day series of the Activity chart. Any failure throws. */
@@ -37,10 +27,9 @@ export function loadAdminActivity(
   metric: ActivityMetric,
   period: OverviewPeriod
 ): Promise<ActivityResponse> {
-  return serverApi.get(
+  return readAsViewer(
+    viewer,
     `/api/admin/activity?metric=${metric}&period=${period}`,
-    activityResponseSchema,
-    { ...VIEWER_READ, cookie: viewer.cookie },
-    { timeoutMs: ADMIN_OVERVIEW_TIMEOUT_MS }
+    activityResponseSchema
   )
 }

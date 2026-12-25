@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import type { AdminSquadDetailDto } from '@squadzr/schemas'
 import { NoValue } from '../shared/no-value'
-import { RelativeTime } from './squad-parts'
+import { RelativeTime } from '../shared/time'
 
 export function SquadFacts({ squad }: { readonly squad: AdminSquadDetailDto }) {
   const t = useTranslations('admin.squads.panel')

@@ -1,6 +1,7 @@
 import 'server-only'
 import type { QueryClient } from '@tanstack/react-query'
 import { loadSquadBoard } from '@/lib/server/squad-board'
+import { prefetchLogged } from '@/lib/server/prefetch-logged'
 import type { RequestViewer } from '@/lib/server/viewer'
 import { squadBoardQueryKey } from './squad-board-cache'
 
@@ -13,18 +14,9 @@ export function prefetchSquadBoardAndWait(
   queryClient: QueryClient,
   viewer: RequestViewer
 ): Promise<void> {
-  return queryClient.prefetchQuery({
-    queryKey: squadBoardQueryKey,
-    queryFn: async () => {
-      try {
-        return await loadSquadBoard(viewer)
-      } catch (error) {
-        console.error('Squad Board read failed; the browser reads it instead:', error)
-        throw error
-      }
-    },
-    retry: false,
-  })
+  return prefetchLogged(queryClient, squadBoardQueryKey, 'Squad Board', () =>
+    loadSquadBoard(viewer)
+  )
 }
 
 /**

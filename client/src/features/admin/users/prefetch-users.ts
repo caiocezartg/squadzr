@@ -1,6 +1,7 @@
 import 'server-only'
 import type { QueryClient } from '@tanstack/react-query'
 import { loadAdminUser, loadAdminUsers } from '@/lib/server/admin-users'
+import { prefetchLogged } from '@/lib/server/prefetch-logged'
 import type { RequestViewer } from '@/lib/server/viewer'
 import { adminUserQueryKey, adminUsersQueryKey } from './users-query'
 
@@ -15,18 +16,9 @@ export function prefetchAdminUsersAndWait(
   search: string,
   page: number
 ): Promise<void> {
-  return queryClient.prefetchQuery({
-    queryKey: adminUsersQueryKey(search, page),
-    queryFn: async () => {
-      try {
-        return await loadAdminUsers(viewer, search, page)
-      } catch (error) {
-        console.error('Users read failed; the browser reads it instead:', error)
-        throw error
-      }
-    },
-    retry: false,
-  })
+  return prefetchLogged(queryClient, adminUsersQueryKey(search, page), 'Users', () =>
+    loadAdminUsers(viewer, search, page)
+  )
 }
 
 export function prefetchAdminUserAndWait(
@@ -34,16 +26,5 @@ export function prefetchAdminUserAndWait(
   viewer: RequestViewer,
   id: string
 ): Promise<void> {
-  return queryClient.prefetchQuery({
-    queryKey: adminUserQueryKey(id),
-    queryFn: async () => {
-      try {
-        return await loadAdminUser(viewer, id)
-      } catch (error) {
-        console.error('User read failed; the browser reads it instead:', error)
-        throw error
-      }
-    },
-    retry: false,
-  })
+  return prefetchLogged(queryClient, adminUserQueryKey(id), 'User', () => loadAdminUser(viewer, id))
 }

@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { CatalogHeader } from '../catalog-header'
 import { GamesResults } from './games-results'
-import { GamesLoadError, GamesSkeleton } from './games-states'
+import { AdminLoadError, ListSkeleton } from '../../shared/list-states'
 import { GamesSummary } from './games-summary'
 import { GamesToolbar } from './games-toolbar'
 import { useAdminGames } from './games-query'
@@ -39,9 +39,9 @@ export function AdminGamesPage() {
           />
         </div>
       ) : query.isError ? (
-        <GamesLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
+        <AdminLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
       ) : (
-        <GamesSkeleton label={t('loading')} />
+        <ListSkeleton label={t('loading')} />
       )}
     </>
   )

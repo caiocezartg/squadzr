@@ -3,7 +3,8 @@
 import { useTranslations } from 'next-intl'
 import type { AdminSquadDto } from '@squadzr/schemas'
 import { cn } from '@/lib/utils'
-import { RelativeTime, SquadSlots, SquadThumb, useSquadMeta } from './squad-parts'
+import { RelativeTime } from '../shared/time'
+import { SquadSlots, SquadThumb, useSquadMeta } from './squad-parts'
 
 const HEADER_CELL = 'type-label text-faint px-3 pb-2.5 text-left whitespace-nowrap'
 const CELL = 'px-3 py-3 align-middle shadow-[inset_0_1px_0_#16171b]'
@@ -11,7 +12,7 @@ const CELL = 'px-3 py-3 align-middle shadow-[inset_0_1px_0_#16171b]'
 /** Opens a Squad's side panel; the element is where focus returns when it closes. */
 export type OpenSquad = (squad: AdminSquadDto, opener: HTMLElement) => void
 
-interface SquadsListProps {
+export interface SquadsListProps {
   readonly squads: readonly AdminSquadDto[]
   readonly selectedId: string | null
   readonly onOpen: OpenSquad
@@ -60,7 +61,7 @@ export function SquadsTable({ squads, selectedId, onOpen }: SquadsListProps) {
   )
 }
 
-interface SquadsTableRowProps {
+export interface SquadsTableRowProps {
   readonly squad: AdminSquadDto
   readonly selected: boolean
   readonly onOpen: OpenSquad

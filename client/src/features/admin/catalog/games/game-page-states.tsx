@@ -1,9 +1,10 @@
 'use client'
 
+import { Gamepad2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import { useGamesListHref } from './game-list-links'
-import { GamesEmpty } from './games-states'
+import { ListEmpty } from '../../shared/list-states'
 
 /** The page's loading state, only for a game nobody read before: the two panels' places. */
 export function GamePageSkeleton() {
@@ -23,7 +24,11 @@ export function GameNotFound() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <GamesEmpty title={t('notFound.title')} description={t('notFound.description')} />
+      <ListEmpty
+        icon={Gamepad2}
+        title={t('notFound.title')}
+        description={t('notFound.description')}
+      />
       <Button href={listHref} variant="secondary">
         {t('back')}
       </Button>

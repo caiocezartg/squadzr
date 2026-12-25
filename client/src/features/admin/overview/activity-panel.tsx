@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl'
 import type { ActivityMetric, OverviewPeriod } from '@squadzr/schemas'
 import { ActivityTabs } from './activity-tabs'
 import { ActivitySeries } from './activity-series'
-import { ActivitySkeleton, OverviewLoadError } from './overview-states'
+import { AdminLoadError } from '../shared/list-states'
+import { ActivitySkeleton } from './overview-states'
 import { useActivity, useActivitySeriesOf } from './overview-query'
 import { ViewSwitch, type ActivityView } from './view-switch'
 
@@ -52,7 +53,7 @@ export function ActivityPanel({ period }: { readonly period: OverviewPeriod }) {
             busy={query.isPlaceholderData}
           />
         ) : query.isError ? (
-          <OverviewLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
+          <AdminLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
         ) : (
           <ActivitySkeleton />
         )}

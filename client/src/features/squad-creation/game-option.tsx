@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { initialsOf } from '@/lib/initials-of'
 import { cn } from '@/lib/utils'
 import type { Game } from '@/types'
 import { findMatchRange } from './search-text'
@@ -15,15 +16,6 @@ function splitMatch(name: string, term: string): [string, string, string] {
   if (!range) return [name, '', '']
   const [start, end] = range
   return [name.slice(0, start), name.slice(start, end), name.slice(end)]
-}
-
-function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .flatMap((word) => Array.from(word).slice(0, 1))
-    .slice(0, 2)
-    .join('')
-    .toUpperCase()
 }
 
 export function GameCover({ game, compact = false }: { game: Game; compact?: boolean }) {

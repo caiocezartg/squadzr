@@ -1,5 +1,6 @@
 import 'server-only'
 import type { QueryClient } from '@tanstack/react-query'
+import { prefetchLogged } from '@/lib/server/prefetch-logged'
 import type { RequestViewer } from '@/lib/server/viewer'
 import { viewerSquadSource } from './server-squad-source'
 import { readSquadDetails, squadQueryKey } from './squad-details'
@@ -15,16 +16,7 @@ export function prefetchLobby(
   viewer: RequestViewer,
   squadCode: string
 ): void {
-  void queryClient.prefetchQuery({
-    queryKey: squadQueryKey(squadCode),
-    queryFn: async () => {
-      try {
-        return await readSquadDetails(viewerSquadSource(viewer), squadCode)
-      } catch (error) {
-        console.error('Lobby read failed; the browser reads it instead:', error)
-        throw error
-      }
-    },
-    retry: false,
-  })
+  void prefetchLogged(queryClient, squadQueryKey(squadCode), 'Lobby', () =>
+    readSquadDetails(viewerSquadSource(viewer), squadCode)
+  )
 }

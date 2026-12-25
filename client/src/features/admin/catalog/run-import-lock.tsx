@@ -2,7 +2,8 @@
 
 import { useTranslations } from 'next-intl'
 import type { CatalogImportRunDto, ManualCatalogImportAvailability } from '@squadzr/schemas'
-import { RunStatusPill, useInstantLabel } from './run-parts'
+import { useInstantLabel } from '../shared/time'
+import { RunStatusPill } from './run-parts'
 
 interface RunImportLockProps {
   /** Referenced by the disabled button's `aria-describedby`. */
