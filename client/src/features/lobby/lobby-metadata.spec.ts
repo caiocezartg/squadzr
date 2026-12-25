@@ -52,7 +52,7 @@ describe('lobbyMetadata', () => {
     const metadata = await lobbyMetadata(lobbySquad.code)
 
     const image = {
-      url: `/og/squad/v1/${lobbySquad.game.id}/1-3/en.jpg`,
+      url: `/og/squad/v2/${lobbySquad.game.id}/1-3/en.jpg`,
       width: 1200,
       height: 630,
       alt: 'Open League of Legends squad: 1 of 3 slots filled',
@@ -90,7 +90,7 @@ describe('lobbyMetadata', () => {
     expect(metadata.openGraph).toMatchObject({
       images: [
         {
-          url: `/og/squad/v1/${lobbySquad.game.id}/3-5/pt-br.jpg`,
+          url: `/og/squad/v2/${lobbySquad.game.id}/3-5/pt-br.jpg`,
           alt: 'Squad aberto de League of Legends: 3 de 5 vagas preenchidas',
         },
       ],
@@ -126,7 +126,7 @@ describe('lobbyMetadata', () => {
     const metadata = await lobbyMetadata(lobbySquad.code)
 
     expect(metadata.openGraph).toMatchObject({
-      images: [{ url: `/og/squad/v1/${lobbySquad.game.id}/5-5/${language}.jpg`, alt }],
+      images: [{ url: `/og/squad/v2/${lobbySquad.game.id}/5-5/${language}.jpg`, alt }],
     })
     expect(metadata.twitter).toMatchObject({ images: [{ alt }] })
   })
@@ -137,7 +137,7 @@ describe('lobbyMetadata', () => {
     const metadata = await lobbyMetadata(lobbySquad.code)
 
     expect(metadata.openGraph).toMatchObject({
-      images: [{ url: `/og/squad/v1/${lobbySquad.game.id}/3-12/en.jpg` }],
+      images: [{ url: `/og/squad/v2/${lobbySquad.game.id}/3-12/en.jpg` }],
     })
   })
 
@@ -148,10 +148,10 @@ describe('lobbyMetadata', () => {
     const after = await lobbyMetadata(lobbySquad.code)
 
     expect(before.openGraph).toMatchObject({
-      images: [{ url: `/og/squad/v1/${lobbySquad.game.id}/2-5/en.jpg` }],
+      images: [{ url: `/og/squad/v2/${lobbySquad.game.id}/2-5/en.jpg` }],
     })
     expect(after.openGraph).toMatchObject({
-      images: [{ url: `/og/squad/v1/${lobbySquad.game.id}/3-5/en.jpg` }],
+      images: [{ url: `/og/squad/v2/${lobbySquad.game.id}/3-5/en.jpg` }],
     })
   })
 

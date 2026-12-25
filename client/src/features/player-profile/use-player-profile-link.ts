@@ -6,7 +6,10 @@ import { usePrefetchPlayerProfile } from './player-profile-query'
 
 const PLAYER_PARAMETER = 'player'
 
-/** Marks the history entry that opened a profile, so closing it can step back instead of adding one. */
+/**
+ * Marks the history entry that opened a profile, so closing it can step back instead of adding one.
+ * Copied into each entry, since Next writes its own keys into the object `pushState` receives.
+ */
 const OPENED_PROFILE_STATE = { squadzrPlayerProfile: true }
 
 /** Fired after this module writes the URL, since the browser fires nothing for `pushState`. */
@@ -80,7 +83,10 @@ export function usePlayerProfileLink(): PlayerProfileLink {
 
   const open = useCallback(
     (playerId: string) =>
-      writeProfileUrl((url) => window.history.pushState(OPENED_PROFILE_STATE, '', url), playerId),
+      writeProfileUrl(
+        (url) => window.history.pushState({ ...OPENED_PROFILE_STATE }, '', url),
+        playerId
+      ),
     []
   )
 

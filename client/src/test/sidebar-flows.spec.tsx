@@ -313,8 +313,9 @@ describe('?join=', () => {
   it('opens the Lobby for a signed-in viewer without joining, and with no prompt', async () => {
     const { navigation } = renderShell('/squads?join=ABC123')
 
+    // Replaced, so Back leaves the Lobby instead of opening the invite again.
     await waitFor(() =>
-      expect(navigation.calls).toContainEqual({ method: 'push', href: '/squads/ABC123' })
+      expect(navigation.calls).toContainEqual({ method: 'replace', href: '/squads/ABC123' })
     )
     expect(countHttpCalls('POST', '/api/rooms/:code/join')).toBe(0)
     expect(screen.queryByText('Sign in required')).not.toBeInTheDocument()

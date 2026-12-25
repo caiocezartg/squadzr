@@ -5,7 +5,7 @@ import { ArrowDown, Loader2 } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 import { Avatar } from '@/components/ds/avatar'
 import { Button } from '@/components/ds/button'
-import { VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
+import { useViewerTimeZone } from '@/hooks/use-viewer-time-zone'
 import { cn } from '@/lib/utils'
 import { groupMessages, type DayDivider, type MessageGroup } from '../group-messages'
 import type { SquadChatMessage } from '../squad-chat-message'
@@ -73,9 +73,10 @@ interface MessageListProps extends OlderHistory {
 
 function MessageList({ messages, viewerId, ...older }: MessageListProps) {
   const t = useTranslations('chat')
+  const timeZone = useViewerTimeZone()
   const entries = useMemo(
-    () => groupMessages(messages, { viewerId, timeZone: VIEWER_TIME_ZONE }),
-    [messages, viewerId]
+    () => groupMessages(messages, { viewerId, timeZone }),
+    [messages, viewerId, timeZone]
   )
   const listRef = useRef<HTMLDivElement>(null)
   const { showPill, jumpToBottom, handleScroll } = useChatScroll(listRef, messages, viewerId, older)
@@ -262,12 +263,13 @@ function DayLine({ divider }: { readonly divider: DayDivider }) {
 
 function useMessageTime() {
   const format = useFormatter()
+  const timeZone = useViewerTimeZone()
   return (createdAt: string) =>
     format.dateTime(new Date(createdAt), {
       hour: '2-digit',
       minute: '2-digit',
       hourCycle: 'h23',
-      timeZone: VIEWER_TIME_ZONE,
+      timeZone,
     })
 }
 

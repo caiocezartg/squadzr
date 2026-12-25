@@ -446,6 +446,35 @@ describe('admin catalog manual run', () => {
     expect(reads).toBe(2)
   })
 
+  it('keeps asking when the server still holds the window closed at that instant', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    vi.setSystemTime(new Date('2026-11-09T18:41:55.000Z'))
+    let reads = 0
+    onHttp('GET', RUNS, () => {
+      reads += 1
+      return httpOk(
+        runsPage(
+          [succeeded],
+          1,
+          1,
+          reads < 3
+            ? { manualRun: { available: false, availableAt: '2026-11-09T18:42:00.000Z' } }
+            : {}
+        )
+      )
+    })
+    renderCatalog()
+
+    expect(await screen.findByText(/^Available again at/)).toBeVisible()
+    await act(() => vi.advanceTimersByTimeAsync(5_500))
+    expect(reads).toBe(2)
+    expect(await runButton()).toBeDisabled()
+
+    await act(() => vi.advanceTimersByTimeAsync(ACTIVE_RUN_POLL_MS))
+    expect(reads).toBe(3)
+    await vi.waitFor(async () => expect(await runButton()).toBeEnabled())
+  })
+
   it('reads the history again while a run is active and stops at its final status', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     // Before the window ends, so the end of the window is not what this test is about.

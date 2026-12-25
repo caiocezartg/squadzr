@@ -215,7 +215,13 @@ function BoxArt({ cover }: { cover: string }) {
           overflow: 'hidden',
         }}
       >
-        <img alt="" src={cover} width={TILE.width} height={TILE.height} />
+        <img
+          alt=""
+          src={cover}
+          width={TILE.width}
+          height={TILE.height}
+          style={{ objectFit: 'cover' }}
+        />
       </div>
     </>
   )

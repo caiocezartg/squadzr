@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl'
 import type { CatalogImportRunDto, CatalogImportRunStatus } from '@squadzr/schemas'
-import { VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
+import { useViewerTimeZone } from '@/hooks/use-viewer-time-zone'
 import { cn } from '@/lib/utils'
 import { NoValue } from '../shared/no-value'
 import { runDuration } from './run-duration'
@@ -63,12 +63,13 @@ export function RunInstant({ at }: { readonly at: string | null }) {
 
 export function useInstantLabel(): (at: string) => string {
   const format = useFormatter()
+  const timeZone = useViewerTimeZone()
 
   return (at) =>
     format.dateTime(new Date(at), {
       dateStyle: 'medium',
       timeStyle: 'short',
-      timeZone: VIEWER_TIME_ZONE,
+      timeZone,
     })
 }
 

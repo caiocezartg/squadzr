@@ -20,9 +20,9 @@ function splitMatch(name: string, term: string): [string, string, string] {
 function initialsOf(name: string): string {
   return name
     .split(/\s+/)
-    .map((word) => word[0] ?? '')
-    .join('')
+    .flatMap((word) => Array.from(word).slice(0, 1))
     .slice(0, 2)
+    .join('')
     .toUpperCase()
 }
 

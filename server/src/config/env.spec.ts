@@ -8,6 +8,12 @@ const REQUIRED_ENV = {
   DISCORD_CLIENT_SECRET: 'env-spec-client-secret',
 }
 
+describe('PORT', () => {
+  it.each([undefined, ''])('is 3000 when it is %j', (port) => {
+    expect(parseEnv({ ...REQUIRED_ENV, PORT: port }).PORT).toBe(3000)
+  })
+})
+
 describe('HOST', () => {
   it('listens on every IPv4 address by default, which keeps local development unchanged', () => {
     expect(parseEnv(REQUIRED_ENV).HOST).toBe('0.0.0.0')

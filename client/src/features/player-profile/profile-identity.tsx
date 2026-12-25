@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl'
 import { Avatar } from '@/components/ds/avatar'
-import { VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
+import { useViewerTimeZone } from '@/hooks/use-viewer-time-zone'
 import { cn } from '@/lib/utils'
 
 interface ProfileIdentityProps {
@@ -23,8 +23,9 @@ export function ProfileIdentity({
 }: ProfileIdentityProps) {
   const t = useTranslations('playerProfile')
   const format = useFormatter()
+  const timeZone = useViewerTimeZone()
   const since = new Date(memberSince)
-  const date = `${format.dateTime(since, { month: 'short', timeZone: VIEWER_TIME_ZONE })} ${format.dateTime(since, { year: 'numeric', timeZone: VIEWER_TIME_ZONE })}`
+  const date = `${format.dateTime(since, { month: 'short', timeZone })} ${format.dateTime(since, { year: 'numeric', timeZone })}`
 
   return (
     <div

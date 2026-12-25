@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
 import { useSession } from '@/hooks/use-session'
 import { signInWithDiscord } from '@/lib/auth-client'
 import { useAppNavigation } from '@/lib/navigation'
@@ -33,6 +34,7 @@ export interface SquadJoining {
  * passes none.
  */
 export function useSquadJoining(invite?: SquadSearchAccess): SquadJoining {
+  const router = useRouter()
   const navigateApp = useAppNavigation()
   const session = useSession()
   const [pendingJoinCode, setPendingJoinCode] = useState<string | null>(null)
@@ -50,7 +52,8 @@ export function useSquadJoining(invite?: SquadSearchAccess): SquadJoining {
   useInviteLink({
     joinCode: inviteCode,
     session,
-    openLobby: (code) => navigateApp(lobbyHref(code)),
+    // The Lobby takes the invite's place in the history: Back to `?join=` would open it again.
+    openLobby: (code) => router.replace(lobbyHref(code)),
   })
 
   const requestJoin = (squad: JoinableSquad) => {

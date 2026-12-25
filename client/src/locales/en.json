@@ -734,7 +734,7 @@
       "closeDialog": {
         "eyebrow": "Irreversible action",
         "title": "Close “{name}”?",
-        "body": "The squad is deleted now. {count, plural, one {The <members># member</members> leaves} other {The <members># members</members> leave}} the lobby at once and get a notification with the reason below.",
+        "body": "The squad is deleted now. {count, plural, one {The <members># member</members> leaves} other {The <members># members</members> leave}} the lobby at once and {count, plural, one {gets} other {get}} a notification with the reason below.",
         "reasonLabel": "Reason (visible to members)",
         "required": "Required",
         "cancel": "Cancel",
