@@ -16,7 +16,7 @@ import { createTestEnv, KNOWN_INVITES } from '@test/harness/test-server'
 
 const { Client } = pg
 const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url))
-// Pinned by tag: later migrations must not change which file this suite applies last.
+// Pinned by tag: the backfill under test. Migrations added later never change which file it is.
 const SEARCH_MIGRATION = '0007_abandoned_hannibal_king.sql'
 
 function migrationFiles(): string[] {
@@ -93,7 +93,11 @@ describe('search text backfill (#100)', () => {
       )
     }
 
-    await applyMigration(client, files[migrationIndex]!)
+    // Migration 0007 backfills these rows. The later ones run too: the server only serves a
+    // migrated database, and Game Search reads tables they create.
+    for (const file of files.slice(migrationIndex)) {
+      await applyMigration(client, file)
+    }
 
     // No Catalog Import runs: the backfilled search text alone answers.
     app = await buildApp({

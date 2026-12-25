@@ -124,6 +124,7 @@
       "gameOption": "{name}, {detail}",
       "gameDetail": "{genre} · {min}–{max} jogadores",
       "gameDetailNoGenre": "{min}–{max} jogadores",
+      "gameYear": "· {year}",
       "emptyTitle": "Nenhum jogo encontrado para “{term}”",
       "emptyBody": "Confira a grafia ou procure pelo nome curto (ex: “CS”, “LoL”).",
       "changeGame": "Trocar jogo",
@@ -667,6 +668,7 @@
         "oneGame": "1 jogo",
         "search": "Buscar jogos",
         "results": "Jogos",
+        "year": "· {year}",
         "noGames": "Nenhum jogo encontrado."
       },
       "sort": {

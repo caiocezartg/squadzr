@@ -5,7 +5,9 @@
  */
 
 import { render, screen } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it } from 'vitest'
+import ptBR from '@/locales/pt-BR.json'
 import { EnglishIntlProvider } from '@/test/intl'
 import { gameCs2, gameLol } from '@/test/fixtures'
 import type { Game } from '@/types'
@@ -70,5 +72,31 @@ describe('game option highlight', () => {
 
   it('highlights nothing without a term', () => {
     expect(highlighted(renderOption(gameLol, ''))).toBeNull()
+  })
+})
+
+describe('game option release year', () => {
+  it('writes the year next to the name and reads it with the option, in Portuguese too', () => {
+    render(
+      <NextIntlClientProvider locale="pt-BR" messages={ptBR}>
+        <ul>
+          <GameOption
+            id="option"
+            game={gameLol}
+            year={2009}
+            term=""
+            selected={false}
+            active={false}
+            onSelect={() => {}}
+            onHover={() => {}}
+          />
+        </ul>
+      </NextIntlClientProvider>
+    )
+
+    expect(
+      screen.getByRole('option', { name: 'League of Legends · 2009, MOBA · 1–5 jogadores' })
+    ).toBeInTheDocument()
+    expect(screen.getByText('· 2009')).toBeInTheDocument()
   })
 })

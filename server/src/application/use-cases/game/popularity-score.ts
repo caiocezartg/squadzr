@@ -1,7 +1,5 @@
 import type { GamePopularitySignals } from '@domain/services/game-catalog-source.interface'
-
-/** The score is this integer range: 0 (no signal) to 10000 (top). */
-export const POPULARITY_SCORE_SCALE = 10_000
+import { POPULARITY_SCORE_SCALE } from '@domain/services/popularity'
 
 /** How many places each chart has; the last one is worth half of the first. */
 const STEAM_CHART_PLACES = 100

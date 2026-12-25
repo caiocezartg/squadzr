@@ -9,6 +9,7 @@ import type { Game } from '@/types'
 import { GameOption } from './game-option'
 import { searchGames } from '@/lib/search-games'
 import { useDebouncedValue } from '@/hooks/use-debounced-value'
+import { releaseYearsToShow } from '@/lib/release-years'
 
 /** How long the player's typing settles before the search asks the server. */
 const SEARCH_DEBOUNCE_MS = 250
@@ -59,6 +60,7 @@ export function GameStep({ selectedGame, onSelect, onEscapeOwnerChange }: GameSt
     staleTime: 60_000,
   })
   const games = gamesQuery.data ?? NO_GAMES
+  const years = releaseYearsToShow(games)
 
   // The live region follows the fetch, but the list only shows the searching
   // state when it has nothing to list yet.
@@ -187,6 +189,7 @@ export function GameStep({ selectedGame, onSelect, onEscapeOwnerChange }: GameSt
                 key={game.id}
                 id={optionId(index)}
                 game={game}
+                year={years.get(game.id)}
                 term={debouncedTerm}
                 selected={selectedGame?.id === game.id}
                 active={index === activeIndex}

@@ -326,6 +326,39 @@ describe('create squad — game search', () => {
     await waitFor(() => expect(hasSearched('a'.repeat(GAME_SEARCH_MAX_LENGTH))).toBe(true))
   })
 
+  it('tells same-name games apart by their release year, in the list and by name', async () => {
+    const namesake = (id: string, releaseYear?: number) => ({
+      ...gameLol,
+      id,
+      name: 'Among Us',
+      releaseYear,
+    })
+    onHttp('GET', '/api/games', () =>
+      httpOk({
+        games: [
+          namesake('a1a1a1a1-1111-4111-8111-111111111111', 2018),
+          namesake('b2b2b2b2-2222-4222-8222-222222222222', 2010),
+          namesake('c3c3c3c3-3333-4333-8333-333333333333'),
+          { ...gameCs2, releaseYear: 2023 },
+        ],
+      })
+    )
+    const { user } = renderSquadsFlow('/squads', { shell: true })
+    await openCreateModal(user)
+
+    const options = await screen.findAllByRole('option')
+
+    expect(options.map((option) => option.getAttribute('aria-label'))).toEqual([
+      'Among Us · 2018, MOBA · 1–5 players',
+      'Among Us · 2010, MOBA · 1–5 players',
+      'Among Us, MOBA · 1–5 players',
+      'Counter-Strike 2, Shooter · 1–5 players',
+    ])
+    expect(within(options[0]!).getByText('· 2018')).toBeInTheDocument()
+    expect(within(options[1]!).getByText('· 2010')).toBeInTheDocument()
+    expect(screen.queryByText('· 2023')).not.toBeInTheDocument()
+  })
+
   it('lists the games that match what the player typed', async () => {
     const { user } = renderSquadsFlow('/squads', { shell: true })
     await openCreateModal(user)

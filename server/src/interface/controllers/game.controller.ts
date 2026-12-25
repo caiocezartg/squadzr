@@ -9,7 +9,12 @@ import type { IListGamesUseCase } from '@application/use-cases/game/list-games.u
 import type { IGetGameUseCase } from '@application/use-cases/game/get-game.use-case'
 import type { IGetGameBySlugUseCase } from '@application/use-cases/game/get-game-by-slug.use-case'
 import type { IGetPopularGamesUseCase } from '@application/use-cases/game/get-popular-games.use-case'
-import { toGameDetailsDto, toGameDto, toPopularGameDto } from '@application/projections'
+import {
+  toGameDetailsDto,
+  toGameDto,
+  toPopularGameDto,
+  toSearchedGameDto,
+} from '@application/projections'
 import type { z } from 'zod'
 
 export interface GameControllerDeps {
@@ -31,7 +36,7 @@ export class GameController {
       limit: request.query.limit,
     })
 
-    await reply.send({ games: result.games.map(toGameDto) })
+    await reply.send({ games: result.games.map(toSearchedGameDto) })
   }
 
   async getById(

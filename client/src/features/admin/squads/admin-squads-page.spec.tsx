@@ -187,6 +187,22 @@ describe('admin squads list', () => {
     expect(await screen.findByRole('button', { name: 'Ranked 5x5 friday' })).toBeVisible()
   })
 
+  it('tells same-name games of the filter apart by their release year', async () => {
+    serveSquads([ranked])
+    const namesake = { ...gameCs2, name: 'League of Legends', releaseYear: 2024 }
+    onHttp('GET', '/api/games', () =>
+      httpOk({ games: [{ ...gameLol, releaseYear: 2009 }, namesake] })
+    )
+    const { user } = renderSquads('/admin/squads')
+
+    await user.click(await screen.findByRole('button', { name: /^Game:/ }))
+
+    expect(
+      await screen.findByRole('option', { name: 'League of Legends · 2009' })
+    ).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'League of Legends · 2024' })).toBeInTheDocument()
+  })
+
   it('names the Game the URL keeps even when no Squad matches it', async () => {
     serveSquads([ranked])
     onHttp('GET', '/api/games/:id', () => httpOk({ game: gameLol }))
