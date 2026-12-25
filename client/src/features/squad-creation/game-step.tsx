@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
+import { Button } from '@/components/ds/button'
 import { SearchField } from '@/components/ds/search-field'
 import { GAME_SEARCH_MAX_LENGTH } from '@squadzr/schemas'
 import type { Game } from '@/types'
@@ -65,17 +66,24 @@ export function GameStep({ selectedGame, onSelect, onEscapeOwnerChange }: GameSt
   // The live region follows the fetch, but the list only shows the searching
   // state when it has nothing to list yet.
   const showsSearching = games.length === 0 && gamesQuery.isFetching
-  const showsEmpty = games.length === 0 && !gamesQuery.isFetching && !gamesQuery.isPlaceholderData
+  const showsError = gamesQuery.isError && games.length === 0 && !gamesQuery.isFetching
+  const showsEmpty =
+    games.length === 0 &&
+    !gamesQuery.isFetching &&
+    !gamesQuery.isPlaceholderData &&
+    !gamesQuery.isError
 
   // The live region follows the same settled/placeholder rule as the empty
   // copy, so an empty placeholder is never announced as "No games found".
   const statusMessage = gamesQuery.isFetching
     ? t('squads.createModal.searchingGames')
-    : showsEmpty
-      ? t('squads.createModal.noGamesFound')
-      : games.length > 0
-        ? t('squads.createModal.gamesFound', { count: games.length })
-        : ''
+    : showsError
+      ? t('squads.createModal.gamesLoadError')
+      : showsEmpty
+        ? t('squads.createModal.noGamesFound')
+        : games.length > 0
+          ? t('squads.createModal.gamesFound', { count: games.length })
+          : ''
 
   // A new result set starts with nothing highlighted; the first ArrowDown picks it.
   useEffect(() => {
@@ -203,6 +211,16 @@ export function GameStep({ selectedGame, onSelect, onEscapeOwnerChange }: GameSt
           </ul>
           {showsSearching && (
             <p className="text-text-3 text-sm">{t('squads.createModal.searchingGames')}</p>
+          )}
+          {showsError && (
+            <div className="bg-bg flex flex-col items-start gap-3 p-5.5">
+              <span className="text-danger text-[15px] font-bold">
+                {t('squads.createModal.gamesLoadError')}
+              </span>
+              <Button variant="secondary" onClick={() => void gamesQuery.refetch()}>
+                {t('squads.page.retry')}
+              </Button>
+            </div>
           )}
           {showsEmpty && (
             <div className="bg-bg flex flex-col items-start gap-2 p-5.5">

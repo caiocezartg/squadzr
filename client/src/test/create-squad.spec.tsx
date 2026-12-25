@@ -488,6 +488,31 @@ describe('create squad — game search', () => {
     await waitFor(() => expect(screen.queryAllByRole('option')).toHaveLength(0))
   })
 
+  it('says the search failed, not that no game matches, and searches again on retry', async () => {
+    let failing = true
+    onHttp('GET', '/api/games', (request) => {
+      if (request.query.get('search') !== 'league') return httpOk(boardGames)
+      return failing ? httpError(429, { error: 'Too many requests' }) : httpOk({ games: [gameLol] })
+    })
+
+    const { user } = renderSquadsFlow('/squads', { shell: true })
+    await openCreateModal(user)
+    await user.type(screen.getByLabelText(GAME_LABEL), 'league')
+
+    const popup = within(gameListPopup())
+    expect(await popup.findByText("Couldn't load the games.")).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent("Couldn't load the games.")
+    expect(popup.queryByText(/No game found for/)).not.toBeInTheDocument()
+
+    failing = false
+    await user.click(popup.getByRole('button', { name: 'Try again' }))
+
+    expect(
+      await screen.findByRole('option', { name: 'League of Legends, MOBA · 1–5 players' })
+    ).toBeInTheDocument()
+    expect(popup.queryByText("Couldn't load the games.")).not.toBeInTheDocument()
+  })
+
   it('aborts the request for a term the player already moved past', async () => {
     const league = deferredResponse()
     let leagueSignal: AbortSignal | undefined
