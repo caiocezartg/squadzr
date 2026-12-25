@@ -413,6 +413,7 @@
       "discordLinkInvalid": "Por favor, insira uma URL válida",
       "discordLinkNotValid": "Deve ser um convite válido do Discord (discord.gg ou discord.com/invite)",
       "searchingGames": "Buscando jogos…",
+      "gamesLoadError": "Não foi possível carregar os jogos.",
       "noGamesFound": "Nenhum jogo encontrado. Tente outro nome.",
       "gamesFound": "{count, plural, one {# jogo encontrado} other {# jogos encontrados}}"
     }

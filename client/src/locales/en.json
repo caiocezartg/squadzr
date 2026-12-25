@@ -413,6 +413,7 @@
       "discordLinkInvalid": "Please enter a valid URL",
       "discordLinkNotValid": "Must be a valid Discord invite (discord.gg or discord.com/invite)",
       "searchingGames": "Searching games…",
+      "gamesLoadError": "Couldn't load the games.",
       "noGamesFound": "No games found. Try another name.",
       "gamesFound": "{count, plural, one {# game found} other {# games found}}"
     }
