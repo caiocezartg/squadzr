@@ -8,9 +8,6 @@ import { signIn, signInMany, type TestUser } from '@test/harness/auth'
 import { createRoom, get, insertGame, joinAll } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// The Discord preview endpoint through Fastify injection against a real PostgreSQL 16 database. Discord
-// itself is replaced by a stub: no test reaches the network.
-
 const SERVER = {
   name: 'VALORANT',
   iconUrl: 'https://cdn.discordapp.com/icons/1/abc.png?size=128',

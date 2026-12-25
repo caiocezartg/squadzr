@@ -41,7 +41,6 @@ function ipv6Groups(address: string): number[] {
   return [...headGroups, ...zeros, ...tailGroups]
 }
 
-/** How many WebSockets each client address holds open, and whether it may open another. */
 export class AddressConnections {
   private readonly open = new Map<string, number>()
 
@@ -58,7 +57,6 @@ export class AddressConnections {
     return true
   }
 
-  /** Counts a socket of the address as closed. */
   release(address: string): void {
     const key = addressKey(address)
     const held = this.open.get(key) ?? 0

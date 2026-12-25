@@ -13,5 +13,3 @@ export const ABOUT_PATH = '/about' as const satisfies PublicPagePath
  * `ROOM.JOIN_LIMIT`), and 6-character codes (`ROOM.CODE_LENGTH`).
  */
 export const ABOUT_RULES = ['price', 'signIn', 'squadSize', 'hosted', 'joined', 'code'] as const
-
-export type AboutRule = (typeof ABOUT_RULES)[number]

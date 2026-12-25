@@ -23,7 +23,6 @@ interface UsersEmptyProps {
   readonly action?: { readonly label: string; readonly onClick: () => void }
 }
 
-/** No person to show: nobody signed up, nobody matches the search, or the page lies past the end. */
 export function UsersEmpty({ title, description, action }: UsersEmptyProps) {
   return (
     <div className="bg-panel flex flex-col items-center gap-3 px-6 py-14 text-center shadow-[inset_0_0_0_1px_var(--color-line)]">
@@ -41,7 +40,6 @@ export function UsersEmpty({ title, description, action }: UsersEmptyProps) {
   )
 }
 
-/** An inline error: what failed, and a button that reads it again. */
 export function UsersLoadError({
   message,
   onRetry,

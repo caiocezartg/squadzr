@@ -16,11 +16,7 @@ import {
 import { normalizeTag, normalizeTags } from './squad-tags'
 import type { SquadListQuery } from './squad-list-query'
 
-/**
- * The URL side of the filters. Each route passes its own: the Squad Board reads and writes the App
- * Router's URL, My Squads the old app's. The filters only see the search, so they stay the same on
- * both routes.
- */
+/** The URL side of the filters. */
 export interface SquadSearchAccess {
   /** The URL's search, parsed by `squadsSearchSchema`. */
   readonly search: SquadsSearch
@@ -31,9 +27,6 @@ export interface SquadSearchAccess {
 export interface UseSquadFiltersReturn {
   localSearch: string
   setLocalSearch: (v: string) => void
-  /** The text of My Squads' single tag input, which is the first selected tag. */
-  localTag: string
-  setLocalTag: (v: string) => void
   filter: SquadStatusFilter
   setFilter: (v: string) => void
   sort: SquadSort
@@ -42,19 +35,15 @@ export interface UseSquadFiltersReturn {
   setLanguage: (v: string) => void
   platform: SquadPlatformFilter
   setPlatform: (v: string) => void
-  page: number
   setPage: (v: number) => void
   /** The selected tags, normalized, in the order they were picked. */
   tags: readonly string[]
-  /** Selects the tag, or deselects it when it is selected. */
   toggleTag: (tag: string) => void
-  /** Deselects the tag. */
   removeTag: (tag: string) => void
   /** Puts every control back to its default, and leaves the search text as it is. */
   clearFilters: () => void
   /** The availability, language, platform and tag filters in use: what the board's chips list. */
   activeFilterCount: number
-  hasActiveFilters: boolean
   /** The URL's filters, ready for `querySquadList`. */
   query: SquadListQuery
 }
@@ -77,7 +66,6 @@ function withoutDefaults(search: SquadsSearch): SquadsSearch {
 export function useSquadFilters({ search, replace }: SquadSearchAccess): UseSquadFiltersReturn {
   const query = resolveSquadsSearch(search)
   const urlSearch = query.search
-  const urlTag = query.tag[0] ?? ''
 
   const setParams = useCallback(
     (updates: Partial<SquadsSearch>) => replace(withoutDefaults({ ...search, ...updates })),
@@ -88,14 +76,6 @@ export function useSquadFilters({ search, replace }: SquadSearchAccess): UseSqua
     urlText: urlSearch,
     inSync: useCallback((text: string) => text === urlSearch, [urlSearch]),
     commit: useCallback((text: string) => setParams({ search: text, page: 1 }), [setParams]),
-  })
-  const [localTag, setLocalTag] = useDebouncedUrlText({
-    urlText: urlTag,
-    inSync: useCallback((text: string) => normalizeTag(text) === urlTag, [urlTag]),
-    commit: useCallback(
-      (text: string) => setParams({ tag: normalizeTags([text]), page: 1 }),
-      [setParams]
-    ),
   })
 
   // The controls hand over plain strings: only a value the URL contract
@@ -167,14 +147,10 @@ export function useSquadFilters({ search, replace }: SquadSearchAccess): UseSqua
     Number(query.language !== SQUADS_SEARCH_DEFAULTS.language) +
     Number(query.platform !== SQUADS_SEARCH_DEFAULTS.platform) +
     query.tag.length
-  const hasActiveFilters =
-    localSearch.trim().length > 0 || activeFilterCount > 0 || localTag.trim().length > 0
 
   return {
     localSearch,
     setLocalSearch,
-    localTag,
-    setLocalTag,
     filter: query.filter,
     setFilter,
     sort: query.sort,
@@ -183,14 +159,12 @@ export function useSquadFilters({ search, replace }: SquadSearchAccess): UseSqua
     setLanguage,
     platform: query.platform,
     setPlatform,
-    page: query.page,
     setPage,
     tags: query.tag,
     toggleTag,
     removeTag,
     clearFilters,
     activeFilterCount,
-    hasActiveFilters,
     query,
   }
 }

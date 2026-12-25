@@ -9,18 +9,9 @@ interface UseSquadBoardEventsOptions {
 }
 
 /**
- * Keeps the board authoritative on the realtime stream. Every board event
- * refetches the board query instead of patching cached data, so a Ready or
- * expired squad cannot reappear through an event that arrives late or through a
- * local cache the event no longer describes. Refetches are coalesced: a burst
- * of events produces one request after the events stop, and a continuous burst
- * still refetches once per second. A removed squad leaves the screen on the
- * event itself, before the coalesced refetch lands. The transport owns
- * resubscription, so the handlers are registered once and replay after every
- * reconnect; a restored subscription also refetches, which repairs events
- * missed while the socket was down. Dropping a pending refetch at unmount is
- * safe: the squads query re-reads on every mount (`refetchOnMount: 'always'`),
- * so the next visit re-reads the authoritative list regardless.
+ * Events refetch the board instead of patching it, so a late event cannot bring back a Ready or
+ * expired Squad. A removed Squad leaves the screen at once, before the refetch lands. The transport
+ * resubscribes by itself, and a restored subscription refetches what was missed.
  */
 export function useSquadBoardEvents({ subscribe }: UseSquadBoardEventsOptions): void {
   const queryClient = useQueryClient()

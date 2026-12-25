@@ -23,7 +23,6 @@ type CloseHandler = ((event: CloseEvent) => void) | null
 type ErrorHandler = ((event: Event) => void) | null
 
 export class MockWebSocket {
-  /** Mirrors the constants the global WebSocket class exposes. */
   static readonly CONNECTING = 0
   static readonly OPEN = 1
   static readonly CLOSING = 2
@@ -76,7 +75,6 @@ export class MockWebSocket {
     this.onclose?.(new CloseEvent('close', { code }))
   }
 
-  /** Client frames decoded from `sent`, in order. */
   sentFrames(): RecordedFrame[] {
     return this.sent.map((raw) => {
       const parsed = JSON.parse(raw) as { type: string; payload: unknown }

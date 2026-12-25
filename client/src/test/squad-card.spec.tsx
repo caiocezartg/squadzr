@@ -1,5 +1,5 @@
 /**
- * Tests for the SquadCard (CCC-40 r4–r6, CCC-79, CCC-109, #203).
+ * Tests for the SquadCard.
  *
  * The card is part of the server HTML of the Squad Board, so it must be visible before any script
  * runs and through hydration: it never starts at zero opacity, and nothing animates it on mount. Its
@@ -46,16 +46,11 @@ function memberAvatars(): HTMLElement[] {
   return screen.getAllByRole('img', { name: /^(Mia|Guest \d)$/ })
 }
 
-/** The others' circles of the rail, in order: every one carries `data-rail-circle`. */
 function railCircles(card: HTMLElement): HTMLElement[] {
   return Array.from(card.querySelectorAll<HTMLElement>('[data-rail-circle]'))
 }
 
-/**
- * The others' circles of the rail, in order, as what each one draws: a member (a named avatar), a
- * neutral filled circle, or a vacant one. The filled and vacant circles are decorative, so they have
- * no role.
- */
+/** Filled and vacant circles are decorative, so they have no role. */
 function railKinds(card: HTMLElement): Array<'member' | 'filled' | 'vacant'> {
   return railCircles(card).map((circle) => {
     if (circle.querySelector('[role="img"]')) return 'member'

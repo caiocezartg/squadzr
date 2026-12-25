@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest'
 import pg from 'pg'
-import {
-  CatalogImportUseCase,
-  type CatalogImportSummary,
-} from '@application/use-cases/game/catalog-import.use-case'
+import { CatalogImportUseCase } from '@application/use-cases/game/catalog-import.use-case'
 import {
   CatalogImportRunRecorder,
   type RecordedCatalogImportRun,
@@ -21,10 +18,6 @@ import {
   type IsolatedDatabase,
   type PostgresHarnessContext,
 } from '@test/harness/postgres'
-
-// #122: every Catalog Import run is recorded as a Catalog Import Run. The cron entry claims the slot as
-// `scheduled`, records the outcome in statements outside the import's transaction, and skips quietly
-// while another run holds the slot. A fake source and a fixed clock keep every instant exact.
 
 const { Client } = pg
 
@@ -73,20 +66,17 @@ afterEach(async () => {
 
 function captureLogger(): {
   logger: CatalogImportLogger
-  summaries: CatalogImportSummary[]
   errors: unknown[]
   skipped: number[]
 } {
-  const summaries: CatalogImportSummary[] = []
   const errors: unknown[] = []
   const skipped: number[] = []
 
   return {
-    summaries,
     errors,
     skipped,
     logger: {
-      info: (summary) => summaries.push(summary),
+      info: () => undefined,
       skipped: () => skipped.push(1),
       error: (error) => errors.push(error),
       heartbeatFailed: () => undefined,

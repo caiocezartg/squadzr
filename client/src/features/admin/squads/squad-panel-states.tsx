@@ -4,7 +4,6 @@ import { TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 
-/** The panel body before the detail lands: the facts' and the members' places. */
 export function SquadPanelSkeleton() {
   const t = useTranslations('admin.squads.panel')
 
@@ -39,7 +38,6 @@ export function SquadPanelGone({ onClose }: { readonly onClose: () => void }) {
   )
 }
 
-/** The detail read failed: what failed, and a button that reads it again. */
 export function SquadPanelError({ onRetry }: { readonly onRetry: () => void }) {
   const t = useTranslations('admin.squads')
 

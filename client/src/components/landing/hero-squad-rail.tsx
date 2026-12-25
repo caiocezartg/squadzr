@@ -16,7 +16,6 @@ const SEAT =
 const NAME =
   'absolute top-full left-1/2 mt-2.5 -translate-x-1/2 font-mono text-[11px] font-bold tracking-[0.08em] whitespace-nowrap opacity-0 motion-safe:animate-hero-label-out max-sm:hidden'
 
-/** The visitor's seat, taken from the start: a mint "you". */
 function VisitorSeat() {
   const t = useTranslations('landing.hero')
 

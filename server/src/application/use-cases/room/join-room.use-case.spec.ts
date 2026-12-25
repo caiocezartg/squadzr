@@ -21,7 +21,6 @@ import {
   FIXED_NOW,
 } from '@test/mocks'
 
-/** The payload of a `room_ready` notification; undefined for any other type or no notification. */
 function readyPayload(notification: UserNotification | undefined) {
   return notification?.type === 'room_ready' ? notification.payload : undefined
 }

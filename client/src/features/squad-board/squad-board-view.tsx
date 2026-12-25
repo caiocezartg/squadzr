@@ -14,12 +14,9 @@ import { SquadBoardSkeleton, SquadCountSkeleton } from './skeleton'
 import { useLiveSquadBoard } from './use-live-squad-board'
 
 /**
- * The Squad Board. It owns the public navigation state (filters, pagination and the shared `?join=`
- * link) and the realtime subscription. The open-squad count and the squad list read the board's data
- * in their own components, each behind a Suspense boundary, so the title and the search bar render
- * while the list loads, and a failed read shows its inline error in place of the list. Query keys,
- * event names and cache mutations stay inside the capability. The join workflow lives in its own
- * capability, and the shell owns the create dialog.
+ * Owns the board's URL state, the `?join=` link and the realtime subscription. The count and the
+ * list read behind their own Suspense boundaries, so the title and the search render while the list
+ * loads and a failed read shows its error in place of the list. The shell owns the create dialog.
  */
 export function SquadBoardView() {
   const t = useTranslations()
@@ -30,7 +27,6 @@ export function SquadBoardView() {
   const joining = useSquadJoining(search)
   const filters = useSquadFilters(search)
 
-  // The empty state names the search when its text or a filter narrows the list.
   const searchActive = Boolean(filters.localSearch || filters.activeFilterCount > 0)
 
   return (

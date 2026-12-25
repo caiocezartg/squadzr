@@ -9,7 +9,6 @@ import { profileGameSchema } from './user'
 
 export const ADMIN_USER_SEARCH_MAX_LENGTH = 100
 
-/** How many completed Squads the user page lists. */
 export const ADMIN_USER_LATEST_COMPLETED_LIMIT = 5
 
 // `q` matches a name by any part of it, or a Discord id or a user id exactly; absent or empty it
@@ -17,8 +16,6 @@ export const ADMIN_USER_LATEST_COMPLETED_LIMIT = 5
 export const adminUsersQuerySchema = pageQuerySchema.extend({
   q: z.string().trim().max(ADMIN_USER_SEARCH_MAX_LENGTH).optional(),
 })
-
-export type AdminUsersQuery = z.infer<typeof adminUsersQuerySchema>
 
 export const adminUserParamsSchema = z.object({ id: z.string().min(1).max(255) })
 
@@ -97,5 +94,3 @@ export const changeUserRoleInputSchema = z.object({ role: assignableRoleSchema }
 export type ChangeUserRoleInput = z.infer<typeof changeUserRoleInputSchema>
 
 export const changeUserRoleResponseSchema = z.object({ user: adminUserSchema })
-
-export type ChangeUserRoleResponse = z.infer<typeof changeUserRoleResponseSchema>

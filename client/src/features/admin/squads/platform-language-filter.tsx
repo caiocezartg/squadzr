@@ -16,11 +16,7 @@ interface PlatformLanguageFilterProps {
   readonly onLanguageChange: (language: RoomLanguage | '') => void
 }
 
-/**
- * The toolbar's "Filters" chip and the panel it opens (a bottom sheet below 640px) to keep one
- * platform and one Squad language. The chip counts the active ones, the way the board's button does.
- * The panel stays open while the admin picks, since each pick applies at once.
- */
+/** The panel stays open while picking, since each pick applies at once. */
 export function PlatformLanguageFilter(props: PlatformLanguageFilterProps) {
   const t = useTranslations('ds.board')
   const [open, setOpen] = useState(false)

@@ -17,7 +17,6 @@ export function UserPageSkeleton() {
   )
 }
 
-/** The person does not exist (any more): says so and leads back to the list. */
 export function UserNotFound() {
   const t = useTranslations('admin.users.detail')
 

@@ -7,9 +7,7 @@ import { useGamesListHref } from './game-list-links'
 interface GamePageHeaderProps {
   /** The game's name, or what the page holds instead of it (loading, not found). */
   readonly title: string
-  /** The game's cover, before the title. */
   readonly cover?: ReactNode
-  /** The game's badges, under the title. */
   readonly badges?: ReactNode
 }
 

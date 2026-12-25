@@ -19,11 +19,8 @@ import {
 } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-53: the per-user Membership limit and the per-host room limit are decided
-// inside the transaction that writes the row, under a lock on the user row.
-// Lock barriers force writes to overlap after any old pre-transaction counts.
-// The crossed final joins that used to live here are in squad-release-concurrency.
-// Every concurrent operation must complete within the explicit 5s deadline.
+// Both limits are decided inside the transaction that writes the row, under a lock on the user row.
+// Lock barriers force the writes to overlap inside the 5s deadline.
 
 const COMPLETION_LIMIT_MS = 5_000
 
@@ -58,10 +55,7 @@ async function withinDeadline<T>(work: Promise<T>, description: string): Promise
   }
 }
 
-/**
- * Waits until `expected` sessions of this test database are parked on a
- * lock. PostgreSQL caches activity snapshots until the control transaction ends.
- */
+/** PostgreSQL caches activity snapshots until the control transaction ends. */
 async function waitForLockedSessions(
   expected: number,
   queryPatterns = ['%for update', '%for no key update']
@@ -116,10 +110,8 @@ describe('active room limits under a concurrent race', () => {
     for (const room of seeded) await joinAll(server, room.code, [player!])
     expect(await activeMemberships(player!.id)).toBe(ROOM.JOIN_LIMIT)
 
-    // This is the saturated boundary case, not a regression of the old count:
-    // at five memberships its pre-transaction guard already rejects every
-    // request. A room-lock barrier would time out on that correct early exit.
-    // The one-free-slot test below proves the actual oversubscription race.
+    // Saturated boundary: the early guard rejects every request, so a room-lock barrier would time
+    // out.
     const responses = await withinDeadline(
       Promise.all(targets.map((room) => roomAction(server, player!, room.code, 'join'))),
       'Concurrent joins'

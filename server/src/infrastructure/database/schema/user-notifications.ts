@@ -19,7 +19,7 @@ export function roomReadyOnly(type: AnyPgColumn) {
 // `room_id` intentionally has no foreign key to `rooms`: a notification is
 // history and must survive the room being deleted. The unique index on
 // (room_id, user_id, type) is the idempotency key for room-ready notifications
-// (CCC-36), and it is partial: the other types are born once, inside the
+// and it is partial: the other types are born once, inside the
 // transaction that makes the change, and repeat legitimately (two members leave
 // the same Squad, so its host is told twice). `room_id` stays nullable so
 // notification types without a room can keep their history.

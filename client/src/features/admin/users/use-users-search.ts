@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { adminUsersParamsFrom } from './users-query'
 
-/** How long the field waits after the last keystroke before it searches. */
 export const SEARCH_DEBOUNCE_MS = 300
 
 export interface UsersSearch {
@@ -20,11 +19,8 @@ export interface UsersSearch {
 }
 
 /**
- * The Users list's search and page, held in the URL as `?q=&page=`. The field starts from the URL and
- * writes to it 300ms after typing stops, back on the first page; an empty search drops the parameter.
- * The writes go through `window.history`, which the App Router follows in `useSearchParams` without a
- * navigation, so the previous results stay on screen while the next ones are read. A search replaces
- * the history entry, a page is a new one.
+ * URL state; a search replaces the history entry, a page pushes one. Writes use `window.history`
+ * (followed by `useSearchParams` without a navigation).
  */
 export function useUsersSearch(): UsersSearch {
   const pathname = usePathname()

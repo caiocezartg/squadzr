@@ -12,7 +12,6 @@ import { SectionEyebrow } from './section-eyebrow'
 /** Below 1024px: the medium widths of docs/design/reference.md, Responsive. */
 const BELOW_WIDE_QUERY = '(max-width: 1023px)'
 
-/** How many towers fit at each width: narrow, medium and wide. */
 const TOWERS = { narrow: 3, medium: 6, wide: 8 } as const
 
 /** The towers each width hides, so a tower's place in the row matches `useTowerCount`. */
@@ -59,11 +58,8 @@ function useOnScreen<T extends Element>() {
 }
 
 /**
- * The landing's games: a row of towers, one per popular game. One tower is open at a time and shows
- * the whole cover, the genre and the name; the others are dim slices of their covers. The open tower
- * passes to the next one on its own, and holds while the row is off screen, hovered or focused. A
- * tower opens on hover and focus, and leads to its game's Squads. Under reduced motion it does not
- * pass on its own, and a tower opens at once.
+ * One tower is open at a time and passes to the next on its own, except while the row is off
+ * screen, hovered or focused. Under reduced motion it does not pass, and a tower opens at once.
  */
 export function PopularGames({ games }: PopularGamesProps) {
   const t = useTranslations('landing.games')

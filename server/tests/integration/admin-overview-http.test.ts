@@ -73,7 +73,6 @@ async function setCreatedAt(person: TestUser, createdAt: Date): Promise<void> {
   await server.app.db.update(user).set({ createdAt }).where(eq(user.id, person.id))
 }
 
-/** One sign-up per event instant. */
 async function seedSignups(): Promise<void> {
   for (const [index, createdAt] of EVENTS.entries()) {
     await setCreatedAt(await signIn(server, `Signup ${index}`), createdAt)

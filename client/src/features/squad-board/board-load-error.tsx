@@ -2,7 +2,6 @@ import { TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 
-/** The board's inline error: what failed, and a button that reads the list again. */
 export function BoardLoadError({ onRetry }: { readonly onRetry: () => void }) {
   const t = useTranslations('squads.page')
 

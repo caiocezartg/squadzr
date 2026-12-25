@@ -1,12 +1,9 @@
 /**
- * Loading skeletons of the Squad Board. They are the light public entry point
- * (`features/squad-board/skeleton`), so the page's Suspense boundaries show them without pulling in the
- * board. The list skeleton stands where the cards go, under the title and the filters, and the count
- * skeleton where the open-squad count goes. They must stay free of page dependencies (queries,
- * realtime, i18n).
+ * Loading skeletons of the Squad Board, and its light public entry
+ * (`features/squad-board/skeleton`). They must stay free of page dependencies (queries, realtime,
+ * i18n), so a Suspense fallback does not pull in the board.
  */
 
-/** The list's loading state: the cards' places while the board's squads are read. */
 export function SquadBoardSkeleton() {
   return (
     <div data-testid="squad-board-skeleton" className="grid grid-cols-1 gap-4 lg:grid-cols-2">

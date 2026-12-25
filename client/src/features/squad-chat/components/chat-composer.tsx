@@ -16,7 +16,6 @@ import { CHAT, chatMessageBodySchema, containsLink } from '@squadzr/schemas'
 import { cn } from '@/lib/utils'
 import type { ChatCooldown } from '../use-chat-cooldown'
 
-/** The counter shows from this many characters on. */
 const COUNTER_FROM = CHAT.MESSAGE_MAX_LENGTH - 100
 
 interface ChatComposerProps {

@@ -4,11 +4,6 @@ import { gameResponseSchema, gamesResponseSchema } from '@squadzr/schemas'
 import { get, insertGame } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-63: the games routes answer through use cases; an unknown game is 404 GAME_NOT_FOUND.
-// CCC-93: GET /api/games searches Listed Games; GET /api/games/:id still answers for a delisted Game.
-// #100: the search ignores case, accents and punctuation, matches aliases and
-// tolerates a typo; a term made only of punctuation lists the suggestions.
-
 let server: TestServer
 
 beforeEach(async () => {

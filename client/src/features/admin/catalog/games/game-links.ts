@@ -1,10 +1,8 @@
 import { DEFAULT_GAME_SORT, DEFAULT_GAME_STATUS } from '@/lib/admin-games-path'
 import { adminGamesParamsFrom, type AdminGamesParams } from './games-query'
 
-/** The Catalog page's Games tab, the list of every game. */
 export const ADMIN_GAMES_HREF = '/admin/catalog'
 
-/** The Catalog page's Import runs tab, the run history. */
 export const ADMIN_CATALOG_RUNS_HREF = '/admin/catalog/runs'
 
 /** The `q=&status=&sort=&page=` of a list state, a default value left out; empty for the bare list. */
@@ -50,7 +48,6 @@ export function adminSquadHref(id: string): string {
   return `/admin/squads?squad=${encodeURIComponent(id)}`
 }
 
-/** The Squads page kept to one game's Open Squads. */
 export function adminSquadsOfGameHref(gameId: string): string {
   return `/admin/squads?gameId=${encodeURIComponent(gameId)}`
 }

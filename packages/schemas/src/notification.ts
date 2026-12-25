@@ -12,15 +12,13 @@ export const userNotificationTypeSchema = z.enum([
   'room_closed_by_admin',
 ])
 
-export type UserNotificationTypeDto = z.infer<typeof userNotificationTypeSchema>
-
 // What every type says about its Squad.
 const notificationSquadFields = {
   roomId: z.uuid(),
   roomCode: z.string().length(6),
   roomName: z.string(),
   gameName: z.string(),
-  // Absent in notifications written before the catalog gained covers (CCC-95).
+  // Absent in older notifications, written without covers.
   gameCoverUrl: z.url().optional(),
 }
 
@@ -29,8 +27,6 @@ export const notificationPersonSchema = z.object({ name: z.string(), image: z.st
 
 // A Squad a member left because another one of theirs became Ready.
 export const leftSquadSchema = z.object({ roomCode: z.string().length(6), roomName: z.string() })
-
-export type LeftSquadDto = z.infer<typeof leftSquadSchema>
 
 export const roomReadyNotificationPayloadSchema = z.object({
   ...notificationSquadFields,
@@ -128,7 +124,6 @@ export const listNotificationsQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
 })
 
-// Notification HTTP responses
 export const notificationsResponseSchema = z.object({
   notifications: z.array(userNotificationSchema),
 })

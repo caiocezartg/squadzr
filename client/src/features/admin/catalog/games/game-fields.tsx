@@ -14,7 +14,6 @@ function igdbHref(slug: string): string {
   return `https://www.igdb.com/games/${encodeURIComponent(slug)}`
 }
 
-/** Every field the catalog holds for the game, read-only. */
 export function GameFields({ game }: { readonly game: AdminGameDetailDto }) {
   const t = useTranslations('admin.catalog.games.detail.fields')
 
@@ -79,7 +78,6 @@ function Field({ label, children }: { readonly label: string; readonly children:
   )
 }
 
-/** Short values as chips, or a dash when there are none. */
 function Chips({ values }: { readonly values: readonly string[] }) {
   if (values.length === 0) return <NoValue />
   return (

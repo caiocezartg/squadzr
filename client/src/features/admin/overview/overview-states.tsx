@@ -35,7 +35,6 @@ interface OverviewLoadErrorProps {
   readonly onRetry: () => void
 }
 
-/** A failed read of the Overview or of a chart: what failed, and a button that reads it again. */
 export function OverviewLoadError({ message, onRetry }: OverviewLoadErrorProps) {
   const t = useTranslations('admin.overview')
 

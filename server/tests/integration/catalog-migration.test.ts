@@ -6,10 +6,7 @@ import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest'
 import pg from 'pg'
 import { databaseUrl, type PostgresHarnessContext } from '@test/harness/postgres'
 
-// CCC-88: the catalog migration must upgrade a database that already holds the
-// pre-import games and the Squads pointing at them. Legacy catalog rows become
-// delisted with no IGDB identity, their thumbnail is copied from the cover and
-// every Squad keeps its game reference.
+// Legacy games become delisted with no IGDB id; Squads keep their game reference.
 
 const { Client } = pg
 const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url))

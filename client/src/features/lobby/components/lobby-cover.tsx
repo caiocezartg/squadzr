@@ -10,11 +10,6 @@ interface LobbyCoverProps {
   squad: PublicSquad | null
 }
 
-/**
- * The cover panel (reference, Lobby): the game's cover with its label, the Squad name in display type,
- * the language, the tags and when it was created. It is a poster beside the members panel at wide
- * widths and a 16:9 band above it below them.
- */
 export function LobbyCover({ squad }: LobbyCoverProps) {
   const t = useTranslations()
   const timeAgo = useTimeAgo(squad?.createdAt)

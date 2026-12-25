@@ -1,16 +1,4 @@
-/**
- * Characterization tests for the create-squad flow on the Squad Board page
- * and the sidebar's My squads.
- *
- * Covers the gating of the create button by session state, client-side
- * validation of the form, the payload posted to the API on success (including
- * navigation to the created lobby), the board refresh shared by both entry
- * points, the game search combobox and the error presentation when the server
- * rejects the creation (including a game that left the catalog).
- *
- * HTTP runs through the deterministic adapter (./http-router); auth and
- * toasts are module mocks (./stubs). No test touches private hook state.
- */
+/** HTTP runs through ./http-router; auth and toasts are module mocks (./stubs). */
 
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -155,7 +143,6 @@ async function openCreateModal(
   await screen.findByText('Choose the game', {}, { timeout: 5000 })
 }
 
-/** Types into the game combobox and picks the named result, as a keyboard user would. */
 async function pickGame(
   user: Awaited<ReturnType<typeof renderSquadsFlow>['user']>,
   search: string,
@@ -169,7 +156,6 @@ async function pickGame(
   await user.keyboard('{ArrowDown}{Enter}')
 }
 
-/** Moves from the current step to the next one, as the footer's primary button does. */
 async function continueStep(
   user: Awaited<ReturnType<typeof renderSquadsFlow>['user']>
 ): Promise<void> {
@@ -184,14 +170,12 @@ async function openHelp(user: FlowUser): Promise<HTMLElement> {
   return screen.findByRole('dialog', { name: HELP_TITLE })
 }
 
-/** Picks League of Legends and continues to the details step. */
 async function toDetailsStep(user: FlowUser): Promise<void> {
   await pickGame(user, 'league', 'League of Legends, MOBA · 1–5 players')
   await continueStep(user)
   await screen.findByLabelText('Squad name')
 }
 
-/** Walks to the Discord step with a valid name. */
 async function toDiscordStep(user: FlowUser, squadName = 'Created squad'): Promise<void> {
   await toDetailsStep(user)
   await user.type(screen.getByLabelText('Squad name'), squadName)
@@ -203,17 +187,14 @@ function playerStepper(): HTMLElement {
   return screen.getByRole('group', { name: 'Players' })
 }
 
-/** The field the player types the count into. */
 function playerInput(): HTMLInputElement {
   return within(playerStepper()).getByRole('spinbutton', { name: 'Players' })
 }
 
-/** The count the stepper shows, read from its field. */
 function playerCount(): number {
   return Number(playerInput().value)
 }
 
-/** What the stepper's live region announces. */
 function playerAnnouncement(): string {
   return playerStepper().querySelector('[aria-live="polite"]')?.textContent ?? ''
 }
@@ -2030,7 +2011,6 @@ describe('create squad — platform', () => {
     return screen.getByRole('radiogroup', { name: 'Platform' })
   }
 
-  /** The platform chips in order, with their checked state. */
   function platformChoices(): Array<[string, boolean]> {
     return within(platformGroup())
       .getAllByRole('radio')

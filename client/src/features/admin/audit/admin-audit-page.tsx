@@ -10,12 +10,7 @@ import { AuditEmpty, AuditLoadError, AuditSkeleton } from './audit-states'
 import { AuditTable } from './audit-table'
 import { useAuditPage } from './use-audit-page'
 
-/**
- * The Audit page: every admin action, newest first, 20 per page, the page held in the URL as `?page=`.
- * A page the server or an earlier visit read renders at once, with no skeleton; the skeleton is only
- * for a page the cache has never held. Moving between pages keeps the previous page on screen until the
- * next one lands.
- */
+/** Skeleton only for a page the cache never held; see `useAuditEntries`. */
 export function AdminAuditPage() {
   const t = useTranslations('admin.audit')
   const [page, goTo] = useAuditPage()

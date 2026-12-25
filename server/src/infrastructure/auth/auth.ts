@@ -79,4 +79,3 @@ function cookieAdvancedOptions(config: AuthConfig): BetterAuthAdvancedOptions {
 
 export type Auth = ReturnType<typeof createAuth>
 export type Session = Auth['$Infer']['Session']
-export type User = Session['user']

@@ -11,7 +11,6 @@ import { localizedPath } from '@/i18n/public-paths'
 import { cn } from '@/lib/utils'
 import { adminNavFor, isCurrentSection } from './admin-nav'
 
-/** The mint ADMIN mark beside the logo, in the sidebar and in the top bar. */
 export function AdminBadge({ className }: { readonly className?: string }) {
   const t = useTranslations('admin')
 
@@ -32,11 +31,7 @@ interface AdminSidebarContentProps {
   readonly onNavigate?: () => void
 }
 
-/**
- * What the admin sidebar holds, top to bottom (reference, Admin panel): the logo with the ADMIN mark
- * (the logo links to the landing in the current language), the panel's sections the viewer opens, then past a thin line "Squad Board" (out of the panel, to the board), the
- * language switch and the account button. The fixed column and the drawer both render it.
- */
+/** The sidebar's content, rendered by both the fixed column and the drawer. */
 export function AdminSidebarContent({ onNavigate }: AdminSidebarContentProps) {
   const t = useTranslations('admin')
   const locale = useLocale()
@@ -82,7 +77,6 @@ export function AdminSidebarContent({ onNavigate }: AdminSidebarContentProps) {
         })}
       </nav>
 
-      {/* Out of the panel: the same row as a section, never current, with a glyph that says it leaves. */}
       <div className="mt-2 pt-2 shadow-[inset_0_1px_0_#16171b]">
         <AppLink
           href="/squads"

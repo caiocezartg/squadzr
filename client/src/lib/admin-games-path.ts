@@ -25,10 +25,8 @@ export function adminGamesPath(params: AdminGamesParams): string {
   return `/api/admin/catalog/games?${query.toString()}`
 }
 
-/** The API path of the Games tab's summary. */
 export const ADMIN_GAMES_SUMMARY_PATH = '/api/admin/catalog/games/summary'
 
-/** The API path of one game's page. */
 export function adminGamePath(id: string): string {
   return `/api/admin/catalog/games/${encodeURIComponent(id)}`
 }

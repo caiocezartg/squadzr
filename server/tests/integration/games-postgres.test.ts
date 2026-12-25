@@ -13,10 +13,6 @@ import { createRoom, insertGameFixture, setRoomLifecycle } from '@test/harness/r
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import { createMockGameDetails, createMockStoredGameDetails } from '@test/mocks'
 
-// CCC-89: the Catalog Import identifies a game by its IGDB id. upsertByIgdbId
-// resolves its conflict inside PostgreSQL on that id, refreshes the catalog
-// fields (slug included) and leaves every other row alone.
-
 const LOL = {
   igdbId: 115,
   name: 'League of Legends',

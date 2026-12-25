@@ -26,7 +26,6 @@ import {
 } from './game-search-sql'
 import { validOpenRoomCondition } from './open-room-rules'
 
-/** The Listed Games with a featured rank: the highlights players see. */
 const featuredCondition = and(eq(games.listed, true), isNotNull(games.featuredRank))
 
 function statusCondition(status: AdminGameStatus): SQL | undefined {
@@ -73,7 +72,7 @@ export class DrizzleAdminGameRepository implements IAdminGameRepository {
   async list(query: ListAdminGamesQuery): Promise<AdminGamePage> {
     const term = searchTerm(query.search)
     // The terms the player search folds and matches, delisted Games too. Unlike it, the catalog
-    // keeps the similar names next to an exact one and ranks them by similarity alone (#245).
+    // keeps the similar names next to an exact one and ranks them by similarity alone.
     return term === undefined
       ? this.selectPage(query, this.db, undefined, [])
       : runGameSearch(this.db, term, (executor, withSimilarity) =>

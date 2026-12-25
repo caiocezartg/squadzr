@@ -10,7 +10,7 @@ import { Steps } from '@/components/ds/steps'
 import { ApiClientError } from '@/lib/api'
 import { getUserFriendlyError } from '@/lib/error-messages'
 import { notifyError } from '@/lib/notify'
-import type { Game, Squad } from '@/types'
+import type { Game } from '@/types'
 import {
   DETAIL_FIELDS,
   STEPS,
@@ -46,26 +46,17 @@ export interface CreateSquadDialogProps {
    * `false`, so the next open starts from an empty form.
    */
   onOpenChangeComplete: (open: boolean) => void
-  /**
-   * Called with the new squad after the board refresh was requested and
-   * before navigating to its lobby, so the caller can refresh its own data.
-   */
-  onCreated?: (squad: Squad) => void
 }
 
 /**
- * The create-Squad wizard: three steps in the shared dialog (game, details, Discord invite). The
- * form values are inferred from the shared contract and live across steps, through "Back" and
- * "Change game" too; "Continue" validates the step it leaves, and the last step creates the
- * Squad. The creation mutation, its typed errors, the board refresh and the navigation to the new
- * lobby stay internal. Callers mount the dialog while it is shown and unmount it once it has left.
+ * Three-step wizard; values survive Back and "Change game". Mount while shown, unmount once it has
+ * left.
  */
 export function CreateSquadDialog({
   open,
   initialGame = null,
   onClose,
   onOpenChangeComplete,
-  onCreated,
 }: CreateSquadDialogProps) {
   const t = useTranslations('ds.createSquad')
   const tAll = useTranslations()
@@ -81,7 +72,7 @@ export function CreateSquadDialog({
       platform: initialGame ? defaultPlatform(initialGame) : null,
     },
   })
-  const createSquad = useCreateSquad({ onClose, onCreated })
+  const createSquad = useCreateSquad({ onClose })
   const inviteCheck = useDiscordInviteCheck(
     useWatch({ control: form.control, name: 'discordLink' }) ?? ''
   )

@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/lib/utils'
 
-/** The ground and ring of the wizard's text controls: `#0c0d10` over a `line` ring, mint on focus. */
 export const CONTROL_CLASSES =
   'bg-[#0c0d10] shadow-[inset_0_0_0_1px_var(--color-line)] focus-within:shadow-[inset_0_0_0_1.5px_var(--color-mint)]'
 
-/** The same control with a validation error: the ring turns danger and stays so on focus. */
 export const CONTROL_ERROR_CLASSES = 'bg-[#0c0d10] shadow-[inset_0_0_0_1.5px_var(--color-danger)]'
 
 export interface FormFieldProps {
@@ -20,14 +17,12 @@ export interface FormFieldProps {
   aside?: ReactNode
   /** The id the error carries, so the control can name it in `aria-describedby`. */
   errorId?: string
-  /** The validation message under the control. */
   error?: string
   /**
    * Follows the error on its line, such as a retry or a help link. It sits outside the element
    * `errorId` names, so the control's description stays the message alone.
    */
   errorAction?: ReactNode
-  className?: string
   children: ReactNode
 }
 
@@ -45,11 +40,10 @@ export function FormField({
   errorId,
   error,
   errorAction,
-  className,
   children,
 }: FormFieldProps) {
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
         <span className="inline-flex items-center gap-1.5">
           {htmlFor ? (

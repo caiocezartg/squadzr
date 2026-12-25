@@ -1,8 +1,3 @@
-/**
- * CCC-37 intentionally replaces the CCC-33 framing characterization: 16 KiB
- * maxPayload, typed validation errors, and close 1008 for three invalid frames
- * within 60 seconds. The exact size boundary and one byte above remain tested.
- */
 import { afterEach, describe, expect, it } from 'vitest'
 import { roomCreatedMessageSchema, roomSnapshotMessageSchema } from '@squadzr/schemas/ws'
 import { signInMany } from '@test/harness/auth'
@@ -45,10 +40,7 @@ afterEach(async () => {
   await server?.close()
 })
 
-/**
- * A JSON text frame of exactly `bytes` bytes: a valid `ping` padded with an extra `padding`
- * field, used only to cross the payload size limit.
- */
+/** A valid `ping` padded to exactly `bytes` bytes. */
 function paddedJsonFrame(bytes: number): string {
   const envelope = JSON.stringify({ type: 'ping', padding: '' })
   return envelope.replace('"padding":""', `"padding":"${'x'.repeat(bytes - envelope.length)}"`)

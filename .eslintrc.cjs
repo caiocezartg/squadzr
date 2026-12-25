@@ -95,46 +95,5 @@ module.exports = {
         '@typescript-eslint/no-non-null-assertion': 'off',
       },
     },
-    {
-      // The client test script uses Vitest; keep its globals out of server lint.
-      files: [
-        'client/**/*.test.ts',
-        'client/**/*.test.tsx',
-        'client/**/*.spec.ts',
-        'client/**/*.spec.tsx',
-      ],
-      globals: {
-        afterAll: 'readonly',
-        afterEach: 'readonly',
-        beforeAll: 'readonly',
-        beforeEach: 'readonly',
-        describe: 'readonly',
-        expect: 'readonly',
-        it: 'readonly',
-        test: 'readonly',
-        vi: 'readonly',
-      },
-    },
-    {
-      // The server suite also runs under Vitest; globals mirror the client
-      // block because tests import the runner API explicitly.
-      files: [
-        'server/**/*.test.ts',
-        'server/**/*.test.tsx',
-        'server/**/*.spec.ts',
-        'server/**/*.spec.tsx',
-      ],
-      globals: {
-        afterAll: 'readonly',
-        afterEach: 'readonly',
-        beforeAll: 'readonly',
-        beforeEach: 'readonly',
-        describe: 'readonly',
-        expect: 'readonly',
-        it: 'readonly',
-        test: 'readonly',
-        vi: 'readonly',
-      },
-    },
   ],
 }

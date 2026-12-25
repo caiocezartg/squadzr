@@ -31,10 +31,7 @@ export interface SignInOptions {
   discordId?: string
 }
 
-/**
- * Persists a user and a live session in the test database, so requests go
- * through Better Auth's real `getSession` lookup instead of a stubbed session.
- */
+/** Creates a real session, so requests go through Better Auth's `getSession`, not a stub. */
 export async function signIn(
   server: TestServer,
   name = 'Player',

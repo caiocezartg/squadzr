@@ -13,8 +13,6 @@ function connectedAs(manager: WsConnectionManager, userId: string | null): WebSo
   manager.setClientData(socket, {
     userId,
     sessionId: null,
-    userName: null,
-    userImage: null,
     roomCode: null,
     isInLobby: false,
     send: vi.fn(),

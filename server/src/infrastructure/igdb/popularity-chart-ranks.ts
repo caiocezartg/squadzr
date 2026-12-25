@@ -28,7 +28,6 @@ export interface ChartRanksInput {
   readonly onFailure: ChartFailureListener
 }
 
-/** Keeps the best (lowest) place of a game. */
 function keepBest(ranks: Map<number, number>, igdbId: number, rank: number): void {
   ranks.set(igdbId, Math.min(rank, ranks.get(igdbId) ?? rank))
 }

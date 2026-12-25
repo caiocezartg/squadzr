@@ -63,10 +63,8 @@ export interface BuildAppOptions {
 }
 
 /**
- * Serializes a request for the request log with the whole query string removed
- * (the path alone is kept), so sensitive parameters can never leak into the log
- * by omission — e.g. the Discord OAuth `code` on the auth callback.
- * Mirrors Fastify's default `req` serializer field for field.
+ * Drops the query string so secrets (the OAuth `code`) never reach the log. Otherwise mirrors
+ * Fastify's default `req` serializer field for field.
  */
 function serializeRequestUrl(req: FastifyRequest): {
   method?: string
@@ -97,7 +95,6 @@ function serializeRequestUrl(req: FastifyRequest): {
  */
 export const requestLogSerializers = { req: serializeRequestUrl }
 
-/** Options of the environment-derived server logger, as consumed by Fastify. */
 export function defaultLogger(env: Env): FastifyLoggerOptions {
   return {
     level: env.LOG_LEVEL,

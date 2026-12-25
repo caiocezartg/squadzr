@@ -11,10 +11,8 @@ const browserSquadSource: SquadSource = {
 }
 
 /**
- * The Squad's details, read with `useSuspenseQuery`: details the cache holds render at once, and details
- * it lacks suspend the Lobby's content. A hard load renders the details the server read, and a failed read
- * throws to the Lobby's error boundary. The response carries the Squad's game summary. The realtime
- * snapshot supersedes these details once it arrives.
+ * Cached details render at once; a failed read throws to the error boundary. The realtime snapshot
+ * supersedes them.
  */
 export function useSquadData(squadCode: string): RoomResponse | null {
   const { data } = useSuspenseQuery({

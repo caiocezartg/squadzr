@@ -7,7 +7,6 @@ import { lobbyHref } from '@/lib/squad-links'
 import { UserSectionHeading } from './user-section-heading'
 import { UserSquadRow } from './user-squad-row'
 
-/** The Open Squads the person is in right now, the hosted ones marked, each a link to its Lobby. */
 export function UserOpenSquads({ squads }: { readonly squads: readonly AdminUserSquadDto[] }) {
   const t = useTranslations('admin.users.detail.openSquads')
 

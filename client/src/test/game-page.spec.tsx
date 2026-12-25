@@ -97,7 +97,6 @@ function factValue(value: Element | null): string {
     : (value?.textContent ?? '')
 }
 
-/** The facts, as term → description text. */
 function facts(): Record<string, string> {
   const list = document.querySelector('dl')
   if (!list) throw new Error('No facts')

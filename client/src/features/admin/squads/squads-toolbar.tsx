@@ -15,11 +15,6 @@ interface SquadsToolbarProps {
   readonly knownGameName: string | null
 }
 
-/**
- * The list's controls: the search field, then the Game, platform and language, and sort chips, with
- * "Clear all" while a filter narrows the list. The chips sit beside the field from 640px and wrap
- * under it, full width, on phones; their panels are bottom sheets there.
- */
 export function SquadsToolbar({ filters, knownGameName }: SquadsToolbarProps) {
   const t = useTranslations()
 

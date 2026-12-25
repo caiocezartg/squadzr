@@ -8,9 +8,6 @@ import { signIn, type TestUser } from '@test/harness/auth'
 import { get } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #117: GET /api/admin/audit lists the Audit Entries newest first through the shared pagination
-// contract, and an entry outlives the people it names.
-
 let server: TestServer
 let admin: TestUser
 

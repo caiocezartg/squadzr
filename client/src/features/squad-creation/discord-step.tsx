@@ -27,13 +27,10 @@ export interface DiscordStepProps {
 }
 
 /**
- * Step 3: the Discord invite with live validation by the contract's own rule and then by Discord, a
- * hint about who sees it, and a preview of the Squad's card. The mark and the message follow what the
- * player has typed; an empty field says nothing until the form is submitted. A link the contract accepts
- * is checked with Discord: it shows the server and the voice call behind it, warns when it expires, and
- * is refused when Discord does not know it or it points to no voice call. When Discord cannot be asked
- * the field says so and offers a retry, because a Squad is never created without a call. A help dialog
- * shows how to copy an invite from a voice call.
+ * Step 3: the Discord invite. An empty field says nothing until the form is submitted. A link the
+ * contract accepts is checked with Discord: it warns when the invite expires, and is refused when
+ * Discord does not know it or it points to no voice call. When Discord cannot be asked the field
+ * offers a retry, because a Squad is never created without a call.
  */
 export function DiscordStep({ game, invite, onRetryInvite }: DiscordStepProps) {
   const t = useTranslations()

@@ -20,4 +20,3 @@ export const roomMembers = pgTable(
 )
 
 export type RoomMemberRow = typeof roomMembers.$inferSelect
-export type NewRoomMemberRow = typeof roomMembers.$inferInsert

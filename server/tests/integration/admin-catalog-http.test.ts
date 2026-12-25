@@ -6,10 +6,6 @@ import { signIn, type TestUser } from '@test/harness/auth'
 import { get } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #122: GET /api/admin/catalog-import/runs lists the Catalog Import Runs newest first through the shared
-// pagination contract. It is an admin-or-owner route: a moderator, a user and a signed-out visitor are
-// refused before the query is read.
-
 const START = new Date('2026-11-01T04:00:00.000Z')
 const PATH = '/api/admin/catalog-import/runs'
 

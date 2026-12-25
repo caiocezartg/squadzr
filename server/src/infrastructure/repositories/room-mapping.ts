@@ -21,7 +21,7 @@ function mapDiscordCall(row: RoomRow): Room['discordCall'] {
 }
 
 /** Single mapping seam for room rows, shared by the room and member repositories. */
-function mapRoomColumns(row: RoomRow): CreatedRoomEntity {
+export function mapRoomColumns(row: RoomRow): CreatedRoomEntity {
   return {
     id: row.id,
     code: row.code,
@@ -48,11 +48,6 @@ export function mapRoomRowToEntity(
   memberPreview: readonly MemberPreview[]
 ): Room {
   return { ...mapRoomColumns(row), game, memberPreview }
-}
-
-/** Maps an inserted row, whose Game the create use case supplies. */
-export function mapCreatedRoomRowToEntity(row: RoomRow): CreatedRoomEntity {
-  return mapRoomColumns(row)
 }
 
 export function mapRoomMemberRowToEntity(row: RoomMemberRow): RoomMember {

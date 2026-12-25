@@ -3,8 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { user } from '@infrastructure/database/schema'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-68: every Discord sign-in refreshes the stored name and avatar from the Discord profile.
-// Only Discord's HTTP endpoints are stubbed; Better Auth runs its real sign-in and OAuth callback.
+// Only Discord's HTTP endpoints are stubbed; Better Auth runs its real OAuth flow.
 
 const CLIENT_ORIGIN = 'http://localhost:5173'
 const CALLBACK_URL = `${CLIENT_ORIGIN}/`
@@ -41,10 +40,7 @@ function avatarUrl(profile: DiscordProfile): string {
   return `https://cdn.discordapp.com/avatars/${profile.id}/${profile.avatar}.png`
 }
 
-/**
- * Stubs Discord's token and profile endpoints; every other host reaches the real fetch.
- * The profile is read on each request, so a test can switch the Discord account between sign-ins.
- */
+/** The profile is read per request, so a test can switch accounts between sign-ins. */
 function stubDiscord(currentProfile: () => DiscordProfile): void {
   const realFetch = globalThis.fetch
 

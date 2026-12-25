@@ -7,7 +7,6 @@ import type { IgdbGame } from '@infrastructure/igdb/igdb.schemas'
 const WEBSITE_TYPE_OFFICIAL = 1
 const WEBSITE_TYPE_STEAM = 13
 
-/** The trimmed text, or null when IGDB sent none or only blanks. */
 function presentText(value: string | null | undefined): string | null {
   return value?.trim() || null
 }
@@ -26,7 +25,6 @@ function toReleaseDate(seconds: number | null | undefined): string | null {
   return year >= 1 && year <= 9999 ? date.toISOString().slice(0, 10) : null
 }
 
-/** The names of the companies that developed the game, each once. */
 function toDevelopers(companies: IgdbGame['involved_companies']): string[] {
   const names = (companies ?? [])
     .filter((involved) => involved.developer === true)
@@ -35,7 +33,6 @@ function toDevelopers(companies: IgdbGame['involved_companies']): string[] {
   return [...new Set(names)]
 }
 
-/** Game modes and player perspectives that have both a slug and a name. */
 function toFacets(entries: IgdbGame['game_modes']): GameFacet[] {
   return (entries ?? []).flatMap((entry) => {
     const slug = presentText(entry.slug)
@@ -67,14 +64,12 @@ function toTrailerVideoId(videos: IgdbGame['videos']): string | null {
   return videoId && YOUTUBE_VIDEO_ID_PATTERN.test(videoId) ? videoId : null
 }
 
-/** The URL in its normalized form when it is a valid `https:` one. */
 function toHttpsUrl(value: string | null | undefined): string | null {
   if (!value || !URL.canParse(value)) return null
   const url = new URL(value)
   return url.protocol === 'https:' ? url.href : null
 }
 
-/** The first `https:` link of one website type. */
 function toLink(websites: IgdbGame['websites'], type: number): string | null {
   for (const website of websites ?? []) {
     const url = website.type === type ? toHttpsUrl(website.url) : null

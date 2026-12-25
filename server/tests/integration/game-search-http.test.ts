@@ -9,9 +9,7 @@ import { gameDetails } from '@infrastructure/database/schema'
 import { get, insertGame } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #245: Game Search on the full catalog. An exact name or alias leaves the look-alikes out,
-// Popularity weighs among the games found only by similarity, and a result carries its
-// release year. Each case uses a few games whose `word_similarity` with the term is noted.
+// Each case notes its games' `word_similarity` with the term.
 
 let server: TestServer
 

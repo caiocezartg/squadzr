@@ -17,7 +17,6 @@ export function GamePageSkeleton() {
   )
 }
 
-/** The game is not in the catalog: says so and leads back to the list. */
 export function GameNotFound() {
   const t = useTranslations('admin.catalog.games.detail')
   const listHref = useGamesListHref()

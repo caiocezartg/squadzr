@@ -33,7 +33,6 @@ function stubReload(): ReturnType<typeof vi.fn> {
   return reload
 }
 
-/** Opens the socket and feeds it a frame that cannot be parsed at all. */
 function sendUnparseableFrame(): void {
   openLatestWebSocket()
   act(() => {

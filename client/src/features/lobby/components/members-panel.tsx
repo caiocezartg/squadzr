@@ -18,10 +18,8 @@ import { useCopiedFlag } from '../use-copied-flag'
 import { useRosterArrivals } from '../use-roster-arrivals'
 import { RosterCounter } from './roster-counter'
 
-/** Member tiles per page of the members panel (reference, Lobby). */
 const TILES_PER_PAGE = 6
 
-/** A member who joins while the viewer watches: from `opacity 0; scale(0.9)` with a spring. */
 const ArrivingMemberTile = m.create(MemberTile)
 
 const ARRIVAL_FROM = { opacity: 0, transform: 'scale(0.9)' }
@@ -51,15 +49,10 @@ interface MembersPanelProps {
    * placeholders instead of reading as an empty Squad.
    */
   pending?: boolean
-  /** The members typing in the Squad Chat; their tiles draw the typing dots. */
   typingIds?: ReadonlySet<string>
 }
 
-/**
- * The members panel (reference, Lobby): the counter, the copyable code, the blocks meter and the member
- * tiles, six to a page. The order is the server's: the host first, then by join time. Open slots follow
- * the members.
- */
+/** The order is the server's: host first, then by join time. */
 export function MembersPanel({
   squadCode,
   players,
@@ -78,7 +71,6 @@ export function MembersPanel({
   const profileLink = usePlayerProfileLink()
   const [requestedPage, setPage] = useState(1)
 
-  // The tiles are the members drawn, then the open slots.
   const tileCount = players.length + Math.max(0, maxPlayers - memberCount)
   const pageCount = Math.max(1, Math.ceil(tileCount / TILES_PER_PAGE))
   const page = Math.min(requestedPage, pageCount)

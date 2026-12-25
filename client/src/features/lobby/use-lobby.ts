@@ -80,10 +80,6 @@ export function useLobbyChannel(squadCode: string): SquadChannel {
   return channel
 }
 
-/**
- * The Lobby's view model: the Squad's details (read with suspense), the channel the page holds, and the
- * Membership workflow. It derives everything the Lobby renders.
- */
 export function useLobbyView(squadCode: string, channel: SquadChannel): LobbyView {
   const session = useSession()
   const board = useSquadBoardCommands()

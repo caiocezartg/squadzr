@@ -2,7 +2,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { auditEntriesResponseSchema, pageQuerySchema } from '@squadzr/schemas'
 import { api } from '@/lib/api'
 
-/** The cache key of one page of the audit. */
 export function auditQueryKey(page: number) {
   return ['admin', 'audit', page] as const
 }

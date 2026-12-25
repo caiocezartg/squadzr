@@ -5,11 +5,9 @@ import { discardFailedBoardReads, squadBoardQueryKey } from './squad-board-cache
 import { readSquadBoard } from './squad-board-read'
 
 /**
- * Clears the board's failed reads once, before the board's first render, and returns the command that
- * clears them again for the reader's retry. A read that failed in an earlier visit stays in the cache,
- * and a suspending reader rethrows its error without reading, so without this a revisit with a healthy
- * API would show the old error. Call it before `useSquadBoardBaseline`, which counts updates after the
- * failed reads are gone.
+ * Clears the board's failed reads before the first render, because a suspending reader would
+ * rethrow them on a revisit, and returns the command the retry calls. Call it before
+ * `useSquadBoardBaseline`, which counts updates.
  */
 export function useDiscardFailedBoardReads(): () => void {
   const queryClient = useQueryClient()
@@ -33,16 +31,10 @@ export function useSquadBoardBaseline(): number {
 }
 
 /**
- * The board's squads, read with `useSuspenseQuery`: a list the cache holds renders at once, a list it
- * lacks suspends the component, and a failed read throws to the board's error boundary. The list comes
- * from the public rooms contract (no invite, no roster); the query key stays here, so the board only
- * sees squads.
- *
- * The board re-reads its list on mount, once per visit. Outside the board its realtime channel is not
- * subscribed, so events from other people are missed, and a cache younger than the global staleTime
- * would look fresh without being fresh. A list this visit has already updated is not read again: the
- * part that suspended on it mounts again once the list lands, and that mount must not repeat the read
- * it waited on. On a cold visit the page's read is the one the board waits on, so the mount joins it.
+ * The board's squads. It suspends without cached data, and a failed read throws to the error
+ * boundary. The list is read again once per visit, because the realtime channel is not subscribed
+ * outside the board; a list this visit already updated is not, so the mount after a suspension does
+ * not repeat the read it waited on. The contract carries no invite and no roster.
  */
 export function useSquadBoardSquads(baseline: number): PublicSquad[] {
   const { data } = useSuspenseQuery({
@@ -56,10 +48,8 @@ export function useSquadBoardSquads(baseline: number): PublicSquad[] {
 }
 
 /**
- * The board's squads when the cache holds them, and `undefined` while they load or after a failed read.
- * It never suspends and never throws, so a part of the page that can work without the list (the
- * filters panel) renders at once and fills in when the list lands. It reads the same entry as
- * `useSquadBoardSquads`, so the two agree.
+ * Same cache entry as `useSquadBoardSquads`, but it never suspends or throws: `undefined` while
+ * loading or after a failed read.
  */
 export function useLoadedBoardSquads(): PublicSquad[] | undefined {
   const { data } = useQuery({ queryKey: squadBoardQueryKey, queryFn: readSquadBoard })

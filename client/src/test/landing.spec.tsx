@@ -50,7 +50,6 @@ vi.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve(request.lo
 const SRC_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const LANDING_ROUTE_DIR = join(SRC_DIR, 'app/(landing)')
 
-/** The landing as the server renders it for `session`, in the English messages the suite uses. */
 async function landingHtml(session: SessionDto | null = null): Promise<string> {
   const page = await LandingPage()
   return renderToStaticMarkup(<EnglishIntlProvider session={session}>{page}</EnglishIntlProvider>)
@@ -342,7 +341,6 @@ describe('landing games section', () => {
     fireEvent(tower, event)
   }
 
-  /** `count` games of their own, named "Game 0", "Game 1"… */
   function manyGames(count: number): PopularGame[] {
     return Array.from({ length: count }, (_, index) => ({
       ...popularGames.games[0]!,
@@ -350,17 +348,14 @@ describe('landing games section', () => {
     }))
   }
 
-  /** The towers of `manyGames`, in order. */
   function towers(): HTMLElement[] {
     return screen.getAllByRole('link', { name: /^Game \d+, MOBA/ })
   }
 
-  /** The open tower's timer line, if it has one. */
   function timer(): HTMLElement | null {
     return document.querySelector('[data-timer]')
   }
 
-  /** Answers the media queries in `matching` as matched, and every other one as not. */
   function matchOnly(...matching: string[]) {
     vi.spyOn(window, 'matchMedia').mockImplementation(
       (query) =>
@@ -427,7 +422,6 @@ describe('landing games section', () => {
     return screen.getByRole('list', { name: 'Popular games' })
   }
 
-  /** The towers of the fixture's two games. */
   function fixtureTowers() {
     return {
       lol: screen.getByRole('link', { name: 'League of Legends, MOBA: find a squad' }),
@@ -550,7 +544,6 @@ describe('landing how it works', () => {
   const STEP_TITLES = ['Sign in with Discord', 'Find or create a squad', 'Close the team and play']
   const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
-  /** Answers the media queries in `matching` as matched, and every other one as not. */
   function matchOnly(...matching: string[]) {
     vi.spyOn(window, 'matchMedia').mockImplementation(
       (query) =>
@@ -574,14 +567,12 @@ describe('landing how it works', () => {
     return document.getElementById('como-funciona') as HTMLElement
   }
 
-  /** The layouts the section has mounted: the sticky stage, the stacked cards, or both. */
   function layouts(section: HTMLElement) {
     return [...section.querySelectorAll('[data-layout]')].map((node) =>
       node.getAttribute('data-layout')
     )
   }
 
-  /** The element of one layout. */
   function layoutOf(section: HTMLElement, name: 'sticky' | 'stacked') {
     return section.querySelector(`[data-layout="${name}"]`) as HTMLElement
   }
@@ -721,7 +712,6 @@ describe('landing how it works', () => {
     window.IntersectionObserver = OriginalObserver
   })
 
-  /** Which of the stage's mockups have played. */
   function playedMockups(section: HTMLElement) {
     return [...section.querySelectorAll('[data-hiw-mockup]')].map((mockup) =>
       mockup.hasAttribute('data-play')

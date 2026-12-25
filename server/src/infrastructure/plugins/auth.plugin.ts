@@ -39,7 +39,6 @@ async function authPlugin(fastify: FastifyInstance, options: AuthPluginOptions):
   fastify.decorate('auth', auth)
   fastify.decorateRequest('session', null)
 
-  // Authentication Route Handler using Web API Request/Response
   fastify.route({
     method: ['GET', 'POST'],
     url: '/api/auth/*',

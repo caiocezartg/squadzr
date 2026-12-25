@@ -1,9 +1,3 @@
-/**
- * The shared tag (CCC-102). The read-only variants are text and the interactive ones are buttons with
- * their state in the accessibility tree: a toggle is pressed or not, a removable tag names what it
- * removes.
- */
-
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'

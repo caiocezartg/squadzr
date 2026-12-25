@@ -7,9 +7,8 @@ import { useAppNavigation } from '@/lib/navigation'
 type AppLinkProps = Omit<ComponentProps<typeof Link>, 'href'> & { readonly href: string }
 
 /**
- * A link in the shell. A plain left click navigates through the shell's navigation helper, so a
- * route of the old app is reached without a reload; a modified click or a `target` keeps the
- * browser's own anchor behaviour.
+ * A link in the shell. A plain left click goes through `useAppNavigation`; a modified click or a
+ * `target` keeps the browser's own behaviour.
  */
 export function AppLink({ href, onClick, ...anchor }: AppLinkProps) {
   const navigate = useAppNavigation()

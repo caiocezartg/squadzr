@@ -21,11 +21,7 @@ export class FakeClock implements Clock {
   }
 }
 
-/**
- * Clock that advances one millisecond on every read. Concurrent operations
- * that read it after their lock therefore receive distinct, increasing
- * instants; a read before the lock would hand them the same stale value.
- */
+/** Advances 1 ms per read, so an instant read before a lock shows up as stale. */
 export class TickingClock implements Clock {
   private calls = 0
 

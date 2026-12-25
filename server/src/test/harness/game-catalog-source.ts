@@ -25,7 +25,6 @@ export function createCandidate(
   }
 }
 
-/** In-memory Game Catalog Source for the Catalog Import suites. */
 export class FakeGameCatalogSource implements IGameCatalogSource {
   candidates: GameCatalogCandidate[] = []
   invalid = 0

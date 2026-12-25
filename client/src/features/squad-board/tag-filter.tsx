@@ -13,10 +13,7 @@ interface TagFilterProps {
   readonly onTextChange: (text: string) => void
 }
 
-/**
- * The tags control of the filters panel: a free-text field that selects the tag typed (Enter or a
- * comma), and the toggles of the tags the board uses most. A Squad must have every selected tag.
- */
+/** A Squad must have every selected tag. */
 export function TagFilter({ options, selected, onToggle, text, onTextChange }: TagFilterProps) {
   const t = useTranslations('ds.board')
 

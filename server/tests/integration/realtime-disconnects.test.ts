@@ -1,6 +1,5 @@
 /**
- * CCC-33 disconnect characterizations updated for CCC-37: durable Membership
- * survives transport loss, sessions share one Presence, and offline waits for
+ * Durable Membership survives transport loss, sessions share one Presence, and offline waits for
  * the reconnect grace window. HTTP Membership removal revokes the channel.
  */
 import { afterEach, describe, expect, it } from 'vitest'

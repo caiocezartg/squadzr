@@ -11,11 +11,8 @@ import { useAdminGames } from './games-query'
 import { useGamesSearch } from './use-games-search'
 
 /**
- * The Catalog page's Games tab (`/admin/catalog`): the summary strip, then every game the catalog
- * holds, listed or not, searchable by name or alias, filtered by status and sorted, 20 per page, the
- * controls held in the URL as `?q=&status=&sort=&page=`. A row opens the game's page. Results the
- * server or an earlier visit read render at once; the skeleton is only for a list the cache never held,
- * and a new search or page keeps the previous results on screen until its own land.
+ * The Catalog page's Games tab. The search matches names and aliases. The skeleton is only for a
+ * list the cache never held.
  */
 export function AdminGamesPage() {
   const t = useTranslations('admin.catalog.games')

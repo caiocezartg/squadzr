@@ -1,11 +1,7 @@
 import { useTranslations } from 'next-intl'
 import { ABOUT_RULES } from './about'
 
-/**
- * The rules as a fact sheet: each term over its fact, whose value leads in large type, so the cell
- * reads as one sentence ("2 to 40 players per squad…") for a crawler and at a glance for a person. One
- * column below 640px, two from there and three from 1024px.
- */
+/** The cell reads as one sentence ("2 to 40 players per squad…") for a crawler. */
 export function AboutRules() {
   const t = useTranslations('about.rules')
 

@@ -13,7 +13,6 @@ export interface AccessibleRoomInput {
 
 export interface AccessibleRoom {
   readonly room: Room
-  /** True when `viewerId` holds a Membership in the room. */
   readonly isMember: boolean
 }
 

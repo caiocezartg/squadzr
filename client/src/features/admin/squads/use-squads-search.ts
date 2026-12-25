@@ -5,7 +5,6 @@ import { usePathname, useSearchParams } from 'next/navigation'
 import type { AdminSquadSort, Platform, RoomLanguage } from '@squadzr/schemas'
 import { adminSquadsParamsFrom, type AdminSquadsParams } from './squads-query'
 
-/** How long the field waits after the last keystroke before it searches. */
 export const SEARCH_DEBOUNCE_MS = 300
 
 type SquadsFilters = Omit<AdminSquadsParams, 'search'> & { readonly search: string }
@@ -31,13 +30,11 @@ export interface SquadsSearch extends SquadsFilters {
 }
 
 /**
- * The Squads list's search, filters, sort and page, held in the URL as
- * `?q=&gameId=&platform=&language=&sort=&page=`. The field starts from the URL and writes to it 300ms
- * after typing stops; a new search, filter or sort goes back to the first page, and a default value
- * (empty, or `newest`) drops its parameter. The writes go through `window.history`, which the App
- * Router follows in `useSearchParams` without a navigation, so the previous results stay on screen
- * while the next ones are read. A filter replaces the history entry, a page is a new one. Other
- * parameters (the open Squad) are kept.
+ * The list's search, filters, sort and page, held in the URL. The search waits 300ms after typing
+ * stops, a new search or filter goes back to the first page, a default value drops its parameter,
+ * and other parameters (the open Squad) are kept. The writes go through `window.history`, which
+ * `useSearchParams` follows without a navigation, so the previous results stay on screen. A filter
+ * replaces the history entry; a page adds one.
  */
 export function useSquadsSearch(): SquadsSearch {
   const pathname = usePathname()

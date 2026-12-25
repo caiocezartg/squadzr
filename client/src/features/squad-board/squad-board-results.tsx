@@ -13,7 +13,7 @@ export interface SquadBoardResultsProps {
   readonly baseline: number
   /** The URL's search, resolved: it filters, sorts and pages the list. */
   readonly query: SquadListQuery
-  /** Whether the search text, language or tag narrows the list; it picks the empty state's wording. */
+  /** Whether a search, filter or tag narrows the list; it picks the empty state's wording. */
   readonly searchActive: boolean
   readonly setPage: (page: number) => void
   readonly joining: SquadJoining
@@ -74,7 +74,6 @@ export function SquadBoardResults({
   )
 }
 
-/** Nothing to list: the wording names the filters when they narrow the list, and a signed-in viewer can create. */
 function BoardEmptyState({ searchActive }: { readonly searchActive: boolean }) {
   const t = useTranslations()
   const session = useSession()

@@ -34,7 +34,6 @@ export async function roomRoutes(fastify: FastifyInstance): Promise<void> {
   )
   const gameController = createGameController(fastify.db, fastify.clock)
 
-  // Games
   app.get('/api/games', {
     schema: {
       tags: ['Games'],
@@ -93,7 +92,6 @@ export async function roomRoutes(fastify: FastifyInstance): Promise<void> {
     handler: gameController.getById.bind(gameController),
   })
 
-  // Rooms
   app.get('/api/rooms', {
     schema: {
       tags: ['Rooms'],

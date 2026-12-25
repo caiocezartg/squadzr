@@ -6,8 +6,7 @@ import { session } from '@infrastructure/database/schema'
 import { signIn, type TestUser } from '@test/harness/auth'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-74: the session cookie's parent domain and its renewal. Better Auth issues the cookie from
-// its own `get-session` endpoint, so these tests read the Set-Cookie header it really sends.
+// Better Auth issues the cookie from `get-session`, so these tests read its real Set-Cookie.
 
 const SESSION_COOKIE = 'better-auth.session_token'
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -15,10 +14,7 @@ const PARENT_DOMAIN = 'squadzr.app'
 
 type CookieAttributes = Record<string, string | true>
 
-/**
- * Attributes of the session cookie a response sets, keyed by lowercase name. Flags such as
- * `Secure` map to `true`.
- */
+/** Keyed by lowercase name; flags such as `Secure` map to `true`. */
 function sessionCookieAttributes(response: LightMyRequestResponse): CookieAttributes | undefined {
   const setCookies = [response.headers['set-cookie'] ?? []].flat().map(String)
   const setCookie = setCookies.find((value) => value.startsWith(`${SESSION_COOKIE}=`))
@@ -34,8 +30,8 @@ function sessionCookieAttributes(response: LightMyRequestResponse): CookieAttrib
 }
 
 /**
- * Ages the player's session two days, past the one-day renewal age, and keeps it inside Better
- * Auth's seven-day lifetime, so the next `get-session` renews it. Returns the stored expiry.
+ * Two days is past the one-day renewal age and inside the seven-day lifetime, so the next
+ * `get-session` renews it. Returns the stored expiry.
  */
 async function ageSession(server: TestServer, player: TestUser): Promise<Date> {
   const createdAt = new Date(Date.now() - 2 * DAY_MS)
@@ -49,7 +45,6 @@ async function ageSession(server: TestServer, player: TestUser): Promise<Date> {
   return expiresAt
 }
 
-/** The expiry stored for the player's session, read back from the database. */
 async function storedExpiry(server: TestServer, player: TestUser): Promise<Date> {
   const [row] = await server.app.db
     .select({ expiresAt: session.expiresAt })
@@ -60,10 +55,6 @@ async function storedExpiry(server: TestServer, player: TestUser): Promise<Date>
   return row.expiresAt
 }
 
-/**
- * Renews an aged session on a production server built with `overrides`, then returns the
- * attributes of the cookie that `get-session` sets.
- */
 async function renewedCookieInProduction(
   overrides: Partial<Env>
 ): Promise<CookieAttributes | undefined> {

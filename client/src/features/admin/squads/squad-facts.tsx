@@ -6,7 +6,6 @@ import type { AdminSquadDetailDto } from '@squadzr/schemas'
 import { NoValue } from '../shared/no-value'
 import { RelativeTime } from './squad-parts'
 
-/** The Squad's facts in two columns: slots, language, created, last activity and the Discord invite. */
 export function SquadFacts({ squad }: { readonly squad: AdminSquadDetailDto }) {
   const t = useTranslations('admin.squads.panel')
 
@@ -52,10 +51,7 @@ function Fact({
   )
 }
 
-/**
- * The Discord invite in full, so an admin can judge it: a link that opens in a new tab when it is an
- * https address, the bare text otherwise, and a dash when the Squad has none.
- */
+/** Shown in full so an admin can judge it; only https links are clickable. */
 function DiscordInvite({ link }: { readonly link: string | null }) {
   if (link === null) return <NoValue />
   if (!isHttps(link)) return <span className="font-mono text-[13px] break-all">{link}</span>

@@ -21,10 +21,8 @@ export async function withinDeadline<T>(work: Promise<T>, description: string): 
 }
 
 /**
- * Waits until `expected` sessions of this test database are parked on a row lock
- * (`FOR UPDATE`). PostgreSQL caches activity snapshots until the control transaction
- * ends, so the snapshot is cleared on every poll. A send that takes no lock never
- * parks, so a missing lock fails here instead of passing by luck.
+ * A missing `FOR UPDATE` never parks, so it fails here. The activity snapshot is cached per
+ * transaction, hence cleared on every poll.
  */
 export async function waitForLockedSessions(control: pg.Client, expected: number): Promise<void> {
   const deadline = performance.now() + COMPLETION_LIMIT_MS

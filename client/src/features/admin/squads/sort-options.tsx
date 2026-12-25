@@ -13,7 +13,6 @@ const SORT_LABEL_KEYS = {
   fullest: 'admin.squads.sort.fullest',
 } as const satisfies Record<AdminSquadSort, string>
 
-/** The label of one sort, in the viewer's language. */
 export function useSortLabel(): (sort: AdminSquadSort) => string {
   const t = useTranslations()
   return (sort) => t(SORT_LABEL_KEYS[sort])
@@ -24,7 +23,6 @@ interface SortOptionsProps {
   readonly onPick: (sort: AdminSquadSort) => void
 }
 
-/** The sort panel's content: one pressable row per sort, the kept one in mint with a check. */
 export function SortOptions({ sort, onPick }: SortOptionsProps) {
   const t = useTranslations('ds.board')
   const label = useSortLabel()

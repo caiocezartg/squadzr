@@ -59,7 +59,3 @@ export const squadRecordMembers = pgTable(
     userIdx: index('squad_record_members_user_idx').on(table.userId),
   })
 )
-
-export type SquadRecordRow = typeof squadRecords.$inferSelect
-export type NewSquadRecordRow = typeof squadRecords.$inferInsert
-export type SquadRecordMemberRow = typeof squadRecordMembers.$inferSelect

@@ -1,8 +1,3 @@
-/**
- * The popover and its bottom sheet: opened from the trigger, named by its title, closed at once by
- * Escape with focus back on the trigger. Below 640px a popover can render as the sheet.
- */
-
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'

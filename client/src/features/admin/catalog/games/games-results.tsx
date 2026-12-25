@@ -19,7 +19,6 @@ interface GamesResultsProps {
   readonly onClearFilters: () => void
 }
 
-/** One page of games, as a table from 640px up and as cards below, with the pages under it. */
 export function GamesResults({
   data,
   filtered,

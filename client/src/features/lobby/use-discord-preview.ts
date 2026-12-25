@@ -17,11 +17,7 @@ export interface DiscordPreviewState {
   readonly pending: boolean
 }
 
-/**
- * The Discord server behind a Ready Squad's invite, read through the API (which asks Discord and caches the
- * answer). Whatever goes wrong (an invalid invite, Discord down, a failed request) reads as no preview, so
- * the Lobby falls back to the Squad's own data and never to an error.
- */
+/** Any failure reads as no preview, never as an error. The API caches Discord's answer. */
 export function useDiscordPreview(squadCode: string, enabled: boolean): DiscordPreviewState {
   const { data, isPending } = useQuery({
     queryKey: discordPreviewQueryKey(squadCode),

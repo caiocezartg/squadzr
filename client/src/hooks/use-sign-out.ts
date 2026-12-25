@@ -9,19 +9,14 @@ import { useAppNavigation } from '@/lib/navigation'
 import { notifyError } from '@/lib/notify'
 
 /**
- * Signs the viewer out in place of a full page load. The load used to drop the viewer's session and
- * cached data with the page, so each is cleared here: the session store, then the query cache. The
- * screens that own a realtime connection close it as they leave: the navigation below replaces the
- * current page, React unmounts it, and the unmount runs the socket's effect cleanup. Next hides
- * a left screen in an Activity only with `cacheComponents`, which this app does not set.
+ * Signs out without a full page load: it drops the session and the query cache, and the screens
+ * that own a socket close it as they unmount (the app does not set `cacheComponents`, which would
+ * keep them hidden instead). The player lands on the landing in their language (`/pt-br` directly,
+ * not through the root's redirect).
  *
- * The player then goes to the landing, in the language they were using, through the navigation helper
- * (`/pt-br` straight away, rather than through the root's redirect). The refresh comes after that
- * navigation: the router runs a refresh only once a pending navigation has finished, and a navigation
- * discards a refresh that is still pending. The refresh re-renders the landing with the session the
- * server now sees, and it invalidates Next's segment cache and BFCache, which may hold the data of the
- * screens the viewer had open while signed in. A sign-out that the server refuses keeps the session and
- * says so.
+ * The refresh comes after the navigation, because a navigation discards a pending refresh. It also
+ * invalidates the segment cache and BFCache, which may hold signed-in data. A sign-out the server
+ * refuses keeps the session and says so.
  */
 export function useSignOut(): () => Promise<void> {
   const t = useTranslations()
@@ -42,8 +37,6 @@ export function useSignOut(): () => Promise<void> {
     endSession()
     queryClient.clear()
     navigate(localizedPath('/', locale))
-    // The screen the viewer left is kept for back navigation once the navigation hides it, so the
-    // refresh comes after the navigation.
     router.refresh()
   }, [endSession, locale, navigate, queryClient, router, t])
 }

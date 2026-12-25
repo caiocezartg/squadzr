@@ -20,7 +20,6 @@ export function useGamesListQuery(): string {
   )
 }
 
-/** Where a game's page leads back to: the Games list as it was when the game was opened. */
 export function useGamesListHref(): string {
   return adminGamesListHref(useSearchParams().get('from'))
 }

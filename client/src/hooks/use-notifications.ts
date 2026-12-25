@@ -46,10 +46,7 @@ function playNotificationSound() {
   }
 }
 
-/**
- * The three notification changes share one shape: a success refetches the notifications, and a
- * failure shows its message as an error toast.
- */
+/** Success refetches the notifications; failure toasts its message. */
 function useNotificationMutation<TData, TVariables = void>(
   mutationFn: (variables: TVariables) => Promise<TData>
 ) {
@@ -129,8 +126,6 @@ export function useNotifications(options: UseNotificationsOptions) {
   return {
     notifications,
     unreadCount,
-    isLoading: query.isLoading,
-    isFetching: query.isFetching,
     markAsRead: markAsReadMutation.mutateAsync,
     isMarkingAsRead: markAsReadMutation.isPending,
     markAllAsRead: markAllAsReadMutation.mutateAsync,

@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { roomLanguageSchema, type RoomLanguage } from './room'
 
 /**
- * The link preview image of a Squad invite (GitHub #152). One image stands for every Squad in the same
+ * The link preview image of a Squad invite. One image stands for every Squad in the same
  * state: its game, how many slots are filled out of how many, and its language. It never carries a
  * Squad's name, members or avatars, so the image a key names never changes and is cached as immutable.
  * The Squad page points at the next key when its member count changes.
@@ -68,7 +68,6 @@ export interface SquadPreviewKey {
   readonly language: RoomLanguage
 }
 
-/** The image path of a key, in the current design. */
 export function squadPreviewImagePath(key: SquadPreviewKey): string {
   return `${SQUAD_PREVIEW_PATH_PREFIX}${SQUAD_PREVIEW_DESIGN_VERSION}/${key.gameId}/${key.filled}-${key.total}/${key.language}.jpg`
 }

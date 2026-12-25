@@ -8,14 +8,12 @@ import { Dialog } from '@/components/ds/dialog'
 interface RoleChangeDialogProps {
   readonly open: boolean
   readonly name: string
-  /** The role the change would give the person. */
   readonly role: AssignableRole
   readonly pending: boolean
   readonly onConfirm: () => void
   readonly onCancel: () => void
 }
 
-/** Asks before a role change: who it is about, the new role and what it means, Confirm or Cancel. */
 export function RoleChangeDialog({
   open,
   name,

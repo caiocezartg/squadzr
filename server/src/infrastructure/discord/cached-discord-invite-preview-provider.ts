@@ -5,20 +5,17 @@ import type {
 import type { Clock } from '@domain/services/clock.interface'
 
 /** How long an answer, a negative one included, keeps Discord from being asked again. */
-const DEFAULT_TTL_MS = 10 * 60_000
+const TTL_MS = 10 * 60_000
 /** An invite Discord does not know is asked again sooner: its creator may be about to make it. */
-const DEFAULT_SHORT_TTL_MS = 60_000
+const SHORT_TTL_MS = 60_000
 /**
  * A Discord that was slow, down or rate limiting blocks creating a Squad, so it is asked again within
  * seconds. It is also the longest a rate-limited answer is kept, whatever wait Discord asked for.
  */
-const DEFAULT_OUTAGE_TTL_MS = 10_000
+const OUTAGE_TTL_MS = 10_000
 const DEFAULT_MAX_ENTRIES = 500
 
 export interface CachedDiscordInvitePreviewOptions {
-  readonly ttlMs?: number
-  readonly shortTtlMs?: number
-  readonly outageTtlMs?: number
   readonly maxEntries?: number
 }
 
@@ -29,17 +26,12 @@ interface Entry {
 }
 
 /**
- * Remembers what Discord said about each invite code so a popular Lobby never makes Discord hear from it
- * more than once per window: ten minutes for an invite found, a minute for one Discord does not know, and
- * ten seconds when Discord was unreachable. A rate-limited answer is kept for the wait Discord asked for,
- * at most ten seconds, and for ten seconds when it asked for none. It lives in memory, per process, and
- * holds at most `maxEntries` codes.
+ * Remembers Discord's answer per invite code, so a popular Lobby asks Discord at most once per
+ * window. A rate-limited answer is kept for the wait Discord asked for, at most the outage window,
+ * which is also the default. In memory, per process, at most `maxEntries` codes.
  */
 export class CachedDiscordInvitePreviewProvider implements DiscordInvitePreviewProvider {
   private readonly entries = new Map<string, Entry>()
-  private readonly ttlMs: number
-  private readonly shortTtlMs: number
-  private readonly outageTtlMs: number
   private readonly maxEntries: number
 
   constructor(
@@ -47,9 +39,6 @@ export class CachedDiscordInvitePreviewProvider implements DiscordInvitePreviewP
     private readonly clock: Clock,
     options: CachedDiscordInvitePreviewOptions = {}
   ) {
-    this.ttlMs = options.ttlMs ?? DEFAULT_TTL_MS
-    this.shortTtlMs = options.shortTtlMs ?? DEFAULT_SHORT_TTL_MS
-    this.outageTtlMs = options.outageTtlMs ?? DEFAULT_OUTAGE_TTL_MS
     this.maxEntries = options.maxEntries ?? DEFAULT_MAX_ENTRIES
   }
 
@@ -80,13 +69,13 @@ export class CachedDiscordInvitePreviewProvider implements DiscordInvitePreviewP
   private ttlFor(outcome: DiscordInvitePreviewOutcome): number {
     switch (outcome.kind) {
       case 'found':
-        return this.ttlMs
+        return TTL_MS
       case 'invalid':
-        return this.shortTtlMs
+        return SHORT_TTL_MS
       case 'unreachable':
-        return this.outageTtlMs
+        return OUTAGE_TTL_MS
       case 'rate_limited':
-        return Math.min(outcome.retryAfterMs ?? this.outageTtlMs, this.outageTtlMs)
+        return Math.min(outcome.retryAfterMs ?? OUTAGE_TTL_MS, OUTAGE_TTL_MS)
     }
   }
 

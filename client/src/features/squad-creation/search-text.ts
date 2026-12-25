@@ -1,10 +1,8 @@
 import { normalizeSearchText } from '@squadzr/schemas'
 
 /**
- * Locates, in a game name, the part a typed term matches. The folding is the shared
- * `normalizeSearchText` from `@squadzr/schemas` (the one Game Search applies on the server);
- * `foldWithOrigins` below produces the same text and also remembers where each character
- * came from, so the match can be marked in the original name.
+ * Folds like the server's `normalizeSearchText`, keeping origins so the match can be marked in the
+ * original name.
  */
 
 const MARK = /^\p{M}$/u
@@ -46,15 +44,13 @@ function decompose(original: string): Piece[] {
  */
 export function foldWithOrigins(original: string): FoldedText {
   const pieces = decompose(original)
-  const lowered = [
+  // Lowercasing keeps the code point count, because the marks are already gone.
+  const chars = [
     ...pieces
       .map((piece) => piece.char)
       .join('')
       .toLowerCase(),
   ]
-  // Lowercasing keeps the code point count in practice; if it ever did not, lower piece by piece.
-  const chars =
-    lowered.length === pieces.length ? lowered : pieces.map((piece) => piece.char.toLowerCase())
 
   let text = ''
   const starts: number[] = []

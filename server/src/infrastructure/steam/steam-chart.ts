@@ -16,7 +16,6 @@ const steamMostPlayedSchema = z.object({
   }),
 })
 
-/** One place of Steam's chart. */
 export interface SteamChartEntry {
   readonly appId: number
   /** 1 is the most played. */

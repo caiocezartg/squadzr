@@ -23,12 +23,7 @@ interface SidebarContentProps {
   readonly withBell?: boolean
 }
 
-/**
- * What the sidebar holds, top to bottom (reference, Components, Sidebar): the logo, which links to the
- * landing in the current language (with the bell in the fixed column), "Create squad",
- * the join-by-code form, "All squads" with its count, the viewer's squads, the language switch, the
- * account button, and the legal links with the notice that Squadzr is not Discord. The fixed column and the drawer both render it.
- */
+/** Rendered by both the fixed column and the drawer. */
 export function SidebarContent({ onNavigate, withBell = false }: SidebarContentProps) {
   const t = useTranslations('ds.shell')
   const locale = useLocale()

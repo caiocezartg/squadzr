@@ -10,10 +10,8 @@ interface BoardErrorBoundaryState {
 }
 
 /**
- * Shows `fallback` in place of a board section whose read failed, so the rest of the page keeps
- * rendering. A read that is still loading is not an error: its Suspense boundary shows the skeleton.
- * The boundary keeps the failure until it remounts: the board gives it a new `key` when the reader
- * tries again, after clearing the failed reads (see `useDiscardFailedBoardReads`).
+ * Catches a failed read only (loading is Suspense's). Retry remounts it with a new `key` after
+ * `useDiscardFailedBoardReads`.
  */
 export class BoardErrorBoundary extends Component<
   BoardErrorBoundaryProps,

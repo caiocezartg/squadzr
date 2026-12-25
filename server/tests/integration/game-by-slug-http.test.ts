@@ -9,9 +9,6 @@ import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game
 import { rankSimilarGames } from '@application/use-cases/game/rank-similar-games'
 import type { GameDetails } from '@domain/entities/game.entity'
 
-// #210: public lookup of a Listed Game by slug, returning the Popular Game shape
-// (`game`, `openSquadCount`, `topTags`) wrapped as `{ game }`.
-
 const NOW = new Date('2031-06-01T12:00:00Z')
 const DAY_MS = 24 * 60 * 60_000
 
@@ -177,7 +174,6 @@ describe('GET /api/games/slug/:slug', () => {
   })
 })
 
-// #230: the details the Catalog Import stored, returned beside the game.
 describe('GET /api/games/slug/:slug details', () => {
   const SHOOTER = { slug: 'shooter', name: 'Shooter' }
   const SPORT = { slug: 'sport', name: 'Sport' }

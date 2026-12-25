@@ -18,11 +18,7 @@ interface GameFilterProps {
   readonly onChange: (gameId: string) => void
 }
 
-/**
- * The toolbar's "Game: …" chip and the panel it opens (a bottom sheet below 640px) to keep one Game or
- * every Game. The chip names the kept Game: the one picked here, else the name the page knows, else a
- * generic "1 game".
- */
+/** The chip names the Game picked here, else `knownName`, else a generic "1 game". */
 export function GameFilter({ gameId, knownName, onChange }: GameFilterProps) {
   const t = useTranslations('admin.squads.gameFilter')
   const [open, setOpen] = useState(false)

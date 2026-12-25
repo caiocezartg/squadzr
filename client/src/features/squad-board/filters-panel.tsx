@@ -17,10 +17,8 @@ interface FiltersPanelProps {
 }
 
 /**
- * The inside of the filters panel. It reads the board's list without waiting for it, so the controls
- * are there even while the list loads or when its read failed; the tag options and the "Show N
- * squads" count fill in from the list, and follow the realtime updates. The tag options come from the
- * whole list, so they stay put as the filters narrow it. Every change applies at once.
+ * Does not wait for the list; tag options come from the unfiltered list, so they stay put while
+ * filtering.
  */
 export function FiltersPanel({ filters, onClose }: FiltersPanelProps) {
   const t = useTranslations('ds.board')

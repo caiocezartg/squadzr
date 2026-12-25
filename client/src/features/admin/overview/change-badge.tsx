@@ -12,7 +12,6 @@ interface ChangeBadgeProps {
   readonly period: number
   /** Where the comparison is written out: always, or from the sm width up (read aloud below it). */
   readonly versus?: 'always' | 'from-sm'
-  readonly className?: string
 }
 
 interface ChangeView {
@@ -52,18 +51,12 @@ function useChangeView(): (change: PeriodChange) => ChangeView {
  * danger with the percentage, "new" when the previous period had none and a neutral dash when neither
  * had any (or either period has no data), then what it compares with, which a tile on a phone leaves to screen readers.
  */
-export function ChangeBadge({
-  current,
-  previous,
-  period,
-  versus = 'always',
-  className,
-}: ChangeBadgeProps) {
+export function ChangeBadge({ current, previous, period, versus = 'always' }: ChangeBadgeProps) {
   const t = useTranslations('admin.overview.change')
   const view = useChangeView()(periodChange(current, previous))
 
   return (
-    <span className={cn('inline-flex flex-wrap items-baseline gap-x-1.5', className)}>
+    <span className="inline-flex flex-wrap items-baseline gap-x-1.5">
       <span
         className={cn(
           'font-mono text-[11px] font-bold tracking-[0.04em] whitespace-nowrap',

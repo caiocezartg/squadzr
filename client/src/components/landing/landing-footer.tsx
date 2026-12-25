@@ -28,12 +28,9 @@ function FooterColumn({
 }
 
 /**
- * The landing's own footer (the shell's stays off `/`): the logo and tagline, the product and help
- * links, the legal links, the large outlined wordmark, the notice that Squadzr is not Discord, and
- * the IGDB credit. Its in-page links name the landing in the current language, so they also work from
- * the legal pages, which share it. It has no motion, so it renders in the server HTML. The year comes from the shared clock, which starts at the server's request time, so
- * the server and the first client render agree; it is read in UTC so both sides name the same year
- * whatever their time zones.
+ * The landing's own footer (the shell's stays off `/`), shared with the legal pages, so its in-page
+ * links name the landing in the current language. The year comes from the shared clock and is read
+ * in UTC, so the server and the first client render agree.
  */
 export function LandingFooter() {
   const t = useTranslations('landing.footer')

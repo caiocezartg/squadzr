@@ -9,7 +9,6 @@ import { NoValue } from '../../shared/no-value'
 const PILL =
   'type-label inline-flex items-center gap-1.5 px-2 py-1 text-[10.5px] tracking-[0.12em] whitespace-nowrap'
 
-/** Whether players can pick the game: a mint "Listed" pill, or a muted "Delisted" one. */
 export function GameStatusBadge({ listed }: { readonly listed: boolean }) {
   const t = useTranslations('admin.catalog.games.badges')
 
@@ -21,14 +20,12 @@ export function GameStatusBadge({ listed }: { readonly listed: boolean }) {
   )
 }
 
-/** The amber "Featured #n" pill of a game with a featured rank. */
 export function FeaturedBadge({ rank }: { readonly rank: number }) {
   const t = useTranslations('admin.catalog.games.badges')
 
   return <span className={cn(PILL, 'bg-amber/10 text-amber')}>{t('featured', { rank })}</span>
 }
 
-/** The platforms the game runs on, as the board's platform chips, or a dash when it has none. */
 export function GamePlatforms({ platforms }: { readonly platforms: readonly Platform[] }) {
   const t = useTranslations('platforms')
 
@@ -42,7 +39,6 @@ export function GamePlatforms({ platforms }: { readonly platforms: readonly Plat
   )
 }
 
-/** How many players a Squad of the game holds, as "2–5". */
 export function GamePlayers({ min, max }: { readonly min: number; readonly max: number }) {
   const t = useTranslations('admin.catalog.games')
 
@@ -53,7 +49,6 @@ export function GamePlayers({ min, max }: { readonly min: number; readonly max: 
   )
 }
 
-/** The featured rank as "#3", or a dash when the game is not featured. */
 export function FeaturedRank({ rank }: { readonly rank: number | null }) {
   const t = useTranslations('admin.catalog.games')
 
@@ -61,13 +56,11 @@ export function FeaturedRank({ rank }: { readonly rank: number | null }) {
   return <span className="tabular-nums">{t('featuredRank', { rank })}</span>
 }
 
-/** A count in the viewer's number format. */
 export function GameCount({ value }: { readonly value: number }) {
   const format = useFormatter()
   return <span className="tabular-nums">{format.number(value)}</span>
 }
 
-/** The game's full cover, at the head of its page. */
 export function GameCover({ url }: { readonly url: string }) {
   return (
     <img

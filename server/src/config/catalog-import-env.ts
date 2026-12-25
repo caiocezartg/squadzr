@@ -29,22 +29,6 @@ export type CatalogImportEnv = z.infer<typeof catalogImportEnvSchema>
 type EnvSource = Record<string, string | undefined>
 
 /**
- * Parses and validates an environment source without touching the process.
- * Throws when the source is invalid, so tests can build isolated configurations.
- */
-export function parseCatalogImportEnv(source: EnvSource): CatalogImportEnv {
-  const result = catalogImportEnvSchema.safeParse(source)
-
-  if (!result.success) {
-    throw new Error(
-      `Invalid catalog import environment variables: ${JSON.stringify(z.treeifyError(result.error))}`
-    )
-  }
-
-  return result.data
-}
-
-/**
  * Loads the Catalog Import environment from the process. Never reads a `.env`
  * file: local Bun commands pass one explicitly and hosted jobs inject variables.
  */

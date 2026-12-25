@@ -40,10 +40,7 @@ export interface MembershipInsert {
   readonly member: RoomMember
 }
 
-/**
- * The only constructor of a `joined` outcome. Every successful join and every
- * idempotent answer returns through it, so the outcome shape cannot drift.
- */
+/** The only constructor of a `joined` outcome, so its shape cannot drift. */
 export function joinedOutcome(fields: Omit<JoinedOutcome, 'status'>): JoinedOutcome {
   return {
     status: 'joined',
@@ -236,7 +233,6 @@ function withoutSeat(outcome: JoinOpenRoomOutcome): JoinValidation {
   return { admitted: false, outcome }
 }
 
-/** This user's Membership in this Room, if there is one. */
 async function findMembershipRow(
   tx: DatabaseTransaction,
   roomId: string,

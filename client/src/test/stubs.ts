@@ -24,7 +24,6 @@ export const authStore = {
 }
 
 export const toastStore = {
-  /** Messages passed to `toast.error`, in order. */
   errorCalls: [] as unknown[],
 }
 
@@ -43,7 +42,6 @@ export function signOutFakeUser(): void {
   authStore.user = null
 }
 
-/** The session the fake store describes, in the shape the session provider holds. */
 export function fakeSession(): SessionDto | null {
   const user = authStore.user
   if (!user) return null

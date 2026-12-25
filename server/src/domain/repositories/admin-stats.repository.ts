@@ -2,7 +2,6 @@ import type { CountedActivityMetric } from '@domain/services/activity-period'
 
 /** The counts the admin Overview reads. */
 export interface IAdminStatsRepository {
-  /** Every registered user. */
   countUsers(): Promise<number>
   /** Open Squads that still count as open under the Squad Limits validity rule at `now`. */
   countOpenSquads(now: Date): Promise<number>

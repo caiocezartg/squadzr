@@ -22,10 +22,3 @@ export function paginatedResponseSchema<Item extends z.ZodType>(item: Item) {
     total: z.number().int().nonnegative(),
   })
 }
-
-export type PaginatedResponse<Item> = {
-  readonly items: readonly Item[]
-  readonly page: number
-  readonly pageSize: typeof PAGE_SIZE
-  readonly total: number
-}

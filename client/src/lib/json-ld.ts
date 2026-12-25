@@ -94,7 +94,6 @@ function homeUrl(locale: Locale): string {
   return publicPageUrl('/', locale)
 }
 
-/** The site in the language of the render, at the home URL of that language. */
 export function buildWebSiteJsonLd(locale: Locale): WebSiteJsonLd {
   const url = homeUrl(locale)
   return {
@@ -123,7 +122,6 @@ export function buildOrganizationJsonLd(locale: Locale): OrganizationJsonLd {
   }
 }
 
-/** The web app as the landing of `locale` presents it, with that landing's description. */
 export function buildWebApplicationJsonLd(locale: Locale): WebApplicationJsonLd {
   const url = homeUrl(locale)
   return {
@@ -143,7 +141,6 @@ export function buildWebApplicationJsonLd(locale: Locale): WebApplicationJsonLd 
   }
 }
 
-/** The landing's FAQ in `locale`, on that landing's URL. */
 export function buildFaqPageJsonLd(items: readonly FaqEntry[], locale: Locale): FaqPageJsonLd {
   return {
     '@type': 'FAQPage',
@@ -192,10 +189,6 @@ export function buildPublicPageJsonLd(locale: Locale): JsonLdGraph {
   return buildJsonLdGraph([buildWebSiteJsonLd(locale), buildOrganizationJsonLd(locale)])
 }
 
-/**
- * Structured data for a Game Page: the nodes every public page shares, as `buildPublicPageJsonLd`
- * builds them, and the page's trail.
- */
 export function buildGamePageJsonLd(
   locale: Locale,
   breadcrumbs: readonly Breadcrumb[]

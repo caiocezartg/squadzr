@@ -5,7 +5,6 @@ export const CHART_WIDTH = 1000
 export const CHART_HEIGHT = 240
 const PLOT_HEIGHT = 228
 
-/** The y axis has four steps above zero. */
 export const Y_STEPS = 4
 
 const NICE_FACTORS = [1, 2, 2.5, 5, 10]
@@ -37,7 +36,6 @@ export function yAt(value: number, max: number): number {
   return CHART_HEIGHT - (value / max) * PLOT_HEIGHT
 }
 
-/** A day of a series that has a value, at its place in the series. */
 export interface SeriesPoint {
   readonly index: number
   readonly value: number
@@ -98,7 +96,6 @@ export interface NullRun {
   readonly end: number
 }
 
-/** The runs of consecutive days that have no value, in order. */
 export function nullRuns(values: readonly (number | null)[]): NullRun[] {
   const runs: NullRun[] = []
   values.forEach((value, index) => {
@@ -149,7 +146,6 @@ export function noDataBands(values: readonly (number | null)[]): Band[] {
   })
 }
 
-/** Whether a series pair has no value on any day, in either period. */
 export function hasNoData(rows: readonly ActivityRowDto[]): boolean {
   return rows.every((row) => row.current === null && row.previous === null)
 }

@@ -73,10 +73,7 @@ async function applyMigrations(url: string): Promise<void> {
   }
 }
 
-/**
- * Creates a migrated template database for one test run. Every test then clones it,
- * so migrations run once and each test starts from the same clean schema.
- */
+/** Migrations run once; every test clones this template. */
 export async function createTemplateDatabase(adminUrl: string): Promise<PostgresHarnessContext> {
   const runId = `squadzr_test_${Date.now().toString(36)}_${process.pid}`
   const templateDatabase = `${runId}_template`

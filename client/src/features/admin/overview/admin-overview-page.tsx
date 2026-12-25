@@ -13,13 +13,7 @@ import { PeriodSwitch } from './period-switch'
 import { RecentAuditPanel } from './recent-audit-panel'
 import { useOverviewPeriod } from './use-overview-period'
 
-/**
- * The admin Overview page: the live numbers with what the period brought, the Activity chart, the last
- * Catalog Import run and the latest admin actions, for the period the URL holds as `?period=`. A
- * period the server or an earlier visit read renders at once, with no skeleton; the skeleton is only
- * for a period the cache has never held. Moving to another period keeps the previous numbers on
- * screen, dimmed, until the new ones land.
- */
+/** Skeleton only for a period the cache never held. */
 export function AdminOverviewPage() {
   const t = useTranslations('admin.overview')
   const [period, selectPeriod] = useOverviewPeriod()

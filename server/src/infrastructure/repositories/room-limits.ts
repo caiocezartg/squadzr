@@ -21,9 +21,7 @@ export async function countHostedOpenRooms(
 }
 
 /**
- * Memberships of this user in valid Open Rooms, the hosted ones included. A Ready Room
- * is done, and an Open Room past its activity window is gone even before the scheduler
- * deletes it.
+ * Hosted included; Ready and expired Rooms (even before the scheduler deletes them) do not count.
  */
 export async function countActiveMemberships(
   tx: DatabaseTransaction,

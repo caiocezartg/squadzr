@@ -8,7 +8,6 @@ export const roomLanguageSchema = z.enum(['en', 'pt-br'])
 
 export type RoomLanguage = z.infer<typeof roomLanguageSchema>
 
-// The most members a Squad's preview carries.
 export const MEMBER_PREVIEW_LIMIT = 5
 
 // One member in a Squad's preview: just enough to draw an avatar and a name.
@@ -74,7 +73,6 @@ export const playerSchema = z.object({
 
 export type PlayerDto = z.infer<typeof playerSchema>
 
-// Room member schema
 export const roomMemberSchema = z.object({
   id: z.uuid(),
   roomId: z.uuid(),
@@ -84,7 +82,6 @@ export const roomMemberSchema = z.object({
 
 export type RoomMemberDto = z.infer<typeof roomMemberSchema>
 
-// Create room input schema
 export const createRoomInputSchema = z.object({
   name: z.string().trim().min(1, 'Room name is required').max(30, 'Room name too long'),
   gameId: z.uuid({ error: 'Invalid game ID' }),
@@ -117,7 +114,6 @@ export const createRoomInputSchema = z.object({
 
 export type CreateRoomInput = z.infer<typeof createRoomInputSchema>
 
-// URL param validation with uppercase transform
 export const roomCodeParamSchema = z.object({
   code: z
     .string()
@@ -125,7 +121,6 @@ export const roomCodeParamSchema = z.object({
     .transform((val) => val.toUpperCase()),
 })
 
-// Room HTTP responses
 export const roomsResponseSchema = z.object({ rooms: z.array(publicRoomSchema) })
 
 export type RoomsResponse = z.infer<typeof roomsResponseSchema>

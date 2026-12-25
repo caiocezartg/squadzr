@@ -6,7 +6,6 @@ import { Avatar } from '@/components/ds/avatar'
 import { VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
 import { cn } from '@/lib/utils'
 
-/** Who the person is: the big avatar, Discord id, name, the month they joined and whether they are online. */
 export function UserIdentity({ user }: { readonly user: AdminUserDetailDto }) {
   const t = useTranslations('admin.users.detail')
   const format = useFormatter()

@@ -6,11 +6,6 @@ import { MobileDrawer } from '@/components/layout/mobile-drawer'
 import { localizedPath } from '@/i18n/public-paths'
 import { AdminBadge, AdminSidebarContent } from './admin-sidebar'
 
-/**
- * The admin bar below 1024px: the logo with the ADMIN mark (the logo links to the landing in the
- * current language) and the button that opens the admin sidebar as a drawer, with the app drawer's
- * behaviour.
- */
 export function AdminTopBar() {
   const t = useTranslations('admin')
   const locale = useLocale()

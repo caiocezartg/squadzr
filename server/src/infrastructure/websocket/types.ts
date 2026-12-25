@@ -13,8 +13,6 @@ export interface WsClient {
   userId: string | null
   /** The sign-in session the socket opened with; checked from time to time, so a sign-out ends the socket. */
   sessionId: string | null
-  userName: string | null
-  userImage: string | null
   roomCode: string | null
   isInLobby: boolean
   send: (message: WsServerMessage) => void

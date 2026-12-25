@@ -102,8 +102,8 @@ const BUTTON_BASE =
   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mint'
 
 /**
- * The Redesign v2 tag (reference, Components). `tag`, `glass`, the `lang` and `platform` chips and
- * their twins are read-only text; `toggle`, `suggest` and `removable` are buttons.
+ * `tag`, `glass`, the `lang` and `platform` chips and their twins are read-only text; `toggle`,
+ * `suggest` and `removable` are buttons.
  */
 export function Tag(props: TagProps) {
   switch (props.variant) {
@@ -148,7 +148,6 @@ const PLATFORM_STYLES = {
   'platform-glass': 'lang-glass',
 } as const satisfies Record<PlatformTagProps['variant'], StaticTagVariant>
 
-/** The platform chip wears the language chip's tokens: `lang` for `platform`, and so on for its twins. */
 function PlatformTag({ variant, size = 'sm', platform, label }: PlatformTagProps) {
   const style = STATIC_STYLES[PLATFORM_STYLES[variant]]
   const sizes = STATIC_SIZES[size]

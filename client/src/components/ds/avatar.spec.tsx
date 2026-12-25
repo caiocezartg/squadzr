@@ -1,9 +1,3 @@
-/**
- * The shared avatar (CCC-102). The Discord image shows when there is one; initials on a colour pair
- * picked from the player's id show when there is none or it fails to load. The host crown is named,
- * and the avatar itself is decorative unless it is given a label.
- */
-
 import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Avatar } from './avatar'

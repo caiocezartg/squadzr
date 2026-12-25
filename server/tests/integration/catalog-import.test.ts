@@ -19,10 +19,6 @@ import { createCandidate, FakeGameCatalogSource } from '@test/harness/game-catal
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import { createMockGameDetails } from '@test/mocks'
 
-// CCC-89: one Catalog Import run brings the Game Catalog in line with the
-// candidates of a Game Catalog Source, in one transaction, with the safety
-// stops and the curated squad sizes/featured ranks applied exactly in order.
-
 const SAFETY: CatalogImportSafety = {
   minimumRetainedFraction: GAME_CATALOG_IMPORT.MINIMUM_RETAINED_FRACTION,
   minimumCandidates: GAME_CATALOG_IMPORT.MINIMUM_CANDIDATES,
@@ -158,7 +154,6 @@ function createGatedRepository(inner: IGameRepository, gate: LockGate): IGameRep
   }
 }
 
-/** Waits until a connection of this test's database blocks on the import lock. */
 async function waitForAdvisoryLockWaiter(): Promise<void> {
   for (let attempt = 0; attempt < 100; attempt += 1) {
     const { rows } = await server.app.db.execute<{ waiters: number }>(sql`

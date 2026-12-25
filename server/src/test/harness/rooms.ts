@@ -34,17 +34,11 @@ export interface InsertGameOptions {
 }
 
 export interface InsertedGame {
-  /** The catalog contract (CCC-93 grows it; CCC-92 keeps it unchanged). */
   readonly game: GameDto
-  /** The summary a Squad carries for this Game, as the API projects it. */
   readonly summary: GameSummaryDto
 }
 
-/**
- * Inserts a game with its catalog columns and exposes both the HTTP catalog
- * fixture and the Squad summary. A legacy Game is `listed: false` with no
- * `igdbId` and no genres.
- */
+/** A legacy Game is `listed: false`, with no `igdbId` and no genres. */
 export async function insertGameFixture(
   server: TestServer,
   options: InsertGameOptions = {}
@@ -190,11 +184,7 @@ export async function findRoomRow(server: TestServer, roomId: string) {
   return row ?? null
 }
 
-/**
- * Writes the three lifecycle timestamps from explicit `Date` values, so tests
- * can place a room at exact instants (e.g. exactly `lastActivityAt + 24h`) as
- * Open (`readyAt: null`) or Ready. Honors the CHECK constraints by construction.
- */
+/** Places a room at exact instants (e.g. `lastActivityAt + 24h`); `readyAt: null` is Open. */
 export async function setRoomLifecycle(
   server: TestServer,
   roomId: string,

@@ -8,10 +8,7 @@ interface UseNotificationEventsOptions {
   on: RealtimeEventSubscribe
 }
 
-/**
- * Reads the `limit` of a `['notifications', { limit }]` query key. A key
- * without a usable limit is not truncated.
- */
+/** The query key's `limit`; `null` means the list is not truncated. */
 function notificationsLimit(queryKey: readonly unknown[]): number | null {
   const filters = queryKey[1]
   if (typeof filters !== 'object' || filters === null) return null

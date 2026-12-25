@@ -13,10 +13,9 @@ import { UsersEmpty, UsersLoadError, UsersSkeleton } from './users-states'
 import { UsersTable } from './users-table'
 
 /**
- * The Users page: everyone, searchable by name, Discord id or user id, 20 per page, the search and page
- * held in the URL as `?q=&page=`. Results the server or an earlier visit read render at once; the
- * skeleton is only for a search and page the cache never held. A new search or page keeps the previous
- * results on screen until its own land.
+ * The Users page. The search matches a name, Discord id or user id. The skeleton is only for a
+ * search and page the cache never held; otherwise the previous results stay until the new ones
+ * land.
  */
 export function AdminUsersPage() {
   const t = useTranslations('admin.users')

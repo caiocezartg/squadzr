@@ -38,10 +38,8 @@ function StruckWord({ word }: { readonly word: string }) {
 }
 
 /**
- * The hero's headline, in Anton: "stop playing solo", with "solo" struck out, and "build your squad"
- * rising from below its line once the strike is drawn. Below 640px each line takes two. Around it float
- * the signs of the solo life, which take the headline's size so their spots hold at any width. At rest
- * it is the end of the story, so the server HTML and reduced motion show it complete.
+ * At rest the headline is the end of its story, so the server HTML and reduced motion show it
+ * complete. The floating signs take the headline's size, so their spots hold at any width.
  */
 export function HeroHeadline({ ref }: { readonly ref: Ref<HTMLHeadingElement> }) {
   const t = useTranslations('landing.hero')

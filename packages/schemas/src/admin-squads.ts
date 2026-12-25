@@ -42,8 +42,6 @@ export const adminSquadsQuerySchema = pageQuerySchema.extend({
   language: emptyAsAbsent(roomLanguageSchema),
 })
 
-export type AdminSquadsQuery = z.infer<typeof adminSquadsQuerySchema>
-
 export const adminSquadIdParamSchema = z.object({ id: z.uuid() })
 
 // One row of the admin Squads list: an Open Squad, never an email.
@@ -87,8 +85,6 @@ export const adminSquadDetailSchema = adminSquadSchema.extend({
 export type AdminSquadDetailDto = z.infer<typeof adminSquadDetailSchema>
 
 export const adminSquadDetailResponseSchema = z.object({ squad: adminSquadDetailSchema })
-
-export type AdminSquadDetailResponse = z.infer<typeof adminSquadDetailResponseSchema>
 
 export const closeSquadInputSchema = z.object({
   reason: z.string().trim().min(ADMIN_CLOSURE_REASON_MIN).max(ADMIN_CLOSURE_REASON_MAX),

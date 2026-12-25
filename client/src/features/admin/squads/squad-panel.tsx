@@ -25,10 +25,7 @@ interface SquadPanelProps {
   readonly onSquadClosed: (name: string) => void
 }
 
-/**
- * The open Squad's side panel: poster, "Game · Platform · #CODE" and name, the facts, the roster, and
- * Open in the app or Close Squad. The list row fills the header at once while the detail is read.
- */
+/** The list row fills the header while the detail is read. */
 export function SquadPanel({ squadId, row, returnFocus, onClose, onSquadClosed }: SquadPanelProps) {
   const t = useTranslations('admin.squads.panel')
   const { view, retry } = useSquadPanelView(squadId, row)

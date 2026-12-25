@@ -7,10 +7,6 @@ interface AboutSectionProps {
   readonly children: ReactNode
 }
 
-/**
- * One section of the About page: its number and title, then its content. From 1024px the title sits in
- * a column of its own, beside the content; below, it sits above it. A hairline opens each section.
- */
 export function AboutSection({ index, title, children }: AboutSectionProps) {
   return (
     <section className="px-4 sm:px-6">
@@ -29,7 +25,6 @@ export function AboutSection({ index, title, children }: AboutSectionProps) {
   )
 }
 
-/** A paragraph of the About page's running text, kept to a readable measure. */
 export function AboutParagraph({ children }: { readonly children: ReactNode }) {
   return (
     <p className="text-text-2 max-w-[62ch] text-[15px]/[1.65] sm:text-base/[1.7]">{children}</p>

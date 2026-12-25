@@ -3,17 +3,14 @@ import type { PublicSquad } from '@/types'
 /** How many tag toggles the filters panel lists before the selected tags that rank lower. */
 const MAX_TAG_OPTIONS = 8
 
-/** A tag as the board compares it: without a leading `#`, trimmed and lowercase. */
 export function normalizeTag(tag: string): string {
   return tag.trim().replace(/^#+/, '').trim().toLowerCase()
 }
 
-/** The tags a selection holds, normalized, without blanks or repeats, in the order they were given. */
 export function normalizeTags(tags: readonly string[]): string[] {
   return [...new Set(tags.map(normalizeTag).filter((tag) => tag !== ''))]
 }
 
-/** Whether the Squad has every selected tag, compared exactly. An empty selection matches every Squad. */
 export function hasEveryTag(squad: PublicSquad, selected: readonly string[]): boolean {
   if (selected.length === 0) return true
   const squadTags = new Set(squad.tags.map(normalizeTag))

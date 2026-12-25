@@ -7,7 +7,6 @@ export interface RequestViewer {
   readonly cookie: string | null
 }
 
-/** The viewer of the current request. */
 export async function getRequestViewer(): Promise<RequestViewer> {
   const requestHeaders = await headers()
   return {

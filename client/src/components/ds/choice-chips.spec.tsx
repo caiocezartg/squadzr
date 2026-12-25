@@ -1,8 +1,3 @@
-/**
- * The choice chips: a radiogroup of toggle chips, controlled by its parent, with one tab stop and
- * the arrow, Home and End keys moving the choice.
- */
-
 import { useState } from 'react'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'

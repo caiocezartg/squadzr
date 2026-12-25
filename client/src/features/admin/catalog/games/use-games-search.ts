@@ -6,7 +6,6 @@ import type { AdminGameSort, AdminGameStatus } from '@squadzr/schemas'
 import { DEFAULT_GAME_SORT, DEFAULT_GAME_STATUS } from '@/lib/admin-games-path'
 import { adminGamesParamsFrom, type AdminGamesParams } from './games-query'
 
-/** How long the field waits after the last keystroke before it searches. */
 export const SEARCH_DEBOUNCE_MS = 300
 
 export interface GamesSearch extends AdminGamesParams {

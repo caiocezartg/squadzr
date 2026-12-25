@@ -51,7 +51,6 @@ class ControlledIntersectionObserver {
 
 const OriginalIntersectionObserver = globalThis.IntersectionObserver
 
-/** Reports `target` as intersecting or not to the observer that watches it. */
 function report(target: Element, isIntersecting: boolean) {
   const observer = observers.find((entry) => !entry.disconnected && entry.targets.includes(target))
   if (!observer) throw new Error('No observer watches the target')

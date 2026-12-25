@@ -15,12 +15,9 @@ import { useSelectedSquad } from './use-selected-squad'
 import { useSquadsSearch } from './use-squads-search'
 
 /**
- * The Squads page: every Open Squad, searchable by name, code or host, filtered by Game, platform and
- * language and sorted, 20 per page, the filters and page held in the URL as
- * `?q=&gameId=&platform=&language=&sort=&page=`. A row opens the Squad's side panel
- * (`?squad=`), where it can be closed with a reason. Results the server or an earlier visit read render
- * at once; the skeleton is only for filters and a page the cache never held, and a new search or page
- * keeps the previous results on screen until its own land.
+ * The Squads page. The search matches a Squad's name, code or host, and `?squad=` opens the side
+ * panel. The skeleton is only for filters and a page the cache never held; otherwise the previous
+ * results stay until the new ones land.
  */
 export function AdminSquadsPage() {
   const t = useTranslations('admin.squads')

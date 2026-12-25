@@ -16,10 +16,7 @@ interface PlatformLanguageOptionsProps {
   readonly onLanguageChange: (language: RoomLanguage | '') => void
 }
 
-/**
- * The filters panel's content, with the board's controls and labels: the language as a segmented
- * switch and the platform as chips. "All" stands for the empty value. Every change applies at once.
- */
+/** "All" stands for the empty value, and every change applies at once. */
 export function PlatformLanguageOptions({
   platform,
   language,

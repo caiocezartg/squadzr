@@ -23,7 +23,6 @@ interface SquadsEmptyProps {
   readonly action?: { readonly label: string; readonly onClick: () => void }
 }
 
-/** No Squad to show: none is open, none matches the filters, or the page lies past the end. */
 export function SquadsEmpty({ title, description, action }: SquadsEmptyProps) {
   return (
     <div className="bg-panel flex flex-col items-center gap-3 px-6 py-14 text-center shadow-[inset_0_0_0_1px_var(--color-line)]">
@@ -41,7 +40,6 @@ export function SquadsEmpty({ title, description, action }: SquadsEmptyProps) {
   )
 }
 
-/** An inline error: what failed, and a button that reads it again. */
 export function SquadsLoadError({
   message,
   onRetry,

@@ -8,8 +8,6 @@ import { signIn, type TestUser } from '@test/harness/auth'
 import { createRoom, get, insertGame, joinAll } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #114: the public Player Profile, from the Squad Records up to GET /api/users/:id/profile.
-
 let server: TestServer
 let repository: DrizzleSquadRecordRepository
 

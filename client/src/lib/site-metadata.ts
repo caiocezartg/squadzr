@@ -35,7 +35,6 @@ export function absoluteUrl(path: string): string {
   return path === '/' ? SITE_URL : `${SITE_URL}${path}`
 }
 
-/** A public page's absolute URL in `locale`. */
 export function publicPageUrl(path: PublicPagePath, locale: Locale): string {
   return absoluteUrl(localizedPath(path, locale))
 }
@@ -156,7 +155,6 @@ export const SQUADS_METADATA = {
   alternates: { canonical: '/squads' },
 } satisfies Metadata
 
-/** The root layout's metadata in `locale`: the base URL, the title template, the default preview and the icons. */
 export function rootMetadata(locale: Locale) {
   return {
     metadataBase: new URL(SITE_URL),

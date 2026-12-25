@@ -45,7 +45,6 @@ function renderShell(url: string, options: Omit<RenderSquadsFlowOptions, 'shell'
   return renderSquadsFlow(url, { shell: true, ...options })
 }
 
-/** The sidebar column: the shell's complementary landmark. */
 function sidebar() {
   return within(screen.getByRole('complementary', { name: 'Menu' }))
 }
@@ -188,7 +187,6 @@ describe('?create=1&game=<slug>', () => {
 
   const slugReads = () => countHttpCalls('GET', '/api/games/slug/:slug')
 
-  /** The dialog on its game step, with no game selected. */
   async function expectGameStep(): Promise<void> {
     expect(await screen.findByText('Choose the game')).toBeInTheDocument()
     expect(screen.getByLabelText('Which game will you play?')).toBeInTheDocument()

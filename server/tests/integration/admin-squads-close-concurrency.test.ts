@@ -29,7 +29,6 @@ afterEach(async () => {
   await server.close()
 })
 
-/** Waits until `expected` sessions of this test database are parked on a row lock. */
 async function waitForLockedSessions(expected: number): Promise<void> {
   const deadline = performance.now() + WAIT_LIMIT_MS
   while (performance.now() < deadline) {

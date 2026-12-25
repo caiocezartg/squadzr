@@ -5,10 +5,6 @@ import { Button } from '@/components/ds/button'
 /** The way back keeps its label until the row runs out of room, so the actions stay on one line. */
 const ICON_ON_TIGHT = '@max-[24rem]:size-11 @max-[24rem]:px-0'
 
-/**
- * The Lobby's way back to the Squad Board, first in the header actions of every view. It sits in a
- * container-query row, which shrinks it to the icon alone when the row is tight.
- */
 export function ExploreSquadsButton() {
   const t = useTranslations('ds.lobby')
 

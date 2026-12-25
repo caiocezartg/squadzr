@@ -4,8 +4,6 @@ import { signIn } from '@test/harness/auth'
 import { get } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-63: the profile route resolves the caller from the authentication hook's userId.
-
 let server: TestServer
 
 beforeEach(async () => {

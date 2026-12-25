@@ -42,7 +42,6 @@ interface GamesApiOptions {
   readonly legacy?: boolean
 }
 
-/** A Listed or delisted game of the catalog, built from the CS2 fixture with its own id, slug and name. */
 export function catalogGame(
   index: number,
   overrides: Partial<Game> & Pick<Game, 'slug' | 'name'>,
@@ -256,7 +255,6 @@ function popularEntry({ game, openSquadCount = 0, topTags = [] }: CatalogGame) {
   return { game, openSquadCount, topTags: [...topTags] }
 }
 
-/** Answers the games routes from `catalog`, as the API would. */
 export function installGamesApi(
   catalog: readonly CatalogGame[],
   { ignoreLimit = false, legacy = false }: GamesApiOptions = {}

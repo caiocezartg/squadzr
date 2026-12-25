@@ -9,10 +9,6 @@ import { FakeClock } from '@test/harness/clock'
 import { createRoom, get, insertGame, setRoomLifecycle } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-96: the landing's popular games endpoint ranks Listed Games by Open
-// Squads, falls back to the Featured Games on a quiet day, and aggregates the
-// open count and top tags in one read.
-
 const NOW = new Date('2031-06-01T12:00:00Z')
 const DAY_MS = 24 * 60 * 60_000
 

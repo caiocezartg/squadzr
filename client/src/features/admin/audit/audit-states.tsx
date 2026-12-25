@@ -41,7 +41,6 @@ export function AuditEmpty({ title, description, action }: AuditEmptyProps) {
   )
 }
 
-/** The audit's inline error: what failed, and a button that reads the page again. */
 export function AuditLoadError({ onRetry }: { readonly onRetry: () => void }) {
   const t = useTranslations('admin.audit')
 

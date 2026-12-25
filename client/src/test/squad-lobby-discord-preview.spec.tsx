@@ -46,7 +46,6 @@ async function openReadyLobby(
   return { ...flow, panel }
 }
 
-/** The counts the panel used to show, which the call line replaced. */
 function expectNoStats(panel: HTMLElement): void {
   for (const label of ['online', 'members', 'in the room now', 'players']) {
     expect(within(panel).queryByText(label)).not.toBeInTheDocument()

@@ -1,7 +1,4 @@
-/**
- * The slot meter (CCC-102). It is decorative: assistive technology skips it and the parent supplies
- * the count as text. Specs check the segments it draws.
- */
+/** Decorative: the parent supplies the count as text. */
 
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'

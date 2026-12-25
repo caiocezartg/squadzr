@@ -116,14 +116,6 @@ export class WsConnectionManager implements OnlinePresence {
     return this.rooms.get(roomCode)
   }
 
-  deleteRoom(roomCode: string): void {
-    for (const socket of this.rooms.get(roomCode) ?? []) {
-      const client = this.clientData.get(socket)
-      if (client) client.roomCode = null
-    }
-    this.rooms.delete(roomCode)
-  }
-
   subscribeLobby(socket: WebSocket): void {
     this.lobbySubscribers.add(socket)
   }

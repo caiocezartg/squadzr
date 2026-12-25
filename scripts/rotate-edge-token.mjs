@@ -237,7 +237,6 @@ async function switchTokens(probe, dir, token) {
   // The active API is ready. Minimize time spent rejecting the old header.
   await switchCloudflare(dir, token)
 
-  // Watch the site for a short while.
   await sleep(20_000)
   log(`site probe: ${await probe.stop()}`)
 }
