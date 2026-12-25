@@ -2,8 +2,10 @@ import { z } from 'zod'
 import { igdbClientIdSchema, igdbClientSecretSchema } from './catalog-import-env'
 
 // An unset variable and an empty one both mean "not configured".
+const emptyAsUnset = (value: unknown) => (value === '' ? undefined : value)
+
 function optionalIgdbCredential<Schema extends z.ZodType>(schema: Schema) {
-  return z.preprocess((value) => (value === '' ? undefined : value), schema.optional())
+  return z.preprocess(emptyAsUnset, schema.optional())
 }
 
 // A bare parent domain such as `squadzr.app`: DNS labels, at least two, ending in a
@@ -31,7 +33,7 @@ const envSchema = z.object({
     .string()
     .regex(/^[0-9a-f]{40}$/)
     .optional(),
-  PORT: z.coerce.number().default(3000),
+  PORT: z.preprocess(emptyAsUnset, z.coerce.number().default(3000)),
   // The address the server listens on: an IPv4 or IPv6 address (`::` for every interface, IPv6 and IPv4) or
   // `localhost`. Not a name resolved at start, so a typo fails here instead of binding the wrong interface.
   HOST: z.union([z.ipv4(), z.ipv6(), z.literal('localhost')]).default('0.0.0.0'),
@@ -49,7 +51,7 @@ const envSchema = z.object({
   // Cloudflare edge writes on everything it forwards, is refused with 403 (the health checks aside). Unset
   // or empty: no lock. Visible ASCII only, so the HTTP layer can carry it unchanged.
   EDGE_AUTH_TOKEN: z.preprocess(
-    (value) => (value === '' ? undefined : value),
+    emptyAsUnset,
     z
       .string()
       .regex(/^[!-~]+$/, 'EDGE_AUTH_TOKEN must be visible ASCII without spaces')
@@ -77,7 +79,7 @@ const envSchema = z.object({
   // the application instead of this server's shared address. The bot joins no server. Unset or empty: the
   // lookup is unauthenticated. Visible ASCII only, so the HTTP header can carry it unchanged.
   DISCORD_BOT_TOKEN: z.preprocess(
-    (value) => (value === '' ? undefined : value),
+    emptyAsUnset,
     z
       .string()
       .regex(/^[!-~]+$/, 'DISCORD_BOT_TOKEN must be visible ASCII without spaces')

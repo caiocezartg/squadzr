@@ -610,7 +610,7 @@ against a PostgreSQL 16 service (see [`docs/ci/quality-gates.md`](../ci/quality-
   fails with exit code 1 when a workspace's expected suite is missing.
 - `@squadzr/typescript-config` has no `test` script, so Turbo skips it when running `turbo test`;
   the no-masking guarantee lives in the Vitest configs (no `--passWithNoTests`) and in the root
-  composition listing exactly the three expected projects.
+  composition listing exactly the four expected projects.
 - The `schemas:unit` suite used to characterize the legacy room `status` contract
   (`roomStatusSchema`). CCC-35 removed that contract from `@squadzr/schemas`, so the suite now
   covers the remaining runtime contracts (create-room input, notification payload, and the room,
