@@ -1,4 +1,5 @@
 import type {
+  CatalogEntry,
   Game,
   PopularGame,
   PopularGames,
@@ -39,7 +40,8 @@ export interface FindListedSimilarGamesInput {
 
 export interface IGameRepository {
   findById(id: string): Promise<Game | null>
-  findAll(): Promise<Game[]>
+  /** Every stored Game, Listed or not, as the Catalog Import compares it with a run. */
+  findCatalogEntries(): Promise<CatalogEntry[]>
   /**
    * Listed Games only. With `search`: the term, the names and the aliases are
    * folded (no case, accents or punctuation); a Game matches when its text

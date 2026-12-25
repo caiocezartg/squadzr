@@ -37,7 +37,7 @@ export function RunStatusPill({ status }: { readonly status: CatalogImportRunSta
   )
 }
 
-/** Who started the run: "Scheduled" for the daily cron; for a manual run the admin's name, or "Manual" when it is unknown. */
+/** Who started the run: "Scheduled" for the weekly cron; for a manual run the admin's name, or "Manual" when it is unknown. */
 export function RunOrigin({ run }: { readonly run: CatalogImportRunDto }) {
   const t = useTranslations('admin.catalog')
 

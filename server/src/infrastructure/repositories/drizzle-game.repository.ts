@@ -1,7 +1,8 @@
 import { normalizeSearchText } from '@squadzr/schemas'
 import { and, asc, desc, eq, gt, inArray, sql } from 'drizzle-orm'
-import { alias } from 'drizzle-orm/pg-core'
+import { alias, union } from 'drizzle-orm/pg-core'
 import type {
+  CatalogEntry,
   Game,
   GameDetails,
   GameFacet,
@@ -85,6 +86,17 @@ const slugOrder = [desc(slugCandidate.popularity), asc(slugCandidate.id)]
 function listedBySlug(slug: string | typeof games.slug) {
   return and(eq(slugCandidate.listed, true), eq(slugCandidate.slug, slug))
 }
+
+/**
+ * Featured Games first (NULLs sort last), then by popularity and name. It is the
+ * order of `games_listed_order_idx`, so the first Listed Games are read from it.
+ */
+const listedOrder = [
+  asc(games.featuredRank),
+  desc(games.popularity),
+  asc(games.name),
+  asc(games.id),
+]
 
 /**
  * Ranks the tags of a Game's Open Squads by how many Squads use them, then
@@ -211,9 +223,8 @@ export class DrizzleGameRepository implements IGameRepository {
     return row ? mapRowToEntity(row) : null
   }
 
-  async findAll(): Promise<Game[]> {
-    const result = await this.executor.select().from(games)
-    return result.map(mapRowToEntity)
+  async findCatalogEntries(): Promise<CatalogEntry[]> {
+    return this.executor.select({ igdbId: games.igdbId, listed: games.listed }).from(games)
   }
 
   async search({ search = '', limit }: SearchGamesInput): Promise<Game[]> {
@@ -221,13 +232,13 @@ export class DrizzleGameRepository implements IGameRepository {
     return term === '' ? this.listSuggestions(limit) : this.searchByTerm(term, limit)
   }
 
-  /** No usable term: the Featured Games first (NULLs last), then the rest by popularity. */
+  /** No usable term: the Featured Games first, then the rest by popularity. */
   private async listSuggestions(limit: number): Promise<Game[]> {
     const result = await this.executor
       .select()
       .from(games)
       .where(eq(games.listed, true))
-      .orderBy(asc(games.featuredRank), desc(games.popularity), asc(games.name), asc(games.id))
+      .orderBy(...listedOrder)
       .limit(limit)
 
     return result.map(mapRowToEntity)
@@ -255,6 +266,18 @@ export class DrizzleGameRepository implements IGameRepository {
     const totalGames =
       sql<number>`(select count(*) from ${games} where ${games.listed} = true)`.mapWith(Number)
 
+    // Only these can make the list: the Games with an Open Squad and the first
+    // `limit` Listed Games. Ordering them alone spares sorting the whole catalog.
+    const contenders = union(
+      this.executor.select({ id: rooms.gameId }).from(rooms).where(validOpenRoomCondition(now)),
+      this.executor
+        .select({ id: games.id })
+        .from(games)
+        .where(eq(games.listed, true))
+        .orderBy(...listedOrder)
+        .limit(limit)
+    )
+
     const result = await this.executor
       .select({
         game: games,
@@ -265,16 +288,9 @@ export class DrizzleGameRepository implements IGameRepository {
       })
       .from(games)
       .leftJoin(openSquads, eq(openSquads.gameId, games.id))
-      .where(eq(games.listed, true))
-      .orderBy(
-        desc(squadColumns.openSquadCount),
-        // PostgreSQL sorts ascending NULLs last, so the Featured Games fill the
-        // list first on a quiet day and the rest follow by popularity and name.
-        asc(games.featuredRank),
-        desc(games.popularity),
-        asc(games.name),
-        asc(games.id)
-      )
+      .where(and(eq(games.listed, true), inArray(games.id, contenders)))
+      // On a quiet day the Featured Games fill the list first.
+      .orderBy(desc(squadColumns.openSquadCount), ...listedOrder)
       .limit(limit)
 
     return {

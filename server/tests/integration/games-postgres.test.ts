@@ -210,8 +210,8 @@ describe('DrizzleGameRepository listing actions', () => {
     const relisted = await repository.findById(imported.id)
     expect(relisted?.listed).toBe(true)
 
-    const legacy = (await repository.findAll()).find((game) => game.igdbId === null)
-    expect(legacy?.listed).toBe(true)
+    const entries = await repository.findCatalogEntries()
+    expect(entries).toContainEqual({ igdbId: null, listed: true })
   })
 })
 

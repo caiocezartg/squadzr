@@ -1,10 +1,11 @@
 import { performance } from 'node:perf_hooks'
-import type { Game, UpsertGameInput } from '@domain/entities/game.entity'
+import type { CatalogEntry, UpsertGameInput } from '@domain/entities/game.entity'
 import type { IGameRepository } from '@domain/repositories/game.repository'
 import type {
   GameCatalogCandidate,
   IGameCatalogSource,
 } from '@domain/services/game-catalog-source.interface'
+import { collectCandidates } from '@application/use-cases/game/collect-candidates'
 import { computePopularityScores } from '@application/use-cases/game/popularity-score'
 import { rankSimilarGames } from '@application/use-cases/game/rank-similar-games'
 
@@ -44,11 +45,14 @@ export interface CatalogImportSummary {
   readonly updated: number
   readonly delisted: number
   readonly relisted: number
-  /** Candidates returned by the source, duplicates included. */
+  /** Candidates the run could use, duplicates included. */
   readonly received: number
   /** Candidates ignored because their IGDB id repeated within the run. */
   readonly dropped: number
-  /** Candidates the source discarded because a required field was missing. */
+  /**
+   * Candidates skipped: the source discarded them because a required field was
+   * missing, or the database or the Game Page cannot hold them.
+   */
   readonly invalid: number
   readonly durationMs: number
 }
@@ -74,23 +78,10 @@ interface SquadSize {
   readonly maxPlayers: number
 }
 
-type ImportedGame = Game & { readonly igdbId: number }
+type ImportedEntry = CatalogEntry & { readonly igdbId: number }
 
-function isImportedGame(game: Game): game is ImportedGame {
-  return game.igdbId !== null
-}
-
-/** Keeps the first candidate per IGDB id; later duplicates are dropped. */
-function dedupeCandidates(candidates: readonly GameCatalogCandidate[]): {
-  unique: GameCatalogCandidate[]
-  dropped: number
-} {
-  const byIgdbId = new Map<number, GameCatalogCandidate>()
-  for (const candidate of candidates) {
-    if (!byIgdbId.has(candidate.igdbId)) byIgdbId.set(candidate.igdbId, candidate)
-  }
-
-  return { unique: [...byIgdbId.values()], dropped: candidates.length - byIgdbId.size }
+function isImportedEntry(entry: CatalogEntry): entry is ImportedEntry {
+  return entry.igdbId !== null
 }
 
 /**
@@ -162,52 +153,52 @@ export class CatalogImportUseCase implements ICatalogImportUseCase {
 
   async execute(input: CatalogImportInput = {}): Promise<CatalogImportSummary> {
     const startedAt = performance.now()
-    const fetched = await this.source.fetchCandidates()
-    const { unique: candidates, dropped } = dedupeCandidates(fetched.candidates)
+    const collected = await collectCandidates(this.source.fetchCandidates())
 
-    const scores = computePopularityScores(candidates.map((c) => c.popularitySignals))
+    const scores = computePopularityScores(collected.signals)
     const curatedByIgdbId = new Map(this.curatedGames.map((game) => [game.igdbId, game]))
-    const candidateIds = new Set(candidates.map((candidate) => candidate.igdbId))
 
     const changes = await this.gameRepository.runInTransaction(async (repository) => {
       // Wait for any concurrent run, then read once: the safety check and the
       // delist/relist sets describe the same catalog the writes replace.
       await repository.acquireCatalogImportLock()
-      const existingGames = await repository.findAll()
+      const existing = await repository.findCatalogEntries()
       this.assertCatalogSurvives(
-        candidates.length,
-        existingGames.filter((game) => game.listed).length,
+        collected.igdbIds.size,
+        existing.filter((entry) => entry.listed).length,
         input.overrideFractionCheck ?? false
       )
 
-      const existingImportedGames = existingGames.filter(isImportedGame)
-      const existingByIgdbId = new Map(
-        existingImportedGames.map((game) => [game.igdbId, game] as const)
-      )
+      const existingImported = existing.filter(isImportedEntry)
+      const existingIgdbIds = new Set(existingImported.map((entry) => entry.igdbId))
 
       let created = 0
       let updated = 0
-      for (const [index, candidate] of candidates.entries()) {
-        await repository.upsertByIgdbId(
-          toUpsertInput(
-            candidate,
-            scores[index] ?? 0,
-            curatedByIgdbId.get(candidate.igdbId),
-            this.manualAliases.get(candidate.igdbId)
+      let position = 0
+      for (const batch of collected.batches()) {
+        for (const candidate of batch) {
+          await repository.upsertByIgdbId(
+            toUpsertInput(
+              candidate,
+              scores[position] ?? 0,
+              curatedByIgdbId.get(candidate.igdbId),
+              this.manualAliases.get(candidate.igdbId)
+            )
           )
-        )
-        if (existingByIgdbId.has(candidate.igdbId)) updated += 1
-        else created += 1
+          position += 1
+          if (existingIgdbIds.has(candidate.igdbId)) updated += 1
+          else created += 1
+        }
       }
 
       // Only imported rows carry an IGDB id, so legacy rows can never enter
       // either list and stay untouched by delisting and relisting.
-      const delistIds = existingImportedGames
-        .filter((game) => game.listed && !candidateIds.has(game.igdbId))
-        .map((game) => game.igdbId)
-      const relistIds = existingImportedGames
-        .filter((game) => !game.listed && candidateIds.has(game.igdbId))
-        .map((game) => game.igdbId)
+      const delistIds = existingImported
+        .filter((entry) => entry.listed && !collected.igdbIds.has(entry.igdbId))
+        .map((entry) => entry.igdbId)
+      const relistIds = existingImported
+        .filter((entry) => !entry.listed && collected.igdbIds.has(entry.igdbId))
+        .map((entry) => entry.igdbId)
 
       const delisted = await repository.delistByIgdbIds(delistIds)
       const relisted = await repository.relistByIgdbIds(relistIds)
@@ -221,9 +212,9 @@ export class CatalogImportUseCase implements ICatalogImportUseCase {
 
     return {
       ...changes,
-      received: fetched.candidates.length,
-      dropped,
-      invalid: fetched.invalid,
+      received: collected.received,
+      dropped: collected.dropped,
+      invalid: collected.invalid,
       durationMs: performance.now() - startedAt,
     }
   }

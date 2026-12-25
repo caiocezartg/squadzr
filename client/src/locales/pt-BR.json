@@ -863,7 +863,7 @@
       },
       "empty": {
         "title": "Nenhuma execução ainda",
-        "description": "O Catalog Import roda todo dia; cada execução aparece aqui com o que mudou."
+        "description": "O Catalog Import roda uma vez por semana; cada execução aparece aqui com o que mudou."
       },
       "pastEnd": {
         "title": "Nenhuma execução nesta página",

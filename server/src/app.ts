@@ -233,7 +233,11 @@ export async function buildApp({
       fastify.realtime.manager
     ),
   })
-  const manualImportSource = catalogSource ?? createApiGameCatalogSource(env, fastify.clock)
+  const manualImportSource =
+    catalogSource ??
+    createApiGameCatalogSource(env, fastify.clock, (chart, error) =>
+      fastify.log.warn({ err: error, chart }, 'Catalog Import goes on without a popularity chart')
+    )
   await fastify.register(catalogImportExecutorPlugin, {
     executor: manualImportSource
       ? createCatalogImportExecutor(fastify.db, fastify.clock, manualImportSource, fastify.log)

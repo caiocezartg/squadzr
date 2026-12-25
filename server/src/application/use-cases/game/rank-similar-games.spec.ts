@@ -102,16 +102,28 @@ describe('rankSimilarGames', () => {
   })
 
   it('lets the IGDB list lift a game above a more popular one', async () => {
-    const listed = [game(2, { popularity: 4_000 }), game(3)]
+    const listed = [game(2, { popularity: 3_000 }), game(3)]
 
     expect(await rankedFor(listed, [3])).toEqual([3, 2])
   })
 
   it('breaks an equal score by the higher popularity', async () => {
-    // The IGDB list is worth 1 point, as much as 5000 popularity.
-    const listed = [game(2), game(3, { popularity: 5_000 })]
+    // The IGDB list, a shared game mode and a shared perspective are 1 point
+    // each, together as much as 10000 popularity.
+    const shared = {
+      gameModes: [{ slug: 'co-op', name: 'Co-op' }],
+      perspectives: [{ slug: 'first-person', name: 'First person' }],
+    }
+    const reference = { ...CURRENT, ...shared, similarIgdbIds: [2] }
 
-    expect(await rankedFor(listed, [2])).toEqual([3, 2])
+    const rankings = await rankSimilarGames([
+      reference,
+      UNRELATED,
+      game(2, shared),
+      game(3, { popularity: 10_000 }),
+    ])
+
+    expect(rankings[0]).toEqual({ gameId: CURRENT.id, similarGameIds: [id(3), id(2)] })
   })
 
   it('breaks an equal score and popularity by the lowest id', async () => {
@@ -134,6 +146,15 @@ describe('rankSimilarGames', () => {
     const listed = [game(2, { genres: [SPORT, SHOOTER] })]
 
     expect(await rankedFor(listed)).toEqual([2])
+  })
+
+  it('keeps apart genre sets that only read alike joined by commas', async () => {
+    const listed = [
+      game(2, { genres: [{ slug: 'shooter,sport', name: 'One genre' }], popularity: 900 }),
+      game(3, { genres: [SHOOTER, SPORT], popularity: 100 }),
+    ]
+
+    expect(await rankedFor(listed)).toEqual([3])
   })
 
   it('leaves out the game itself', async () => {
