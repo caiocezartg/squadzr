@@ -153,6 +153,20 @@ describe('16 KiB maxPayload', () => {
     expect(server.app.websocketServer.clients.size).toBe(0)
   })
 
+  it.each([
+    ['one buffer', (frame: Buffer) => frame],
+    ['fragments', (frame: Buffer) => [frame.subarray(0, 10_000), frame.subarray(10_000)]],
+  ])('closes with 1009 when the runtime delivers an oversized frame as %s', async (_name, data) => {
+    server = await buildTestServer()
+    const socket = await open(server)
+
+    // Bun's `ws` ignores `maxPayload`, so in production the frame reaches the message listener.
+    socket.server.emit('message', data(Buffer.from(paddedJsonFrame(MAX_PAYLOAD_BYTES + 1))), false)
+
+    expect((await socket.clientClosed).code).toBe(MESSAGE_TOO_BIG)
+    await socket.serverClosed
+  })
+
   it('cleans catalog and room subscriptions after an oversized-frame close, keeping Membership', async () => {
     const clock = new FakeClock(new Date())
     server = await buildTestServer({}, { clock })
