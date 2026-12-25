@@ -12,8 +12,6 @@ export const userNotificationTypeSchema = z.enum([
   'room_closed_by_admin',
 ])
 
-export type UserNotificationTypeDto = z.infer<typeof userNotificationTypeSchema>
-
 // What every type says about its Squad.
 const notificationSquadFields = {
   roomId: z.uuid(),
@@ -29,8 +27,6 @@ export const notificationPersonSchema = z.object({ name: z.string(), image: z.st
 
 // A Squad a member left because another one of theirs became Ready.
 export const leftSquadSchema = z.object({ roomCode: z.string().length(6), roomName: z.string() })
-
-export type LeftSquadDto = z.infer<typeof leftSquadSchema>
 
 export const roomReadyNotificationPayloadSchema = z.object({
   ...notificationSquadFields,

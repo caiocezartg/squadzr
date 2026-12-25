@@ -92,8 +92,6 @@ export const overviewLiveSchema = z.object({
   completedSquads: z.number().int().nonnegative(),
 })
 
-export type OverviewLiveDto = z.infer<typeof overviewLiveSchema>
-
 // `recentAudit` is the latest entries for an admin or the owner and null for a moderator, who may not
 // read the audit. `catalogImport` follows the same rule: null for a moderator, and `{ lastRun: null }`
 // for an admin before any run was recorded.

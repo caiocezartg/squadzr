@@ -39,6 +39,3 @@ export const chatMessages = pgTable(
     ),
   })
 )
-
-export type ChatMessageRow = typeof chatMessages.$inferSelect
-export type NewChatMessageRow = typeof chatMessages.$inferInsert

@@ -46,15 +46,13 @@ function decompose(original: string): Piece[] {
  */
 export function foldWithOrigins(original: string): FoldedText {
   const pieces = decompose(original)
-  const lowered = [
+  // Lowercasing keeps the code point count, because the marks are already gone.
+  const chars = [
     ...pieces
       .map((piece) => piece.char)
       .join('')
       .toLowerCase(),
   ]
-  // Lowercasing keeps the code point count in practice; if it ever did not, lower piece by piece.
-  const chars =
-    lowered.length === pieces.length ? lowered : pieces.map((piece) => piece.char.toLowerCase())
 
   let text = ''
   const starts: number[] = []

@@ -70,6 +70,3 @@ export const verification = pgTable('verification', {
 })
 
 export type UserRow = typeof user.$inferSelect
-export type NewUserRow = typeof user.$inferInsert
-export type SessionRow = typeof session.$inferSelect
-export type AccountRow = typeof account.$inferSelect

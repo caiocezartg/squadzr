@@ -21,8 +21,6 @@ function joinRoom(manager: WsConnectionManager, socket: WebSocket, userId: strin
   manager.setClientData(socket, {
     userId,
     sessionId: null,
-    userName: userId,
-    userImage: null,
     roomCode: ROOM_CODE,
     isInLobby: true,
     send: vi.fn(),

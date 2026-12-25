@@ -43,19 +43,21 @@ export type RealtimeSubscription = Extract<
 
 export interface WebSocketClientOptions {
   url: string
-  /** First reconnection delay; each failed attempt doubles it. */
-  reconnectInterval?: number
-  /** Upper bound of the exponential delay before jitter. */
-  reconnectMaxDelay?: number
-  maxReconnectAttempts?: number
   /** Returns a value in [0, 1); injected for deterministic backoff in tests. */
   random?: () => number
-  onStatusChange?: (status: RealtimeStatus) => void
   /** A frame that cannot be parsed or a mismatched announcement; the app reloads. */
   onProtocolFailure?: (reason: ProtocolFailureReason) => void
   /** The server closed the socket because the viewer's session ended (signed out or expired). */
   onSessionEnded?: () => void
 }
+
+/** First reconnection delay; each failed attempt doubles it. */
+const RECONNECT_INTERVAL_MS = 3_000
+
+/** Upper bound of the exponential delay before jitter. */
+const RECONNECT_MAX_DELAY_MS = 30_000
+
+const MAX_RECONNECT_ATTEMPTS = 5
 
 /** The capped exponential delay is reduced by up to this fraction at random. */
 const JITTER_RATIO = 0.5
@@ -85,9 +87,6 @@ interface SubscriptionEntry {
 export class WebSocketClient {
   private ws: WebSocket | null = null
   private readonly url: string
-  private readonly reconnectInterval: number
-  private readonly reconnectMaxDelay: number
-  private readonly maxReconnectAttempts: number
   private readonly random: () => number
   private reconnectAttempts = 0
   private reconnectTimeoutId: ReturnType<typeof setTimeout> | null = null
@@ -103,13 +102,9 @@ export class WebSocketClient {
 
   constructor(options: WebSocketClientOptions) {
     this.url = options.url
-    this.reconnectInterval = options.reconnectInterval ?? 3000
-    this.reconnectMaxDelay = options.reconnectMaxDelay ?? 30_000
-    this.maxReconnectAttempts = options.maxReconnectAttempts ?? 5
     this.random = options.random ?? Math.random
     this.onProtocolFailureCallback = options.onProtocolFailure
     this.onSessionEndedCallback = options.onSessionEnded
-    if (options.onStatusChange) this.statusHandlers.add(options.onStatusChange)
   }
 
   get status(): RealtimeStatus {
@@ -349,7 +344,7 @@ export class WebSocketClient {
 
     if (this.reconnectTimeoutId) return
 
-    if (this.reconnectAttempts >= this.maxReconnectAttempts) {
+    if (this.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
       console.error('Max reconnection attempts reached')
       this.setStatus('closed')
       return
@@ -357,13 +352,13 @@ export class WebSocketClient {
 
     this.reconnectAttempts++
     const capped = Math.min(
-      this.reconnectInterval * Math.pow(2, this.reconnectAttempts - 1),
-      this.reconnectMaxDelay
+      RECONNECT_INTERVAL_MS * Math.pow(2, this.reconnectAttempts - 1),
+      RECONNECT_MAX_DELAY_MS
     )
     const delay = Math.round(capped * (1 - this.random() * JITTER_RATIO))
 
     console.log(
-      `Attempting to reconnect in ${delay}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`
+      `Attempting to reconnect in ${delay}ms (attempt ${this.reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`
     )
 
     this.setStatus('reconnecting')

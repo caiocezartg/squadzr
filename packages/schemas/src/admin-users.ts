@@ -18,8 +18,6 @@ export const adminUsersQuerySchema = pageQuerySchema.extend({
   q: z.string().trim().max(ADMIN_USER_SEARCH_MAX_LENGTH).optional(),
 })
 
-export type AdminUsersQuery = z.infer<typeof adminUsersQuerySchema>
-
 export const adminUserParamsSchema = z.object({ id: z.string().min(1).max(255) })
 
 // The Discord id is the account id of the user's Discord account; null for a user without one.
@@ -97,5 +95,3 @@ export const changeUserRoleInputSchema = z.object({ role: assignableRoleSchema }
 export type ChangeUserRoleInput = z.infer<typeof changeUserRoleInputSchema>
 
 export const changeUserRoleResponseSchema = z.object({ user: adminUserSchema })
-
-export type ChangeUserRoleResponse = z.infer<typeof changeUserRoleResponseSchema>

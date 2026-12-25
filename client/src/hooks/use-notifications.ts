@@ -129,8 +129,6 @@ export function useNotifications(options: UseNotificationsOptions) {
   return {
     notifications,
     unreadCount,
-    isLoading: query.isLoading,
-    isFetching: query.isFetching,
     markAsRead: markAsReadMutation.mutateAsync,
     isMarkingAsRead: markAsReadMutation.isPending,
     markAllAsRead: markAllAsReadMutation.mutateAsync,

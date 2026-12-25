@@ -100,8 +100,6 @@ async function wsPlugin(
     const client: WsClient = {
       userId: request.session?.user?.id ?? null,
       sessionId: request.session?.session?.id ?? null,
-      userName: null,
-      userImage: null,
       roomCode: null,
       isInLobby: false,
       send: (message) => manager.sendToSocket(socket, message),

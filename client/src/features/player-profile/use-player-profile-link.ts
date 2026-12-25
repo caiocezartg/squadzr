@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { usePrefetchPlayerProfile } from './player-profile-query'
 
 const PLAYER_PARAMETER = 'player'
@@ -71,8 +71,6 @@ export function usePlayerFromUrl(): string | null {
 export interface PlayerProfileLink {
   /** Opens a person's profile over the current page, in the URL. The page stays mounted. */
   readonly open: (playerId: string) => void
-  /** The address that opens a person's profile over the current page. */
-  readonly hrefFor: (playerId: string) => string
   /** Reads a profile ahead of `open`. */
   readonly prefetch: (playerId: string) => void
 }
@@ -83,21 +81,15 @@ export interface PlayerProfileLink {
  * like the Squad Board's own search writes: the dialog opens at once and no request leaves.
  */
 export function usePlayerProfileLink(): PlayerProfileLink {
-  const pathname = usePathname()
-  const params = useSearchParams()
   const prefetch = usePrefetchPlayerProfile()
 
-  const hrefFor = useCallback(
-    (playerId: string) => urlWith(pathname, params, playerId),
-    [pathname, params]
-  )
   const open = useCallback(
     (playerId: string) =>
       writeProfileUrl((url) => window.history.pushState(OPENED_PROFILE_STATE, '', url), playerId),
     []
   )
 
-  return useMemo(() => ({ open, hrefFor, prefetch }), [open, hrefFor, prefetch])
+  return useMemo(() => ({ open, prefetch }), [open, prefetch])
 }
 
 /**

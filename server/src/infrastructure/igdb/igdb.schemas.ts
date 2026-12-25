@@ -10,9 +10,6 @@ export const igdbTokenResponseSchema = z.object({
   expires_in: z.number().int().positive().optional(),
   token_type: z.string().optional(),
 })
-
-export type IgdbTokenResponse = z.infer<typeof igdbTokenResponseSchema>
-
 const igdbCoverSchema = z.object({
   image_id: z.string().min(1),
 })

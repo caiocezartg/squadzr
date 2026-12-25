@@ -202,16 +202,6 @@ function jsonResponse(
   const hasNoBody = status === 204 || status === 205 || status === 304
   return new Response(hasNoBody || body === undefined ? null : JSON.stringify(body), {
     status,
-    statusText: statusTextFor(status),
     headers: { 'Content-Type': 'application/json', ...headers },
   })
-}
-
-function statusTextFor(status: number): string {
-  if (status === 400) return 'Bad Request'
-  if (status === 401) return 'Unauthorized'
-  if (status === 404) return 'Not Found'
-  if (status === 409) return 'Conflict'
-  if (status === 500) return 'Internal Server Error'
-  return 'Response'
 }

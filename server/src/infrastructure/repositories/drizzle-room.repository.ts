@@ -11,11 +11,7 @@ import { rooms, type RoomRow } from '@infrastructure/database/schema/rooms'
 import { roomMembers } from '@infrastructure/database/schema/room-members'
 import { ROOM } from '@config/constants'
 import { openRoomCutoff, validOpenRoomCondition } from './open-room-rules'
-import {
-  mapCreatedRoomRowToEntity,
-  mapRoomMemberRowToEntity,
-  mapRoomRowToEntity,
-} from './room-mapping'
+import { mapRoomColumns, mapRoomMemberRowToEntity, mapRoomRowToEntity } from './room-mapping'
 import { memberPreviewColumn } from './member-preview'
 import { countActiveMemberships, countHostedOpenRooms } from './room-limits'
 import { lockUserRow } from './user-lock'
@@ -273,7 +269,7 @@ export class DrizzleRoomRepository implements IRoomRepository {
 
           return {
             status: 'created',
-            room: mapCreatedRoomRowToEntity(roomRow),
+            room: mapRoomColumns(roomRow),
             hostMember: mapRoomMemberRowToEntity(memberRow),
           }
         })

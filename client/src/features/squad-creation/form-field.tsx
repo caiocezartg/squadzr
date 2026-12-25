@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/lib/utils'
 
 /** The ground and ring of the wizard's text controls: `#0c0d10` over a `line` ring, mint on focus. */
 export const CONTROL_CLASSES =
@@ -27,7 +26,6 @@ export interface FormFieldProps {
    * `errorId` names, so the control's description stays the message alone.
    */
   errorAction?: ReactNode
-  className?: string
   children: ReactNode
 }
 
@@ -45,11 +43,10 @@ export function FormField({
   errorId,
   error,
   errorAction,
-  className,
   children,
 }: FormFieldProps) {
   return (
-    <div className={cn('flex flex-col gap-2', className)}>
+    <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
         <span className="inline-flex items-center gap-1.5">
           {htmlFor ? (

@@ -48,5 +48,3 @@ export const playerProfileSchema = z.object({
 export type PlayerProfileDto = z.infer<typeof playerProfileSchema>
 
 export const playerProfileResponseSchema = z.object({ profile: playerProfileSchema })
-
-export type PlayerProfileResponse = z.infer<typeof playerProfileResponseSchema>

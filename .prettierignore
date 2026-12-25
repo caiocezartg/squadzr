@@ -1,6 +1,3 @@
-# TanStack Router owns this generated route registry. Do not rewrite its topology.
-client/src/routeTree.gen.ts
-
 # Build and tooling outputs are generated from committed sources.
 **/dist/**
 **/build/**

@@ -71,4 +71,3 @@ export const games = pgTable(
 )
 
 export type GameRow = typeof games.$inferSelect
-export type NewGameRow = typeof games.$inferInsert

@@ -57,8 +57,6 @@ export const adminGamesQuerySchema = pageQuerySchema.extend({
   sort: emptyAsAbsent(adminGameSortSchema),
 })
 
-export type AdminGamesQuery = z.infer<typeof adminGamesQuerySchema>
-
 export const adminGameIdParamSchema = z.object({ id: z.uuid() })
 
 const countSchema = z.number().int().nonnegative()

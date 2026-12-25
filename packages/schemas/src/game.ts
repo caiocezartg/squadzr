@@ -83,8 +83,6 @@ export const popularGamesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(20).default(8),
 })
 
-export type PopularGamesQuery = z.infer<typeof popularGamesQuerySchema>
-
 // One entry of the landing's popular games list: the Game, how many Open Squads
 // it has right now and its most used tags (at most three, by use then name).
 export const popularGameSchema = z.object({

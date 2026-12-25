@@ -35,7 +35,6 @@ const IGDB_GAMES_URL = 'https://api.igdb.com/v4/games'
 const IGDB_POPULARITY_PRIMITIVES_URL = 'https://api.igdb.com/v4/popularity_primitives'
 
 export { IgdbRequestError } from '@infrastructure/igdb/igdb-client'
-export type { Sleep }
 
 export interface IgdbGameCatalogSourceOptions {
   readonly clientId: string

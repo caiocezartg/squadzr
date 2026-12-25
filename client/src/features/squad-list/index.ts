@@ -10,12 +10,7 @@ export { SquadCard, type SquadCardProps } from './squad-card'
 export { SquadGrid, type SquadGridProps } from './squad-grid'
 export { SquadRow } from './squad-row'
 export { EmptySeats } from './empty-seats'
-export {
-  squadsSearchQuery,
-  squadsSearchSchema,
-  type SquadsSearch,
-  type SquadStatusFilter,
-} from './squads-search'
+export type { SquadStatusFilter } from './squads-search'
 export { querySquadList, type SquadListQuery, type SquadListResult } from './squad-list-query'
 export { useAppSquadSearch } from './use-app-squad-search'
 export {

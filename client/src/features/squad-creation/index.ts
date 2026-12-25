@@ -4,4 +4,3 @@
  * errors, the board refresh and the navigation to the new lobby stay internal.
  */
 export { CreateSquadDialog } from './create-squad-dialog'
-export type { CreateSquadDialogProps } from './create-squad-dialog'

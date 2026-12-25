@@ -56,8 +56,6 @@ export const sendChatMessageRequestSchema = z.object({
   body: chatMessageBodySchema,
 })
 
-export type SendChatMessageRequest = z.infer<typeof sendChatMessageRequestSchema>
-
 export const chatMessageSchema = z.object({
   id: z.uuid(),
   roomCode: z.string().length(6),

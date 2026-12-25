@@ -5,7 +5,7 @@ import { ApiClientError, parseApiResponse } from './api-contract'
 
 export { ApiClientError, ApiContractError } from './api-contract'
 
-type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
 interface RequestConfig {
   readonly method: Method
@@ -120,6 +120,5 @@ export const api = {
   get,
   post: send('POST'),
   put: send('PUT'),
-  patch: send('PATCH'),
   delete: remove,
 }

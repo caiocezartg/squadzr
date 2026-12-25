@@ -20,6 +20,3 @@ export const activitySamples = pgTable(
     sampledAtIdx: index('activity_samples_sampled_at_idx').on(table.sampledAt),
   })
 )
-
-export type ActivitySampleRow = typeof activitySamples.$inferSelect
-export type NewActivitySampleRow = typeof activitySamples.$inferInsert

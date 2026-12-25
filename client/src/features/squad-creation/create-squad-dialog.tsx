@@ -10,7 +10,7 @@ import { Steps } from '@/components/ds/steps'
 import { ApiClientError } from '@/lib/api'
 import { getUserFriendlyError } from '@/lib/error-messages'
 import { notifyError } from '@/lib/notify'
-import type { Game, Squad } from '@/types'
+import type { Game } from '@/types'
 import {
   DETAIL_FIELDS,
   STEPS,
@@ -46,11 +46,6 @@ export interface CreateSquadDialogProps {
    * `false`, so the next open starts from an empty form.
    */
   onOpenChangeComplete: (open: boolean) => void
-  /**
-   * Called with the new squad after the board refresh was requested and
-   * before navigating to its lobby, so the caller can refresh its own data.
-   */
-  onCreated?: (squad: Squad) => void
 }
 
 /**
@@ -65,7 +60,6 @@ export function CreateSquadDialog({
   initialGame = null,
   onClose,
   onOpenChangeComplete,
-  onCreated,
 }: CreateSquadDialogProps) {
   const t = useTranslations('ds.createSquad')
   const tAll = useTranslations()
@@ -81,7 +75,7 @@ export function CreateSquadDialog({
       platform: initialGame ? defaultPlatform(initialGame) : null,
     },
   })
-  const createSquad = useCreateSquad({ onClose, onCreated })
+  const createSquad = useCreateSquad({ onClose })
   const inviteCheck = useDiscordInviteCheck(
     useWatch({ control: form.control, name: 'discordLink' }) ?? ''
   )

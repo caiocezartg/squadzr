@@ -1,9 +1,6 @@
 import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest'
 import pg from 'pg'
-import {
-  CatalogImportUseCase,
-  type CatalogImportSummary,
-} from '@application/use-cases/game/catalog-import.use-case'
+import { CatalogImportUseCase } from '@application/use-cases/game/catalog-import.use-case'
 import {
   CatalogImportRunRecorder,
   type RecordedCatalogImportRun,
@@ -73,20 +70,17 @@ afterEach(async () => {
 
 function captureLogger(): {
   logger: CatalogImportLogger
-  summaries: CatalogImportSummary[]
   errors: unknown[]
   skipped: number[]
 } {
-  const summaries: CatalogImportSummary[] = []
   const errors: unknown[] = []
   const skipped: number[] = []
 
   return {
-    summaries,
     errors,
     skipped,
     logger: {
-      info: (summary) => summaries.push(summary),
+      info: () => undefined,
       skipped: () => skipped.push(1),
       error: (error) => errors.push(error),
       heartbeatFailed: () => undefined,

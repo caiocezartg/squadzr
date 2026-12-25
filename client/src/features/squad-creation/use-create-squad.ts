@@ -6,19 +6,17 @@ import { lobbyHref } from '@/lib/squad-links'
 // The board's barrel exports only its cache commands, so this import cannot close a cycle back to the page that renders this dialog.
 import { useMySquadsCommands } from '@/features/my-squads'
 import { useSquadBoardCommands } from '@/features/squad-board'
-import type { Squad } from '@/types'
 import type { CreateRoomInput } from '@squadzr/schemas'
 
 interface UseCreateSquadOptions {
   onClose: () => void
-  onCreated?: (squad: Squad) => void
 }
 
 /**
- * The creation mutation: on success it closes the dialog, requests the board and My Squads refreshes, tells the
- * caller and opens the new lobby.
+ * The creation mutation: on success it closes the dialog, requests the board and My Squads refreshes
+ * and opens the new lobby.
  */
-export function useCreateSquad({ onClose, onCreated }: UseCreateSquadOptions) {
+export function useCreateSquad({ onClose }: UseCreateSquadOptions) {
   // The lobby is still served by the old app, so the navigation goes through the shell's helper.
   const navigateApp = useAppNavigation()
   const { refreshSquads } = useSquadBoardCommands()
@@ -35,7 +33,6 @@ export function useCreateSquad({ onClose, onCreated }: UseCreateSquadOptions) {
       // in-flight refresh survives the unmount.
       void refreshSquads()
       void refreshMySquads()
-      onCreated?.(result.room)
       navigateApp(lobbyHref(result.room.code))
     },
   })

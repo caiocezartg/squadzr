@@ -9,7 +9,6 @@ import { titleSize } from './title-size'
 const COLORS = {
   ground: '#07080a',
   text: '#f2f3f5',
-  text2: '#c9cbd1',
   text3: '#a9abb3',
   faint: '#5f626b',
   mint: '#00ffa2',
