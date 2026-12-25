@@ -33,7 +33,7 @@ export type CatalogImportRunStatus = z.infer<typeof catalogImportRunStatusSchema
 /** The statuses that hold the single run slot: at most one run is in one of them at a time. */
 export const ACTIVE_CATALOG_IMPORT_RUN_STATUSES = ['requested', 'running'] as const
 
-const countSchema = z.number().int().nonnegative()
+export const countSchema = z.number().int().nonnegative()
 
 /** What a succeeded run changed. Only a succeeded run has one. */
 export const catalogImportRunSummarySchema = z.object({

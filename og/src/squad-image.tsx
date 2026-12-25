@@ -153,34 +153,17 @@ function Backdrop({ cover }: { cover: string }) {
           backgroundImage: `linear-gradient(90deg, rgba(7, 8, 10, 0), ${COLORS.ground})`,
         }}
       />
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          backgroundImage: `linear-gradient(90deg, rgba(7, 8, 10, 0.55) 0%, rgba(7, 8, 10, 0.86) 55%, ${COLORS.ground} 100%)`,
-        }}
+      <Veil
+        image={`linear-gradient(90deg, rgba(7, 8, 10, 0.55) 0%, rgba(7, 8, 10, 0.86) 55%, ${COLORS.ground} 100%)`}
       />
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          backgroundImage:
-            'radial-gradient(circle at 92% 6%, rgba(0, 255, 162, 0.2), rgba(0, 255, 162, 0) 45%)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          backgroundImage:
-            'radial-gradient(circle at 8% 98%, rgba(78, 90, 232, 0.26), rgba(78, 90, 232, 0) 48%)',
-        }}
-      />
+      <Veil image="radial-gradient(circle at 92% 6%, rgba(0, 255, 162, 0.2), rgba(0, 255, 162, 0) 45%)" />
+      <Veil image="radial-gradient(circle at 8% 98%, rgba(78, 90, 232, 0.26), rgba(78, 90, 232, 0) 48%)" />
     </div>
   )
+}
+
+function Veil({ image }: { image: string }) {
+  return <div style={{ position: 'absolute', inset: 0, display: 'flex', backgroundImage: image }} />
 }
 
 /**
