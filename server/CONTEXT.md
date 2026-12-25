@@ -77,7 +77,7 @@ A multiplayer title in the Game Catalog that a Squad can be formed for. Its squa
 _Avoid_: Title, product, game entry
 
 **Game Details**:
-What the Game Page presents about a Game beyond what Squads need: summary, release date, developers, game modes, player perspectives, up to eight screenshots or artworks, a trailer (a YouTube video id), the official site and Steam links (`https:` only) and similar games. Texts are the source's, in English. They live apart from the Game, so catalog and board reads never load them, and only the slug read returns them; a Game no Catalog Import has detailed has none. Its similar games are ranked by each Catalog Import and stored with them (see **Similar Games**).
+What the Game Page presents about a Game beyond what Squads need: summary, release date, developers, game modes, player perspectives, up to eight screenshots or artworks, a trailer (a YouTube video id), the official site and Steam links (`https:` only) and similar games. Texts are the source's, in English. They live apart from the Game: board reads never load them, `GET /api/games` reads only the release date, to give each Game its release year (see **Game Search**), and only the slug read returns them whole; a Game no Catalog Import has detailed has none. Its similar games are ranked by each Catalog Import and stored with them (see **Similar Games**).
 _Avoid_: Game metadata, game info
 
 **Similar Games**:

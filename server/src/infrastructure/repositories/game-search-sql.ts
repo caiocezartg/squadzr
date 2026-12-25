@@ -1,5 +1,5 @@
 import { and, eq, sql, type SQL } from 'drizzle-orm'
-import { POPULARITY_SCORE_SCALE } from '@application/use-cases/game/popularity-score'
+import { POPULARITY_SCORE_SCALE } from '@domain/services/popularity'
 import { SEARCH_TEXT_SEPARATOR } from '@domain/services/search-text'
 import type { Database } from '@infrastructure/database/drizzle'
 import { games } from '@infrastructure/database/schema/games'

@@ -16,7 +16,7 @@ import { createTestEnv, KNOWN_INVITES } from '@test/harness/test-server'
 
 const { Client } = pg
 const MIGRATIONS_FOLDER = fileURLToPath(new URL('../../drizzle', import.meta.url))
-// Pinned by tag: later migrations must not change which file this suite applies last.
+// Pinned by tag: the backfill under test. Migrations added later never change which file it is.
 const SEARCH_MIGRATION = '0007_abandoned_hannibal_king.sql'
 
 function migrationFiles(): string[] {
