@@ -52,7 +52,7 @@ export function LockedInvite({ filled, total, pending = false }: LockedInvitePro
           {t('lockedTitle')}
         </h2>
 
-        <div className="bg-bg/45 flex flex-col">
+        <div className="bg-bg/45 flex flex-col [--icon-cut:color-mix(in_srgb,var(--color-bg)_45%,var(--color-panel))]">
           <div className="flex items-center gap-3.5 px-3.5 pt-3.5 pb-3">
             <span className="bg-raised text-discord-soft flex size-13 shrink-0 items-center justify-center rounded-2xl">
               <LockIcon aria-hidden="true" className="size-6" />
@@ -164,7 +164,7 @@ export function ReadyInvite({
           {t('title')}
         </h2>
 
-        <div className="bg-bg/32 flex flex-col">
+        <div className="bg-bg/32 flex flex-col [--icon-cut:color-mix(in_srgb,var(--color-bg)_32%,var(--color-discord))]">
           <div className="flex items-center gap-3.5 px-3.5 pt-3.5 pb-3">
             <ServerIcon src={preview?.iconUrl ?? coverUrl} pending={previewPending} />
             <div className="flex min-w-0 flex-1 flex-col gap-0.5">
