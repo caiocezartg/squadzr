@@ -1,19 +1,18 @@
 'use client'
 
-import { CreateIcon, SquadsIcon } from '@/components/icons/squad-icons'
+import { GamesIcon, SquadsIcon } from '@/components/icons/squad-icons'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { Button } from '@/components/ds/button'
 import { OpenSquadCount } from '@/features/squad-board'
 import { localizedPath } from '@/i18n/public-paths'
 import { cn } from '@/lib/utils'
 import { AppLink } from './app-link'
-import { useCreateSquadLauncher } from './create-squad-launcher'
 import { LanguageToggle } from './language-toggle'
 import { NotificationsBell } from './notifications-bell'
-import { SidebarCodeForm } from './sidebar-code-form'
+import { SidebarActions } from './sidebar-actions'
 import { SidebarLegal } from './sidebar-legal'
 import { SidebarMySquads } from './sidebar-my-squads'
+import { SidebarNavItem } from './sidebar-nav-item'
 import { UserMenu } from './user-menu'
 
 interface SidebarContentProps {
@@ -28,8 +27,6 @@ export function SidebarContent({ onNavigate, withBell = false }: SidebarContentP
   const t = useTranslations('ds.shell')
   const locale = useLocale()
   const pathname = usePathname()
-  const { requestCreate } = useCreateSquadLauncher()
-  const onBoard = pathname === '/squads'
 
   return (
     <div className="[--icon-cut:var(--color-menu)] flex h-full flex-col gap-6.5 px-4 pt-6 pb-5">
@@ -45,37 +42,26 @@ export function SidebarContent({ onNavigate, withBell = false }: SidebarContentP
         {withBell && <NotificationsBell placement="sidebar" />}
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Button
-          full
-          icon={<CreateIcon />}
-          onClick={() => {
-            onNavigate?.()
-            requestCreate()
-          }}
-        >
-          {t('createSquad')}
-        </Button>
-        <SidebarCodeForm onNavigate={onNavigate} />
-      </div>
+      <SidebarActions onNavigate={onNavigate} />
 
-      <nav aria-label={t('squads')} className="flex flex-col gap-0.5">
-        {/* The current item has no transition: it takes its ground and edge the moment the page does. */}
-        <AppLink
+      <nav aria-label={t('navigation')} className="flex flex-col gap-0.5">
+        <SidebarNavItem
           href="/squads"
-          onClick={onNavigate}
-          aria-current={onBoard ? 'page' : undefined}
-          className={cn(
-            '[--icon-accent:var(--color-mint)] type-ui focus-visible:outline-mint flex min-h-11 items-center gap-3 p-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2',
-            onBoard
-              ? 'bg-raised [--icon-cut:var(--color-raised)] text-text shadow-[inset_2px_0_0_var(--color-mint)]'
-              : 'text-text-3 hover-fine:bg-card hover-fine:[--icon-cut:var(--color-card)] hover-fine:text-text'
-          )}
+          icon={SquadsIcon}
+          current={pathname === '/squads'}
+          onNavigate={onNavigate}
         >
-          <SquadsIcon aria-hidden className="size-5.75 shrink-0" />
           {t('allSquads')}
           <OpenSquadCount className="font-mono text-text-3 ml-auto text-[11px] font-bold" />
-        </AppLink>
+        </SidebarNavItem>
+        <SidebarNavItem
+          href="/games"
+          icon={GamesIcon}
+          current={pathname === '/games'}
+          onNavigate={onNavigate}
+        >
+          {t('games')}
+        </SidebarNavItem>
       </nav>
 
       <SidebarMySquads onNavigate={onNavigate} />
