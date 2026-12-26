@@ -144,7 +144,6 @@ describe('landing server HTML', () => {
         genres: [],
       },
       openSquadCount: 0,
-      topTags: [],
     }
     document.body.innerHTML = renderToStaticMarkup(
       <NextIntlClientProvider locale="pt-BR" messages={ptBR}>

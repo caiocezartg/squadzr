@@ -98,8 +98,8 @@ export const boardGames: GamesResponse = {
 export const popularGames: PopularGamesResponse = {
   totalGames: 42,
   games: [
-    { game: gameLol, openSquadCount: 4, topTags: ['ranked', 'chill'] },
-    { game: gameCs2, openSquadCount: 0, topTags: [] },
+    { game: gameLol, openSquadCount: 4 },
+    { game: gameCs2, openSquadCount: 0 },
   ],
 }
 

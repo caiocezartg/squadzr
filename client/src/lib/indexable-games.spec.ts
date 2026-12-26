@@ -7,7 +7,6 @@ function entry(id: string, slug: string, isCanonicalForSlug?: boolean): PopularG
   return {
     game: { ...gameCs2, id, slug },
     openSquadCount: 0,
-    topTags: [],
     ...(isCanonicalForSlug === undefined ? {} : { isCanonicalForSlug }),
   }
 }
@@ -50,7 +49,7 @@ describe('indexableGamePagePaths', () => {
 })
 
 describe('isIndexableGame', () => {
-  const popular: PopularGame[] = [{ game: gameLol, openSquadCount: 4, topTags: [] }]
+  const popular: PopularGame[] = [{ game: gameLol, openSquadCount: 4 }]
 
   it('indexes the page of a game in the popular list, marked as the owner or unmarked', () => {
     expect(isIndexableGame(gameLol, popular)).toBe(true)

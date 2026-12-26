@@ -180,7 +180,7 @@ describe('?create=1&game=<slug>', () => {
     onHttp('GET', '/api/games/slug/:slug', ({ params }) => {
       const game = boardGames.games.find((candidate) => candidate.slug === params.slug)
       return game
-        ? httpOk({ game: { game, openSquadCount: 0, topTags: [] } })
+        ? httpOk({ game: { game, openSquadCount: 0 } })
         : httpError(404, { error: 'GAME_NOT_FOUND', message: 'Game not found' })
     })
   }
@@ -272,7 +272,7 @@ describe('?create=1&game=<slug>', () => {
     await user.click(sidebar().getByRole('button', { name: 'Create squad' }))
     await expectGameStep()
     await act(async () => {
-      answer(httpOk({ game: { game: boardGames.games[0], openSquadCount: 0, topTags: [] } }))
+      answer(httpOk({ game: { game: boardGames.games[0], openSquadCount: 0 } }))
       await Promise.resolve()
     })
 

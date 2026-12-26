@@ -82,12 +82,14 @@ export const popularGamesQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(20).default(8),
 })
 
-// One entry of the landing's popular games list: the Game, how many Open Squads
-// it has right now and its most used tags (at most three, by use then name).
+// One entry of the landing's popular games list: the Game and how many Open
+// Squads it has right now.
 export const popularGameSchema = z.object({
   game: gameSchema,
   openSquadCount: z.number().int().nonnegative(),
-  topTags: z.array(z.string()).max(3),
+  // No page reads this. The API still sends it because the site deployed before
+  // this change rejects an answer without it; the next deploy removes it.
+  topTags: z.array(z.string()).max(3).optional(),
   // The popular list can rank a different Game above the one its slug resolves
   // to. The slug endpoint itself and older servers omit this field.
   isCanonicalForSlug: z.boolean().optional(),
