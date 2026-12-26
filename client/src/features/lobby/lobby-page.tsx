@@ -28,15 +28,12 @@ import { useReadyEntrance } from './use-ready-entrance'
 import type { SquadChannel } from './use-squad-channel'
 
 export interface LobbyPageProps {
-  /** The Squad code from the URL. */
   squadCode: string
 }
 
 /**
- * The Lobby. The realtime channel opens here, above the Squad's read, so the socket joins while the read is
- * still pending. The read suspends the content until it has data, and a failed read falls back to the
- * not-found state, or to the sign-in prompt for a visitor. The motion provider gives the Lobby's `m`
- * components their features.
+ * The realtime channel opens above the suspending read, so the socket joins while the read is
+ * pending.
  */
 export function LobbyPage({ squadCode }: LobbyPageProps) {
   const queryClient = useQueryClient()
@@ -61,7 +58,6 @@ export function LobbyPage({ squadCode }: LobbyPageProps) {
   )
 }
 
-/** The Lobby when its Squad read fails: a signed-in viewer sees the not-found state, a visitor the sign-in prompt. */
 function LobbyReadFailed({ squadCode }: LobbyPageProps) {
   const session = useSession()
 
@@ -73,10 +69,6 @@ interface LobbyContentProps {
   channel: SquadChannel
 }
 
-/**
- * The Lobby once its Squad is read: the sign-in gate, the not-found state, the public view of a Squad the
- * viewer is not in, or the Squad itself.
- */
 function LobbyContent({ squadCode, channel }: LobbyContentProps) {
   const t = useTranslations()
   const session = useSession()
@@ -179,9 +171,8 @@ interface MemberInviteProps {
 }
 
 /**
- * The member's invite, under the members panel: the locked panel while the Squad forms, and the "Bora pro
- * Discord" panel once a snapshot says it is Ready. The panel renders only for a valid Discord invite, and
- * shows nothing for any other link. The Discord server behind the invite is read only for that panel.
+ * Nothing renders for a link that is not a valid Discord invite; the server preview is read only
+ * once Ready.
  */
 function MemberInvite({ squadCode, lobby, entering }: MemberInviteProps) {
   const invite = lobby.isReady && lobby.discordLink ? parseDiscordInvite(lobby.discordLink) : null

@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl'
 import type { CatalogImportRunDto } from '@squadzr/schemas'
 import { RunCount, RunDurationView, RunInstant, RunOrigin, RunStatusPill } from './run-parts'
 
-/** A labelled value of the run's detail, half the panel wide. */
 function Fact({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
@@ -15,7 +14,6 @@ function Fact({ label, children }: { readonly label: string; readonly children: 
   )
 }
 
-/** Where the run is and who started it: status, origin, the three instants and the duration. */
 export function RunFacts({ run }: { readonly run: CatalogImportRunDto }) {
   const t = useTranslations('admin.catalog.panel')
 

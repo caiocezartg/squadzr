@@ -40,7 +40,7 @@ export async function adminCatalogGamesRoutes(fastify: FastifyInstance): Promise
       tags: ['Admin'],
       summary: 'Summarize the catalog Games',
       description:
-        'Returns how many Games are listed, delisted and featured (a Listed Game with a featured rank), and the Games that entered (created) and left (delisted) the catalog during the last succeeded Catalog Import Run, each with the real total and at most five names. `lastImport` is null before any run succeeded. Requires the admin or owner role (a moderator is refused).',
+        'Returns how many Games are listed, delisted and featured (a Listed Game with a featured rank), and the Games that entered (created) and left (delisted) the catalog during the last finished Catalog Import Run, whether it succeeded, failed or was interrupted, each with the real total and at most five names. `lastImport` is null before any run finished. Requires the admin or owner role (a moderator is refused).',
       security: [{ session: [] }],
       response: {
         200: adminGamesSummarySchema,

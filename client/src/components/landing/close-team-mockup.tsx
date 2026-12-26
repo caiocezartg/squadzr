@@ -45,7 +45,6 @@ interface MemberCellProps {
   readonly arriving: boolean
 }
 
-/** A compact member tile of the Lobby: a member in the room, or an open slot. */
 function MemberCell({ member, arriving }: MemberCellProps) {
   const t = useTranslations('ds.member')
 

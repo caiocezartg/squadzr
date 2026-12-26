@@ -17,18 +17,15 @@ import { api } from '@/lib/api'
 
 export type { AdminGamesParams }
 
-/** The cache key of one page of the Games list for a search, status and sort. */
 export function adminGamesQueryKey(params: AdminGamesParams) {
   const { search, status, sort, page } = params
   return ['admin', 'catalog-games', 'list', search, status, sort, page] as const
 }
 
-/** The cache key of the Games tab's summary. */
 export function adminGamesSummaryQueryKey() {
   return ['admin', 'catalog-games', 'summary'] as const
 }
 
-/** The cache key of one game's page. */
 export function adminGameQueryKey(id: string) {
   return ['admin', 'catalog-games', 'detail', id] as const
 }
@@ -62,6 +59,15 @@ export function adminGamesParamsFrom(values: {
   }
 }
 
+export function adminGamesParamsOf(params: URLSearchParams): AdminGamesParams {
+  return adminGamesParamsFrom({
+    q: params.get('q'),
+    status: params.get('status'),
+    sort: params.get('sort'),
+    page: params.get('page'),
+  })
+}
+
 /**
  * One page of the Games list. A page the cache holds (the server's prefetch, an earlier visit) renders
  * at once; moving to one the cache lacks keeps the previous results on screen until the new ones land.
@@ -74,7 +80,6 @@ export function useAdminGames(params: AdminGamesParams) {
   })
 }
 
-/** The Games tab's summary: the counts by status and what the last import changed. */
 export function useAdminGamesSummary() {
   return useQuery({
     queryKey: adminGamesSummaryQueryKey(),
@@ -82,7 +87,6 @@ export function useAdminGamesSummary() {
   })
 }
 
-/** One game's page: every field, its usage and its newest Open Squads. */
 export function useAdminGame(id: string) {
   return useQuery({
     queryKey: adminGameQueryKey(id),

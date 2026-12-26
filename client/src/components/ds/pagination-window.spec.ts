@@ -1,7 +1,4 @@
-/**
- * The page window: which page numbers and ellipses the pagination shows. Few pages show every
- * number; many pages keep a constant seven slots so the control keeps its width while paging.
- */
+/** Many pages keep seven slots so the control keeps its width while paging. */
 
 import { describe, expect, it } from 'vitest'
 import { pageWindow } from './pagination-window'

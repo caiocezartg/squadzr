@@ -8,11 +8,7 @@ import type { DiscordInviteRateLimit } from '@interface/routes/discord.routes'
 import { parseEnv, type Env } from '@config/env'
 import { createIsolatedDatabase } from './postgres'
 
-/**
- * Discord's answer for every invite unless a test says otherwise: tests never reach the network. Every
- * invite exists and points to a voice channel, so the suites that create Squads are not stopped by the
- * create-time check.
- */
+/** Every invite exists with a voice channel: no network, and the create-time check passes. */
 export const KNOWN_INVITES: DiscordInvitePreviewProvider = {
   fetch: () =>
     Promise.resolve({
@@ -46,12 +42,9 @@ export interface BuildTestServerOptions {
   discordPreviews?: DiscordInvitePreviewProvider
   /** Replaces the limit on the Discord invite check, so a test can shrink its window. */
   discordInviteRateLimit?: DiscordInviteRateLimit
-  /**
-   * Replaces the production logger for tests that read request logs. Omitted, the
-   * server logs through `defaultLogger(env)`, which stays quiet at the test level.
-   */
+  /** For tests that read request logs; the default stays quiet. */
   logger?: FastifyServerOptions['logger']
-  /** The Catalog Import source behind the manual run; omitted, the server has none and answers 503. */
+  /** Omitted, the server has no Catalog Import source and answers 503. */
   catalogSource?: IGameCatalogSource
 }
 
@@ -72,10 +65,7 @@ export function createTestEnv(overrides: Partial<Env> & Pick<Env, 'DATABASE_URL'
   })
 }
 
-/**
- * Builds a ready, non-listening server backed by its own freshly migrated
- * PostgreSQL database. Several instances can coexist in the same process.
- */
+/** A ready, non-listening server on its own migrated database. */
 export async function buildTestServer(
   overrides: Partial<Env> = {},
   options: BuildTestServerOptions = {}

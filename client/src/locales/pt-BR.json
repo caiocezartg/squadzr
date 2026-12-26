@@ -413,6 +413,7 @@
       "discordLinkInvalid": "Por favor, insira uma URL válida",
       "discordLinkNotValid": "Deve ser um convite válido do Discord (discord.gg ou discord.com/invite)",
       "searchingGames": "Buscando jogos…",
+      "gamesLoadError": "Não foi possível carregar os jogos.",
       "noGamesFound": "Nenhum jogo encontrado. Tente outro nome.",
       "gamesFound": "{count, plural, one {# jogo encontrado} other {# jogos encontrados}}"
     }
@@ -555,9 +556,9 @@
     "badge": "Admin",
     "caption": "Admin",
     "menu": "Menu de administração",
+    "retry": "Tentar de novo",
     "home": "Squadzr — início",
     "accountMenuLink": "Admin",
-    "comingSoon": "Esta seção está a caminho.",
     "nav": {
       "label": "Seções do admin",
       "overview": "Visão geral",
@@ -572,7 +573,6 @@
       "description": "Números ao vivo, atividade e as últimas ações dos admins.",
       "loading": "Carregando a visão geral",
       "loadError": "Não foi possível carregar a visão geral.",
-      "retry": "Tentar de novo",
       "period": {
         "label": "Período",
         "days": "{count, plural, one {# dia} other {# dias}}"
@@ -705,7 +705,6 @@
       },
       "loading": "Carregando squads",
       "loadError": "Não foi possível carregar os squads.",
-      "retry": "Tentar de novo",
       "closed": "“{name}” foi fechado.",
       "panel": {
         "fallbackTitle": "Squad",
@@ -780,7 +779,6 @@
       },
       "loading": "Carregando os usuários",
       "loadError": "Não foi possível carregar os usuários.",
-      "retry": "Tentar de novo",
       "detail": {
         "caption": "Admin · Usuários",
         "back": "Todos os usuários",
@@ -873,7 +871,6 @@
       },
       "loading": "Carregando o histórico de execuções",
       "loadError": "Não foi possível carregar o histórico de execuções.",
-      "retry": "Tentar de novo",
       "panel": {
         "caption": "Catalog Import",
         "title": "Execução de {date}",
@@ -1077,8 +1074,7 @@
         "action": "Ir para a primeira página"
       },
       "loading": "Carregando a auditoria",
-      "loadError": "Não foi possível carregar a auditoria.",
-      "retry": "Tentar de novo"
+      "loadError": "Não foi possível carregar a auditoria."
     }
   },
   "legal": {

@@ -36,13 +36,11 @@ function rowFacts(notification: UserNotification) {
   }
 }
 
-/** A person's name inside a message. */
 const personName = (chunks: ReactNode) => <b className="text-text font-bold">{chunks}</b>
 
 /** How many players the stack shows before it counts the rest. */
 const STACK_LIMIT = 5
 
-/** The players of a filled Squad, overlapping, with a count of those past the limit. */
 function PlayerStack({ players }: { readonly players: readonly NotificationPerson[] }) {
   const t = useTranslations('ds.notifications')
   if (players.length === 0) return null

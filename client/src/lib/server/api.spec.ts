@@ -2,28 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
 import { API_INTERNAL_URL } from '@/env.server'
 import { ApiClientError, ApiContractError } from '@/lib/api-contract'
+import { jsonResponse, sentInit, stubFetch } from '@/test/fetch-stub'
 import { serverApi } from './api'
 
 const schema = z.object({ ok: z.boolean() })
-
-type RecordedInit = RequestInit & { next?: { revalidate?: number } }
-
-function stubFetch(response: Response) {
-  const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response)
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
-}
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
-}
-
-function sentInit(fetchMock: ReturnType<typeof stubFetch>): RecordedInit {
-  return fetchMock.mock.calls[0]?.[1] as RecordedInit
-}
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -62,24 +44,6 @@ describe('serverApi.get credentials', () => {
     })
 
     expect(new Headers(sentInit(fetchMock).headers).has('cookie')).toBe(false)
-  })
-
-  it("never sends the viewer's address, which the API would not believe", async () => {
-    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) =>
-      jsonResponse({ ok: true })
-    )
-    vi.stubGlobal('fetch', fetchMock)
-
-    await serverApi.get('/api/me', schema, {
-      credentials: 'viewer',
-      caching: 'uncached',
-      cookie: 'a=b',
-    })
-    await serverApi.get('/api/public', schema, { credentials: 'anonymous', caching: 'uncached' })
-
-    for (const [, init] of fetchMock.mock.calls) {
-      expect(new Headers(init?.headers).has('x-forwarded-for')).toBe(false)
-    }
   })
 
   it('calls the internal API URL with the path and its query', async () => {

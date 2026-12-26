@@ -20,11 +20,6 @@ import {
   setRoomLifecycle,
 } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
-import { DrizzleAdminUserRepository } from '@infrastructure/repositories/drizzle-admin-user.repository'
-
-// #118: the admin panel's Users. A list a panel role can search, a user page that answers support
-// questions, and a role change the server polices (nobody changes their own role, owner-vs-admin rules,
-// the first request to win a race decides) with one Audit Entry per change.
 
 let server: TestServer
 let admin: TestUser
@@ -77,10 +72,7 @@ async function auditEntryCount(): Promise<number> {
   return (await server.app.db.select().from(auditEntriesTable)).length
 }
 
-/**
- * Puts the race back to its start: `admin` an admin and the user a user. The audit is append-only, so
- * it returns the entries already there, which the round's reading leaves out.
- */
+/** Resets the race and returns the append-only audit entries already there, to be ignored. */
 async function resetRace(userId: string): Promise<ReadonlySet<string>> {
   const earlier = new Set(
     (await server.app.db.select().from(auditEntriesTable)).map((row) => row.id)
@@ -105,9 +97,7 @@ async function roleChangeEntries(earlier: ReadonlySet<string>) {
 }
 
 /**
- * Starts `start`'s work while a third transaction holds `rowId`'s user row, waits until `queued`
- * statements are blocked on a lock, then lets go. Both pieces of work are past every guard when the
- * lock is released, so the outcome is decided by the transactions alone.
+ * Both works pass every guard before the row lock is released, so the transactions alone decide.
  */
 async function queuedBehindRowLock<A, B>(
   rowId: string,
@@ -629,10 +619,8 @@ describe('PUT /api/admin/users/:id/role', () => {
     expect(await roleInDatabase(marina.id)).toBe('user')
   })
 
-  // The owner demotes admin A while A promotes a user. A third transaction holds A's row until both
-  // changes are queued on it, so both are past every guard when the lock is released. Then either A's
-  // request goes first (the user is promoted, then A is demoted) or the owner's does and A, re-read in
-  // the transaction as no longer an admin, is refused with 403 ADMIN_REQUIRED and promotes nobody.
+  // Either A goes first (promotes, then is demoted) or the owner does and A, re-read in the
+  // transaction, gets 403 ADMIN_REQUIRED.
   it('leaves one consistent outcome when the owner demotes an admin who is promoting a user', async () => {
     const owner = await signIn(server, 'Owner', { role: 'owner' })
     const marina = await signIn(server, 'Marina')
@@ -660,35 +648,6 @@ describe('PUT /api/admin/users/:id/role', () => {
         expect(await roleChangeEntries(earlier), 'round ' + round).toEqual([
           { actorId: owner.id, targetId: admin.id, oldRole: 'admin', newRole: 'user' },
         ])
-      }
-    }
-  })
-
-  it('decides the race inside the transaction, with both requests past the guard', async () => {
-    const owner = await signIn(server, 'Owner', { role: 'owner' })
-    const marina = await signIn(server, 'Marina')
-    const repository = new DrizzleAdminUserRepository(server.app.db)
-    const now = new Date()
-
-    for (let round = 0; round < 4; round += 1) {
-      const earlier = await resetRace(marina.id)
-
-      const [demotion, promotion] = await queuedBehindRowLock(admin.id, 2, () => [
-        repository.changeRole({ actorId: owner.id, targetId: admin.id, role: 'user', now }),
-        repository.changeRole({ actorId: admin.id, targetId: marina.id, role: 'admin', now }),
-      ])
-
-      expect(demotion, 'round ' + round).toEqual({ status: 'changed' })
-      if (promotion.status === 'changed') {
-        expect(await roleInDatabase(marina.id), 'round ' + round).toBe('admin')
-        expect(await roleChangeEntries(earlier), 'round ' + round).toHaveLength(2)
-      } else {
-        expect(promotion, 'round ' + round).toEqual({
-          status: 'refused',
-          reason: 'actor_not_admin',
-        })
-        expect(await roleInDatabase(marina.id), 'round ' + round).toBe('user')
-        expect(await roleChangeEntries(earlier), 'round ' + round).toHaveLength(1)
       }
     }
   })

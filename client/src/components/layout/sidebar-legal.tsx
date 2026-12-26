@@ -7,7 +7,6 @@ import { LegalLinks } from '@/components/legal/legal-links'
 const LINK_CLASSES =
   'text-text-3 hover-fine:text-text focus-visible:outline-mint text-xs font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2'
 
-/** The sidebar's foot: the legal links and the notice that Squadzr is not Discord. */
 export function SidebarLegal({ onNavigate }: { readonly onNavigate?: () => void }) {
   const t = useTranslations('legal.links')
 

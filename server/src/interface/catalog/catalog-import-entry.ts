@@ -31,12 +31,8 @@ const consoleLogger: CatalogImportLogger = {
 }
 
 /**
- * Process entry of the Catalog Import (CCC-89, scheduled in CCC-91): opens its
- * own pool, claims the run slot as a `scheduled` Catalog Import Run, runs one
- * import, logs one structured summary and always closes the pool. Returns the
- * process exit code: 0 on a success and when another run holds the slot (it logs
- * and records nothing), 1 on a safety stop or a failure. A caller assigns it to
- * `process.exitCode` so a failed run stops the schedule without hiding the error.
+ * Returns the exit code: 0 on success or when another run holds the slot, 1 on a safety stop or
+ * failure. Assign it to `process.exitCode` so a failed run stops the schedule.
  */
 export async function runCatalogImport(options: CatalogImportEntryOptions): Promise<number> {
   const logger = options.logger ?? consoleLogger

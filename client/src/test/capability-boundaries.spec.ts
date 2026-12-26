@@ -1,24 +1,12 @@
 /**
- * Capability boundary enforcement (CCC-42).
+ * Capability boundaries (docs/adr/0001), checked on the real source tree:
  *
- * Client code is organized by capability (docs/adr/0001): each
- * `src/features/<capability>` keeps its query keys, realtime names and
- * presentation internal and exposes a small public interface. This test walks
- * the real source tree and enforces two structural rules:
+ * - there are no import cycles, checked per module and not per capability, so module evaluation
+ *   order stays well-defined;
+ * - every non-test file under `src/` reaches another capability only through a public entry point.
  *
- * - there are no import cycles between capability modules. The graph is
- *   checked per module (file), not per capability, and no loop is allowed: the
- *   Squad Board's barrel exports only its cache commands and its page is a
- *   separate `page` entry, so creation and joining reach the board without
- *   pulling the page back in;
- * - every non-test source file under `src/` (capabilities, App Router pages,
- *   components and the rest) only reaches another capability through a public
- *   entry point (`index.ts`, `skeleton` and `page`).
- *
- * The scan is source-level on purpose: it sees every specifier, including the
- * ones TypeScript erases, without a bundler. Specs and test fixtures
- * (`src/test/**`, `*.spec.*`, `*.test.*`) stay out of the public-entry scan so
- * they can reach internals directly.
+ * The scan is source-level on purpose: it sees every specifier, including the ones TypeScript
+ * erases. Specs and test fixtures may reach internals.
  */
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -128,10 +116,7 @@ function crossCapabilityImports(file: string, from: string): CrossCapabilityImpo
   return imports
 }
 
-/**
- * Resolves a specifier to a real source file, honoring the `@/` alias and the
- * extensionless/index conventions TypeScript and Vite accept.
- */
+/** Honors the `@/` alias and index resolution. */
 function resolveImport(fromFile: string, specifier: string): string | null {
   let target: string | null = null
   if (specifier.startsWith('@/')) target = join(SRC_DIR, specifier.slice(2))
@@ -198,16 +183,10 @@ describe('capability boundaries', () => {
         'squad-chat',
       ])
     )
-    // CCC-94 removed the games capability: every Squad carries its own game summary.
     expect(features).not.toContain('games')
   })
 
   it('has no import cycles between capability modules', () => {
-    // Cycles are checked between modules (files), not between capabilities. "No
-    // cycle" guarantees that no module can reach itself by following imports, so
-    // module evaluation order stays well-defined. There is no exception: the
-    // Squad Board's barrel exports only its cache commands, so squad creation,
-    // joining and the lobby refresh the board without reaching its page.
     const scopedFiles = new Set([...featureFiles, ...listSourceFiles(APP_DIR)])
     const graph = new Map<string, Set<string>>()
 

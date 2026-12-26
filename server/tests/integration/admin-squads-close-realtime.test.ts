@@ -10,9 +10,6 @@ import {
 } from '@test/harness/realtime'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #119: after an Admin Closure commits, the lobby hears `room_deleted`, the board `room_removed` and
-// every member, host included, gets its notification live with the reason.
-
 let server: TestServer
 let moderator: TestUser
 let gameId: string

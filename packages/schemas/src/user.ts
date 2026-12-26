@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { isoDateTimeSchema } from './date'
 import { gameSummarySchema } from './game'
 
-// User schema
 export const userSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -48,5 +47,3 @@ export const playerProfileSchema = z.object({
 export type PlayerProfileDto = z.infer<typeof playerProfileSchema>
 
 export const playerProfileResponseSchema = z.object({ profile: playerProfileSchema })
-
-export type PlayerProfileResponse = z.infer<typeof playerProfileResponseSchema>

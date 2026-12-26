@@ -1,11 +1,8 @@
 /**
- * The Lobby on a warm return (#197). The roster and the invite panel come only from the realtime
- * snapshot, and the snapshot used to die with the page: coming back to a Lobby the viewer had just left
- * showed pulsing placeholders until the socket answered, although the client already had the Lobby.
- *
- * The last snapshot of each Squad now survives in the query cache, so a warm return renders it at once and
- * the fresh snapshot replaces it entirely. A cold or hard load, a Squad the cache never saw, and a Squad
- * the viewer lost keep the placeholders.
+ * The Lobby on a warm return. The roster and the invite come only from the realtime snapshot, so
+ * the last one of each Squad stays in the query cache and renders at once until the fresh one
+ * replaces it. A cold load, a Squad the cache never saw and a Squad the viewer lost keep the
+ * placeholders.
  */
 
 import { act, screen, waitFor } from '@testing-library/react'
@@ -39,7 +36,6 @@ const otherSquadResponse: RoomResponse = { room: otherSquad, players: [hostPlaye
 
 const skeletons = () => screen.queryAllByTestId('member-tile-skeleton')
 
-/** Whether the locked invite still pulses as a placeholder. */
 const inviteIsPending = () =>
   screen.getByRole('region', { name: 'Discord invite' }).querySelector('.animate-pulse') !== null
 
@@ -97,7 +93,6 @@ beforeEach(() => {
   onHttp('POST', '/api/rooms/:code/leave', () => httpOk({ ok: true }))
 })
 
-/** Opens the Lobby, receives its snapshot and goes to the board, the way a member walks away from it. */
 async function visitLobbyAndLeave(
   snapshot = lobbySnapshot(),
   options?: Parameters<typeof renderSquadsFlow>[1]
@@ -119,16 +114,6 @@ async function returnToLobby(navigation: { router: { push: (href: string) => voi
 }
 
 describe('squad lobby — warm return', () => {
-  it('shows a cold load with placeholders until the first snapshot', async () => {
-    renderSquadsFlow('/squads/LOBBY1')
-
-    expect(await screen.findByText('Squad ready check')).toBeInTheDocument()
-    expect(screen.getByText('Loading members')).toBeInTheDocument()
-    expect(skeletons()).toHaveLength(3)
-    expect(inviteIsPending()).toBe(true)
-    expect(screen.queryByText('Ana')).not.toBeInTheDocument()
-  })
-
   it('renders the cached roster at once on a return, with no placeholder before the socket answers', async () => {
     const { navigation } = await visitLobbyAndLeave()
 

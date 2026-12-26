@@ -59,10 +59,8 @@ describe('server composition', () => {
   it('imports the app modules without starting a listener', async () => {
     const before = listeningServers()
 
-    const { buildApp } = await import('@/app')
     const server = await startServer()
 
-    expect(typeof buildApp).toBe('function')
     expect(server.app.server.listening).toBe(false)
     expect(listeningServers()).toBe(before)
   })
@@ -98,20 +96,6 @@ describe('PostgreSQL 16 harness', () => {
     const [gameCount] = await server.app.db.select({ total: count() }).from(games)
 
     expect(Math.floor(Number(version.rows[0]?.server_version_num) / 10_000)).toBe(16)
-    // CCC-89 adds 0005 (slug is no longer the game identity), on top of CCC-88's 0004;
-    // #98 adds 0006 (platforms); #100 adds 0007 (aliases and search text);
-    // #112 adds 0008 (the room_ready idempotency key becomes a partial index);
-    // #114 adds 0009 (Squad Records and their backfill);
-    // #117 adds 0010 (the user role and the Audit Entry table) and 0011 (the audit trail is append-only);
-    // #118 adds 0012 (the moderator and owner roles, at most one owner);
-    // #121 adds 0013 (Activity Samples);
-    // #122 adds 0014 (Catalog Import Runs);
-    // #179 adds 0015 (Squad Chat messages);
-    // #190 adds 0016 (the Squad Voice Call);
-    // #210 adds 0017 (the games.slug index);
-    // #230 adds 0018 (game_details);
-    // #236 adds 0019 (game_details.similar_game_ids);
-    // #237 adds 0020 (the index of the Listed Games' order).
     expect(Number(migrations.rows[0]?.total)).toBe(21)
     expect(gameCount?.total).toBe(0)
   })

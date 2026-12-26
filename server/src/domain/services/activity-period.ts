@@ -73,7 +73,6 @@ export function buildCountedRows(
   }))
 }
 
-/** What a series adds up to over the period and over the one before it. */
 export function totalPeriods(rows: readonly ActivityRow[]): PeriodTotals {
   return rows.reduce<PeriodTotals>(
     (totals, row) => ({

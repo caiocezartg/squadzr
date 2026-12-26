@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { Platform, RoomLanguage } from '@squadzr/schemas'
+import { PlatformLanguageOptions } from '@/components/ds/platform-language-options'
 import { Popover } from '@/components/ds/popover'
 import { cn } from '@/lib/utils'
 import { FilterChip } from './filter-chip'
-import { PlatformLanguageOptions } from './platform-language-options'
 
 interface PlatformLanguageFilterProps {
   readonly platform: Platform | ''
@@ -16,11 +16,7 @@ interface PlatformLanguageFilterProps {
   readonly onLanguageChange: (language: RoomLanguage | '') => void
 }
 
-/**
- * The toolbar's "Filters" chip and the panel it opens (a bottom sheet below 640px) to keep one
- * platform and one Squad language. The chip counts the active ones, the way the board's button does.
- * The panel stays open while the admin picks, since each pick applies at once.
- */
+/** The panel stays open while picking, since each pick applies at once. */
 export function PlatformLanguageFilter(props: PlatformLanguageFilterProps) {
   const t = useTranslations('ds.board')
   const [open, setOpen] = useState(false)
@@ -47,7 +43,12 @@ export function PlatformLanguageFilter(props: PlatformLanguageFilterProps) {
         />
       }
     >
-      <PlatformLanguageOptions {...props} />
+      <PlatformLanguageOptions
+        platform={props.platform || 'all'}
+        language={props.language || 'all'}
+        onPlatformChange={(next) => props.onPlatformChange(next === 'all' ? '' : next)}
+        onLanguageChange={(next) => props.onLanguageChange(next === 'all' ? '' : next)}
+      />
     </Popover>
   )
 }

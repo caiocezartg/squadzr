@@ -4,14 +4,9 @@ import { useId } from 'react'
 import { useTranslations } from 'next-intl'
 import type { AuditEntryDto } from '@squadzr/schemas'
 import { Button } from '@/components/ds/button'
-import {
-  AuditActorMark,
-  AuditActorName,
-  AuditTime,
-  useAuditActionLabel,
-} from '../audit/audit-entry-parts'
+import { AuditActorMark, AuditActorName, useAuditActionLabel } from '../audit/audit-entry-parts'
+import { RelativeTime } from '../shared/time'
 
-/** One recent action: who (as their avatar), what and on whom, and when. */
 function RecentAuditRow({ entry }: { readonly entry: AuditEntryDto }) {
   const actionLabel = useAuditActionLabel()
 
@@ -26,7 +21,7 @@ function RecentAuditRow({ entry }: { readonly entry: AuditEntryDto }) {
         {entry.target && <span className="text-text-3 font-medium"> · {entry.target.name}</span>}
       </p>
       <span className="text-muted shrink-0 text-xs font-medium">
-        <AuditTime createdAt={entry.createdAt} />
+        <RelativeTime at={entry.createdAt} />
       </span>
     </li>
   )

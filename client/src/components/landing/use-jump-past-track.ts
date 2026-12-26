@@ -5,7 +5,6 @@ import { useEffect, useState, type RefObject } from 'react'
 /** The longest a browser's smooth scroll takes over the glide's distance (about a viewport). */
 const GLIDE_MAX_MS = 1_200
 
-/** A plain left click, with nothing that would open the link elsewhere. */
 function isPlainClick(event: MouseEvent): boolean {
   return (
     event.button === 0 &&

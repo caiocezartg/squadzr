@@ -13,10 +13,6 @@ interface SortFilterProps {
   readonly onChange: (sort: AdminSquadSort) => void
 }
 
-/**
- * The toolbar's "Sort: …" chip and the panel it opens (a bottom sheet below 640px) to order the list.
- * The chip names the kept sort, in mint when it is not the default (newest first).
- */
 export function SortFilter({ sort, onChange }: SortFilterProps) {
   const t = useTranslations('admin.squads.sort')
   const label = useSortLabel()

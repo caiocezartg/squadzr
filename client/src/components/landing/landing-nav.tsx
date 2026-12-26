@@ -9,15 +9,8 @@ import { LandingNavAuth } from './landing-nav-auth'
 import { LandingNavLinks } from './landing-nav-links'
 
 /**
- * The landing's own top navigation (the landing has no sidebar): the logo, the in-page links, the
- * language switch and the account action. Below 1024px, where they no longer fit on one row, the links
- * and actions collapse into a menu.
- * The same elements serve both widths and CSS lays them out, so the server HTML is the same at
- * every width.
- *
- * The header sticks to the top. It is clear while the page is at its top, and takes a ground, a blur
- * and a bottom line once the page scrolls past a sentinel 8px tall at the top of the document. An
- * `IntersectionObserver` watches the sentinel, so no scroll listener runs.
+ * One set of elements for every width (CSS lays them out), so the server HTML never differs. An
+ * IntersectionObserver on an 8px sentinel styles the stuck header without a scroll listener.
  */
 export function LandingNav() {
   const t = useTranslations('ds.shell')

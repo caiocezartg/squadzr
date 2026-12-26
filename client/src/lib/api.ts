@@ -5,7 +5,7 @@ import { ApiClientError, parseApiResponse } from './api-contract'
 
 export { ApiClientError, ApiContractError } from './api-contract'
 
-type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+type Method = 'GET' | 'POST' | 'PUT' | 'DELETE'
 
 interface RequestConfig {
   readonly method: Method
@@ -15,7 +15,6 @@ interface RequestConfig {
   readonly signal?: AbortSignal
 }
 
-/** The API base URL and a path, joined by a single slash. */
 function absoluteUrl(path: string): string {
   return `${env.NEXT_PUBLIC_API_URL.replace(/\/+$/, '')}/${path.replace(/^\/+/, '')}`
 }
@@ -120,6 +119,5 @@ export const api = {
   get,
   post: send('POST'),
   put: send('PUT'),
-  patch: send('PATCH'),
   delete: remove,
 }

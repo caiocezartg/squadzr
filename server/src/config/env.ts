@@ -2,8 +2,10 @@ import { z } from 'zod'
 import { igdbClientIdSchema, igdbClientSecretSchema } from './catalog-import-env'
 
 // An unset variable and an empty one both mean "not configured".
-function optionalIgdbCredential<Schema extends z.ZodType>(schema: Schema) {
-  return z.preprocess((value) => (value === '' ? undefined : value), schema.optional())
+const emptyAsUnset = (value: unknown) => (value === '' ? undefined : value)
+
+function optionalVariable<Schema extends z.ZodType>(schema: Schema) {
+  return z.preprocess(emptyAsUnset, schema.optional())
 }
 
 // A bare parent domain such as `squadzr.app`: DNS labels, at least two, ending in a
@@ -31,7 +33,7 @@ const envSchema = z.object({
     .string()
     .regex(/^[0-9a-f]{40}$/)
     .optional(),
-  PORT: z.coerce.number().default(3000),
+  PORT: z.preprocess(emptyAsUnset, z.coerce.number().default(3000)),
   // The address the server listens on: an IPv4 or IPv6 address (`::` for every interface, IPv6 and IPv4) or
   // `localhost`. Not a name resolved at start, so a typo fails here instead of binding the wrong interface.
   HOST: z.union([z.ipv4(), z.ipv6(), z.literal('localhost')]).default('0.0.0.0'),
@@ -39,22 +41,16 @@ const envSchema = z.object({
   CORS_ORIGIN: z.url({ error: 'CORS_ORIGIN must be a valid URL' }).default('http://localhost:5173'),
   // Proxies in front of the API whose x-forwarded-for entries are believed: one edge proxy by default. Only
   // the entries those hops appended are trusted, so a client cannot pick its own address. 0 trusts none.
-  TRUST_PROXY_HOPS: z
-    .string()
-    .regex(/^\d+$/, 'TRUST_PROXY_HOPS must be a whole number of proxies')
-    .default('1')
-    .transform(Number),
+  TRUST_PROXY_HOPS: wholeNumber('TRUST_PROXY_HOPS', 1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   // The origin lock. Set: a request without this value in the `x-squadzr-edge-auth` header, which the
   // Cloudflare edge writes on everything it forwards, is refused with 403 (the health checks aside). Unset
   // or empty: no lock. Visible ASCII only, so the HTTP layer can carry it unchanged.
-  EDGE_AUTH_TOKEN: z.preprocess(
-    (value) => (value === '' ? undefined : value),
+  EDGE_AUTH_TOKEN: optionalVariable(
     z
       .string()
       .regex(/^[!-~]+$/, 'EDGE_AUTH_TOKEN must be visible ASCII without spaces')
       .min(32, 'EDGE_AUTH_TOKEN must be at least 32 characters')
-      .optional()
   ),
 
   // Abuse limits, per client address (`request.ip`, which behind the origin lock is the visitor's). Every
@@ -66,31 +62,25 @@ const envSchema = z.object({
   WS_UPGRADES_PER_MINUTE: wholeNumber('WS_UPGRADES_PER_MINUTE', 20),
   WS_MAX_CONNECTIONS_PER_IP: wholeNumber('WS_MAX_CONNECTIONS_PER_IP', 10),
 
-  // Better Auth
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.url().default('http://localhost:3000'),
   // Shares the session cookie with every subdomain of this parent domain. Unset: host-only cookies.
   BETTER_AUTH_COOKIE_DOMAIN: parentDomainSchema.optional(),
 
-  // Discord OAuth
   DISCORD_CLIENT_ID: z.string().min(1, 'DISCORD_CLIENT_ID is required'),
   DISCORD_CLIENT_SECRET: z.string().min(1, 'DISCORD_CLIENT_SECRET is required'),
   // The bot token of a Discord application, used only to authenticate the invite lookup so Discord rate-limits
   // the application instead of this server's shared address. The bot joins no server. Unset or empty: the
   // lookup is unauthenticated. Visible ASCII only, so the HTTP header can carry it unchanged.
-  DISCORD_BOT_TOKEN: z.preprocess(
-    (value) => (value === '' ? undefined : value),
-    z
-      .string()
-      .regex(/^[!-~]+$/, 'DISCORD_BOT_TOKEN must be visible ASCII without spaces')
-      .optional()
+  DISCORD_BOT_TOKEN: optionalVariable(
+    z.string().regex(/^[!-~]+$/, 'DISCORD_BOT_TOKEN must be visible ASCII without spaces')
   ),
 
   // IGDB, for the manual Catalog Import run from the admin panel. Optional: without the credentials the
   // API boots and answers 503 `CATALOG_IMPORT_UNAVAILABLE`, while the cron keeps its own environment.
   // Same rules as the cron's (`catalog-import-env.ts`).
-  IGDB_CLIENT_ID: optionalIgdbCredential(igdbClientIdSchema),
-  IGDB_CLIENT_SECRET: optionalIgdbCredential(igdbClientSecretSchema),
+  IGDB_CLIENT_ID: optionalVariable(igdbClientIdSchema),
+  IGDB_CLIENT_SECRET: optionalVariable(igdbClientSecretSchema),
 })
 
 export type Env = z.infer<typeof envSchema>

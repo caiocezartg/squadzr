@@ -22,7 +22,6 @@ for _ in {1..30}; do
 done
 
 cat > "$dir/api.env" <<'ENV'
-NODE_ENV=production
 DATABASE_URL=postgresql://postgres:postgres@postgres:5432/postgres
 BETTER_AUTH_SECRET=local-only-throwaway-secret-for-image-test
 DISCORD_CLIENT_ID=local

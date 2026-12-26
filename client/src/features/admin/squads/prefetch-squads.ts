@@ -1,6 +1,7 @@
 import 'server-only'
 import type { QueryClient } from '@tanstack/react-query'
 import { loadAdminSquads } from '@/lib/server/admin-squads'
+import { prefetchLogged } from '@/lib/server/prefetch-logged'
 import type { RequestViewer } from '@/lib/server/viewer'
 import { adminSquadsQueryKey, type AdminSquadsParams } from './squads-query'
 
@@ -14,16 +15,7 @@ export function prefetchAdminSquadsAndWait(
   viewer: RequestViewer,
   params: AdminSquadsParams
 ): Promise<void> {
-  return queryClient.prefetchQuery({
-    queryKey: adminSquadsQueryKey(params),
-    queryFn: async () => {
-      try {
-        return await loadAdminSquads(viewer, params)
-      } catch (error) {
-        console.error('Squads read failed; the browser reads it instead:', error)
-        throw error
-      }
-    },
-    retry: false,
-  })
+  return prefetchLogged(queryClient, adminSquadsQueryKey(params), 'Squads', () =>
+    loadAdminSquads(viewer, params)
+  )
 }

@@ -30,6 +30,7 @@ import { createHarnessNavigation } from './navigation'
 import { fakeSession, signInAsFakeUser, signOutFakeUser } from './stubs'
 import { openLatestWebSocket, sendFromServer } from './ws-flows'
 import { latestWebSocket } from './ws-mock'
+import { deferred } from './deferred'
 
 // The server gives each request its own query client, which React's cache scopes to one request. The
 // suite renders as a server does, so the page's read and the browser's cache are separate clients.
@@ -44,14 +45,6 @@ vi.mock('@/lib/server/viewer', () => ({
 }))
 
 /** A promise the test settles by hand, for a read the test holds back. */
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>((res) => {
-    resolve = res
-  })
-  return { promise, resolve }
-}
-
 /** The Squad as a visitor or a non-member reads it: the public projection, with no Discord invite. */
 const { discordLink: _discordLink, discordCall: _discordCall, ...publicLobbySquad } = lobbySquad
 
@@ -66,10 +59,7 @@ function withProviders(page: ReactNode, queryClient: QueryClient) {
   )
 }
 
-/**
- * Renders the page as Next does: the server component's output, awaited as the server awaits it, inside the
- * providers of the root layout.
- */
+/** Renders as Next does: the awaited server component inside the root providers. */
 async function renderLobbyRoute(code: string, queryClient: QueryClient = createTestQueryClient()) {
   createHarnessNavigation(`/squads/${code}`)
   const page = await LobbyRoute({ params: Promise.resolve({ code }) })

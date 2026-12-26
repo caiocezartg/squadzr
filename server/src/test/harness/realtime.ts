@@ -68,10 +68,8 @@ function createInbox(client: WebSocket) {
 }
 
 /**
- * `injectWS` wires both ends through an in-memory Duplexify pair that never emits
- * `close` after a clean two-way shutdown, unlike a TCP socket. `ws` would then keep
- * the server socket CLOSING until its 30 s fallback timer. Destroying the stream once
- * both directions have ended reproduces what the kernel does for a real connection.
+ * `injectWS` never emits `close`, which leaves `ws` CLOSING for 30 s. Destroying the stream once
+ * both ends have finished does what the kernel does for a real connection.
  */
 function emulateTcpClose(socket: WebSocket): void {
   const stream = (socket as unknown as { _socket: Duplex })._socket
@@ -162,10 +160,7 @@ export async function subscribeCatalog(session: RealtimeSession): Promise<void> 
   }
 }
 
-/**
- * Read-only view of the plugin's in-memory subscription state, through the
- * decorated realtime module. Presence sweeps use the injected clock without sleeping.
- */
+/** Presence sweeps use the injected clock, without sleeping. */
 export function subscriptionState(server: TestServer) {
   const { inspect, operations, presence } = server.app.realtime
 

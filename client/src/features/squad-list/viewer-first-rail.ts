@@ -20,7 +20,6 @@ export type ViewerSeat =
     }
   | { readonly kind: 'you' }
 
-/** The seat of the viewer `session` names. */
 export function viewerSeat(session: SessionDto | null): ViewerSeat {
   if (!session) return { kind: 'you' }
   const { id, name, image } = session.user
@@ -81,7 +80,6 @@ export function newlyFilledSeats(
   )
 }
 
-/** A Squad's rail, with the seats a live arrival fills. */
 export interface ArrivingRail {
   readonly rail: CardRail
   /** Indexes into `rail.slots`, in the order the seats fill. */

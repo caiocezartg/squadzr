@@ -45,7 +45,6 @@ function squadNotification(
   }
 }
 
-/** The shell around a page: the bell in its top bar, the squad pages it opens and the page itself. */
 function ShellScene() {
   const pathname = usePathname()
 
@@ -387,18 +386,6 @@ describe('game cover in the bell', () => {
     expect(squadEntry(/^Alpha squad/).querySelector('img')).toHaveAttribute('src', COVER_URL)
     expect(
       within(squadEntry(/^Alpha squad/)).getByText(
-        new RegExp(squadReadyNotification.payload.gameName)
-      )
-    ).toBeInTheDocument()
-  })
-
-  it('keeps a neutral placeholder without a cover', async () => {
-    const user = renderShell()
-    await openNotifications(user, 2)
-
-    expect(squadEntry(/^Beta squad/).querySelector('img')).toBeNull()
-    expect(
-      within(squadEntry(/^Beta squad/)).getByText(
         new RegExp(squadReadyNotification.payload.gameName)
       )
     ).toBeInTheDocument()

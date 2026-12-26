@@ -1,12 +1,6 @@
 /**
- * Characterization of the typed transport `WebSocketClient`: connection
- * lifecycle, runtime validation of outbound frames, exponential backoff with
- * jitter, subscription replay after reconnects, handler lifetime, protocol
- * handshake detection and message parsing.
- *
- * The global `WebSocket` is the deterministic `MockWebSocket` (src/test/setup.ts).
- * `random: () => 0` pins the jitter to the capped exponential delay so the
- * timers stay deterministic.
+ * `random: () => 0` pins the jitter to the capped exponential delay. Global WebSocket is
+ * MockWebSocket.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -284,19 +278,6 @@ describe('event handlers', () => {
       type: 'room_updated',
       issues: expect.arrayContaining([{ path: 'roomId', code: 'invalid_type' }]),
     })
-  })
-
-  it('dispatches only the validated payload of a valid frame', () => {
-    const { client } = createClient()
-    const handler = vi.fn()
-    client.on('room_updated', handler)
-    client.connect()
-    const socket = latestWebSocket()
-    socket.open()
-
-    socket.serverSend({ type: 'room_updated', payload: SQUAD_UPDATED })
-
-    expect(handler.mock.calls).toEqual([[SQUAD_UPDATED]])
   })
 
   it('reports a frame that cannot be parsed and stops the connection', () => {

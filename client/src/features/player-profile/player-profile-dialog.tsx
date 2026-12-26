@@ -7,7 +7,7 @@ import { useMediaQuery } from '@/components/ds/use-media-query'
 import { PlayerProfileBody } from './player-profile-body'
 import { usePlayerProfile } from './player-profile-query'
 
-/** Below 768px the profile is a bottom sheet (issue #114, O visual). */
+/** Below 768px the profile is a bottom sheet. */
 const SHEET_QUERY = '(max-width: 767px)'
 
 /** The close button sits on the header's artwork: 32px to look at, 44px to hit. */
@@ -18,17 +18,12 @@ export interface PlayerProfileDialogProps {
   readonly playerId: string
   /** Whether the dialog is shown; it leaves with its exit transition once this turns false. */
   readonly open: boolean
-  /** Dismisses the dialog by turning `open` off. */
   readonly onClose: () => void
   /** Called when the open or close transition has finished; the caller unmounts after `false`. */
   readonly onOpenChangeComplete: (open: boolean) => void
 }
 
-/**
- * A person's profile over the page: the shared dialog from 768px up and the bottom sheet below it. The
- * profile is read here, so the title names the person once it is known and the body shows the cached
- * profile at once on a reopen. It is mounted while it is shown (see `useDialogPresence`).
- */
+/** Read here so the title can name the person; mounted while shown (`useDialogPresence`). */
 export function PlayerProfileDialog({
   playerId,
   open,

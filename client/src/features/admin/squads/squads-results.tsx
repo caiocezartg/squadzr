@@ -1,10 +1,11 @@
 'use client'
 
+import { UsersRound } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { PAGE_SIZE, type AdminSquadsResponse } from '@squadzr/schemas'
-import { Pagination } from '@/components/ds/pagination'
+import type { AdminSquadsResponse } from '@squadzr/schemas'
+import { ListEmpty } from '../shared/list-states'
+import { PagedList } from '../shared/paged-list'
 import { SquadsRowList } from './squads-row-list'
-import { SquadsEmpty } from './squads-states'
 import { SquadsTable, type OpenSquad } from './squads-table'
 
 interface SquadsResultsProps {
@@ -21,7 +22,6 @@ interface SquadsResultsProps {
   readonly onClearFilters: () => void
 }
 
-/** One page of Open Squads, as a table from 640px up and as cards below, with the pages under it. */
 export function SquadsResults({
   data,
   filtered,
@@ -33,14 +33,14 @@ export function SquadsResults({
   onClearFilters,
 }: SquadsResultsProps) {
   const t = useTranslations('admin.squads')
-  const pageCount = Math.ceil(data.total / PAGE_SIZE)
 
   // An empty answer belongs to the filters and page it was read for: until the new one lands, say nothing.
   if (stale && data.items.length === 0) return null
 
   if (data.total === 0 && filtered) {
     return (
-      <SquadsEmpty
+      <ListEmpty
+        icon={UsersRound}
         title={t('noMatch.title')}
         description={t('noMatch.description')}
         action={{ label: t('noMatch.action'), onClick: onClearFilters }}
@@ -49,13 +49,16 @@ export function SquadsResults({
   }
 
   if (data.total === 0) {
-    return <SquadsEmpty title={t('empty.title')} description={t('empty.description')} />
+    return (
+      <ListEmpty icon={UsersRound} title={t('empty.title')} description={t('empty.description')} />
+    )
   }
 
   // A page past the end answers no Squads with the real total: it offers the first page instead.
   if (data.items.length === 0) {
     return (
-      <SquadsEmpty
+      <ListEmpty
+        icon={UsersRound}
         title={t('pastEnd.title')}
         action={{ label: t('pastEnd.action'), onClick: () => onPageChange(1) }}
       />
@@ -63,20 +66,12 @@ export function SquadsResults({
   }
 
   return (
-    <div className="flex flex-col gap-3.5">
-      {/* Both layouts are in the HTML, so the server render fits every width; CSS shows one. */}
-      <div className="hidden sm:block">
-        <SquadsTable squads={data.items} selectedId={selectedId} onOpen={onOpen} />
-      </div>
-      <div className="sm:hidden">
-        <SquadsRowList squads={data.items} selectedId={selectedId} onOpen={onOpen} />
-      </div>
-      <Pagination
-        page={page}
-        pageCount={pageCount}
-        onPageChange={onPageChange}
-        className="flex-wrap justify-end"
-      />
-    </div>
+    <PagedList
+      total={data.total}
+      page={page}
+      onPageChange={onPageChange}
+      table={<SquadsTable squads={data.items} selectedId={selectedId} onOpen={onOpen} />}
+      rows={<SquadsRowList squads={data.items} selectedId={selectedId} onOpen={onOpen} />}
+    />
   )
 }

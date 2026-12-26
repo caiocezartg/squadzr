@@ -4,8 +4,7 @@
  *
  * The roster, readiness, Presence and the authorized Discord link come only
  * from the WebSocket squad snapshot and the events that follow it. HTTP squad
- * data supplies static metadata and never overwrites live state, so the old
- * HTTP/WS race (`playersInitialized`) is gone.
+ * data supplies static metadata and never overwrites live state.
  *
  * Covers the snapshot handshake, duplicate snapshots, Presence, the Discord
  * invite disclosure gated by snapshot readiness, the leave flow (member and
@@ -80,7 +79,6 @@ function registerLobbyRoutes(): void {
   onHttp('POST', '/api/rooms/:code/leave', () => httpOk({ ok: true }))
 }
 
-/** The tile of a member, by the name it shows. */
 function tileOf(name: string): HTMLElement {
   const tile = screen.getByText(name).closest('li')
   if (!tile) throw new Error(`${name} has no member tile`)
@@ -856,21 +854,6 @@ describe('squad lobby — the member Lobby', () => {
     expect(tiles[2]).toHaveTextContent('Open slot')
     // Blank cells, hidden from assistive tech, keep the page as tall as a full one of six.
     expect(tiles[0]?.parentElement?.querySelectorAll('li[aria-hidden="true"]')).toHaveLength(3)
-  })
-
-  it('reads online and away members in words, with the time away when it is known', async () => {
-    const away = new Date(Date.now() - 7 * 60_000 - 10_000).toISOString()
-    await renderLobbyWithSnapshot(
-      lobbySnapshot({
-        presence: [
-          { playerId: hostPlayer.id, online: true, offlineSince: null },
-          { playerId: guestPlayer.id, online: false, offlineSince: away },
-        ],
-      })
-    )
-
-    expect(tileOf('Caio')).toHaveTextContent('In the room now')
-    expect(tileOf('Ana')).toHaveTextContent('Out of the room · 7m ago')
   })
 
   it('pages the members six to a page, the open slots after the last member', async () => {

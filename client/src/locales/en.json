@@ -413,6 +413,7 @@
       "discordLinkInvalid": "Please enter a valid URL",
       "discordLinkNotValid": "Must be a valid Discord invite (discord.gg or discord.com/invite)",
       "searchingGames": "Searching games…",
+      "gamesLoadError": "Couldn't load the games.",
       "noGamesFound": "No games found. Try another name.",
       "gamesFound": "{count, plural, one {# game found} other {# games found}}"
     }
@@ -555,9 +556,9 @@
     "badge": "Admin",
     "caption": "Admin",
     "menu": "Admin menu",
+    "retry": "Try again",
     "home": "Squadzr — home",
     "accountMenuLink": "Admin",
-    "comingSoon": "This section is on its way.",
     "nav": {
       "label": "Admin sections",
       "overview": "Overview",
@@ -572,7 +573,6 @@
       "description": "Live numbers, activity and the latest admin actions.",
       "loading": "Loading the overview",
       "loadError": "Couldn't load the overview.",
-      "retry": "Try again",
       "period": {
         "label": "Period",
         "days": "{count, plural, one {# day} other {# days}}"
@@ -705,7 +705,6 @@
       },
       "loading": "Loading squads",
       "loadError": "Couldn't load the squads.",
-      "retry": "Try again",
       "closed": "“{name}” was closed.",
       "panel": {
         "fallbackTitle": "Squad",
@@ -734,7 +733,7 @@
       "closeDialog": {
         "eyebrow": "Irreversible action",
         "title": "Close “{name}”?",
-        "body": "The squad is deleted now. {count, plural, one {The <members># member</members> leaves} other {The <members># members</members> leave}} the lobby at once and get a notification with the reason below.",
+        "body": "The squad is deleted now. {count, plural, one {The <members># member</members> leaves} other {The <members># members</members> leave}} the lobby at once and {count, plural, one {gets} other {get}} a notification with the reason below.",
         "reasonLabel": "Reason (visible to members)",
         "required": "Required",
         "cancel": "Cancel",
@@ -780,7 +779,6 @@
       },
       "loading": "Loading users",
       "loadError": "Couldn't load the users.",
-      "retry": "Try again",
       "detail": {
         "caption": "Admin · Users",
         "back": "All users",
@@ -873,7 +871,6 @@
       },
       "loading": "Loading the run history",
       "loadError": "Couldn't load the run history.",
-      "retry": "Try again",
       "panel": {
         "caption": "Catalog Import",
         "title": "Run of {date}",
@@ -1077,8 +1074,7 @@
         "action": "Go to the first page"
       },
       "loading": "Loading the audit",
-      "loadError": "Couldn't load the audit.",
-      "retry": "Try again"
+      "loadError": "Couldn't load the audit."
     }
   },
   "legal": {

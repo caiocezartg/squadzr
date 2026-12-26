@@ -2,7 +2,6 @@
 * text=auto eol=lf
 
 # Generated files are owned by their generators and are not formatter inputs.
-client/src/routeTree.gen.ts text eol=lf
 server/drizzle/meta/** text eol=lf
 server/drizzle/*.sql text eol=lf
 

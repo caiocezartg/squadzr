@@ -85,9 +85,9 @@ function isImportedEntry(entry: CatalogEntry): entry is ImportedEntry {
 }
 
 /**
- * Curated squad sizes win and their maximum is clamped to 40. Otherwise the
- * largest online capacity between 2 and 40 becomes the maximum, with a minimum
- * of 2. Everything else (unknown, 0/1 players, or a lobby above 40) is 2-5.
+ * Curated squad sizes win and their maximum is clamped to 40. Otherwise the larger of the two
+ * online capacities is the maximum, with a minimum of 2, if it is between 2 and 40. Everything else
+ * is 2-5.
  */
 function resolveSquadSize(
   candidate: GameCatalogCandidate,

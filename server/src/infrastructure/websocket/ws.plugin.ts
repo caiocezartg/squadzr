@@ -1,10 +1,14 @@
 import type { FastifyInstance } from 'fastify'
 import fp from 'fastify-plugin'
-import { REALTIME_PROTOCOL_VERSION, type WsIncomingMessage } from '@squadzr/schemas/ws'
+import {
+  REALTIME_PROTOCOL_VERSION,
+  WS_MAX_PAYLOAD_BYTES,
+  type WsIncomingMessage,
+} from '@squadzr/schemas/ws'
 import type { IRoomBroadcaster } from '@domain/services/room-broadcaster.interface'
 import { AppError } from '@application/errors'
 import { AddressConnections } from './address-connections'
-import { parseIncomingMessage } from './incoming-message'
+import { frameByteLength, parseIncomingMessage } from './incoming-message'
 import { InvalidMessages, INVALID_MESSAGE_LIMIT } from './invalid-messages'
 import { MessageRate, PING_RATE_LIMIT } from './message-rate'
 import { TypingThrottle } from './typing-throttle'
@@ -29,15 +33,14 @@ export const SOCKET_OPERATION_LIMIT = 8
 
 /** What one client address may do with the socket route. A limit of 0 is no limit. */
 export interface WsLimits {
-  /** Upgrades one address may start per minute. */
   readonly upgradesPerMinute: number
-  /** Sockets one address may hold open at once. */
   readonly connectionsPerAddress: number
 }
 
 const UPGRADE_WINDOW_MS = 60_000
-/** Close code 1013, "try again later". */
 const WS_TRY_AGAIN_LATER = 1013
+/** Close code 1009, "message too big": what `ws` itself sends when it enforces `maxPayload`. */
+const WS_MESSAGE_TOO_BIG = 1009
 
 async function wsPlugin(
   fastify: FastifyInstance,
@@ -94,8 +97,6 @@ async function wsPlugin(
     const client: WsClient = {
       userId: request.session?.user?.id ?? null,
       sessionId: request.session?.session?.id ?? null,
-      userName: null,
-      userImage: null,
       roomCode: null,
       isInLobby: false,
       send: (message) => manager.sendToSocket(socket, message),
@@ -144,6 +145,16 @@ async function wsPlugin(
 
     socket.on('message', (rawData: Buffer | ArrayBuffer | Buffer[]) => {
       if (socket.readyState !== socket.OPEN) return
+      // Bun's `ws` accepts `maxPayload` but never enforces it, so the limit is checked here, before the parse.
+      const frameBytes = frameByteLength(rawData)
+      if (frameBytes > WS_MAX_PAYLOAD_BYTES) {
+        fastify.log.warn(
+          { category: 'transport', event: 'oversized_message', frameBytes },
+          'WebSocket message too big'
+        )
+        socket.close(WS_MESSAGE_TOO_BIG)
+        return
+      }
       // Validate immediately so even a busy subscription cannot postpone enforcement.
       const parsed = parseIncomingMessage(rawData)
       if (!parsed.ok) {

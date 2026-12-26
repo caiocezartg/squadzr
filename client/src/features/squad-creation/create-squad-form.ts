@@ -16,7 +16,6 @@ export type Step = (typeof STEPS)[number]
 /** The fields step 2 owns; "Continue" validates exactly these. */
 export const DETAIL_FIELDS = ['platform', 'name', 'maxPlayers', 'tags', 'language'] as const
 
-/** The longest a Squad name may be, as the contract states it. */
 export const NAME_MAX_LENGTH = formSchema.shape.name.maxLength ?? 30
 
 // The Game Pages state the same starting size, so it lives with the shared helpers.

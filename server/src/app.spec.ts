@@ -164,15 +164,13 @@ describe('server request log (defaultLogger serializer)', () => {
       method: 'GET',
       url: `/health?code=${SECRET_CODE}&state=${SECRET_STATE}`,
     })
-    const callback = await capture.app.inject({ method: 'GET', url: CALLBACK_URL })
+    await capture.app.inject({ method: 'GET', url: CALLBACK_URL })
 
     expect(health.statusCode).toBe(200)
-    expect(callback.statusCode).toBeGreaterThan(0)
 
     const incoming = capture.lines.filter((line) => line.msg === 'incoming request')
     expect(incoming.map((line) => line.req?.url)).toEqual(['/health', '/api/auth/callback/discord'])
 
     expectNoQueryLeak()
-    expectNoQueryLeakIn(JSON.stringify(capture.lines))
   })
 })

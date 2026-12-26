@@ -8,12 +8,8 @@ interface ConnectionStatusProps {
 }
 
 /**
- * The realtime connection, shown only when something is wrong. A live connection is implicit: the
- * roster and readiness update on their own, so nothing marks it. A lost connection reads "Reconnecting…"
- * while it retries, and "Disconnected" once it gives up. "Disconnected" waits for a connection that was
- * open, so a page that has not connected yet never flashes it. In a narrow row the pill is the dot
- * alone, a square like the icon buttons beside it; its text then stays for assistive technology (and as
- * the tooltip), so the colour never stands alone.
+ * Hidden while live. "Disconnected" only after a connection was open, so a first load never flashes
+ * it. Dot-only layout keeps the text for assistive tech and tooltip.
  */
 export function ConnectionStatus({ status }: ConnectionStatusProps) {
   const t = useTranslations('realtime')

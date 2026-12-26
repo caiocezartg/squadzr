@@ -45,7 +45,6 @@ function StateBox({
   )
 }
 
-/** A person with no completed Squad: their identity stays, the numbers give way to this box. */
 export function EmptyHistory({
   isOwn,
   name,
@@ -76,7 +75,6 @@ export function EmptyHistory({
   )
 }
 
-/** The profile does not exist: an empty header over the explanation and a way out. */
 export function ProfileNotFound({
   onClose,
   compact,
@@ -106,7 +104,6 @@ export function ProfileNotFound({
   )
 }
 
-/** The read failed for any reason but a missing profile. */
 export function ProfileLoadError({
   onRetry,
   compact,

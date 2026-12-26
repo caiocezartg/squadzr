@@ -1,12 +1,10 @@
 'use client'
 
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { AdminSquadDto } from '@squadzr/schemas'
 import { SlotMeter } from '@/components/ds/slot-meter'
-import { useTimeAgo, VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
 import { cn } from '@/lib/utils'
 
-/** The Game's poster, beside a Squad's name. */
 export function SquadThumb({
   url,
   large = false,
@@ -23,7 +21,6 @@ export function SquadThumb({
   )
 }
 
-/** "Game · Platform" of a Squad, the platform left out when it has none. */
 export function useSquadMeta(squad: Pick<AdminSquadDto, 'game' | 'platform'>): string {
   const t = useTranslations()
   return squad.platform
@@ -31,7 +28,6 @@ export function useSquadMeta(squad: Pick<AdminSquadDto, 'game' | 'platform'>): s
     : squad.game.name
 }
 
-/** The taken slots as a meter, with the count as its text. */
 export function SquadSlots({
   squad,
 }: {
@@ -51,22 +47,5 @@ export function SquadSlots({
         </span>
       </span>
     </span>
-  )
-}
-
-/** A moment as the relative time, with the full date and time as its tooltip. */
-export function RelativeTime({ at }: { readonly at: string }) {
-  const format = useFormatter()
-  const timeAgo = useTimeAgo(at)
-  const absolute = format.dateTime(new Date(at), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: VIEWER_TIME_ZONE,
-  })
-
-  return (
-    <time dateTime={at} title={absolute} className="whitespace-nowrap">
-      {timeAgo}
-    </time>
   )
 }

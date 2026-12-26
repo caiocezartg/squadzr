@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { initialsOf } from '@/lib/initials-of'
 import { cn } from '@/lib/utils'
 import type { Game } from '@/types'
 import { findMatchRange } from './search-text'
@@ -17,16 +18,6 @@ function splitMatch(name: string, term: string): [string, string, string] {
   return [name.slice(0, start), name.slice(start, end), name.slice(end)]
 }
 
-function initialsOf(name: string): string {
-  return name
-    .split(/\s+/)
-    .map((word) => word[0] ?? '')
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-}
-
-/** The cover, or the game's initials when the image does not load. */
 export function GameCover({ game, compact = false }: { game: Game; compact?: boolean }) {
   const [failed, setFailed] = useState(false)
   const size = compact ? 'h-10 w-7.5' : 'h-11 w-8.25'
@@ -68,7 +59,6 @@ interface GameOptionProps {
   onHover: () => void
 }
 
-/** One result of the game search: cover, name with the match highlighted, genre and squad size. */
 export function GameOption({
   id,
   game,

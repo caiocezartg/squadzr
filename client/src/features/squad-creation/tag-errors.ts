@@ -15,7 +15,6 @@ function isTagErrorMessage(message: string): message is TagErrorMessage {
   return Object.hasOwn(TAG_ERROR_KEYS, message)
 }
 
-/** A tag error message in the language of `t`. */
 export function translateTagError(message: string, t: (key: TagErrorKey) => string): string {
   return isTagErrorMessage(message) ? t(TAG_ERROR_KEYS[message]) : message
 }

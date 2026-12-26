@@ -17,9 +17,6 @@ import {
 } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// Characterizes the room HTTP API through Fastify injection against a real
-// PostgreSQL 16 database.
-
 let server: TestServer
 let host: TestUser
 let gameId: string
@@ -34,7 +31,6 @@ afterEach(async () => {
   await server.close()
 })
 
-/** Creates a room for `owner` and fills every free seat with fresh users. */
 async function createFullRoom(owner: TestUser, maxPlayers = 2) {
   const room = await createRoom(server, owner, { gameId, maxPlayers })
   const members = await signInMany(server, maxPlayers - 1)
@@ -539,9 +535,9 @@ describe('GET /api/rooms/:code', () => {
   })
 
   it('serves the lobby to a member of a Ready Room during retention', async () => {
-    const { room } = await createFullRoom(host)
+    const { room, members } = await createFullRoom(host)
 
-    const response = await get(server, `/api/rooms/${room.code}`, host)
+    const response = await get(server, `/api/rooms/${room.code}`, members[0]!)
 
     expect(response.statusCode).toBe(200)
     const body = response.json<{ room: { discordLink: string }; players: unknown[] }>()

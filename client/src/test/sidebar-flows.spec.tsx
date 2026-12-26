@@ -45,7 +45,6 @@ function renderShell(url: string, options: Omit<RenderSquadsFlowOptions, 'shell'
   return renderSquadsFlow(url, { shell: true, ...options })
 }
 
-/** The sidebar column: the shell's complementary landmark. */
 function sidebar() {
   return within(screen.getByRole('complementary', { name: 'Menu' }))
 }
@@ -181,14 +180,13 @@ describe('?create=1&game=<slug>', () => {
     onHttp('GET', '/api/games/slug/:slug', ({ params }) => {
       const game = boardGames.games.find((candidate) => candidate.slug === params.slug)
       return game
-        ? httpOk({ game: { game, openSquadCount: 0, topTags: [] } })
+        ? httpOk({ game: { game, openSquadCount: 0 } })
         : httpError(404, { error: 'GAME_NOT_FOUND', message: 'Game not found' })
     })
   }
 
   const slugReads = () => countHttpCalls('GET', '/api/games/slug/:slug')
 
-  /** The dialog on its game step, with no game selected. */
   async function expectGameStep(): Promise<void> {
     expect(await screen.findByText('Choose the game')).toBeInTheDocument()
     expect(screen.getByLabelText('Which game will you play?')).toBeInTheDocument()
@@ -274,7 +272,7 @@ describe('?create=1&game=<slug>', () => {
     await user.click(sidebar().getByRole('button', { name: 'Create squad' }))
     await expectGameStep()
     await act(async () => {
-      answer(httpOk({ game: { game: boardGames.games[0], openSquadCount: 0, topTags: [] } }))
+      answer(httpOk({ game: { game: boardGames.games[0], openSquadCount: 0 } }))
       await Promise.resolve()
     })
 
@@ -315,8 +313,9 @@ describe('?join=', () => {
   it('opens the Lobby for a signed-in viewer without joining, and with no prompt', async () => {
     const { navigation } = renderShell('/squads?join=ABC123')
 
+    // Replaced, so Back leaves the Lobby instead of opening the invite again.
     await waitFor(() =>
-      expect(navigation.calls).toContainEqual({ method: 'push', href: '/squads/ABC123' })
+      expect(navigation.calls).toContainEqual({ method: 'replace', href: '/squads/ABC123' })
     )
     expect(countHttpCalls('POST', '/api/rooms/:code/join')).toBe(0)
     expect(screen.queryByText('Sign in required')).not.toBeInTheDocument()
@@ -532,7 +531,6 @@ describe('the bell', () => {
   it('is in the sidebar on the Lobby at 1024px and up, once', async () => {
     mockMediaQuery(WIDE_QUERY, true)
     const { navigation } = renderShell('/')
-    expect(navigation).toBeDefined()
     act(() => navigation.history.push(`/squads/${lobbySquad.code}`))
 
     await screen.findByRole('button', { name: 'Notifications, 1 unread' })

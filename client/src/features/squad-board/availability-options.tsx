@@ -28,7 +28,6 @@ interface AvailabilityOptionsProps {
   readonly onChange: (value: Availability) => void
 }
 
-/** The availability choices as three pressable cards, each with a pip meter showing how full it means. */
 export function AvailabilityOptions({ value, onChange }: AvailabilityOptionsProps) {
   const t = useTranslations()
 

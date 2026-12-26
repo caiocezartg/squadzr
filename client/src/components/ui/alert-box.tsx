@@ -6,7 +6,6 @@ interface AlertBoxProps {
   onClose?: () => void
 }
 
-/** An inline error line on the danger ground, with an optional close button. */
 export function AlertBox({ message, onClose }: AlertBoxProps) {
   const t = useTranslations()
   return (

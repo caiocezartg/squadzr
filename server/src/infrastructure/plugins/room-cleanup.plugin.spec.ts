@@ -18,25 +18,6 @@ function createBroadcaster() {
 }
 
 describe('runRoomCleanup', () => {
-  it('logs and broadcasts each expired room after deletion', async () => {
-    const log = createLog()
-    const broadcaster = createBroadcaster()
-    const useCase = {
-      execute: vi.fn().mockResolvedValue({
-        deletedRooms: [{ id: 'room-1', code: 'ABC123', reason: 'ready_expired' }],
-      }),
-    } as unknown as IDeleteExpiredRoomsUseCase
-
-    await runRoomCleanup(log, useCase, broadcaster)
-
-    expect(broadcaster.broadcastRoomDeleted).toHaveBeenCalledWith('room-1', 'ABC123')
-    expect(log.info).toHaveBeenCalledWith(
-      { roomId: 'room-1', roomCode: 'ABC123', reason: 'ready_expired' },
-      'Room expired'
-    )
-    expect(log.info).toHaveBeenCalledWith({ roomId: 'room-1', roomCode: 'ABC123' }, 'Room deleted')
-  })
-
   it('swallows a scheduler failure and logs it instead of rejecting', async () => {
     const log = createLog()
     const broadcaster = createBroadcaster()

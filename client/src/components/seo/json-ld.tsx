@@ -23,25 +23,18 @@ export function JsonLd({ data }: { readonly data: JsonLdGraph }) {
   )
 }
 
-/** Shared JSON-LD for public pages (privacy, terms): `WebSite` in the rendered locale and `Organization`. */
 export function PublicPageJsonLd() {
   const locale = useLocale() as Locale
   return <JsonLd data={buildPublicPageJsonLd(locale)} />
 }
 
-/**
- * Game Page JSON-LD: `WebSite` in the rendered locale, `Organization`, and the game's
- * `BreadcrumbList`. The page shows no trail.
- */
+/** The page shows no breadcrumb trail. */
 export function GamePageJsonLd({ breadcrumbs }: { readonly breadcrumbs: readonly Breadcrumb[] }) {
   const locale = useLocale() as Locale
   return <JsonLd data={buildGamePageJsonLd(locale, breadcrumbs)} />
 }
 
-/**
- * Landing JSON-LD: `WebSite`, `Organization`, `WebApplication` and `FAQPage` built from the same
- * `landing.faq.items` entries the accordion renders.
- */
+/** FAQPage reuses the accordion's `landing.faq.items`. */
 export function LandingJsonLd() {
   const locale = useLocale() as Locale
   const t = useTranslations('landing.faq')

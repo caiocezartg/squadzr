@@ -30,6 +30,8 @@ inventory (see the equivalence proof below).
 | `og`                         | `og:unit`            | `node`      | `src/**/*.spec.{ts,tsx}`         | 5      | 46    |
 | `@squadzr/typescript-config` | —                    | —           | —                                | —      | —     |
 
+The test clean-up of 2026-12-25 removes tests that repeat another one: use-case specs that replayed their mocks while the same branch is checked over HTTP and PostgreSQL (`close-squad`, `get-admin-user`, `admin-squads-read`, `check-discord-invite`, `check-readiness`, `get-game`, `get-my-rooms`, `get-player-profile`, `run-activity-sample` and parts of others), the specs of the navigation double and of the dialogs' shell, and the suites of the migrations 0003, 0004, 0008 and 0009, which production already ran. Copied setup moves to shared helpers: `fetch-stub`, `server-render`, `deferred` and `locale-cookie` in `client/src/test`, and `locks`, `rooms` and `game-catalog-source` in the server harness. New: `response-caching.test.ts` in `server:integration` (2 tests: no answer of the API may be stored by a browser). Totals: `client:unit` 1817, `server:unit` 651, `server:integration` 860, `schemas:unit` 497, `og:unit` 46.
+
 Issue #245 (Make Game Search precise on the full catalog and tell same-name games apart) adds the `server:integration` suite `game-search-http.test.ts` (11 tests, over a few games each: an exact name or alias leaves the look-alikes out, a partial name and a delisted game do not, Popularity reorders the games found only by similarity without passing a text match, and `GET /api/games` alone carries `releaseYear`). In `client:unit` it adds `release-years.spec.ts` (3 tests: the year only for a repeated name, ignoring case, and none without a date) and one case each to `game-option.spec.tsx` (the year in Portuguese, visible and in the option's name), `create-squad.spec.tsx` and `admin-squads-page.spec.tsx`. `schemas:unit` gains the optional `releaseYear` in `contracts.spec.ts`.
 
 Issue #237 (Import every multiplayer game and score popularity from live charts) removes the rating and hype cuts, leaves out IGDB's erotic theme and scores Popularity from the Playing counts and the Steam and Twitch charts. In `server:unit`, `popularity-score.spec.ts` is rewritten for the three signals (12 tests: the Playing formula over the values above 0, the distance it keeps between games, a single value, the Steam and Twitch formulas, the best of the three, missing signals, ties, the integer 0–10000 range, a candidate list the size of the full catalog and an empty one); `igdb-game-catalog-source.spec.ts` covers the entry rule, one batch per page without a repeated game, and both charts (the Steam list read without credentials and mapped through IGDB's external games, the Twitch cursor down to place 500, the best place of a repeated game, a chart that is down, unreachable, empty, answers another shape or gives no IGDB game at all, which the run goes on without, and the default warning); `catalog-import.use-case.spec.ts` is new (8 tests: a candidate with a slug over 100 characters, one the Game Page's slug contract refuses or a name over 255 is skipped and counted while the run goes on; the longest slug and name are kept; the safety floor counts only what can be held; the batches are scored together and each candidate written once, in order and unchanged; and a source failure after the first batch writes nothing). `similarity-score.spec.ts` weighs popularity 3, `rank-similar-games.spec.ts` adds a test that genre sets which only read alike joined by commas stay apart, and the environment specs check that the two removed threshold variables are ignored. In `server:integration`, `catalog-import.test.ts` adds 2 tests (every batch is imported and the candidates the database cannot hold are skipped and counted; and the real IGDB source imports without a chart that fails or changed its shape).
@@ -545,11 +547,9 @@ Integration projects follow the same naming convention:
   `docker compose -f docker-compose.test.yml up -d --wait` (PostgreSQL 16 on port 5433, tmpfs
   storage). `TEST_DATABASE_URL` overrides the admin connection
   (default `postgresql://postgres:postgres@localhost:5433/postgres`). Migration suites
-  (`room-lifecycle-migration`, `catalog-migration`) replay the checked-in SQL files against a
-  throwaway database and pin the migration they exercise by tag, so later migrations cannot
-  silently change what they prove. `catalog-migration` (CCC-88) seeds a legacy game and a Squad
-  that references it, then asserts the catalog migration delists the game, keeps the Squad and
-  applies the defaults. `games-http` (CCC-93) covers the Listed-only search, prefix/popularity
+  (`*-migration.test.ts`) replay the checked-in SQL files against a throwaway database and pin the
+  migration they exercise by tag, so later migrations cannot silently change what they prove.
+  `games-http` (CCC-93) covers the Listed-only search, prefix/popularity
   ranking, the featured-first empty search (#96), wildcard escaping, the `limit` bounds and the delisted single-game read; `rooms-http`
   covers the 2–40 Squad-size bounds and the `INVALID_GAME` rejection for a delisted Game.
   `popular-games-http` (CCC-96) drives `GET /api/games/popular`: open-Squad ranking, the Featured
@@ -610,7 +610,7 @@ against a PostgreSQL 16 service (see [`docs/ci/quality-gates.md`](../ci/quality-
   fails with exit code 1 when a workspace's expected suite is missing.
 - `@squadzr/typescript-config` has no `test` script, so Turbo skips it when running `turbo test`;
   the no-masking guarantee lives in the Vitest configs (no `--passWithNoTests`) and in the root
-  composition listing exactly the three expected projects.
+  composition listing exactly the four expected projects.
 - The `schemas:unit` suite used to characterize the legacy room `status` contract
   (`roomStatusSchema`). CCC-35 removed that contract from `@squadzr/schemas`, so the suite now
   covers the remaining runtime contracts (create-room input, notification payload, and the room,

@@ -1,7 +1,4 @@
-/**
- * The mint corner marks that frame a game's cover (reference, Lobby): top left and bottom right, just
- * outside the cover. The parent is positioned.
- */
+/** The mint corner marks of a cover. The parent is positioned. */
 export function CornerMarks() {
   return (
     <>

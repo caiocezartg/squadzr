@@ -5,9 +5,6 @@ import { EDGE_AUTH_HEADER } from '@squadzr/schemas'
 import { EdgeAuthRequiredError } from '@application/errors'
 import { adoptEdgeClientAddress, bindWorkerZone } from './edge-client-address'
 
-// The header name is shared with the Next server, which sends it on its own calls.
-export { EDGE_AUTH_HEADER }
-
 /** The two routes the hosting platform probes directly, outside the edge. Exactly these, nothing under them. */
 const HEALTH_PATHS: ReadonlySet<string> = new Set(['/health', '/health/ready'])
 

@@ -46,10 +46,7 @@ function playNotificationSound() {
   }
 }
 
-/**
- * The three notification changes share one shape: a success refetches the notifications, and a
- * failure shows its message as an error toast.
- */
+/** Success refetches the notifications; failure toasts its message. */
 function useNotificationMutation<TData, TVariables = void>(
   mutationFn: (variables: TVariables) => Promise<TData>
 ) {
@@ -97,26 +94,18 @@ export function useNotifications(options: UseNotificationsOptions) {
 
   const notifications = query.data?.notifications ?? EMPTY_NOTIFICATIONS
 
-  const previousIdsRef = useRef<Set<string> | null>(null)
+  const newestSeenRef = useRef<number | null>(null)
 
+  // Dates and not ids: dismissing a row lets an older one into the limited list, and that one is not news.
   useEffect(() => {
-    if (notifications.length === 0 && previousIdsRef.current === null) return
+    if (!query.data) return
 
-    const currentIds = new Set(notifications.map((n) => n.id))
+    const newest = Math.max(0, ...query.data.notifications.map((n) => Date.parse(n.createdAt)))
+    const newestSeen = newestSeenRef.current
+    if (newestSeen !== null && newest > newestSeen) playNotificationSound()
 
-    if (previousIdsRef.current === null) {
-      previousIdsRef.current = currentIds
-      return
-    }
-
-    const prevIds = previousIdsRef.current
-    const hasNew = notifications.some((n) => !prevIds.has(n.id))
-    if (hasNew) {
-      playNotificationSound()
-    }
-
-    previousIdsRef.current = currentIds
-  }, [notifications])
+    newestSeenRef.current = Math.max(newestSeen ?? 0, newest)
+  }, [query.data])
 
   const unreadCount = notifications.filter((n) => n.readAt === null).length
 
@@ -129,8 +118,6 @@ export function useNotifications(options: UseNotificationsOptions) {
   return {
     notifications,
     unreadCount,
-    isLoading: query.isLoading,
-    isFetching: query.isFetching,
     markAsRead: markAsReadMutation.mutateAsync,
     isMarkingAsRead: markAsReadMutation.isPending,
     markAllAsRead: markAllAsReadMutation.mutateAsync,

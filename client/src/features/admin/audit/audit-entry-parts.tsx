@@ -1,29 +1,11 @@
 'use client'
 
 import { Cog } from 'lucide-react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { AuditEntryDto } from '@squadzr/schemas'
 import { Avatar, type AvatarSize } from '@/components/ds/avatar'
-import { useTimeAgo, VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
 import { cn } from '@/lib/utils'
 import { NoValue } from '../shared/no-value'
-
-/** When the entry was written: the relative time, with the full date and time as its tooltip. */
-export function AuditTime({ createdAt }: { readonly createdAt: string }) {
-  const format = useFormatter()
-  const timeAgo = useTimeAgo(createdAt)
-  const absolute = format.dateTime(new Date(createdAt), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: VIEWER_TIME_ZONE,
-  })
-
-  return (
-    <time dateTime={createdAt} title={absolute} className="whitespace-nowrap">
-      {timeAgo}
-    </time>
-  )
-}
 
 /** The avatar of whoever wrote the entry, or the System mark for an entry nobody wrote in the panel. */
 export function AuditActorMark({
@@ -59,7 +41,6 @@ export function AuditActorName({ entry }: { readonly entry: AuditEntryDto }) {
   return <span className="text-text">{entry.actorName}</span>
 }
 
-/** The entry's action as a person reads it. */
 export function useAuditActionLabel(): (entry: AuditEntryDto) => string {
   const t = useTranslations('admin.audit')
   return (entry) => t(`actions.${entry.action}`)

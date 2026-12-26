@@ -15,11 +15,6 @@ import {
 } from '@test/harness/rooms'
 import { buildTestServer, createTestEnv, type TestServer } from '@test/harness/test-server'
 
-// Characterizes the PostgreSQL-backed rules behind the room API: the capacity
-// transaction, catalog/My Rooms queries and the validity-aware limit counts.
-// CCC-36 made every read and limit cutoff deterministic through the injected
-// clock, so the exact expiration instants are asserted here.
-
 const FIXED_NOW = new Date('2026-06-01T12:00:00.000Z')
 const OPEN_TTL = ROOM.OPEN_ROOM_TTL_MS
 const READY_RETENTION = ROOM.READY_ROOM_RETENTION_MS
@@ -58,7 +53,6 @@ async function notificationCount(user: TestUser): Promise<number> {
   return response.json<{ notifications: unknown[] }>().notifications.length
 }
 
-/** Creates a room for `owner` and fills every free seat with fresh users. */
 async function createFullRoom(owner: TestUser, maxPlayers = 2) {
   const room = await createRoom(server, owner, { gameId, maxPlayers })
   const members = await signInMany(server, maxPlayers - 1)

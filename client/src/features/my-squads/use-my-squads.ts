@@ -6,11 +6,9 @@ import { mySquadsQueryKey } from './my-squads-cache'
 import { readMySquads } from './my-squads-read'
 
 /**
- * The squads the viewer hosts or joined, merged and newest first, for the sidebar. The server reads the
- * list for the first render, so a full load has it in the HTML. It reads again when the window regains
- * focus; creating, joining and leaving refresh it through `useMySquadsCommands`. The read does not
- * suspend: a visit with nothing cached lists nothing until the read lands, and a failed read leaves
- * the section without a list.
+ * The squads the viewer hosts or joined, newest first. The server reads the list for the first
+ * render; window focus and `useMySquadsCommands` refresh it. The read does not suspend: nothing is
+ * listed until it lands, or if it fails.
  */
 export function useMySquads(): readonly Squad[] {
   const { data } = useQuery({

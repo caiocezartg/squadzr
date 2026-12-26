@@ -9,18 +9,14 @@ import { useSquadBoardSquads } from './use-squad-board-data'
 
 interface GameSquadsProps {
   readonly gameId: string
-  /** Shown while a list the cache lacks is read. */
   readonly fallback: ReactNode
   /** Draws the game's Open Squads, newest first, as the board sorts them. */
   readonly children: (squads: readonly PublicSquad[]) => ReactNode
 }
 
 /**
- * Public entry point of the board's live list for one game, for a page that is not the board (the Game
- * Page). It reads the board's own cache entry and follows the board's own realtime channel, so a Squad
- * that opens, fills a seat, becomes Ready or closes shows here as it does there. A failed read shows the
- * board's inline error, with its retry, in place of the list. It is apart from the `page` entry so the
- * Game Page's JavaScript does not carry the board.
+ * The board's live list for one Game (Game Page). Separate from `page` so that JavaScript does not
+ * carry the board.
  */
 export function GameSquads({ gameId, fallback, children }: GameSquadsProps) {
   const { baseline, attempt, retry } = useLiveSquadBoard()

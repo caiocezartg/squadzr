@@ -495,21 +495,6 @@
   text-transform: uppercase;
 }
 
-/* Large card and Lobby; a medium card's name is type-squad-name-md. */
-@utility type-squad-name {
-  font-family: var(--font-display);
-  font-size: 30px;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-@utility type-squad-name-md {
-  font-family: var(--font-display);
-  font-size: 23px;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
 @utility type-counter {
   font-family: var(--font-display);
   font-weight: 900;

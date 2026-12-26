@@ -10,11 +10,10 @@ interface AdminOverviewRouteProps {
 }
 
 /**
- * The panel's overview. Its title is the layout's default. The period the URL asks for (`?period=`, 30
- * days when absent or invalid) is read on the server and waited for, so a hard load has the numbers and
- * the chart in its HTML and needs no skeleton; a read that fails or takes over two seconds is left to
- * the browser. The page renders beside the layout, not after it, so it passes the gate itself before
- * reading: a visitor without a panel role never sends the reads.
+ * The panel's overview, titled by the layout's default. It is waited for, so a hard load has the
+ * numbers and the chart in its HTML; a read that fails or takes over two seconds is left to the
+ * browser. The page renders beside the layout, not after it, so it passes the gate itself before
+ * reading.
  */
 export default async function AdminOverviewRoute({ searchParams }: AdminOverviewRouteProps) {
   await requireAdminSession()

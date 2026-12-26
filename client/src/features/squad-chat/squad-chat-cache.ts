@@ -37,7 +37,6 @@ function withoutMessage(items: readonly ChatMessageDto[], id: string): ChatMessa
   return items.filter((item) => item.id !== id)
 }
 
-/** Drops a message, wherever the history holds it. */
 export function removeMessage(data: ChatHistoryData, id: string): ChatHistoryData {
   return {
     ...data,

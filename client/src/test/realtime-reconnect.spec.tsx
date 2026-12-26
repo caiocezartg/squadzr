@@ -36,7 +36,6 @@ function registerRoutes(): void {
   onHttp('GET', '/api/rooms/:code', () => httpOk(lobbySquadResponse))
 }
 
-/** Drops the current socket and lets the first reconnection attempt fire. */
 function dropAndReconnect(): MockWebSocket {
   const dropped = latestWebSocket()
   vi.useFakeTimers()

@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { isoDateTimeSchema } from './date'
-import { pageQuerySchema, paginatedResponseSchema } from './pagination'
+import { emptyAsAbsent, pageQuerySchema, paginatedResponseSchema } from './pagination'
 import { platformSchema } from './platform'
 import { roomLanguageSchema } from './room'
 
@@ -24,10 +24,6 @@ export const adminSquadSortSchema = z.enum(ADMIN_SQUAD_SORTS)
 
 export type AdminSquadSort = z.infer<typeof adminSquadSortSchema>
 
-function emptyAsAbsent<T extends z.ZodType>(schema: T) {
-  return z.union([z.literal('').transform(() => undefined), schema]).optional()
-}
-
 // Query values arrive as strings: a blank search or an empty filter means "no filter".
 export const adminSquadsQuerySchema = pageQuerySchema.extend({
   q: z
@@ -36,13 +32,11 @@ export const adminSquadsQuerySchema = pageQuerySchema.extend({
     .max(ADMIN_SQUAD_SEARCH_MAX_LENGTH)
     .transform((value) => (value === '' ? undefined : value))
     .optional(),
-  gameId: z.union([z.literal('').transform(() => undefined), z.uuid()]).optional(),
+  gameId: emptyAsAbsent(z.uuid()),
   sort: emptyAsAbsent(adminSquadSortSchema),
   platform: emptyAsAbsent(platformSchema),
   language: emptyAsAbsent(roomLanguageSchema),
 })
-
-export type AdminSquadsQuery = z.infer<typeof adminSquadsQuerySchema>
 
 export const adminSquadIdParamSchema = z.object({ id: z.uuid() })
 
@@ -87,8 +81,6 @@ export const adminSquadDetailSchema = adminSquadSchema.extend({
 export type AdminSquadDetailDto = z.infer<typeof adminSquadDetailSchema>
 
 export const adminSquadDetailResponseSchema = z.object({ squad: adminSquadDetailSchema })
-
-export type AdminSquadDetailResponse = z.infer<typeof adminSquadDetailResponseSchema>
 
 export const closeSquadInputSchema = z.object({
   reason: z.string().trim().min(ADMIN_CLOSURE_REASON_MIN).max(ADMIN_CLOSURE_REASON_MAX),

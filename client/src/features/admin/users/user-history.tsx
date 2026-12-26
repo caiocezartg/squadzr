@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl'
 import type { AdminUserDetailDto } from '@squadzr/schemas'
-import { VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
+import { useViewerTimeZone } from '@/hooks/use-viewer-time-zone'
 import { UserSectionHeading } from './user-section-heading'
 import { UserSquadRow } from './user-squad-row'
 
@@ -12,6 +12,7 @@ type UserHistoryProps = Pick<AdminUserDetailDto, 'latestCompleted'>
 export function UserHistory({ latestCompleted }: UserHistoryProps) {
   const t = useTranslations('admin.users.detail.history')
   const format = useFormatter()
+  const timeZone = useViewerTimeZone()
 
   return (
     <section aria-labelledby="admin-user-history">
@@ -30,7 +31,7 @@ export function UserHistory({ latestCompleted }: UserHistoryProps) {
                   <time dateTime={squad.readyAt} className="text-text-2 text-[13px] font-medium">
                     {format.dateTime(new Date(squad.readyAt), {
                       dateStyle: 'medium',
-                      timeZone: VIEWER_TIME_ZONE,
+                      timeZone,
                     })}
                   </time>
                 }

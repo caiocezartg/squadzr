@@ -34,7 +34,6 @@ interface CreateSquadLauncher {
 
 const CreateSquadLauncherContext = createContext<CreateSquadLauncher | undefined>(undefined)
 
-/** The shell's way to start creating a squad, from the sidebar or from a page's own button. */
 export function useCreateSquadLauncher(): CreateSquadLauncher {
   const launcher = useContext(CreateSquadLauncherContext)
   if (!launcher) throw new Error('useCreateSquadLauncher needs a CreateSquadLauncher above it')

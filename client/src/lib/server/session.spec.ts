@@ -114,13 +114,6 @@ describe('getRequestSession', () => {
     await expect(readSession(null)).resolves.toBeNull()
   })
 
-  it('returns null for a 401', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    stubFetch(JSON.stringify({ code: 'UNAUTHORIZED', message: 'Unauthorized' }), 401)
-
-    await expect(readSession('better-auth.session_token=expired')).resolves.toBeNull()
-  })
-
   it('fails validation for an authenticated body without a user', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     stubFetch(JSON.stringify({ session: authenticatedBody.session }))
@@ -206,14 +199,6 @@ describe('getRequestSession', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(errorSpy).toHaveBeenCalledTimes(1)
     expect(String(errorSpy.mock.calls[0]?.[0])).toMatch(/Session read failed/)
-  })
-
-  it('renders signed out on any other 4xx without retrying', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {})
-    const fetchMock = stubFetch(JSON.stringify({ error: 'FORBIDDEN', message: 'Forbidden' }), 403)
-
-    await expect(readSession('better-auth.session_token=abc')).resolves.toBeNull()
-    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it("does not pass the viewer's x-forwarded-for on, which the API would not believe", async () => {

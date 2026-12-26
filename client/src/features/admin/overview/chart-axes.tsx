@@ -8,7 +8,6 @@ import { useCalendarDay } from './use-calendar-day'
 
 const AXIS_TEXT = 'font-mono text-faint text-[10.5px] font-bold whitespace-nowrap'
 
-/** The y axis's values, right-aligned in the gutter left of the chart, one per grid line. */
 export function YAxisLabels({ step }: { readonly step: number }) {
   const format = useFormatter()
 

@@ -6,9 +6,6 @@ import { signIn } from '@test/harness/auth'
 import { get } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #117: the panel roles (moderator, admin, owner). They reach the session, the person cannot set them, and the
-// guard of every `/api/admin/*` route refuses anyone who holds none of them, on the very next request.
-
 let server: TestServer
 
 beforeEach(async () => {

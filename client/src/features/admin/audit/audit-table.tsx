@@ -7,10 +7,10 @@ import {
   AuditActorName,
   AuditReasonView,
   AuditTargetView,
-  AuditTime,
   useAuditActionLabel,
   useAuditDetail,
 } from './audit-entry-parts'
+import { RelativeTime } from '../shared/time'
 
 const HEADER_CELL = 'type-label text-faint px-2.5 pb-2.5 text-left whitespace-nowrap xl:px-3'
 const CELL = 'px-2.5 py-3 align-middle xl:px-3 shadow-[inset_0_1px_0_#16171b]'
@@ -57,7 +57,7 @@ export function AuditTable({ entries }: { readonly entries: readonly AuditEntryD
           return (
             <tr key={entry.id} className="h-11">
               <td className={`${CELL} text-muted`}>
-                <AuditTime createdAt={entry.createdAt} />
+                <RelativeTime at={entry.createdAt} />
               </td>
               <td className={ONE_LINE_CELL}>
                 <span className="flex items-center gap-2.5">

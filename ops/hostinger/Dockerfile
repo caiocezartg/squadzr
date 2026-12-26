@@ -14,6 +14,9 @@ COPY server/tsconfig.json server/
 COPY server/drizzle server/drizzle
 COPY server/src server/src
 
+# The default is development, whose logger needs `pino-pretty`, a dev dependency this image leaves out.
+ENV NODE_ENV=production
+
 # Dokploy clones main with --depth 1. Keep only the validated commit in the image.
 RUN --mount=type=bind,target=/source \
     : > /app/revision.env && \

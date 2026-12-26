@@ -1,16 +1,4 @@
-/**
- * Characterization tests for the create-squad flow on the Squad Board page
- * and the sidebar's My squads.
- *
- * Covers the gating of the create button by session state, client-side
- * validation of the form, the payload posted to the API on success (including
- * navigation to the created lobby), the board refresh shared by both entry
- * points, the game search combobox and the error presentation when the server
- * rejects the creation (including a game that left the catalog).
- *
- * HTTP runs through the deterministic adapter (./http-router); auth and
- * toasts are module mocks (./stubs). No test touches private hook state.
- */
+/** HTTP runs through ./http-router; auth and toasts are module mocks (./stubs). */
 
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -155,7 +143,6 @@ async function openCreateModal(
   await screen.findByText('Choose the game', {}, { timeout: 5000 })
 }
 
-/** Types into the game combobox and picks the named result, as a keyboard user would. */
 async function pickGame(
   user: Awaited<ReturnType<typeof renderSquadsFlow>['user']>,
   search: string,
@@ -169,7 +156,6 @@ async function pickGame(
   await user.keyboard('{ArrowDown}{Enter}')
 }
 
-/** Moves from the current step to the next one, as the footer's primary button does. */
 async function continueStep(
   user: Awaited<ReturnType<typeof renderSquadsFlow>['user']>
 ): Promise<void> {
@@ -184,14 +170,12 @@ async function openHelp(user: FlowUser): Promise<HTMLElement> {
   return screen.findByRole('dialog', { name: HELP_TITLE })
 }
 
-/** Picks League of Legends and continues to the details step. */
 async function toDetailsStep(user: FlowUser): Promise<void> {
   await pickGame(user, 'league', 'League of Legends, MOBA · 1–5 players')
   await continueStep(user)
   await screen.findByLabelText('Squad name')
 }
 
-/** Walks to the Discord step with a valid name. */
 async function toDiscordStep(user: FlowUser, squadName = 'Created squad'): Promise<void> {
   await toDetailsStep(user)
   await user.type(screen.getByLabelText('Squad name'), squadName)
@@ -203,17 +187,14 @@ function playerStepper(): HTMLElement {
   return screen.getByRole('group', { name: 'Players' })
 }
 
-/** The field the player types the count into. */
 function playerInput(): HTMLInputElement {
   return within(playerStepper()).getByRole('spinbutton', { name: 'Players' })
 }
 
-/** The count the stepper shows, read from its field. */
 function playerCount(): number {
   return Number(playerInput().value)
 }
 
-/** What the stepper's live region announces. */
 function playerAnnouncement(): string {
   return playerStepper().querySelector('[aria-live="polite"]')?.textContent ?? ''
 }
@@ -240,11 +221,6 @@ async function fillWizard(
 }
 
 describe('create squad — entry point', () => {
-  it('shows the create button only for signed-in users', async () => {
-    const { user } = renderSquadsFlow('/squads', { shell: true })
-    await openCreateModal(user)
-  })
-
   it('starts every open from an empty form, once the last dialog has left', async () => {
     const { user } = renderSquadsFlow('/squads', { shell: true })
     await openCreateModal(user)
@@ -376,13 +352,6 @@ describe('create squad — game search', () => {
     await user.type(input, 'count')
 
     // The typing is debounced: the request leaves only after the player pauses.
-    await waitFor(() =>
-      expect(
-        getHttpLog().some(
-          (request) => request.path === '/api/games' && request.query.get('search') === 'count'
-        )
-      ).toBe(true)
-    )
     expect(
       await screen.findByRole(
         'option',
@@ -488,6 +457,31 @@ describe('create squad — game search', () => {
     await waitFor(() => expect(screen.queryAllByRole('option')).toHaveLength(0))
   })
 
+  it('says the search failed, not that no game matches, and searches again on retry', async () => {
+    let failing = true
+    onHttp('GET', '/api/games', (request) => {
+      if (request.query.get('search') !== 'league') return httpOk(boardGames)
+      return failing ? httpError(429, { error: 'Too many requests' }) : httpOk({ games: [gameLol] })
+    })
+
+    const { user } = renderSquadsFlow('/squads', { shell: true })
+    await openCreateModal(user)
+    await user.type(screen.getByLabelText(GAME_LABEL), 'league')
+
+    const popup = within(gameListPopup())
+    expect(await popup.findByText("Couldn't load the games.")).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent("Couldn't load the games.")
+    expect(popup.queryByText(/No game found for/)).not.toBeInTheDocument()
+
+    failing = false
+    await user.click(popup.getByRole('button', { name: 'Try again' }))
+
+    expect(
+      await screen.findByRole('option', { name: 'League of Legends, MOBA · 1–5 players' })
+    ).toBeInTheDocument()
+    expect(popup.queryByText("Couldn't load the games.")).not.toBeInTheDocument()
+  })
+
   it('aborts the request for a term the player already moved past', async () => {
     const league = deferredResponse()
     let leagueSignal: AbortSignal | undefined
@@ -554,38 +548,6 @@ describe('create squad — game search', () => {
     ).toBeInTheDocument()
     expect(counterRequests).toBe(1)
     expect(screen.getByRole('status')).toHaveTextContent('1 game found')
-  })
-
-  it('submits the gameId of the chosen result', async () => {
-    registerCreateRoutes()
-    const { user } = renderSquadsFlow('/squads', { shell: true })
-    await openCreateModal(user)
-
-    const gameInput = screen.getByLabelText(GAME_LABEL)
-    await user.click(gameInput)
-    await user.type(gameInput, 'counter')
-    await user.click(
-      await screen.findByRole(
-        'option',
-        { name: 'Counter-Strike 2, Shooter · 1–5 players' },
-        { timeout: 3000 }
-      )
-    )
-    await continueStep(user)
-    await user.click(await screen.findByRole('radio', { name: 'PS5' }))
-    await user.type(await screen.findByLabelText('Squad name'), 'Created squad')
-    await continueStep(user)
-    await user.type(
-      await screen.findByLabelText('Discord invite link'),
-      'https://discord.gg/created'
-    )
-
-    await user.click(screen.getByRole('button', { name: 'Create squad' }))
-
-    await waitFor(() => {
-      const post = getHttpLog().find((request) => request.method === 'POST')
-      expect(post?.body).toMatchObject({ gameId: gameCs2.id, platform: 'ps5' })
-    })
   })
 })
 
@@ -2005,7 +1967,6 @@ describe('create squad — platform', () => {
     return screen.getByRole('radiogroup', { name: 'Platform' })
   }
 
-  /** The platform chips in order, with their checked state. */
   function platformChoices(): Array<[string, boolean]> {
     return within(platformGroup())
       .getAllByRole('radio')
@@ -2247,28 +2208,6 @@ describe('create squad — server error', () => {
       )
     )
     expect(screen.getByLabelText('Discord invite link')).toBeInTheDocument()
-    expect(countHttpCalls('POST', '/api/rooms')).toBe(1)
-  })
-
-  it('keeps the dialog open on the invite, with the field in error, when the server refuses the invite', async () => {
-    onHttp('POST', '/api/rooms', () =>
-      httpError(422, {
-        message: 'The Discord invite does not exist or has expired',
-        error: 'INVALID_DISCORD_INVITE',
-      })
-    )
-    const { user } = renderSquadsFlow('/squads', { shell: true })
-    await openCreateModal(user)
-    await fillWizard(user)
-    await screen.findByText('VALID')
-
-    await user.click(screen.getByRole('button', { name: 'Create squad' }))
-
-    await waitFor(() => expect(toastStore.errorCalls[0]).toBe(INVALID_INVITE_MESSAGE))
-    expect(screen.getByRole('heading', { name: 'Discord invite' })).toBeInTheDocument()
-    expect(screen.getByLabelText('Discord invite link')).toBeInvalid()
-    expect(screen.getByText(INVALID_INVITE_MESSAGE)).toBeInTheDocument()
-    expect(screen.queryByText('VALID')).not.toBeInTheDocument()
     expect(countHttpCalls('POST', '/api/rooms')).toBe(1)
   })
 

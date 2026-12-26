@@ -11,8 +11,6 @@ import { signIn } from '@test/harness/auth'
 import { get } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #117: `admin:grant` makes one person an admin by user id or Discord id, safely and with an audit trail.
-
 let server: TestServer
 const clock = new FakeClock(new Date('2026-11-04T09:00:00.000Z'))
 

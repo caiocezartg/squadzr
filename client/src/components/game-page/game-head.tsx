@@ -9,7 +9,6 @@ interface GameHeadProps {
   readonly showCover: boolean
 }
 
-/** The game's cover, its name, which is the page's heading, and one line on who made it and for what. */
 export function GameHead({ game, developers, showCover }: GameHeadProps) {
   const t = useTranslations('games')
   const byline = gameByline(game, developers, useLocale(), t)

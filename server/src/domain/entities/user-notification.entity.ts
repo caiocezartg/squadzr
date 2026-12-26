@@ -1,11 +1,3 @@
-export type UserNotificationType =
-  | 'room_ready'
-  | 'member_left'
-  | 'host_transferred'
-  | 'room_closed'
-  | 'room_closed_by_admin'
-
-/** A person a notification talks about. */
 export interface NotificationPerson {
   readonly name: string
   readonly image: string | null
@@ -59,8 +51,6 @@ export type UserNotificationContent =
   | { readonly type: 'member_left'; readonly payload: MemberLeftPayload }
   | { readonly type: 'room_closed'; readonly payload: RoomClosedPayload }
   | { readonly type: 'room_closed_by_admin'; readonly payload: RoomClosedByAdminPayload }
-
-export type UserNotificationPayload = UserNotificationContent['payload']
 
 export type UserNotification = {
   readonly id: string

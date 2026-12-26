@@ -1,9 +1,9 @@
 'use client'
 
 import type { RefObject } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { CatalogImportRunDto } from '@squadzr/schemas'
-import { VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
+import { useInstantLabel } from '../shared/time'
 import { SidePanel } from '../squads/side-panel'
 import { RunCounts, RunFacts } from './run-facts'
 import { RunNote } from './run-note'
@@ -24,24 +24,14 @@ interface RunPanelProps {
  */
 export function RunPanel({ run, open, returnFocus, onClose }: RunPanelProps) {
   const t = useTranslations('admin.catalog.panel')
-  const format = useFormatter()
+  const instant = useInstantLabel()
 
   return (
     <SidePanel
       open={open && run !== null}
       onClose={onClose}
       caption={t('caption')}
-      title={
-        run
-          ? t('title', {
-              date: format.dateTime(new Date(runStartOf(run)), {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-                timeZone: VIEWER_TIME_ZONE,
-              }),
-            })
-          : t('caption')
-      }
+      title={run ? t('title', { date: instant(runStartOf(run)) }) : t('caption')}
       returnFocus={returnFocus}
     >
       {run && (

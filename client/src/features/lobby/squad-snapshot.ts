@@ -27,7 +27,6 @@ export function rosterFromSnapshot(snapshot: SquadSnapshot): Player[] {
   })
 }
 
-/** Projects the snapshot's Presence entries into the state the roster renders. */
 export function presenceFromSnapshot(snapshot: SquadSnapshot): PresenceState {
   return Object.fromEntries(
     snapshot.presence.map(({ playerId, online, offlineSince }) => [

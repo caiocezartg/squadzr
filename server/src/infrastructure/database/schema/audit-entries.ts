@@ -33,4 +33,3 @@ export const auditEntries = pgTable(
 )
 
 export type AuditEntryRow = typeof auditEntries.$inferSelect
-export type NewAuditEntryRow = typeof auditEntries.$inferInsert

@@ -1,11 +1,14 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useCallback } from 'react'
+import { useSearchParams } from 'next/navigation'
+import {
+  pageParam,
+  scrollToListTop,
+  useSearchDraft,
+  useUrlParamsWriter,
+} from '../shared/use-list-url'
 import { adminUsersParamsFrom } from './users-query'
-
-/** How long the field waits after the last keystroke before it searches. */
-export const SEARCH_DEBOUNCE_MS = 300
 
 export interface UsersSearch {
   /** The search and page the URL holds, which the list reads. */
@@ -19,60 +22,30 @@ export interface UsersSearch {
   readonly goTo: (page: number) => void
 }
 
-/**
- * The Users list's search and page, held in the URL as `?q=&page=`. The field starts from the URL and
- * writes to it 300ms after typing stops, back on the first page; an empty search drops the parameter.
- * The writes go through `window.history`, which the App Router follows in `useSearchParams` without a
- * navigation, so the previous results stay on screen while the next ones are read. A search replaces
- * the history entry, a page is a new one.
- */
+/** URL state; a search replaces the history entry, a page pushes one. */
 export function useUsersSearch(): UsersSearch {
-  const pathname = usePathname()
   const params = useSearchParams()
+  const writeParams = useUrlParamsWriter()
   const { search, page } = adminUsersParamsFrom({ q: params.get('q'), page: params.get('page') })
-  const [draft, setDraft] = useState(search)
-  const [urlSearch, setUrlSearch] = useState(search)
 
-  // A search the URL changed on its own (a link to the bare list, Back) replaces what the field holds.
-  if (search !== urlSearch) {
-    setUrlSearch(search)
-    if (draft.trim() !== search) setDraft(search)
-  }
-
-  const write = useCallback(
-    (next: { readonly search: string; readonly page: number }, mode: 'push' | 'replace') => {
-      const query = new URLSearchParams(window.location.search)
-      if (next.search) query.set('q', next.search)
-      else query.delete('q')
-      if (next.page > 1) query.set('page', String(next.page))
-      else query.delete('page')
-      const value = query.toString()
-      const url = value ? `${pathname}?${value}` : pathname
-      if (mode === 'push') window.history.pushState(null, '', url)
-      else window.history.replaceState(null, '', url)
-    },
-    [pathname]
+  // A new search starts again from the first page.
+  const changeSearch = useCallback(
+    (term: string) => writeParams({ q: term, page: '' }, 'replace'),
+    [writeParams]
   )
-
-  useEffect(() => {
-    const term = draft.trim()
-    if (term === search) return
-    const timer = setTimeout(() => write({ search: term, page: 1 }, 'replace'), SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [draft, search, write])
+  const [draft, setDraft] = useSearchDraft(search, changeSearch)
 
   const clear = useCallback(() => {
     setDraft('')
-    write({ search: '', page: 1 }, 'replace')
-  }, [write])
+    changeSearch('')
+  }, [setDraft, changeSearch])
 
   const goTo = useCallback(
     (next: number) => {
-      write({ search, page: next }, 'push')
-      // The pages sit under the table, so the next page starts from the top.
-      document.documentElement.scrollTop = 0
+      writeParams({ q: search, page: pageParam(next) }, 'push')
+      scrollToListTop()
     },
-    [search, write]
+    [search, writeParams]
   )
 
   return { search, page, draft, setDraft, clear, goTo }

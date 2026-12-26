@@ -826,7 +826,15 @@ describe('gameBySlugResponseSchema', () => {
 
     expect(parsed).toEqual({ game: popularEntry })
     expectTypeOf<GameBySlugResponse['game']['openSquadCount']>().toEqualTypeOf<number>()
-    expectTypeOf<GameBySlugResponse['game']['topTags']>().toEqualTypeOf<string[]>()
+  })
+
+  it('accepts an entry with or without the top tags', () => {
+    const { topTags: _topTags, ...withoutTags } = popularEntry
+
+    expect(gameBySlugResponseSchema.parse({ game: withoutTags })).toEqual({ game: withoutTags })
+    expect(
+      popularGamesResponseSchema.parse({ totalGames: 2, games: [popularEntry, withoutTags] })
+    ).toEqual({ totalGames: 2, games: [popularEntry, withoutTags] })
   })
 
   it('preserves slug ownership on popular entries and accepts earlier responses without it', () => {
@@ -872,7 +880,6 @@ describe('gameBySlugResponseSchema details (#230)', () => {
       updatedAt: CREATED_AT,
     },
     openSquadCount: 0,
-    topTags: [],
   }
   const screenshot = {
     url: 'https://cdn.squadzr.test/shot.jpg',

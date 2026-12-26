@@ -1,9 +1,3 @@
-/**
- * The notification row, one variant per type: an eyebrow in the type's tone, the title, the message
- * of what happened, the game with the relative time, the media (a cover or the avatar of who left)
- * with its badge, the unread marks and a dismiss button named after the Squad.
- */
-
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { NextIntlClientProvider } from 'next-intl'
@@ -262,12 +256,6 @@ describe('a member_left row', () => {
     renderItem(readVersion(memberLeftNotification))
 
     expect(screen.getByRole('link', { name: `Ana left ${SQUAD}` })).toBeInTheDocument()
-  })
-
-  it('opens the Lobby of the Squad', () => {
-    renderItem(memberLeftNotification)
-
-    expect(screen.getByRole('link')).toHaveAttribute('href', `/squads/${CODE}`)
   })
 })
 

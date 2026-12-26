@@ -5,9 +5,7 @@
  * otherwise, so an AI assistant or a search result quoting the page quotes the truth.
  */
 
-import { renderToStaticMarkup } from 'react-dom/server'
 import type { ReactNode } from 'react'
-import { NextIntlClientProvider, createTranslator } from 'next-intl'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createRoomInputSchema, roomCodeParamSchema } from '@squadzr/schemas'
 import AboutRoute, { generateMetadata as aboutMetadata } from '@/app/(legal)/about/page'
@@ -21,35 +19,9 @@ import { PLAYER_LIMITS } from '@/features/squad-creation/create-squad-form'
 import type { Locale } from '@/i18n/locales'
 import en from '@/locales/en.json'
 import ptBR from '@/locales/pt-BR.json'
-import { ClockProvider } from '@/hooks/use-clock'
-import { SessionProvider } from '@/hooks/use-session'
+import { parsePageJsonLd, renderIn, serverRequest } from './server-render'
 
-const MESSAGES = { en, 'pt-BR': ptBR } as const
-
-// The request's language, which `getLocale` and `getTranslations` read on the server.
-let requestLocale: Locale = 'en'
-
-vi.mock('next-intl/server', () => ({
-  getLocale: () => Promise.resolve(requestLocale),
-  getTranslations: (namespace?: string) =>
-    Promise.resolve(
-      createTranslator({
-        locale: requestLocale,
-        messages: MESSAGES[requestLocale],
-        namespace: namespace as never,
-      })
-    ),
-}))
-
-function renderIn(locale: Locale, element: ReactNode): string {
-  return renderToStaticMarkup(
-    <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="UTC">
-      <ClockProvider>
-        <SessionProvider initialSession={null}>{element}</SessionProvider>
-      </ClockProvider>
-    </NextIntlClientProvider>
-  )
-}
+vi.mock('next-intl/server', async () => (await import('./server-render')).nextIntlServer)
 
 /** The server HTML of the page in `locale`, parsed, so the test reads it as a crawler does. */
 function aboutDocument(locale: Locale): HTMLElement {
@@ -79,18 +51,6 @@ function rules(page: HTMLElement): readonly string[] {
   )
 }
 
-function parsePageJsonLd(html: string): {
-  '@context': string
-  '@graph': Array<Record<string, unknown>>
-} {
-  const matches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
-  expect(matches).toHaveLength(1)
-  return JSON.parse(matches[0]![1]!) as {
-    '@context': string
-    '@graph': Array<Record<string, unknown>>
-  }
-}
-
 const POPULAR_GAMES = [
   'League of Legends',
   'Counter-Strike 2',
@@ -105,7 +65,7 @@ const FIXED_GAME_COUNT =
   /\b\d+\+?\s+(?:popular\s+)?(?:multiplayer\s+)?(?:games|jogos|titles|títulos)\b/i
 
 beforeEach(() => {
-  requestLocale = 'en'
+  serverRequest.locale = 'en'
 })
 
 describe('About page content', () => {
@@ -323,7 +283,7 @@ describe('About page metadata', () => {
         'Squadzr is a free web app for filling a team in multiplayer games. Sign in with Discord, find or create a squad and get its Discord link when it fills.',
     })
 
-    requestLocale = 'pt-BR'
+    serverRequest.locale = 'pt-BR'
     expect(await aboutMetadata()).toMatchObject({
       title: { absolute: 'Sobre o Squadzr' },
       description:
@@ -345,7 +305,7 @@ describe('About page metadata', () => {
       locale: 'en_US',
     })
 
-    requestLocale = 'pt-BR'
+    serverRequest.locale = 'pt-BR'
     const portuguese = await aboutMetadata()
     expect(portuguese.alternates).toEqual({
       canonical: 'https://squadzr.app/pt-br/about',
@@ -394,7 +354,7 @@ describe('About page structured data', () => {
  * awaited first, with the request in the same language as the render.
  */
 async function renderLegalLayoutIn(locale: Locale, children: ReactNode): Promise<string> {
-  requestLocale = locale
+  serverRequest.locale = locale
   return renderIn(locale, await LegalLayout({ children }))
 }
 

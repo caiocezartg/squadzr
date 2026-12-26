@@ -21,10 +21,7 @@ export function createDiscordInvitePreviews(
   { botToken, logger }: DiscordInvitePreviewsOptions = {}
 ): DiscordInvitePreviewProvider {
   return new CachedDiscordInvitePreviewProvider(
-    new DiscordApiInvitePreviewProvider({
-      ...(botToken === undefined ? {} : { botToken }),
-      ...(logger === undefined ? {} : { logger }),
-    }),
+    new DiscordApiInvitePreviewProvider({ botToken, logger }),
     clock
   )
 }

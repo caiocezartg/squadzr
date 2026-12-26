@@ -2,7 +2,6 @@ import { GAME_SEARCH_MAX_LENGTH, gamesResponseSchema } from '@squadzr/schemas'
 import { api } from '@/lib/api'
 import type { Game } from '@/types'
 
-/** How many matching games a search lists. */
 const GAME_SEARCH_LIMIT = 20
 
 /**

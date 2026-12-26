@@ -13,23 +13,17 @@ interface SidePanelProps {
   readonly onClose: () => void
   /** The panel's accessible name, shown as its heading. */
   readonly title: string
-  /** The mono line over the title. */
   readonly caption?: ReactNode
-  /** Artwork at the start of the header, such as a poster. */
   readonly media?: ReactNode
-  /** Where focus goes once the panel closes, such as the row that opened it. */
   readonly returnFocus?: RefObject<HTMLElement | null>
-  /** Marks the content as a placeholder while the real one is read. */
   readonly busy?: boolean
   readonly footer?: ReactNode
   readonly children: ReactNode
 }
 
 /**
- * A modal panel at the right edge from 640px up, 440px wide and full height, and a bottom sheet below
- * it. It slides in from its edge in 280ms and leaves in 180ms; Escape closes it at once. Focus is
- * trapped while it is open, and the scrim and Escape close it. The body scrolls between the pinned
- * header and footer. Reduced motion keeps the fade and drops the slide.
+ * Right panel from 640px, bottom sheet below. Escape closes it at once, without the exit
+ * transition.
  */
 export function SidePanel({
   open,

@@ -81,8 +81,8 @@ export function translateErrorCode(
 }
 
 /**
- * Maps a typed application error to its friendly, localized message. The
- * action selects the message of the codes whose meaning depends on it.
+ * The localized message of a typed application error. The action tells apart the codes whose
+ * meaning depends on it.
  */
 export function getUserFriendlyError(
   error: unknown,

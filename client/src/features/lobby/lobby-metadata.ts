@@ -114,7 +114,6 @@ function previewKey(squad: PublicRoomDto): SquadPreviewKey {
   }
 }
 
-/** The open spots, language, platform and tags, in the order a visitor reads them. */
 function describeSquad(squad: PublicRoomDto, key: SquadPreviewKey, t: PreviewTranslator): string {
   const parts = [t('openSpots', { open: key.total - key.filled, total: key.total }), t('language')]
   if (squad.platform) parts.push(PLATFORM_LABELS[squad.platform])

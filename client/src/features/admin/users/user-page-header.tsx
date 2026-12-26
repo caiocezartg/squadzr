@@ -3,10 +3,7 @@ import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import { ADMIN_USERS_HREF } from './user-links'
 
-/**
- * The header of a person's page: the "Admin · Users" caption, the title and the way back to the list.
- * The title is the person's name, or what the page holds instead of them (loading, not found).
- */
+/** The title is the person's name, or what the page holds instead of them (loading, not found). */
 export function UserPageHeader({ title }: { readonly title: string }) {
   const t = useTranslations('admin.users.detail')
 

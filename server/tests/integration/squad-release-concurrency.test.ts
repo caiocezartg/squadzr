@@ -1,9 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import pg from 'pg'
 import { count, eq } from 'drizzle-orm'
-import { roomMembers, rooms, userNotifications } from '@infrastructure/database/schema'
+import { rooms, userNotifications } from '@infrastructure/database/schema'
 import { signIn, type TestUser } from '@test/harness/auth'
-import { createRoom, findRoomRow, insertGame, postRoom, roomAction } from '@test/harness/rooms'
+import { waitForLockedSessions, withinDeadline } from '@test/harness/locks'
+import {
+  createRoom,
+  findRoomRow,
+  insertGame,
+  postRoom,
+  roomAction,
+  memberIds,
+  joinAll,
+} from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import type { RoomDto } from '@squadzr/schemas'
 
@@ -11,7 +20,6 @@ import type { RoomDto } from '@squadzr/schemas'
 // a member in common, and a `create` racing the release that could make its author a host.
 // Barriers hold the transactions after their first locks, so the interleaving is not luck.
 
-const COMPLETION_LIMIT_MS = 5_000
 const BARRIER_KEY = 112
 
 let server: TestServer
@@ -30,58 +38,8 @@ afterEach(async () => {
   await server.close()
 })
 
-async function withinDeadline<T>(work: Promise<T>, description: string): Promise<T> {
-  let timer: ReturnType<typeof setTimeout> | undefined
-  try {
-    return await Promise.race([
-      work,
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error(`${description} did not finish within ${COMPLETION_LIMIT_MS}ms`)),
-          COMPLETION_LIMIT_MS
-        )
-      }),
-    ])
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
-/** Waits until `expected` sessions of this test database are parked on a lock. */
-async function waitForLockedSessions(expected: number, queryPatterns: string[]): Promise<void> {
-  const deadline = performance.now() + COMPLETION_LIMIT_MS
-  while (performance.now() < deadline) {
-    await control.query('SELECT pg_stat_clear_snapshot()')
-    const { rows } = await control.query<{ waiting: number }>(
-      `
-      SELECT count(*)::int AS waiting FROM pg_stat_activity
-      WHERE datname = current_database()
-        AND wait_event_type = 'Lock'
-        AND query LIKE ANY($1::text[])
-    `,
-      [queryPatterns]
-    )
-    if ((rows[0]?.waiting ?? 0) >= expected) return
-    await new Promise((resolve) => setTimeout(resolve, 10))
-  }
-  throw new Error(`Not all ${expected} sessions reached the lock barrier`)
-}
-
 async function squad(host: TestUser, maxPlayers: number): Promise<RoomDto> {
   return createRoom(server, host, { gameId, maxPlayers })
-}
-
-async function join(user: TestUser, room: RoomDto): Promise<void> {
-  const response = await roomAction(server, user, room.code, 'join')
-  expect(response.statusCode, response.body).toBe(200)
-}
-
-async function memberIds(room: RoomDto): Promise<string[]> {
-  const rows = await server.app.db
-    .select({ userId: roomMembers.userId })
-    .from(roomMembers)
-    .where(eq(roomMembers.roomId, room.id))
-  return rows.map((row) => row.userId).sort()
 }
 
 async function hostedSquads(hostId: string): Promise<number> {
@@ -107,8 +65,8 @@ describe('two Squads that fill at once with a member in common', () => {
     )
     const a = await squad(hostA!, 3)
     const b = await squad(hostB!, 3)
-    await join(common!, a)
-    await join(common!, b)
+    await joinAll(server, a.code, [common!])
+    await joinAll(server, b.code, [common!])
 
     // Both final joins pause when they mark their Squad Ready, each already holding its
     // own room lock. Released together, each then asks for the other's room: a deadlock.
@@ -132,7 +90,7 @@ describe('two Squads that fill at once with a member in common', () => {
       roomAction(server, finalB!, b.code, 'join'),
     ])
     try {
-      await waitForLockedSessions(2, ['update "rooms"%'])
+      await waitForLockedSessions(control, 2, ['update "rooms"%'])
       await control.query('COMMIT')
       transactionOpen = false
       const responses = await withinDeadline(pending, 'Crossed Squad Releases')
@@ -144,10 +102,10 @@ describe('two Squads that fill at once with a member in common', () => {
       )
       const [readyOne, openOne] = rowA!.readyAt ? [a, b] : [b, a]
 
-      expect(await memberIds(readyOne)).toHaveLength(3)
-      expect(await memberIds(readyOne)).toContain(common!.id)
+      expect(await memberIds(server, readyOne)).toHaveLength(3)
+      expect(await memberIds(server, readyOne)).toContain(common!.id)
       // The other Squad lost the common member and kept the seat of its own final joiner.
-      const stayers = await memberIds(openOne)
+      const stayers = await memberIds(server, openOne)
       expect(stayers).not.toContain(common!.id)
       expect(stayers).toHaveLength(2)
       expect(await hostedSquads(hostA!.id)).toBe(1)
@@ -161,9 +119,8 @@ describe('two Squads that fill at once with a member in common', () => {
 
 describe('a create racing the Squad Release', () => {
   /**
-   * `owner` hosts B and joins the Squad that fills; `heir` is the only other member of B.
-   * The control connection holds the heir's user row, so both the heir's `create` and the
-   * release (which needs that row to know whether the heir already hosts) queue behind it.
+   * `owner` hosts B and joins the filling Squad; `heir` is B's only other member. Holding the
+   * heir's user row queues both `create` and release.
    */
   async function raceOnHeir(first: 'create' | 'release') {
     const [hostA, owner, heir] = await Promise.all(
@@ -171,7 +128,7 @@ describe('a create racing the Squad Release', () => {
     )
     const a = await squad(hostA!, 2)
     const b = await squad(owner!, 3)
-    await join(heir!, b)
+    await joinAll(server, b.code, [heir!])
 
     await control.query('BEGIN')
     let transactionOpen = true
@@ -181,9 +138,9 @@ describe('a create racing the Squad Release', () => {
     const firstPending = first === 'create' ? create() : release()
     let secondPending: ReturnType<typeof create> | undefined
     try {
-      await waitForLockedSessions(1, ['%for no key update'])
+      await waitForLockedSessions(control, 1, ['%for no key update'])
       secondPending = first === 'create' ? release() : create()
-      await waitForLockedSessions(2, ['%for no key update'])
+      await waitForLockedSessions(control, 2, ['%for no key update'])
       await control.query('COMMIT')
       transactionOpen = false
       const responses = await withinDeadline(

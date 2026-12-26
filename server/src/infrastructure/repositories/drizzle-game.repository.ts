@@ -436,41 +436,26 @@ export class DrizzleGameRepository implements IGameRepository {
 
   private async upsertGameRow(input: UpsertGameInput): Promise<Game> {
     const aliases = normalizeAliases(input.name, input.aliases)
-    const searchText = buildSearchText(input.name, aliases)
+    const columns = {
+      name: input.name,
+      slug: input.slug,
+      genres: [...input.genres],
+      platforms: [...input.platforms],
+      aliases,
+      searchText: buildSearchText(input.name, aliases),
+      coverUrl: input.coverUrl,
+      thumbnailUrl: input.thumbnailUrl,
+      popularity: input.popularity,
+      minPlayers: input.minPlayers,
+      maxPlayers: input.maxPlayers,
+      featuredRank: input.featuredRank,
+    }
     const result = await this.executor
       .insert(games)
-      .values({
-        igdbId: input.igdbId,
-        name: input.name,
-        slug: input.slug,
-        genres: [...input.genres],
-        platforms: [...input.platforms],
-        aliases,
-        searchText,
-        coverUrl: input.coverUrl,
-        thumbnailUrl: input.thumbnailUrl,
-        popularity: input.popularity,
-        minPlayers: input.minPlayers,
-        maxPlayers: input.maxPlayers,
-        featuredRank: input.featuredRank,
-      })
+      .values({ igdbId: input.igdbId, ...columns })
       .onConflictDoUpdate({
         target: games.igdbId,
-        set: {
-          name: input.name,
-          slug: input.slug,
-          genres: [...input.genres],
-          platforms: [...input.platforms],
-          aliases,
-          searchText,
-          coverUrl: input.coverUrl,
-          thumbnailUrl: input.thumbnailUrl,
-          popularity: input.popularity,
-          minPlayers: input.minPlayers,
-          maxPlayers: input.maxPlayers,
-          featuredRank: input.featuredRank,
-          updatedAt: this.clock.now(),
-        },
+        set: { ...columns, updatedAt: this.clock.now() },
       })
       .returning()
 

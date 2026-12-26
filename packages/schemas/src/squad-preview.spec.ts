@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { parseSquadPreviewPath, squadPreviewImagePath } from './squad-preview'
 
 const GAME_ID = 'c6b3f931-0493-4091-9c3b-b44613fb3da4'
-const path = (rest: string) => `/og/squad/v1/${rest}`
+const path = (rest: string) => `/og/squad/v2/${rest}`
 
 describe('squadPreviewImagePath', () => {
   it('spells the design version and the key in the path', () => {
     expect(squadPreviewImagePath({ gameId: GAME_ID, filled: 3, total: 5, language: 'pt-br' })).toBe(
-      `/og/squad/v1/${GAME_ID}/3-5/pt-br.jpg`
+      `/og/squad/v2/${GAME_ID}/3-5/pt-br.jpg`
     )
   })
 
@@ -53,7 +53,7 @@ describe('parseSquadPreviewPath', () => {
     ['a missing count', path(`${GAME_ID}/5/en.jpg`)],
     ['another design version', `/og/squad/v0/${GAME_ID}/2-5/en.jpg`],
     ['no design version', `/og/squad/${GAME_ID}/2-5/en.jpg`],
-    ['another prefix', `/og/squads/v1/${GAME_ID}/2-5/en.jpg`],
+    ['another prefix', `/og/squads/v2/${GAME_ID}/2-5/en.jpg`],
     ['the bare prefix', '/og/squad/'],
   ])('rejects %s', (_label, value) => {
     expect(parseSquadPreviewPath(value)).toBeNull()

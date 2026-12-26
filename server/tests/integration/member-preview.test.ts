@@ -21,10 +21,6 @@ import {
 } from '@test/harness/realtime'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-104: every Squad carries `memberPreview` (up to five members, host first,
-// then by join time, then by user id). Public surfaces carry the preview and
-// never the full roster or the invite.
-
 const MEMBERS = 6
 const BASE_JOIN = Date.parse('2026-02-01T12:00:00.000Z')
 
@@ -50,10 +46,8 @@ async function open(...args: Parameters<typeof connect>): Promise<RealtimeSessio
 }
 
 /**
- * An Open Squad of the host plus six members, with one seat left. The stored join times are then
- * rewritten so the order is decided by the rules, not by arrival: the host
- * joined last, the first two members tie on the same instant, the rest follow.
- * Returns the users in the expected roster order.
+ * Join times are rewritten (host last, first two tied) so rules, not arrival, decide. Returns users
+ * in roster order.
  */
 async function seatedSquad(): Promise<{ room: RoomDto; ordered: TestUser[] }> {
   const room = await createRoom(server, host, { gameId, maxPlayers: MEMBERS + 2 })
@@ -148,6 +142,7 @@ describe('GET /api/rooms/:code', () => {
     expect(response.statusCode).toBe(200)
     const body = roomResponseSchema.parse(response.json())
     expect(body.room.memberPreview).toEqual(firstFive(ordered))
+    expect(body.room.memberCount).toBe(ordered.length)
     expect(body).not.toHaveProperty('players')
     expect(body.room).not.toHaveProperty('discordLink')
     expect(response.body).not.toContain(DISCORD_INVITE)

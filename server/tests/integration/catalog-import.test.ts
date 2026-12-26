@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { eq, sql } from 'drizzle-orm'
 import type { IGameRepository } from '@domain/repositories/game.repository'
+import type { IGameCatalogSource } from '@domain/services/game-catalog-source.interface'
 import { gameDetails, games } from '@infrastructure/database/schema'
 import { IgdbGameCatalogSource } from '@infrastructure/igdb/igdb-game-catalog-source'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
@@ -15,13 +16,13 @@ import { GAME_CATALOG_IMPORT } from '@config/constants'
 import { createCatalogImportUseCase } from '@interface/factories/catalog-import.factory'
 import { CURATED_GAMES } from '@interface/catalog/curated-games'
 import { failAfterStoringSimilarGames, failAtRelist } from '@test/harness/failing-game-repository'
-import { createCandidate, FakeGameCatalogSource } from '@test/harness/game-catalog-source'
+import {
+  createCandidate,
+  createCandidates,
+  FakeGameCatalogSource,
+} from '@test/harness/game-catalog-source'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import { createMockGameDetails } from '@test/mocks'
-
-// CCC-89: one Catalog Import run brings the Game Catalog in line with the
-// candidates of a Game Catalog Source, in one transaction, with the safety
-// stops and the curated squad sizes/featured ranks applied exactly in order.
 
 const SAFETY: CatalogImportSafety = {
   minimumRetainedFraction: GAME_CATALOG_IMPORT.MINIMUM_RETAINED_FRACTION,
@@ -51,11 +52,13 @@ function buildUseCase(
     curated?: readonly CuratedGame[]
     safety?: CatalogImportSafety
     aliases?: GameAliases
+    repository?: IGameRepository
+    catalogSource?: IGameCatalogSource
   } = {}
 ): CatalogImportUseCase {
   return new CatalogImportUseCase(
-    source,
-    new DrizzleGameRepository(server.app.db, server.app.clock),
+    options.catalogSource ?? source,
+    options.repository ?? new DrizzleGameRepository(server.app.db, server.app.clock),
     options.curated ?? [],
     options.safety ?? SMALL_CATALOG_SAFETY,
     options.aliases ?? new Map()
@@ -89,7 +92,7 @@ async function rankedByIgdbId(): Promise<Map<number | null, (number | null | und
 
 /** Candidates the earlier the more popular, so equal overlaps rank by IGDB id. */
 function byPopularity(count: number, start = 2000) {
-  return candidates(count, start).map((candidate) => ({
+  return createCandidates(count, start).map((candidate) => ({
     ...candidate,
     // Halving keeps the scores apart on the logarithmic scale.
     popularitySignals: {
@@ -114,17 +117,6 @@ async function seedListedGames(count: number): Promise<void> {
     }
   })
   await server.app.db.insert(games).values(values)
-}
-
-function candidates(count: number, start = 2000) {
-  return Array.from({ length: count }, (_, index) => {
-    const igdbId = start + index
-    return createCandidate({
-      igdbId,
-      name: `Game ${igdbId}`,
-      slug: `game-${igdbId}`,
-    })
-  })
 }
 
 interface LockGate {
@@ -158,7 +150,6 @@ function createGatedRepository(inner: IGameRepository, gate: LockGate): IGameRep
   }
 }
 
-/** Waits until a connection of this test's database blocks on the import lock. */
 async function waitForAdvisoryLockWaiter(): Promise<void> {
   for (let attempt = 0; attempt < 100; attempt += 1) {
     const { rows } = await server.app.db.execute<{ waiters: number }>(sql`
@@ -310,7 +301,7 @@ describe('CatalogImportUseCase', () => {
   })
 
   it('is idempotent on a re-run: every candidate is updated in place, none is duplicated', async () => {
-    source.withCandidates(candidates(2))
+    source.withCandidates(createCandidates(2, 2000))
     const first = await buildUseCase().execute()
     const firstIds = (await catalog()).map((row) => row.id).sort()
 
@@ -360,7 +351,7 @@ describe('CatalogImportUseCase', () => {
   })
 
   it('delists listed games missing from the candidates and relists them when they return', async () => {
-    const [gameA, gameB, gameC] = candidates(3)
+    const [gameA, gameB, gameC] = createCandidates(3, 2000)
     source.withCandidates([gameA!, gameB!, gameC!])
     await buildUseCase().execute()
 
@@ -380,7 +371,7 @@ describe('CatalogImportUseCase', () => {
   })
 
   it('stops before writing below the absolute floor, and the override does not bypass it', async () => {
-    source.withCandidates(candidates(4))
+    source.withCandidates(createCandidates(4, 2000))
     const useCase = buildUseCase({ safety: SAFETY })
 
     const error = await useCase.execute().catch((caught: unknown) => caught)
@@ -399,7 +390,7 @@ describe('CatalogImportUseCase', () => {
 
   it('stops before writing below a fraction of the Listed Games; the override bypasses only that check', async () => {
     await seedListedGames(30)
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12, 2000))
     const useCase = buildUseCase({ safety: SAFETY })
 
     const error = await useCase.execute().catch((caught: unknown) => caught)
@@ -428,7 +419,7 @@ describe('CatalogImportUseCase', () => {
     })
     const safety: CatalogImportSafety = { minimumRetainedFraction: 0.5, minimumCandidates: 1 }
 
-    source.withCandidates(candidates(12, 2100))
+    source.withCandidates(createCandidates(12, 2100))
     const first = new CatalogImportUseCase(
       source,
       createGatedRepository(new DrizzleGameRepository(server.app.db, server.app.clock), {
@@ -444,7 +435,7 @@ describe('CatalogImportUseCase', () => {
 
     // Four candidates pass against today's empty catalog, but not against the
     // twelve the first run is listing; the lock makes the second run wait.
-    const secondSource = new FakeGameCatalogSource().withCandidates(candidates(4, 2200))
+    const secondSource = new FakeGameCatalogSource().withCandidates(createCandidates(4, 2200))
     const second = new CatalogImportUseCase(
       secondSource,
       new DrizzleGameRepository(server.app.db, server.app.clock),
@@ -495,7 +486,7 @@ describe('CatalogImportUseCase', () => {
   })
 
   it('persists the curated featured ranks and clears a rank when a game leaves the list', async () => {
-    source.withCandidates(candidates(2, 3001))
+    source.withCandidates(createCandidates(2, 3001))
     await buildUseCase({
       curated: [
         { igdbId: 3001, name: 'First', minPlayers: 2, maxPlayers: 5, featuredRank: 1 },
@@ -543,7 +534,7 @@ describe('CatalogImportUseCase', () => {
       })
       .returning()
 
-    source.withCandidates(candidates(2))
+    source.withCandidates(createCandidates(2, 2000))
     await buildUseCase().execute()
 
     const after = (await catalog()).find((row) => row.id === legacy?.id)
@@ -586,13 +577,9 @@ describe('CatalogImportUseCase', () => {
       createCandidate({ igdbId: 4001 }),
     ])
 
-    const useCase = new CatalogImportUseCase(
-      source,
-      failAtRelist(new DrizzleGameRepository(server.app.db, server.app.clock)),
-      [],
-      SMALL_CATALOG_SAFETY,
-      new Map()
-    )
+    const useCase = buildUseCase({
+      repository: failAtRelist(new DrizzleGameRepository(server.app.db, server.app.clock)),
+    })
 
     await expect(useCase.execute()).rejects.toThrow('relist failed after delist')
 
@@ -606,7 +593,7 @@ describe('CatalogImportUseCase', () => {
   })
 
   it('stores the details of each candidate and replaces them on the next run', async () => {
-    const [first, second] = candidates(2)
+    const [first, second] = createCandidates(2, 2000)
     const details = createMockGameDetails({
       summary: 'A game.',
       developers: ['Valve'],
@@ -645,13 +632,9 @@ describe('CatalogImportUseCase', () => {
       createCandidate({ igdbId: 4001, details: createMockGameDetails({ summary: 'After.' }) }),
       createCandidate({ igdbId: 4002 }),
     ])
-    const useCase = new CatalogImportUseCase(
-      source,
-      failAtRelist(new DrizzleGameRepository(server.app.db, server.app.clock)),
-      [],
-      SMALL_CATALOG_SAFETY,
-      new Map()
-    )
+    const useCase = buildUseCase({
+      repository: failAtRelist(new DrizzleGameRepository(server.app.db, server.app.clock)),
+    })
 
     await expect(useCase.execute()).rejects.toThrow('relist failed after delist')
 
@@ -693,11 +676,11 @@ describe('CatalogImportUseCase', () => {
   })
 
   it('empties the stored similar games of a game nothing is similar to any more', async () => {
-    source.withCandidates(candidates(2))
+    source.withCandidates(createCandidates(2, 2000))
     await buildUseCase().execute()
 
     source.withCandidates([
-      candidates(1)[0]!,
+      createCandidates(1, 2000)[0]!,
       createCandidate({
         igdbId: 2001,
         slug: 'game-2001',
@@ -718,19 +701,15 @@ describe('CatalogImportUseCase', () => {
     ['before the ranking', failAtRelist],
     ['after the ranking is written', failAfterStoringSimilarGames],
   ])('keeps the previous catalog and similar games when a run fails %s', async (_when, failing) => {
-    source.withCandidates(candidates(2))
+    source.withCandidates(createCandidates(2, 2000))
     await buildUseCase().execute()
     const before = { games: await catalog(), details: await detailsByIgdbId() }
     expect((await rankedByIgdbId()).get(2000)).toEqual([2001])
 
-    source.withCandidates(candidates(3))
-    const useCase = new CatalogImportUseCase(
-      source,
-      failing(new DrizzleGameRepository(server.app.db, server.app.clock)),
-      [],
-      SMALL_CATALOG_SAFETY,
-      new Map()
-    )
+    source.withCandidates(createCandidates(3, 2000))
+    const useCase = buildUseCase({
+      repository: failing(new DrizzleGameRepository(server.app.db, server.app.clock)),
+    })
 
     await expect(useCase.execute()).rejects.toThrow()
 
@@ -813,13 +792,7 @@ describe('CatalogImportUseCase', () => {
       onChartFailure: (chart) => failed.push(chart),
     })
 
-    const summary = await new CatalogImportUseCase(
-      igdb,
-      new DrizzleGameRepository(server.app.db, server.app.clock),
-      [],
-      SMALL_CATALOG_SAFETY,
-      new Map()
-    ).execute()
+    const summary = await buildUseCase({ catalogSource: igdb }).execute()
 
     expect(failed).toEqual(['steam', 'twitch'])
     expect(summary).toMatchObject({ created: 2, invalid: 0 })

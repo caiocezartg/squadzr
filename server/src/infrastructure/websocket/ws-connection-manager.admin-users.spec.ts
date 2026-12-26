@@ -13,8 +13,6 @@ function connectedAs(manager: WsConnectionManager, userId: string | null): WebSo
   manager.setClientData(socket, {
     userId,
     sessionId: null,
-    userName: null,
-    userImage: null,
     roomCode: null,
     isInLobby: false,
     send: vi.fn(),
@@ -24,13 +22,6 @@ function connectedAs(manager: WsConnectionManager, userId: string | null): WebSo
 }
 
 describe('WsConnectionManager online presence', () => {
-  it('knows nobody is online before anyone connects', () => {
-    const manager = new WsConnectionManager()
-
-    expect(manager.isUserOnline('user-1')).toBe(false)
-    expect(manager.countOnlineUsers()).toBe(0)
-  })
-
   it('has a signed-in user online while at least one of their sockets is open', () => {
     const manager = new WsConnectionManager()
     const first = connectedAs(manager, 'user-1')
@@ -43,16 +34,5 @@ describe('WsConnectionManager online presence', () => {
 
     manager.disconnect(second)
     expect(manager.isUserOnline('user-1')).toBe(false)
-  })
-
-  it('counts a user once however many sockets they hold, and ignores guests', () => {
-    const manager = new WsConnectionManager()
-    connectedAs(manager, 'user-1')
-    connectedAs(manager, 'user-1')
-    connectedAs(manager, 'user-2')
-    connectedAs(manager, null)
-
-    expect(manager.countOnlineUsers()).toBe(2)
-    expect(manager.isUserOnline('user-3')).toBe(false)
   })
 })

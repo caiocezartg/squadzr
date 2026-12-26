@@ -8,11 +8,10 @@ import { SQUADS_METADATA } from '@/lib/site-metadata'
 export const metadata: Metadata = SQUADS_METADATA
 
 /**
- * The Squad Board. The viewer's squads are read on the server and handed to the browser through the
- * query client. Each Squad carries its game summary, so no catalog read is needed. The page does not
- * wait for that read: a read still running reaches the browser as a pending query, so a client
- * navigation renders the squads the cache holds at once, and the board suspends only where it has no
- * data.
+ * The Squad Board. The viewer's squads are read on the server but not waited for: a read still
+ * running reaches the browser as a pending query, so a client navigation shows the cached squads at
+ * once and the board suspends only where it has no data. Each Squad carries its game, so no catalog
+ * read is needed.
  */
 export default async function SquadsPage() {
   const viewer = await getRequestViewer()

@@ -10,9 +10,7 @@ import { get, insertGame } from '@test/harness/rooms'
 import { buildTestServer, createTestEnv, KNOWN_INVITES } from '@test/harness/test-server'
 import type { TestServer } from '@test/harness/test-server'
 
-// #123: POST /api/admin/catalog-import/runs queues a manual Catalog Import Run (admin or owner only) and
-// an executor inside the API runs it through the shared run recorder. A fake catalog source keeps every
-// run offline; manual-limit scenarios write their runs directly with instants relative to now.
+// Manual-limit scenarios write their runs directly, with instants relative to now.
 
 const PATH = '/api/admin/catalog-import/runs'
 const HOUR = 3_600_000
@@ -314,56 +312,14 @@ describe('POST /api/admin/catalog-import/runs', () => {
 })
 
 describe('the executor', () => {
-  it('starts a requested run left by a restart after boot', async () => {
+  it.each([
+    ['after boot', 60_000],
+    ['even when it is older than the staleness window', 3 * 60 * 60_000],
+  ])('starts a requested run left by a restart %s', async (_label, age) => {
     const bare = await buildTestServer()
     try {
       const bareAdmin = await signIn(bare, 'Bare Admin', { role: 'admin' })
-      const requestedAt = new Date(Date.now() - 60_000)
-      const [left] = await bare.app.db
-        .insert(catalogImportRuns)
-        .values({
-          trigger: 'manual',
-          status: 'requested',
-          requestedAt,
-          requestedById: bareAdmin.id,
-          requestedByName: 'Bare Admin',
-        })
-        .returning()
-
-      const restarted = await buildApp({
-        env: createTestEnv({ DATABASE_URL: bare.databaseUrl }),
-        discordPreviews: KNOWN_INVITES,
-        catalogSource: new FakeGameCatalogSource().withCandidates(candidates(12)),
-      })
-      try {
-        await restarted.ready()
-
-        const finished = await vi.waitFor(
-          async () => {
-            const [row] = await bare.app.db
-              .select()
-              .from(catalogImportRuns)
-              .where(eq(catalogImportRuns.id, left!.id))
-            expect(row?.status).toBe('succeeded')
-            return row!
-          },
-          { timeout: 10_000, interval: 25 }
-        )
-        expect(finished.requestedById).toBe(bareAdmin.id)
-        expect(finished.startedAt).not.toBeNull()
-      } finally {
-        await restarted.close()
-      }
-    } finally {
-      await bare.close()
-    }
-  })
-
-  it('starts a requested run left by a restart even when it is older than the staleness window', async () => {
-    const bare = await buildTestServer()
-    try {
-      const bareAdmin = await signIn(bare, 'Bare Admin', { role: 'admin' })
-      const requestedAt = new Date(Date.now() - 3 * 60 * 60_000)
+      const requestedAt = new Date(Date.now() - age)
       const [left] = await bare.app.db
         .insert(catalogImportRuns)
         .values({

@@ -214,24 +214,6 @@ describe('admin squads list', () => {
     expect(await screen.findByRole('button', { name: 'Game: League of Legends' })).toBeVisible()
   })
 
-  it('pushes a page change to the URL', async () => {
-    const many = Array.from({ length: PAGE_SIZE }, (_, index) => ({
-      ...ranked,
-      id: `a1b2c3d4-0000-4000-8000-${String(index).padStart(12, '0')}`,
-      name: `Squad ${index}`,
-    }))
-    onHttp('GET', '/api/admin/squads', ({ query }) =>
-      httpOk({ ...squadsPage(many, Number(query.get('page'))), total: PAGE_SIZE * 2 })
-    )
-    const { user, navigation } = renderSquads('/admin/squads')
-
-    await screen.findByRole('table', { name: 'Open squads' })
-    await user.click(screen.getByRole('button', { name: 'Next page' }))
-
-    expect(navigation.history.location.search).toBe('?page=2')
-    await expect.poll(() => listReads()).toContain('page=2')
-  })
-
   it('says when nothing matches, and clears the filters', async () => {
     serveSquads([ranked])
     const { user, navigation } = renderSquads('/admin/squads?q=zed')

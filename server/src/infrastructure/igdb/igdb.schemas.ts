@@ -10,9 +10,6 @@ export const igdbTokenResponseSchema = z.object({
   expires_in: z.number().int().positive().optional(),
   token_type: z.string().optional(),
 })
-
-export type IgdbTokenResponse = z.infer<typeof igdbTokenResponseSchema>
-
 const igdbCoverSchema = z.object({
   image_id: z.string().min(1),
 })
@@ -31,7 +28,7 @@ const igdbMultiplayerModeSchema = z.object({
   onlinemax: z.number().int().nonnegative().nullable().optional(),
 })
 
-// The detail fields (#230). Everything inside them is optional and nullable too:
+// The detail fields. Everything inside them is optional and nullable too:
 // an incomplete entry is skipped by the mapping, not treated as a malformed page.
 const igdbInvolvedCompanySchema = z.object({
   developer: z.boolean().nullable().optional(),

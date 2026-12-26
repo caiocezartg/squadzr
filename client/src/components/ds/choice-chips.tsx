@@ -56,7 +56,6 @@ export function ChoiceChips<T extends string>({
     chips?.[options.indexOf(next)]?.focus()
   }
 
-  // Home and End jump to the first and last chip; the arrows step and wrap around.
   function nextOption(key: string): ChoiceChipOption<T> | undefined {
     if (options.length === 0) return undefined
     if (key === 'Home') return options[0]

@@ -1,22 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { AdminSquadDto } from '@squadzr/schemas'
 import { cn } from '@/lib/utils'
-import { RelativeTime, SquadSlots, SquadThumb, useSquadMeta } from './squad-parts'
-import type { OpenSquad } from './squads-table'
+import { RelativeTime } from '../shared/time'
+import { SquadSlots, SquadThumb, useSquadMeta } from './squad-parts'
+import type { SquadsListProps, SquadsTableRowProps } from './squads-table'
 
-interface SquadsRowListProps {
-  readonly squads: readonly AdminSquadDto[]
-  readonly selectedId: string | null
-  readonly onOpen: OpenSquad
-}
-
-/**
- * The Open Squads below 640px: one card per Squad, each a button that opens its side panel, with the
- * table's fields stacked under the name. Nothing scrolls sideways.
- */
-export function SquadsRowList({ squads, selectedId, onOpen }: SquadsRowListProps) {
+export function SquadsRowList({ squads, selectedId, onOpen }: SquadsListProps) {
   const t = useTranslations('admin.squads')
 
   return (
@@ -30,13 +20,7 @@ export function SquadsRowList({ squads, selectedId, onOpen }: SquadsRowListProps
   )
 }
 
-interface SquadCardProps {
-  readonly squad: AdminSquadDto
-  readonly selected: boolean
-  readonly onOpen: OpenSquad
-}
-
-function SquadCard({ squad, selected, onOpen }: SquadCardProps) {
+function SquadCard({ squad, selected, onOpen }: SquadsTableRowProps) {
   const t = useTranslations('admin.squads')
   const meta = useSquadMeta(squad)
 

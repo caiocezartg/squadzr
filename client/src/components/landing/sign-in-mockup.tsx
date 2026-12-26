@@ -13,7 +13,6 @@ import { useMockupTimeline } from './use-mockup-timeline'
  */
 const SIGN_IN_CUES = [300, 850, 1000, 1150, 1850, 2250] as const
 
-/** How long the connecting bar takes to fill: from beat 4 to beat 5. */
 const CONNECT_MS = SIGN_IN_CUES[4] - SIGN_IN_CUES[3]
 
 const SIGN_IN_POINTER: Record<'rest' | 'button', Point> = {

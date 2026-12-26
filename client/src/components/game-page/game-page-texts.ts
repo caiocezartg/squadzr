@@ -24,7 +24,6 @@ export type GameMessageValues = {
   readonly hasPlatforms: 'yes' | 'no'
 }
 
-/** The game's player count as the metadata states it. */
 function playerCount(game: Pick<Game, 'minPlayers' | 'maxPlayers'>, t: GamesTranslator) {
   return game.minPlayers < game.maxPlayers
     ? t('players', { min: game.minPlayers, max: game.maxPlayers })
@@ -67,7 +66,6 @@ export function gameByline(
   return null
 }
 
-/** One step of a Game Page's trail, with the path its link opens. */
 export interface GamePageCrumb {
   readonly name: string
   readonly href: string

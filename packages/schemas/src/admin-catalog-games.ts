@@ -1,13 +1,12 @@
 import { z } from 'zod'
-import { catalogImportRunStatusSchema } from './admin-catalog'
+import { catalogImportRunStatusSchema, countSchema } from './admin-catalog'
 import { isoDateTimeSchema } from './date'
 import { adminSquadSchema } from './admin-squads'
 import { gameGenreSchema } from './game'
-import { pageQuerySchema, paginatedResponseSchema } from './pagination'
+import { emptyAsAbsent, pageQuerySchema, paginatedResponseSchema } from './pagination'
 import { platformSchema } from './platform'
 
-// The read-only Games view of the admin Catalog (#122): the games the catalog holds, listed or not, with
-// how much each one is used. Editing a game is a later ticket.
+// The read-only Games view of the admin Catalog, listed games or not, with their usage.
 
 // The longest search term of the admin Games list, after the trim; the panel's field is limited to the
 // same length.
@@ -40,10 +39,6 @@ export const adminGameSortSchema = z.enum(ADMIN_GAME_SORTS)
 
 export type AdminGameSort = z.infer<typeof adminGameSortSchema>
 
-function emptyAsAbsent<T extends z.ZodType>(schema: T) {
-  return z.union([z.literal('').transform(() => undefined), schema]).optional()
-}
-
 // Query values arrive as strings: a blank search or an empty filter means "no filter". `q` matches the
 // name or an alias, ignoring case, accents and punctuation.
 export const adminGamesQuerySchema = pageQuerySchema.extend({
@@ -57,11 +52,7 @@ export const adminGamesQuerySchema = pageQuerySchema.extend({
   sort: emptyAsAbsent(adminGameSortSchema),
 })
 
-export type AdminGamesQuery = z.infer<typeof adminGamesQuerySchema>
-
 export const adminGameIdParamSchema = z.object({ id: z.uuid() })
-
-const countSchema = z.number().int().nonnegative()
 
 // How a game is used: its Open Squads right now and every Squad that became Ready for it, all time.
 export const adminGameUsageSchema = z.object({
@@ -71,7 +62,6 @@ export const adminGameUsageSchema = z.object({
 
 export type AdminGameUsageDto = z.infer<typeof adminGameUsageSchema>
 
-// One row of the Games list.
 export const adminGameSchema = z.object({
   id: z.uuid(),
   name: z.string(),

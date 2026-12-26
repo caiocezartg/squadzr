@@ -11,14 +11,11 @@ import { rooms, type RoomRow } from '@infrastructure/database/schema/rooms'
 import { roomMembers } from '@infrastructure/database/schema/room-members'
 import { ROOM } from '@config/constants'
 import { openRoomCutoff, validOpenRoomCondition } from './open-room-rules'
-import {
-  mapCreatedRoomRowToEntity,
-  mapRoomMemberRowToEntity,
-  mapRoomRowToEntity,
-} from './room-mapping'
+import { mapRoomColumns, mapRoomMemberRowToEntity, mapRoomRowToEntity } from './room-mapping'
 import { memberPreviewColumn } from './member-preview'
 import { countActiveMemberships, countHostedOpenRooms } from './room-limits'
 import { lockUserRow } from './user-lock'
+import { isUniqueViolation } from './unique-violation'
 
 /**
  * The Game columns a Squad carries. Selected with the Squad itself, in the same
@@ -63,12 +60,6 @@ function generateRoomCode(): string {
   return code
 }
 
-function isUniqueConstraintViolation(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false
-  const candidate = error as { code?: string; cause?: unknown }
-  return candidate.code === '23505' || isUniqueConstraintViolation(candidate.cause)
-}
-
 type MyRoomRow = RoomRow & {
   memberCount: number
   game: GameSummary
@@ -92,13 +83,25 @@ export class DrizzleRoomRepository implements IRoomRepository {
 
   async findByCode(code: string): Promise<Room | null> {
     const result = await this.db
-      .select({ room: rooms, game: gameSummaryColumns, memberPreview: memberPreviewColumn })
+      .select({
+        room: rooms,
+        game: gameSummaryColumns,
+        memberPreview: memberPreviewColumn,
+        memberCount: count(roomMembers.id),
+      })
       .from(rooms)
       .innerJoin(games, eq(games.id, rooms.gameId))
+      .leftJoin(roomMembers, eq(rooms.id, roomMembers.roomId))
       .where(eq(rooms.code, code))
+      .groupBy(rooms.id, games.id)
       .limit(1)
     const row = result[0]
-    return row ? mapRoomRowToEntity(row.room, row.game, row.memberPreview) : null
+    return row
+      ? {
+          ...mapRoomRowToEntity(row.room, row.game, row.memberPreview),
+          memberCount: row.memberCount,
+        }
+      : null
   }
 
   async findByIds(ids: readonly string[]): Promise<Room[]> {
@@ -261,12 +264,12 @@ export class DrizzleRoomRepository implements IRoomRepository {
 
           return {
             status: 'created',
-            room: mapCreatedRoomRowToEntity(roomRow),
+            room: mapRoomColumns(roomRow),
             hostMember: mapRoomMemberRowToEntity(memberRow),
           }
         })
       } catch (error) {
-        if (attempt < MAX_ATTEMPTS - 1 && isUniqueConstraintViolation(error)) continue
+        if (attempt < MAX_ATTEMPTS - 1 && isUniqueViolation(error)) continue
         throw error
       }
     }

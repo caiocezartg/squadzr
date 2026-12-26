@@ -1,16 +1,10 @@
 import type { CuratedGame } from '@application/use-cases/game/catalog-import.use-case'
 
 /**
- * The hand-picked games that keep their seed-era squad sizes and the featured
- * slots of the catalog. Keyed by IGDB id for the Catalog Import.
- *
- * The ids below were verified against the live IGDB v4 API in CCC-90. The
- * ambiguous mappings are Overwatch -> 125174 (the Overwatch 2 entry, renamed
- * "Overwatch" in 2026), GTA Online -> 134710 (the standalone GTA Online entry)
- * and EA Sports FC -> 353848 (EA Sports FC 26, the seed cover's game).
- *
- * Roblox keeps its 50 in the data on purpose, so the import's 40-player clamp
- * is exercised.
+ * Games that keep their hand-picked squad sizes and featured slots, by IGDB id. Ambiguous ids:
+ * Overwatch is 125174 (the Overwatch 2 entry, renamed), GTA Online 134710 (the standalone entry)
+ * and EA Sports FC 353848 (FC 26, the game of the cover). Roblox keeps its 50 on purpose, to
+ * exercise the import's 40-player clamp.
  */
 export const CURATED_GAMES: readonly CuratedGame[] = [
   { igdbId: 17269, name: 'Roblox', minPlayers: 2, maxPlayers: 50, featuredRank: 6 },

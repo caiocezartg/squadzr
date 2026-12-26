@@ -10,9 +10,6 @@ import { FakeClock } from '@test/harness/clock'
 import { createRoom, findRoomRow, insertGame, joinAll, roomAction } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// #114: the join that fills a Squad writes its Squad Record in the same transaction, and the
-// record outlives the cleanup that deletes the Squad.
-
 const NOW = new Date('2026-10-01T12:00:00.000Z')
 
 let server: TestServer

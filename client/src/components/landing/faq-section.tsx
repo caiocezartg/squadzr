@@ -12,12 +12,7 @@ interface FaqItem {
   readonly answer: string
 }
 
-/**
- * The FAQ: the title on the left and the questions as an accordion on the right (stacked below
- * 1024px). An open item takes the card ground, its plus turns into a mint ×, and its answer opens
- * with its height and opacity, and closes faster than it opens. Under reduced motion the height and the
- * turn apply at once.
- */
+/** Under reduced motion the height and the plus turn apply at once. */
 export function FAQSection() {
   const t = useTranslations('landing.faq')
   const items = t.raw('items') as readonly FaqItem[]

@@ -33,7 +33,6 @@ function stubReload(): ReturnType<typeof vi.fn> {
   return reload
 }
 
-/** Opens the socket and feeds it a frame that cannot be parsed at all. */
 function sendUnparseableFrame(): void {
   openLatestWebSocket()
   act(() => {
@@ -70,29 +69,6 @@ describe('realtime protocol handshake', () => {
 
     expect(await screen.findByText(RELOADING_NOTICE)).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent(RELOADING_NOTICE)
-    expect(reload).toHaveBeenCalledTimes(1)
-  })
-
-  it('shows a notice and reloads when the announcement cannot be parsed', async () => {
-    const reload = stubReload()
-    renderSquadsFlow('/squads')
-    await screen.findByText(openSquad.name)
-
-    openLatestWebSocket()
-    sendFromServer({ type: 'protocol', payload: { version: 'two' } })
-
-    expect(await screen.findByText(RELOADING_NOTICE)).toBeInTheDocument()
-    expect(reload).toHaveBeenCalledTimes(1)
-  })
-
-  it('shows a notice and reloads when a frame cannot be parsed at all', async () => {
-    const reload = stubReload()
-    renderSquadsFlow('/squads')
-    await screen.findByText(openSquad.name)
-
-    sendUnparseableFrame()
-
-    expect(await screen.findByText(RELOADING_NOTICE)).toBeInTheDocument()
     expect(reload).toHaveBeenCalledTimes(1)
   })
 

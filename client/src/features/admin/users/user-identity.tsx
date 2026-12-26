@@ -3,17 +3,17 @@
 import { useFormatter, useTranslations } from 'next-intl'
 import type { AdminUserDetailDto } from '@squadzr/schemas'
 import { Avatar } from '@/components/ds/avatar'
-import { VIEWER_TIME_ZONE } from '@/hooks/use-time-ago'
+import { useViewerTimeZone } from '@/hooks/use-viewer-time-zone'
 import { cn } from '@/lib/utils'
 
-/** Who the person is: the big avatar, Discord id, name, the month they joined and whether they are online. */
 export function UserIdentity({ user }: { readonly user: AdminUserDetailDto }) {
   const t = useTranslations('admin.users.detail')
   const format = useFormatter()
+  const timeZone = useViewerTimeZone()
   const since = format.dateTime(new Date(user.joinedAt), {
     month: 'short',
     year: 'numeric',
-    timeZone: VIEWER_TIME_ZONE,
+    timeZone,
   })
 
   return (

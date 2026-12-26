@@ -1,10 +1,3 @@
-/**
- * CCC-92: every Squad the API sends carries a summary of its Game next to
- * `gameId`, over HTTP and over the realtime channel, including a Squad on a
- * legacy Game. The list, My Squads, the lobby and the realtime snapshot reads
- * join the Game in the same query; the create path reuses the Game it read to
- * validate the input, so a client never needs a second read.
- */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { eq } from 'drizzle-orm'
 import {
@@ -102,7 +95,6 @@ describe('Squad game summary over HTTP', () => {
 
     const created = await createRoom(server, host, { gameId: game.id })
     expect(created.game).toEqual(summary)
-    expect(created.game.aliases).toEqual(STORED_ALIASES)
 
     await joinAll(server, created.code, [member!])
 

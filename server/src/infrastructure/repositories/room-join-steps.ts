@@ -40,10 +40,7 @@ export interface MembershipInsert {
   readonly member: RoomMember
 }
 
-/**
- * The only constructor of a `joined` outcome. Every successful join and every
- * idempotent answer returns through it, so the outcome shape cannot drift.
- */
+/** The only constructor of a `joined` outcome, so its shape cannot drift. */
 export function joinedOutcome(fields: Omit<JoinedOutcome, 'status'>): JoinedOutcome {
   return {
     status: 'joined',
@@ -236,8 +233,7 @@ function withoutSeat(outcome: JoinOpenRoomOutcome): JoinValidation {
   return { admitted: false, outcome }
 }
 
-/** This user's Membership in this Room, if there is one. */
-async function findMembershipRow(
+export async function findMembershipRow(
   tx: DatabaseTransaction,
   roomId: string,
   userId: string
@@ -250,8 +246,11 @@ async function findMembershipRow(
   return rows[0]
 }
 
-/** Memberships of one Room, read under the room lock. */
-async function countRoomMembers(tx: DatabaseTransaction, roomId: string): Promise<number> {
+/** Memberships of one Room; a join reads it under the room lock. */
+export async function countRoomMembers(
+  tx: Pick<DatabaseTransaction, 'select'>,
+  roomId: string
+): Promise<number> {
   const rows = await tx
     .select({ currentCount: count() })
     .from(roomMembers)

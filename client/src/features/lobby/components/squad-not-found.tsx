@@ -8,7 +8,6 @@ interface SquadNotFoundProps {
   code: string
 }
 
-/** The Lobby's not-found state, with the code the player tried as its mark. */
 export function SquadNotFound({ code }: SquadNotFoundProps) {
   const t = useTranslations()
 

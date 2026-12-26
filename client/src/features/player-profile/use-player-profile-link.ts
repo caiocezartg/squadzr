@@ -1,18 +1,20 @@
 'use client'
 
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { usePrefetchPlayerProfile } from './player-profile-query'
 
 const PLAYER_PARAMETER = 'player'
 
-/** Marks the history entry that opened a profile, so closing it can step back instead of adding one. */
+/**
+ * Marks the history entry that opened a profile, so closing it can step back instead of adding one.
+ * Copied into each entry, since Next writes its own keys into the object `pushState` receives.
+ */
 const OPENED_PROFILE_STATE = { squadzrPlayerProfile: true }
 
 /** Fired after this module writes the URL, since the browser fires nothing for `pushState`. */
 const PROFILE_URL_EVENT = 'squadzr:profile-url'
 
-/** The person whose profile the URL asks for, or `null`. */
 export function playerFromParams(params: URLSearchParams): string | null {
   const id = params.get(PLAYER_PARAMETER)?.trim()
   return id ? id : null
@@ -25,7 +27,6 @@ function urlWith(pathname: string, params: URLSearchParams, playerId: string | n
   return next.size > 0 ? `${pathname}?${next}` : pathname
 }
 
-/** The URL the browser is on now, as the profile reads and rewrites it. */
 function currentUrl(): { readonly pathname: string; readonly params: URLSearchParams } {
   return {
     pathname: window.location.pathname,
@@ -54,10 +55,8 @@ function subscribeToUrl(onChange: () => void): () => void {
 }
 
 /**
- * The person the address bar asks for. It reads `window.location` itself: the profile writes the URL
- * through `window.history` and must see its own writes, Back and Forward included, whatever the App
- * Router has made of them. A navigation the router makes (a link that leaves the profile) re-renders this
- * through `useSearchParams`, and the read then finds the new address.
+ * Reads `window.location` to see its own `history` writes; `useSearchParams` re-renders on router
+ * navigations.
  */
 export function usePlayerFromUrl(): string | null {
   useSearchParams()
@@ -71,9 +70,6 @@ export function usePlayerFromUrl(): string | null {
 export interface PlayerProfileLink {
   /** Opens a person's profile over the current page, in the URL. The page stays mounted. */
   readonly open: (playerId: string) => void
-  /** The address that opens a person's profile over the current page. */
-  readonly hrefFor: (playerId: string) => string
-  /** Reads a profile ahead of `open`. */
   readonly prefetch: (playerId: string) => void
 }
 
@@ -83,21 +79,18 @@ export interface PlayerProfileLink {
  * like the Squad Board's own search writes: the dialog opens at once and no request leaves.
  */
 export function usePlayerProfileLink(): PlayerProfileLink {
-  const pathname = usePathname()
-  const params = useSearchParams()
   const prefetch = usePrefetchPlayerProfile()
 
-  const hrefFor = useCallback(
-    (playerId: string) => urlWith(pathname, params, playerId),
-    [pathname, params]
-  )
   const open = useCallback(
     (playerId: string) =>
-      writeProfileUrl((url) => window.history.pushState(OPENED_PROFILE_STATE, '', url), playerId),
+      writeProfileUrl(
+        (url) => window.history.pushState({ ...OPENED_PROFILE_STATE }, '', url),
+        playerId
+      ),
     []
   )
 
-  return useMemo(() => ({ open, hrefFor, prefetch }), [open, hrefFor, prefetch])
+  return useMemo(() => ({ open, prefetch }), [open, prefetch])
 }
 
 /**

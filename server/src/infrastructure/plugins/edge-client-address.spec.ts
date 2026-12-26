@@ -1,7 +1,8 @@
 import Fastify from 'fastify'
 import { afterEach, describe, expect, it } from 'vitest'
 import errorHandlerPlugin from './error-handler.plugin'
-import edgeGuardPlugin, { EDGE_AUTH_HEADER } from './edge-guard.plugin'
+import { EDGE_AUTH_HEADER } from '@squadzr/schemas'
+import edgeGuardPlugin from './edge-guard.plugin'
 
 const TOKEN = 'edge-secret-0123456789abcdef-0123456789'
 // A proxy in front of the API, as the platform presents it to Fastify.

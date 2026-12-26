@@ -4,9 +4,6 @@
  * own title and description.
  */
 
-import { renderToStaticMarkup } from 'react-dom/server'
-import type { ReactNode } from 'react'
-import { NextIntlClientProvider, createTranslator } from 'next-intl'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import PrivacyPage, { generateMetadata as privacyMetadata } from '@/app/(legal)/privacy/page'
 import TermsPage, { generateMetadata as termsMetadata } from '@/app/(legal)/terms/page'
@@ -18,53 +15,12 @@ import PortugueseTermsPage, {
 } from '@/app/(legal)/pt-br/terms/page'
 import LegalLayout from '@/app/(legal)/layout'
 import { LandingFooter } from '@/components/landing/landing-footer'
-import type { Locale } from '@/i18n/locales'
-import en from '@/locales/en.json'
-import ptBR from '@/locales/pt-BR.json'
-import { ClockProvider } from '@/hooks/use-clock'
-import { SessionProvider } from '@/hooks/use-session'
+import { parsePageJsonLd, renderIn, serverRequest } from './server-render'
 
-const MESSAGES = { en, 'pt-BR': ptBR } as const
-
-// The request's language, which `getLocale` and `getTranslations` read on the server.
-let requestLocale: Locale = 'en'
-
-vi.mock('next-intl/server', () => ({
-  getLocale: () => Promise.resolve(requestLocale),
-  getTranslations: (namespace?: string) =>
-    Promise.resolve(
-      createTranslator({
-        locale: requestLocale,
-        messages: MESSAGES[requestLocale],
-        namespace: namespace as never,
-      })
-    ),
-}))
-
-function renderIn(locale: Locale, element: ReactNode): string {
-  return renderToStaticMarkup(
-    <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]} timeZone="UTC">
-      <ClockProvider>
-        <SessionProvider initialSession={null}>{element}</SessionProvider>
-      </ClockProvider>
-    </NextIntlClientProvider>
-  )
-}
-
-function parsePageJsonLd(html: string): {
-  '@context': string
-  '@graph': Array<Record<string, unknown>>
-} {
-  const matches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
-  expect(matches).toHaveLength(1)
-  return JSON.parse(matches[0]![1]!) as {
-    '@context': string
-    '@graph': Array<Record<string, unknown>>
-  }
-}
+vi.mock('next-intl/server', async () => (await import('./server-render')).nextIntlServer)
 
 beforeEach(() => {
-  requestLocale = 'en'
+  serverRequest.locale = 'en'
 })
 
 describe('privacy policy page', () => {
@@ -109,7 +65,7 @@ describe('privacy policy page', () => {
       description: expect.stringContaining('Discord') as unknown,
     })
 
-    requestLocale = 'pt-BR'
+    serverRequest.locale = 'pt-BR'
     expect(await privacyMetadata()).toMatchObject({ title: 'Política de Privacidade' })
   })
 
@@ -124,7 +80,7 @@ describe('privacy policy page', () => {
       languages,
     })
 
-    requestLocale = 'pt-BR'
+    serverRequest.locale = 'pt-BR'
     const portuguese = await privacyMetadata()
     expect(portuguese.alternates).toEqual({
       canonical: 'https://squadzr.app/pt-br/privacy',
@@ -166,7 +122,7 @@ describe('Portuguese legal pages', () => {
   })
 
   it('keep their links home and to each other in Portuguese', async () => {
-    requestLocale = 'pt-BR'
+    serverRequest.locale = 'pt-BR'
     const page = renderIn('pt-BR', <PrivacyPage />)
     const layout = renderIn('pt-BR', await LegalLayout({ children: 'document' }))
 
@@ -231,7 +187,7 @@ describe('terms of use page', () => {
       description: expect.any(String) as unknown,
     })
 
-    requestLocale = 'pt-BR'
+    serverRequest.locale = 'pt-BR'
     expect(await termsMetadata()).toMatchObject({ title: 'Termos de Uso' })
   })
 

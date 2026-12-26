@@ -1,6 +1,7 @@
 import 'server-only'
 import type { QueryClient } from '@tanstack/react-query'
 import { loadCatalogImportRuns } from '@/lib/server/admin-catalog'
+import { prefetchLogged } from '@/lib/server/prefetch-logged'
 import type { RequestViewer } from '@/lib/server/viewer'
 import { catalogRunsQueryKey } from './catalog-query'
 
@@ -15,19 +16,7 @@ export function prefetchCatalogImportRunsAndWait(
   viewer: RequestViewer,
   page: number
 ): Promise<void> {
-  return queryClient.prefetchQuery({
-    queryKey: catalogRunsQueryKey(page),
-    queryFn: async () => {
-      try {
-        return await loadCatalogImportRuns(viewer, page)
-      } catch (error) {
-        console.error(
-          'Catalog Import Run history read failed; the browser reads it instead:',
-          error
-        )
-        throw error
-      }
-    },
-    retry: false,
-  })
+  return prefetchLogged(queryClient, catalogRunsQueryKey(page), 'Catalog Import Run history', () =>
+    loadCatalogImportRuns(viewer, page)
+  )
 }

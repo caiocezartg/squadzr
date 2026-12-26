@@ -1,10 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useRef } from 'react'
-import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { adminSquadIdParamSchema } from '@squadzr/schemas'
+import { useUrlParamsWriter } from '../shared/use-list-url'
 
-/** The URL parameter that holds the Squad whose side panel is open. */
 export const SQUAD_PARAM = 'squad'
 
 export interface SelectedSquad {
@@ -22,7 +22,7 @@ export interface SelectedSquad {
  * the list's entry is not doubled; a panel the URL opened (a shared link) drops the parameter instead.
  */
 export function useSelectedSquad(): SelectedSquad {
-  const pathname = usePathname()
+  const writeParams = useUrlParamsWriter()
   const router = useRouter()
   const params = useSearchParams()
   const parsed = adminSquadIdParamSchema.shape.id.safeParse(params.get(SQUAD_PARAM))
@@ -36,12 +36,10 @@ export function useSelectedSquad(): SelectedSquad {
 
   const open = useCallback(
     (id: string) => {
-      const query = new URLSearchParams(window.location.search)
-      query.set(SQUAD_PARAM, id)
-      window.history.pushState(null, '', `${pathname}?${query.toString()}`)
+      writeParams({ [SQUAD_PARAM]: id }, 'push')
       pushed.current = true
     },
-    [pathname]
+    [writeParams]
   )
 
   const close = useCallback(() => {
@@ -50,11 +48,8 @@ export function useSelectedSquad(): SelectedSquad {
       router.back()
       return
     }
-    const query = new URLSearchParams(window.location.search)
-    query.delete(SQUAD_PARAM)
-    const value = query.toString()
-    window.history.replaceState(null, '', value ? `${pathname}?${value}` : pathname)
-  }, [pathname, router])
+    writeParams({ [SQUAD_PARAM]: '' }, 'replace')
+  }, [writeParams, router])
 
   return { squadId, open, close }
 }

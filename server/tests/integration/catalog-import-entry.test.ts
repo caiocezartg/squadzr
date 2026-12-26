@@ -2,16 +2,12 @@ import { afterEach, beforeEach, describe, expect, inject, it } from 'vitest'
 import pg from 'pg'
 import type { CatalogImportSummary } from '@application/use-cases/game/catalog-import.use-case'
 import { runCatalogImport, type CatalogImportLogger } from '@interface/catalog/catalog-import-entry'
-import { createCandidate, FakeGameCatalogSource } from '@test/harness/game-catalog-source'
+import { createCandidates, FakeGameCatalogSource } from '@test/harness/game-catalog-source'
 import {
   createIsolatedDatabase,
   type IsolatedDatabase,
   type PostgresHarnessContext,
 } from '@test/harness/postgres'
-
-// CCC-89: the Catalog Import entry owns the pool and the exit code. It logs one
-// structured summary on success, reports failure as exit code 1, and always
-// closes the pool; no child process is involved.
 
 const { Client } = pg
 
@@ -53,13 +49,6 @@ function captureLogger(): {
   }
 }
 
-function candidates(count: number) {
-  return Array.from({ length: count }, (_, index) => {
-    const igdbId = 7000 + index
-    return createCandidate({ igdbId, name: `Game ${igdbId}`, slug: `game-${igdbId}` })
-  })
-}
-
 async function countGames(): Promise<number> {
   const client = new Client({ connectionString: database.url })
   await client.connect()
@@ -83,7 +72,7 @@ async function openConnections(): Promise<number> {
 
 describe('runCatalogImport', () => {
   it('logs one summary, exits 0 and closes its pool after a successful run', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     const recorded = captureLogger()
 
     const exitCode = await runCatalogImport({

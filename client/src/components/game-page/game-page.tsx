@@ -24,11 +24,10 @@ function playerImages(details: GameDetailsDto | undefined): readonly GameImage[]
 const COLUMN_CLASSES = 'min-w-0 min-[901px]:pr-7 min-[901px]:pl-(--game-pad)'
 
 /**
- * A Game Page: the game on the left and its Open Squads live on the right, the way a stream sits beside
- * its chat. From 901px the squads column is as tall as the window and sticks while the page scrolls;
- * below, the page is one column in the order of the markup: the player, the name, the squads, then what
- * the game is. The game comes from the catalog, in the server HTML. A game no import has detailed yet
- * shows what the catalog does know. The layout adds the footer.
+ * A Game Page: the game on the left and its live Open Squads on the right. From 901px the squads
+ * column sticks while the page scrolls; below, one column in markup order. The game comes from the
+ * catalog in the server HTML, and one no import has detailed yet shows what the catalog knows. The
+ * layout adds the footer.
  */
 export function GamePage({ entry }: { readonly entry: GameBySlugResponse }) {
   const t = useTranslations('games')

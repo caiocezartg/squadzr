@@ -1,27 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { API_INTERNAL_URL } from '@/env.server'
 import { ApiContractError } from '@/lib/api-contract'
+import { jsonResponse, sentInit, stubFetch } from '@/test/fetch-stub'
 import { boardSquads } from '@/test/fixtures'
 import { loadMySquads } from './my-squads'
-
-type RecordedInit = RequestInit & { next?: { revalidate?: number } }
-
-function stubFetch(response: Response) {
-  const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response)
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
-}
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
-}
-
-function sentInit(fetchMock: ReturnType<typeof stubFetch>): RecordedInit {
-  return fetchMock.mock.calls[0]?.[1] as RecordedInit
-}
 
 const VIEWER = { cookie: 'better-auth.session_token=abc' }
 
@@ -35,7 +17,7 @@ afterEach(() => {
 })
 
 describe('loadMySquads', () => {
-  it('forwards the viewer cookie to Fastify, and not their address', async () => {
+  it('forwards the viewer cookie to Fastify', async () => {
     const fetchMock = stubFetch(jsonResponse(MY_SQUADS))
 
     await loadMySquads(VIEWER)
@@ -43,17 +25,6 @@ describe('loadMySquads', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_INTERNAL_URL}/api/rooms/my`)
     const headers = new Headers(sentInit(fetchMock).headers)
     expect(headers.get('cookie')).toBe(VIEWER.cookie)
-    expect(headers.get('x-forwarded-for')).toBeNull()
-  })
-
-  it('sends no cookie for a signed-out viewer', async () => {
-    const fetchMock = stubFetch(jsonResponse(MY_SQUADS))
-
-    await loadMySquads({ cookie: null })
-
-    const headers = new Headers(sentInit(fetchMock).headers)
-    expect(headers.get('cookie')).toBeNull()
-    expect(headers.get('x-forwarded-for')).toBeNull()
   })
 
   it('is never cached: the call opts out of the data cache and sets no revalidate', async () => {

@@ -1,15 +1,5 @@
 import { useTranslations } from 'next-intl'
-
-/** Up to two initials of a server's name, for a server with no icon. */
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? '')
-    .join('')
-    .toUpperCase()
-}
+import { initialsOf } from '@/lib/initials-of'
 
 export interface DiscordServerRowProps {
   name: string
@@ -17,10 +7,7 @@ export interface DiscordServerRowProps {
   memberCount: number | null
 }
 
-/**
- * The Discord server behind the typed invite, as a compact row under the field: its icon (initials
- * when it has none), its name and how many members it has. It follows the Lobby's server card.
- */
+/** The Discord server behind the typed invite. It follows the Lobby's server card. */
 export function DiscordServerRow({ name, iconUrl, memberCount }: DiscordServerRowProps) {
   const t = useTranslations('ds.createSquad')
 
@@ -33,7 +20,7 @@ export function DiscordServerRow({ name, iconUrl, memberCount }: DiscordServerRo
           aria-hidden
           className="bg-discord font-display flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold text-white"
         >
-          {initials(name)}
+          {initialsOf(name)}
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

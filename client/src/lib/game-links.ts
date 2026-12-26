@@ -2,7 +2,6 @@ import type { Locale } from '@/i18n/locales'
 import { gamePagePath, isGamePageSlug, localizedPath } from '@/i18n/public-paths'
 import type { PopularGame } from '@/types'
 
-/** The Squad Board filtered by the game's name. */
 function gameSquadsHref(name: string): string {
   return `/squads?search=${encodeURIComponent(name)}`
 }

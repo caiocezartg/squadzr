@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react'
 import { cn } from '@/lib/utils'
 
-/** The header's ground when there is no cover: a mint glow and a Discord-blue one (issue #114, Estados). */
+/** The header's ground when there is no cover: a mint glow and a Discord-blue one. */
 const NO_COVER_GROUND =
   'bg-[radial-gradient(60%_90%_at_25%_10%,rgba(0,255,162,0.16),transparent_70%),radial-gradient(50%_80%_at_90%_0%,rgba(78,90,232,0.18),transparent_70%)]'
 
@@ -15,10 +15,8 @@ interface ProfileHeroProps {
 }
 
 /**
- * The profile's header (docs/design/PlayerProfile.mockup.html). The cover of the most played Game,
- * blurred, sits under a fade into the panel colour. The glow of an empty profile is its ground the
- * whole time, so a cover still loading shows the glow and then fades in over it, and a cover the
- * browser already holds is in place from the first paint.
+ * The glow stays under the cover, so a loading cover fades in over it and a cached one paints at
+ * once.
  */
 export function ProfileHero({ coverUrl, compact }: ProfileHeroProps) {
   return (

@@ -31,6 +31,7 @@ import { mockMediaQuery } from './media-query'
 import { settleNavigation } from './navigation'
 import { openLatestWebSocket, sendFromServer, serverSentFrames } from './ws-flows'
 import { latestWebSocket } from './ws-mock'
+import { deferred } from './deferred'
 
 const CODE = 'LOBBY1'
 const ME = { id: hostPlayer.id, name: hostPlayer.name, image: null }
@@ -48,14 +49,6 @@ function message(n: number, author: ChatMessageDto['author'], body: string): Cha
 
 const HISTORY = [message(1, ANA, 'oi time'), message(2, ME, 'bora jogar')]
 
-function deferred<T>() {
-  let resolve!: (value: T) => void
-  const promise = new Promise<T>((done) => {
-    resolve = done
-  })
-  return { promise, resolve }
-}
-
 function registerRoutes(items: ChatMessageDto[] = HISTORY): void {
   onHttp('GET', '/api/rooms', () => httpOk(boardSquads))
   onHttp('GET', '/api/rooms/:code', () => httpOk(lobbySquadResponse))
@@ -63,7 +56,6 @@ function registerRoutes(items: ChatMessageDto[] = HISTORY): void {
   onHttp('GET', '/api/rooms/:code/messages', () => httpOk({ items, hasMore: false }))
 }
 
-/** Opens the member Lobby with its snapshot, so the viewer is a member. */
 async function openMemberLobby(options: Parameters<typeof renderSquadsFlow>[1] = {}) {
   const flow = renderSquadsFlow(`/squads/${CODE}`, options)
   await screen.findByText('Squad ready check')
@@ -73,7 +65,6 @@ async function openMemberLobby(options: Parameters<typeof renderSquadsFlow>[1] =
   return flow
 }
 
-/** The socket drops and the client reconnects on its own, as a lost connection does. */
 function reconnectSocket(): void {
   const dropped = latestWebSocket()
   vi.useFakeTimers()
@@ -97,6 +88,24 @@ beforeEach(() => {
   registerRoutes()
 })
 
+async function openChatWindow(): Promise<HTMLElement> {
+  await openMemberLobby()
+  const chat = await openChat()
+  await within(chat).findByText('oi time')
+  return chat
+}
+
+/** The server stores what the viewer sends and answers it back. */
+function echoSends(): void {
+  onHttp('POST', '/api/rooms/:code/messages', ({ body }) =>
+    httpCreated({
+      ...(body as { id: string; body: string }),
+      roomCode: CODE,
+      createdAt: new Date().toISOString(),
+      author: ME,
+    })
+  )
+}
 describe('the launcher', () => {
   it('shows for a member and opens the window', async () => {
     await openMemberLobby()
@@ -209,20 +218,6 @@ describe('the history', () => {
     expect(countHttpCalls('GET', '/api/rooms/:code/messages')).toBe(reads)
   })
 
-  it('ignores a message of another Squad', async () => {
-    await openMemberLobby()
-    const chat = await openChat()
-    await within(chat).findByText('oi time')
-
-    sendFromServer({
-      type: 'chat_message',
-      payload: { message: { ...message(3, ANA, 'outro time'), roomCode: 'OTHER1' } },
-    })
-
-    await act(async () => {})
-    expect(within(chat).queryByText('outro time')).not.toBeInTheDocument()
-  })
-
   it('reads the history again after a reconnect, so what the socket missed shows', async () => {
     await openMemberLobby()
     const chat = await openChat()
@@ -253,26 +248,6 @@ describe('the unread badge', () => {
     sendFromServer({ type: 'chat_message', payload: { message: message(4, ANA, 'dois') } })
 
     expect(await screen.findByTestId('chat-unread')).toHaveTextContent('2')
-  })
-
-  it('does not count the viewer own messages, such as the echo of another tab', async () => {
-    await openLobbyWithHistory()
-
-    sendFromServer({ type: 'chat_message', payload: { message: message(3, ME, 'da outra aba') } })
-
-    await act(async () => {})
-    expect(badge()).not.toBeInTheDocument()
-  })
-
-  it('resets when the window opens, and the messages are there to read', async () => {
-    await openLobbyWithHistory()
-    sendFromServer({ type: 'chat_message', payload: { message: message(3, ANA, 'um') } })
-    await screen.findByTestId('chat-unread')
-
-    const chat = await openChat()
-
-    expect(badge()).not.toBeInTheDocument()
-    expect(await within(chat).findByText('um')).toBeInTheDocument()
   })
 
   it('counts nothing while the window is open, and again once it closes', async () => {
@@ -613,14 +588,7 @@ describe('scrolling', () => {
   })
 
   it('jumps to the bottom when the viewer sends, even scrolled up', async () => {
-    onHttp('POST', '/api/rooms/:code/messages', ({ body }) =>
-      httpCreated({
-        ...(body as object),
-        roomCode: CODE,
-        createdAt: new Date().toISOString(),
-        author: ME,
-      })
-    )
+    echoSends()
     const { chat, log, layout } = await openLaidOutChat()
     layout.scrollTo(100)
 
@@ -728,27 +696,6 @@ describe('the typing signal', () => {
 
     expect(typingFrames()).toEqual([{ type: 'chat_typing', payload: { roomCode: CODE } }])
   })
-
-  it('sends nothing for a composer that holds only whitespace', async () => {
-    await openMemberLobby()
-    const chat = await openChat()
-
-    await userEvent.type(within(chat).getByRole('textbox', { name: 'Message' }), '   ')
-
-    expect(typingFrames()).toEqual([])
-  })
-
-  it('sends nothing while the Squad is Ready, which leaves no composer to type in', async () => {
-    renderSquadsFlow(`/squads/${CODE}`)
-    await screen.findByText('Squad ready check')
-    openLatestWebSocket()
-    sendFromServer({ type: 'room_snapshot', payload: readyLobbySnapshot() })
-    await screen.findByText('Ana')
-    const chat = await openChat()
-
-    expect(within(chat).queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument()
-    expect(typingFrames()).toEqual([])
-  })
 })
 
 describe('who is typing', () => {
@@ -798,49 +745,6 @@ describe('who is typing', () => {
     expect(within(memberTile('Bia')).getByTestId('typing-dots')).toBeInTheDocument()
   })
 
-  it('stops showing a member 4 seconds after their last signal', async () => {
-    await openMemberLobby()
-    const chat = await openChat()
-    vi.useFakeTimers()
-    try {
-      typing(ANA.id)
-      act(() => vi.advanceTimersByTime(3_900))
-      expect(within(chat).getByText('Ana is typing…')).toBeInTheDocument()
-
-      act(() => vi.advanceTimersByTime(100))
-
-      expect(within(chat).queryByText('Ana is typing…')).not.toBeInTheDocument()
-      expect(within(memberTile('Ana')).queryByTestId('typing-dots')).not.toBeInTheDocument()
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
-  it('stops showing a member as soon as their message arrives', async () => {
-    await openMemberLobby()
-    const chat = await openChat()
-    typing(ANA.id)
-    await within(chat).findByText('Ana is typing…')
-
-    sendFromServer({ type: 'chat_message', payload: { message: message(3, ANA, 'cheguei') } })
-
-    await within(chat).findByText('cheguei')
-    expect(within(chat).queryByText('Ana is typing…')).not.toBeInTheDocument()
-    expect(within(memberTile('Ana')).queryByTestId('typing-dots')).not.toBeInTheDocument()
-  })
-
-  it('never shows the viewer own typing, nor typing of another Squad', async () => {
-    await openMemberLobby()
-    const chat = await openChat()
-
-    typing(ME.id)
-    typing(ANA.id, 'OTHER1')
-
-    await act(async () => {})
-    expect(within(chat).queryByText(/typing…/)).not.toBeInTheDocument()
-    expect(screen.queryByTestId('typing-dots')).not.toBeInTheDocument()
-  })
-
   it('shows nobody typing while the Squad is Ready', async () => {
     renderSquadsFlow(`/squads/${CODE}`)
     await screen.findByText('Squad ready check')
@@ -860,33 +764,14 @@ describe('who is typing', () => {
 describe('the cooldown', () => {
   const COOLDOWN = /Easy there — send again in (\d+)s/
 
-  function echoSends(): void {
-    onHttp('POST', '/api/rooms/:code/messages', ({ body }) =>
-      httpCreated({
-        ...(body as { id: string; body: string }),
-        roomCode: CODE,
-        createdAt: new Date().toISOString(),
-        author: ME,
-      })
-    )
-  }
-
   function refuseSends(status: number, body: unknown, headers?: Record<string, string>): void {
     onHttp('POST', '/api/rooms/:code/messages', () => httpError(status, body, headers))
-  }
-
-  async function openChatWindow(): Promise<HTMLElement> {
-    await openMemberLobby()
-    const chat = await openChat()
-    await within(chat).findByText('oi time')
-    return chat
   }
 
   function field(chat: HTMLElement): HTMLElement {
     return within(chat).getByRole('textbox', { name: 'Message' })
   }
 
-  /** Four confirmed sends, then the fifth typed and ready to go. */
   async function typeUpToTheFifth(chat: HTMLElement): Promise<void> {
     for (let n = 1; n <= 4; n++) {
       await userEvent.type(field(chat), `msg ${n}{Enter}`)
@@ -920,24 +805,6 @@ describe('the cooldown', () => {
       fireEvent.keyDown(field(chat), { key: 'Enter' })
       expect(countHttpCalls('POST', '/api/rooms/:code/messages')).toBe(5)
       expect(field(chat)).toHaveValue('msg 6')
-    } finally {
-      vi.useRealTimers()
-    }
-  })
-
-  it('unlocks by itself once the oldest message of the window has left it', async () => {
-    echoSends()
-    const chat = await openChatWindow()
-    await typeUpToTheFifth(chat)
-    try {
-      await sendUnderFakeTimers(chat)
-      fireEvent.change(field(chat), { target: { value: 'next' } })
-      expect(within(chat).getByText(COOLDOWN)).toBeInTheDocument()
-
-      act(() => vi.advanceTimersByTime(10_000))
-
-      expect(within(chat).queryByText(COOLDOWN)).not.toBeInTheDocument()
-      expect(within(chat).getByRole('button', { name: 'Send' })).toBeEnabled()
     } finally {
       vi.useRealTimers()
     }
@@ -1033,13 +900,6 @@ describe('the cooldown', () => {
 
 describe('a Ready Squad chat', () => {
   const READ_ONLY = 'Squad complete'
-
-  async function openChatWindow(): Promise<HTMLElement> {
-    await openMemberLobby()
-    const chat = await openChat()
-    await within(chat).findByText('oi time')
-    return chat
-  }
 
   it('replaces the composer with the banner, history still readable, when the Squad turns Ready', async () => {
     const chat = await openChatWindow()

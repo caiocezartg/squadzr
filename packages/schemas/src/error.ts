@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-// HTTP error response
 export const errorResponseSchema = z.object({
   error: z.string(),
   message: z.string(),

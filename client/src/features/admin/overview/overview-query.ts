@@ -13,12 +13,10 @@ import { api } from '@/lib/api'
 // The live numbers (online users above all) move on their own, so a page left open reads them again.
 const OVERVIEW_REFETCH_MS = 30_000
 
-/** The cache key of the Overview for one period. */
 export function overviewQueryKey(period: OverviewPeriod) {
   return ['admin', 'overview', period] as const
 }
 
-/** The cache key of one metric's Activity series for one period. */
 export function activityQueryKey(metric: ActivityMetric, period: OverviewPeriod) {
   return ['admin', 'activity', metric, period] as const
 }

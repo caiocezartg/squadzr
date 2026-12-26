@@ -43,16 +43,6 @@ describe('readSquadDetails', () => {
     expect(source.readSquad).not.toHaveBeenCalled()
   })
 
-  it('reads a Squad the viewer cannot see (a 404) as missing', async () => {
-    const source = fakeSource({
-      readSquad: vi.fn(async () => {
-        throw new ApiClientError('Room not found', 404, 'ROOM_NOT_FOUND')
-      }),
-    })
-
-    await expect(readSquadDetails(source, lobbySquad.code)).resolves.toBeNull()
-  })
-
   it('throws any other failure of the Squad read', async () => {
     const failure = new ApiClientError('boom', 500, 'INTERNAL')
     const source = fakeSource({

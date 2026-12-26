@@ -1,7 +1,6 @@
 /** What kind of channel an invite points to; Discord's own type numbers stay in infrastructure. */
 export type DiscordChannelKind = 'voice' | 'stage' | 'other'
 
-/** The channel an invite takes the person to. */
 export interface DiscordInviteChannel {
   readonly id: string
   readonly name: string

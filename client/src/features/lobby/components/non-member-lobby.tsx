@@ -14,20 +14,16 @@ interface NonMemberLobbyProps {
   /** The Squad's public projection: everything a viewer outside it may know. */
   squad: PublicSquad
   viewerId: string
-  /** A join request is in flight. */
   joining: boolean
   onJoin: () => void
 }
 
-/** The members the public projection names, as the tiles draw them: the host is the Squad's own. */
 function previewPlayers(squad: PublicSquad): Player[] {
   return squad.memberPreview.map((member) => ({ ...member, isHost: member.id === squad.hostId }))
 }
 
 /**
- * The Lobby of a signed-in viewer who is not in the Squad (reference, Lobby): the cover, the counter, the
- * member preview and the open slots, the locked invite, and the way in. It is built from the public
- * projection alone. It has no Presence and no live channel, and the invite never leaves its lock.
+ * Built from the public projection alone: no Presence, no live channel, the invite stays locked.
  */
 export function NonMemberLobby({ squad, viewerId, joining, onJoin }: NonMemberLobbyProps) {
   const t = useTranslations('ds.lobby')

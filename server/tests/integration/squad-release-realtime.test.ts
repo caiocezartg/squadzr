@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { roomSnapshotMessageSchema, wsServerMessageSchema } from '@squadzr/schemas/ws'
 import { signIn, type TestUser } from '@test/harness/auth'
-import { DISCORD_INVITE, createRoom, insertGame, roomAction } from '@test/harness/rooms'
+import { DISCORD_INVITE, createRoom, insertGame, joinAll } from '@test/harness/rooms'
 import {
   connect,
   joinRoomChannel,
@@ -11,10 +11,6 @@ import {
 } from '@test/harness/realtime'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import type { RoomDto } from '@squadzr/schemas'
-
-// #112: after the commit of a Squad Release, the members of each affected Squad get the new
-// snapshot, the people who left lose the channel, the board hears about every Squad and each
-// notification is pushed, with the invite only on `room_ready`.
 
 let server: TestServer
 let gameId: string
@@ -44,11 +40,6 @@ async function squad(host: TestUser, maxPlayers: number): Promise<RoomDto> {
   return createRoom(server, host, { gameId, maxPlayers })
 }
 
-async function join(user: TestUser, room: RoomDto): Promise<void> {
-  const response = await roomAction(server, user, room.code, 'join')
-  expect(response.statusCode, response.body).toBe(200)
-}
-
 const typesOf = (messages: ServerMessage[]) => messages.map((message) => message.type)
 
 describe('after a Squad Release commits', () => {
@@ -56,8 +47,8 @@ describe('after a Squad Release commits', () => {
     const [hostA, owner, heir, other] = await people('Host A', 'Owner', 'Heir', 'Other')
     const a = await squad(hostA!, 2)
     const b = await squad(owner!, 4)
-    await join(heir!, b)
-    await join(other!, b)
+    await joinAll(server, b.code, [heir!])
+    await joinAll(server, b.code, [other!])
     const heirSocket = await open(heir!)
     const ownerSocket = await open(owner!)
     const board = await open()
@@ -65,7 +56,7 @@ describe('after a Squad Release commits', () => {
     await joinRoomChannel(ownerSocket, b.code)
     await subscribeCatalog(board)
 
-    await join(owner!, a)
+    await joinAll(server, a.code, [owner!])
 
     const heirMessages = await heirSocket.drain()
     const snapshot = roomSnapshotMessageSchema.parse(
@@ -107,14 +98,14 @@ describe('after a Squad Release commits', () => {
     const [hostA, owner, busy] = await people('Host A', 'Owner', 'Busy')
     const a = await squad(hostA!, 2)
     const b = await squad(owner!, 3)
-    await join(busy!, b)
+    await joinAll(server, b.code, [busy!])
     await squad(busy!, 3)
     const busySocket = await open(busy!)
     const board = await open()
     await joinRoomChannel(busySocket, b.code)
     await subscribeCatalog(board)
 
-    await join(owner!, a)
+    await joinAll(server, a.code, [owner!])
 
     expect(typesOf(await busySocket.drain())).toContain('room_deleted')
     const boardMessages = await board.drain()
@@ -130,11 +121,11 @@ describe('after a Squad Release commits', () => {
     const [hostA, owner, heir] = await people('Host A', 'Owner', 'Heir')
     const a = await squad(hostA!, 2)
     const b = await squad(owner!, 3)
-    await join(heir!, b)
+    await joinAll(server, b.code, [heir!])
     const heirSocket = await open(heir!)
     const ownerSocket = await open(owner!)
 
-    await join(owner!, a)
+    await joinAll(server, a.code, [owner!])
 
     const pushed = async (session: RealtimeSession) =>
       (await session.drain())

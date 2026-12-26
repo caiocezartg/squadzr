@@ -26,7 +26,6 @@ function stepProgress(progress: number, index: number): number {
   return Math.min(1, Math.max(0, progress * STEP_COUNT - index))
 }
 
-/** The 2px bar under a step's numeral, filling linearly with the step's third of the track. */
 function StepBar({
   progress,
   index,
@@ -58,16 +57,9 @@ function measureProgress(track: HTMLElement): number | null {
 const FIRST_PLAY_AMOUNT = 0.75
 
 /**
- * "Como funciona" at wide widths with motion (reference, Motion: "Como funciona"). A track three
- * viewports tall holds a sticky stage: the section heading, then the steps on the left and the active
- * step's mockup on the right. The scroll through the track picks the active step in thirds; its numeral fills mint, the
- * bar under each numeral fills with its third, and the mockups crossfade. Each mockup plays its
- * micro-animation once, the first time its step is active on screen. Once the third step completes,
- * the track ends and the stage scrolls away with the page.
- *
- * The scroll handler only sets state from the progress motion already measured; it reads no layout.
- * Every step's copy stays in the list at every scroll position: an inactive step is dimmed, never
- * hidden.
+ * A sticky stage over a track three viewports tall: the scroll picks the step in thirds and each
+ * mockup plays once. The scroll handler reads no layout. Every step's copy stays in the list: an
+ * inactive one is dimmed, never hidden.
  */
 interface HowItWorksStageProps {
   /** The section's heading, pinned above the steps. */

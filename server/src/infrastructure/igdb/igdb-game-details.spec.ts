@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { toGameDetails } from './igdb-game-details'
 import { igdbGameSchema } from './igdb.schemas'
 
-// #230: the details of one IGDB game. Every payload goes through the page
-// schema first, so these cases also pin that each detail field may be absent.
+// Payloads pass the page schema first, so these cases also pin that detail fields may be absent.
 
 const IMAGES = 'https://images.igdb.com/igdb/image/upload'
 

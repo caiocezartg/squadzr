@@ -22,9 +22,6 @@ import {
 } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// Characterizes the Squad Chat HTTP contract against PostgreSQL: who can read and send,
-// the idempotent send, the stored instant and the history that dies with its Squad.
-
 const START = new Date('2026-06-01T12:00:00.123Z')
 
 let server: TestServer

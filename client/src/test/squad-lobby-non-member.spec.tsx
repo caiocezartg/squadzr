@@ -336,7 +336,6 @@ describe('the Lobby for a signed-in non-member', () => {
   describe('when the join closes the last slot', () => {
     const roster = [hostPlayer, { ...guestPlayer, id: outsider.id, name: outsider.name }]
 
-    /** Joins from the non-member view, and answers with the Ready snapshot the join produced. */
     async function joinIntoReadySquad() {
       registerSquadRoutes()
       const { user } = renderSquadsFlow('/squads/LOBBY1', { user: outsider })

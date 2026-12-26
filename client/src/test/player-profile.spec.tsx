@@ -8,7 +8,7 @@
 
 import { act, screen, waitFor, within } from '@testing-library/react'
 import type { PlayerProfileDto } from '@squadzr/schemas'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTestQueryClient, renderSquadsFlow } from './harness'
 import {
   boardSquads,
@@ -193,6 +193,22 @@ describe('closing the profile', () => {
     expect(await profileDialog()).toBeInTheDocument()
   })
 
+  it('gives each opened profile a history state of its own', async () => {
+    const { user } = await openLobby({ [guestPlayer.id]: anaProfile })
+    const pushState = vi.spyOn(window.history, 'pushState')
+    const open = () => user.click(screen.getByRole('button', { name: "View Ana's profile" }))
+
+    await open()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await open()
+
+    // Next writes its own keys into the state it receives, so a shared object would carry them over.
+    const [first, second] = pushState.mock.calls.map(([state]) => state)
+    expect(second).toEqual({ squadzrPlayerProfile: true })
+    expect(second).not.toBe(first)
+  })
+
   it('opens again after it was closed', async () => {
     const { user } = await openLobby({ [guestPlayer.id]: anaProfile })
     await user.click(screen.getByRole('button', { name: "View Ana's profile" }))
@@ -287,9 +303,6 @@ describe('a profile that cannot be shown', () => {
 
   it('offers another try when the read fails', async () => {
     let failing = true
-    onHttp('GET', '/api/rooms', () => httpOk(boardSquads))
-    onHttp('GET', '/api/rooms/my', () => httpOk({ hosted: [], joined: [] }))
-    onHttp('GET', '/api/notifications', () => httpOk({ notifications: [] }))
     onHttp('GET', '/api/users/:id/profile', () =>
       failing
         ? httpError(500, { error: 'INTERNAL_SERVER_ERROR', message: 'Boom' })
@@ -313,9 +326,6 @@ describe('a profile that cannot be shown', () => {
     const gate = new Promise<void>((resolve) => {
       release = resolve
     })
-    onHttp('GET', '/api/rooms', () => httpOk(boardSquads))
-    onHttp('GET', '/api/rooms/my', () => httpOk({ hosted: [], joined: [] }))
-    onHttp('GET', '/api/notifications', () => httpOk({ notifications: [] }))
     onHttp('GET', '/api/users/:id/profile', async () => {
       await gate
       return httpOk({ profile: anaProfile })
@@ -333,7 +343,6 @@ describe('a profile that cannot be shown', () => {
 
 describe('a Squad that fills', () => {
   it("reads the viewer's profile again when its notification is pushed", async () => {
-    registerRoutes()
     const queryClient = createTestQueryClient()
     queryClient.setQueryData(['player-profile', 'user-1'], emptyProfile('user-1', 'Caio'))
     queryClient.setQueryData(['player-profile', guestPlayer.id], anaProfile)

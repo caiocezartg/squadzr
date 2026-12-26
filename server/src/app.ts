@@ -15,6 +15,7 @@ import type { IGameCatalogSource } from '@domain/services/game-catalog-source.in
 import type { DiscordInvitePreviewProvider } from '@domain/services/discord-invite-preview-provider.interface'
 import { SystemClock } from '@infrastructure/services/system-clock'
 import errorHandlerPlugin from '@infrastructure/plugins/error-handler.plugin'
+import responseCachingPlugin from '@infrastructure/plugins/response-caching.plugin'
 import edgeGuardPlugin from '@infrastructure/plugins/edge-guard.plugin'
 import requestRateLimitPlugin from '@infrastructure/plugins/request-rate-limit.plugin'
 import originGuardPlugin from '@infrastructure/plugins/origin-guard.plugin'
@@ -63,10 +64,8 @@ export interface BuildAppOptions {
 }
 
 /**
- * Serializes a request for the request log with the whole query string removed
- * (the path alone is kept), so sensitive parameters can never leak into the log
- * by omission — e.g. the Discord OAuth `code` on the auth callback.
- * Mirrors Fastify's default `req` serializer field for field.
+ * Drops the query string so secrets (the OAuth `code`) never reach the log. Otherwise mirrors
+ * Fastify's default `req` serializer field for field.
  */
 function serializeRequestUrl(req: FastifyRequest): {
   method?: string
@@ -97,7 +96,6 @@ function serializeRequestUrl(req: FastifyRequest): {
  */
 export const requestLogSerializers = { req: serializeRequestUrl }
 
-/** Options of the environment-derived server logger, as consumed by Fastify. */
 export function defaultLogger(env: Env): FastifyLoggerOptions {
   return {
     level: env.LOG_LEVEL,
@@ -172,7 +170,9 @@ export async function buildApp({
 
   await fastify.register(errorHandlerPlugin, { config: env })
 
-  // First of all: a request that did not come through the edge gets nothing, not even a CORS answer.
+  await fastify.register(responseCachingPlugin)
+
+  // A request that did not come through the edge gets nothing, not even a CORS answer.
   await fastify.register(edgeGuardPlugin, { token: env.EDGE_AUTH_TOKEN })
 
   await fastify.register(cors, {

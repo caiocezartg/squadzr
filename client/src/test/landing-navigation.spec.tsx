@@ -13,14 +13,10 @@ import { LOCALE_COOKIE } from '@/i18n/locales'
 import { loadDocument } from '@/lib/load-document'
 import { createHarnessNavigation } from './navigation'
 import { authStore, signInAsFakeUser } from './stubs'
+import { readLocaleCookie } from './locale-cookie'
 
 // The language switch opens a public page's twin as a new document, which jsdom cannot load.
 vi.mock('@/lib/load-document', () => ({ loadDocument: vi.fn() }))
-
-function readLocaleCookie(): string | undefined {
-  const entry = document.cookie.split('; ').find((cookie) => cookie.startsWith(`${LOCALE_COOKIE}=`))
-  return entry?.slice(LOCALE_COOKIE.length + 1)
-}
 
 /** The observers the page created, with what each one watches, so a spec can report what they see. */
 const observers: {
@@ -51,7 +47,6 @@ class ControlledIntersectionObserver {
 
 const OriginalIntersectionObserver = globalThis.IntersectionObserver
 
-/** Reports `target` as intersecting or not to the observer that watches it. */
 function report(target: Element, isIntersecting: boolean) {
   const observer = observers.find((entry) => !entry.disconnected && entry.targets.includes(target))
   if (!observer) throw new Error('No observer watches the target')

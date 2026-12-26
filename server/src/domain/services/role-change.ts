@@ -21,16 +21,10 @@ export type RoleChangeDecision =
   | 'change'
 
 /**
- * The role change rules, in the order they apply:
- *
- * 1. The actor, as just re-read, is an admin or the owner. A demotion that landed a moment ago counts,
- *    and so does an account that is gone (`actor_not_admin`, 403 `ADMIN_REQUIRED`).
- * 2. The target exists (`user_not_found`).
- * 3. The target is not the actor: nobody changes their own role (`own_role`).
- * 4. The target is not the owner: nobody changes the owner's role (`target_is_owner`).
- * 5. The actor may act on this target and hand out the requested role (`forbidden`): the owner changes
- *    anyone else, an admin only `user` and `moderator` accounts, and `owner` is never handed out.
- * 6. A role the target already has is a no-op, with no Audit Entry (`unchanged`).
+ * The role change rules, checked in order on the actor's role re-read under the lock, so an actor
+ * just demoted or deleted is refused (403 `ADMIN_REQUIRED`). Nobody changes their own role or the
+ * owner's, an admin manages only `user` and `moderator` accounts, and `owner` is never handed out.
+ * A role the target already has is a no-op with no Audit Entry.
  */
 export function decideRoleChange(facts: RoleChangeFacts): RoleChangeDecision {
   if (facts.actorRole !== 'admin' && facts.actorRole !== 'owner') return 'actor_not_admin'

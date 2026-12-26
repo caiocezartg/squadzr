@@ -11,13 +11,10 @@ import { DiscordIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
 import { useCopiedFlag } from '../use-copied-flag'
 
-/** How long the link row's copy button says "Copied" (reference, DiscordInvite). */
 const COPIED_MS = 1_800
 
-/** What the invite's mask shows in place of the link, while the Squad forms. */
 const MASKED_LINK = 'discord.gg/••••••••'
 
-/** The link row, whose two actions sit beside it from this width of the panel and under it below. */
 const FOOTER_CLASSES =
   'flex flex-col gap-2.5 border-t px-3.5 py-3 @2xl:flex-row @2xl:items-center @2xl:gap-3'
 const ACTIONS_CLASSES = 'grid grid-cols-1 gap-2 min-[425px]:grid-cols-2 @2xl:flex @2xl:shrink-0'
@@ -26,17 +23,14 @@ const ACTION_CLASSES = 'max-sm:px-2.5 @2xl:px-4'
 /** The call line stands where the stats row was and matches the locked panel's slots row. */
 const CALL_CLASSES = 'flex min-h-12 items-center gap-3 border-t px-3.5 py-2.5'
 
-/** The two actions of the locked panel, dimmed until the Squad completes. */
 const DIMMED_ACTIONS = [
   ['copyLink', Copy],
   ['open', ExternalLink],
 ] as const
 
-/** The display title both panels open with. */
 const TITLE_CLASSES = 'font-display text-[34px] leading-none font-black uppercase @2xl:text-[40px]'
 
 interface LockedInviteProps {
-  /** Members the Squad has. */
   readonly filled: number
   readonly total: number
   /** The roster has not arrived yet: the meter and the slots left pulse as placeholders. */
@@ -44,10 +38,8 @@ interface LockedInviteProps {
 }
 
 /**
- * The invite panel while the Squad forms (reference, DiscordInvite): a lock, what it waits for, how many
- * slots are left and the masked link over the two actions, dimmed. It takes the Ready panel's place and
- * about its height, so the column does not jump when the Squad completes. The mask is not the invite, so it
- * never carries a character of it.
+ * Same height as the Ready panel, so the column does not jump. The mask never carries a character
+ * of the invite.
  */
 export function LockedInvite({ filled, total, pending = false }: LockedInviteProps) {
   const t = useTranslations('ds.invite')
@@ -111,11 +103,8 @@ interface ReadyInviteProps {
 }
 
 /**
- * The invite once the last slot closes (reference, DiscordInvite): the "Bora pro Discord" panel. Its card
- * shows the Discord server (icon and name, over its banner) when the API could read the invite, and the
- * Squad's own cover and name otherwise, then the voice call to join (a Squad without one has no call line).
- * Either way the card has the same structure, so nothing moves when the server arrives. The sheen
- * sweeps once on entry and never loops.
+ * Server card from the Discord preview, else the Squad's cover and name; same structure, so nothing
+ * moves. The sheen sweeps once.
  */
 export function ReadyInvite({
   invite,
@@ -244,13 +233,11 @@ export function ReadyInvite({
 }
 
 interface LinkRowProps {
-  /** The border and text colours of the row. */
   readonly tone: string
   readonly link: ReactNode
   readonly actions: ReactNode
 }
 
-/** The invite's link row: the link, and the two actions beside it or under it. */
 function LinkRow({ tone, link, actions }: LinkRowProps) {
   return (
     <div className={cn(FOOTER_CLASSES, tone)}>
@@ -269,7 +256,6 @@ interface CallLineProps {
   readonly label: string
 }
 
-/** The server card's call line: the voice call the Squad meets in, its name truncated when long. */
 function CallLine({ name, label }: CallLineProps) {
   return (
     <p className={cn(CALL_CLASSES, 'border-white/10')}>
@@ -294,7 +280,6 @@ interface ServerIconProps {
   readonly pending: boolean
 }
 
-/** The server's icon with the Discord badge on its corner. */
 function ServerIcon({ src, pending }: ServerIconProps) {
   return (
     <span className="relative size-13 shrink-0">

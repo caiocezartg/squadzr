@@ -1,9 +1,8 @@
 /**
- * CCC-33 characterizations updated for CCC-37's protocol v2: authoritative room
- * snapshots, Membership events after commit and member-based Presence. Identity,
- * catalog privacy and retention checks remain covered through in-memory sockets.
+ * Room snapshots, Membership events after commit and member-based Presence, with identity, catalog
+ * privacy and retention checks, through in-memory sockets.
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { signIn, signInMany } from '@test/harness/auth'
 import {
   createRoom,
@@ -32,19 +31,17 @@ async function open(...args: Parameters<typeof connect>): Promise<RealtimeSessio
   return session
 }
 
-async function setup(): Promise<TestServer> {
+beforeEach(async () => {
   server = await buildTestServer()
-  return server
-}
+})
 
 afterEach(async () => {
   for (const session of sessions.splice(0)) session.client.terminate()
-  await server?.close()
+  await server.close()
 })
 
 describe('connection identity', () => {
   it('accepts a guest without a session and answers ping with pong', async () => {
-    await setup()
     const guest = await open(server)
     expect(guest.protocol).toEqual({
       type: 'protocol',
@@ -58,7 +55,6 @@ describe('connection identity', () => {
   })
 
   it('treats a forged session cookie as a guest instead of rejecting the upgrade', async () => {
-    await setup()
     const forged = await open(server, null, { cookie: 'better-auth.session_token=forged.token' })
 
     forged.send({ type: 'join_room', payload: { roomCode: 'ABCDEF' } })
@@ -70,7 +66,6 @@ describe('connection identity', () => {
   })
 
   it('lets a guest subscribe to the catalog but not to a room channel', async () => {
-    await setup()
     const guest = await open(server)
 
     await subscribeCatalog(guest)
@@ -91,7 +86,6 @@ describe('connection identity', () => {
   })
 
   it('identifies an authenticated member from the session cookie, never from the payload', async () => {
-    await setup()
     const host = await signIn(server, 'Host')
     const game = await insertGame(server, 3)
     const room = await createRoom(server, host, { gameId: game.id, maxPlayers: 3 })
@@ -115,7 +109,6 @@ describe('connection identity', () => {
   })
 
   it('rejects room channels for unknown rooms and for users without Membership', async () => {
-    await setup()
     const [host, outsider] = await signInMany(server, 2)
     const game = await insertGame(server)
     const room = await createRoom(server, host!, { gameId: game.id })
@@ -136,7 +129,6 @@ describe('connection identity', () => {
   })
 
   it('rejects room channels once the Open Room expired, even before deletion', async () => {
-    await setup()
     const host = await signIn(server)
     const game = await insertGame(server)
     const room = await createRoom(server, host, { gameId: game.id })
@@ -158,7 +150,6 @@ describe('connection identity', () => {
   })
 
   it('answers ROOM_NOT_FOUND to non-members of a Ready Room, like a missing room', async () => {
-    await setup()
     const [host, member, outsider] = await signInMany(server, 3)
     const game = await insertGame(server)
     const room = await createRoom(server, host!, { gameId: game.id, maxPlayers: 2 })
@@ -199,7 +190,6 @@ describe('connection identity', () => {
 
 describe('catalog subscription', () => {
   it('pushes room_created / room_updated only while subscribed', async () => {
-    await setup()
     const [host, member] = await signInMany(server, 2)
     const game = await insertGame(server)
     const viewer = await open(server)
@@ -221,7 +211,6 @@ describe('catalog subscription', () => {
   })
 
   it('does not push catalog events to connections that never subscribed', async () => {
-    await setup()
     const host = await signIn(server)
     const game = await insertGame(server)
     const idle = await open(server)
@@ -232,7 +221,6 @@ describe('catalog subscription', () => {
   })
 
   it('keeps one catalog entry per socket when subscribe_lobby is repeated', async () => {
-    await setup()
     const viewer = await open(server)
 
     await subscribeCatalog(viewer)
@@ -242,7 +230,6 @@ describe('catalog subscription', () => {
   })
 
   it('removes the catalog subscription when the socket closes', async () => {
-    await setup()
     const viewer = await open(server)
     const other = await open(server)
     await subscribeCatalog(viewer)
@@ -257,7 +244,6 @@ describe('catalog subscription', () => {
 
 describe('room channel subscription', () => {
   it('registers the socket on join and unregisters it on leave_room', async () => {
-    await setup()
     const host = await signIn(server)
     const game = await insertGame(server)
     const room = await createRoom(server, host, { gameId: game.id })
@@ -272,7 +258,6 @@ describe('room channel subscription', () => {
   })
 
   it('announces Presence once across multiple sessions of the same member', async () => {
-    await setup()
     const [host, member] = await signInMany(server, 2)
     const game = await insertGame(server)
     const room = await createRoom(server, host!, { gameId: game.id })
@@ -297,7 +282,6 @@ describe('room channel subscription', () => {
   })
 
   it('publishes the complete committed Membership roster after HTTP joins', async () => {
-    await setup()
     const [host, member] = await signInMany(server, 2)
     const game = await insertGame(server)
     const room = await createRoom(server, host!, { gameId: game.id })
@@ -324,7 +308,6 @@ describe('room channel subscription', () => {
   })
 
   it('includes readiness in every snapshot without repeating a readiness event on subscribe', async () => {
-    await setup()
     const [host, member] = await signInMany(server, 2)
     const game = await insertGame(server, 2)
     const room = await createRoom(server, host!, { gameId: game.id, maxPlayers: 2 })
@@ -343,7 +326,6 @@ describe('room channel subscription', () => {
   })
 
   it('broadcasts room_deleted to room sockets and catalog subscribers when the host leaves', async () => {
-    await setup()
     const [host, member] = await signInMany(server, 2)
     const game = await insertGame(server)
     const room = await createRoom(server, host!, { gameId: game.id })

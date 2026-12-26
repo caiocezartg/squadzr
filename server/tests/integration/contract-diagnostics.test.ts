@@ -25,11 +25,7 @@ import {
   type TestServer,
 } from '@test/harness/test-server'
 
-// CCC-34: a client frame that breaks the realtime contract gets a typed error
-// reply, and the server log describes it by code and issue location only. The
-// frame and the JSON parser message, which quotes it, never reach the log.
-// CCC-36: the lifecycle transitions, scheduler failures and rolled-back joins
-// are logged with identifiers only, never with the Discord invite.
+// The JSON parser message quotes the frame, so neither may reach the log.
 
 const SECRET = 'PrivateSessionTokenXYZ'
 const INVITE = 'https://discord.gg/review-secret'

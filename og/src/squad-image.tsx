@@ -9,7 +9,6 @@ import { titleSize } from './title-size'
 const COLORS = {
   ground: '#07080a',
   text: '#f2f3f5',
-  text2: '#c9cbd1',
   text3: '#a9abb3',
   faint: '#5f626b',
   mint: '#00ffa2',
@@ -26,10 +25,8 @@ const { width: WIDTH, height: HEIGHT } = SQUAD_PREVIEW_IMAGE_SIZE
  */
 const MARGIN = 84
 
-/** The cover as box art, vertically centred in the left margin. */
 const TILE = { left: MARGIN, width: 270, height: 360, top: (HEIGHT - 360) / 2 } as const
 
-/** The text column, from the box art to the right margin. */
 const COLUMN = {
   left: TILE.left + TILE.width + 76,
   right: MARGIN,
@@ -37,7 +34,6 @@ const COLUMN = {
   bottom: 70,
 } as const
 
-/** What one image shows: the key, plus the game's name and cover. */
 export interface SquadImageInput {
   readonly previewKey: SquadPreviewKey
   readonly gameName: string
@@ -157,34 +153,17 @@ function Backdrop({ cover }: { cover: string }) {
           backgroundImage: `linear-gradient(90deg, rgba(7, 8, 10, 0), ${COLORS.ground})`,
         }}
       />
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          backgroundImage: `linear-gradient(90deg, rgba(7, 8, 10, 0.55) 0%, rgba(7, 8, 10, 0.86) 55%, ${COLORS.ground} 100%)`,
-        }}
+      <Veil
+        image={`linear-gradient(90deg, rgba(7, 8, 10, 0.55) 0%, rgba(7, 8, 10, 0.86) 55%, ${COLORS.ground} 100%)`}
       />
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          backgroundImage:
-            'radial-gradient(circle at 92% 6%, rgba(0, 255, 162, 0.2), rgba(0, 255, 162, 0) 45%)',
-        }}
-      />
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          backgroundImage:
-            'radial-gradient(circle at 8% 98%, rgba(78, 90, 232, 0.26), rgba(78, 90, 232, 0) 48%)',
-        }}
-      />
+      <Veil image="radial-gradient(circle at 92% 6%, rgba(0, 255, 162, 0.2), rgba(0, 255, 162, 0) 45%)" />
+      <Veil image="radial-gradient(circle at 8% 98%, rgba(78, 90, 232, 0.26), rgba(78, 90, 232, 0) 48%)" />
     </div>
   )
+}
+
+function Veil({ image }: { image: string }) {
+  return <div style={{ position: 'absolute', inset: 0, display: 'flex', backgroundImage: image }} />
 }
 
 /**
@@ -219,13 +198,18 @@ function BoxArt({ cover }: { cover: string }) {
           overflow: 'hidden',
         }}
       >
-        <img alt="" src={cover} width={TILE.width} height={TILE.height} />
+        <img
+          alt=""
+          src={cover}
+          width={TILE.width}
+          height={TILE.height}
+          style={{ objectFit: 'cover' }}
+        />
       </div>
     </>
   )
 }
 
-/** The whole picture of one key. */
 export function SquadImage({ previewKey, gameName, cover }: SquadImageInput): ReactElement {
   const { filled, total, language } = previewKey
   const copy = imageCopy(language, filled, total)

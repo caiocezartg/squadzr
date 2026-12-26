@@ -10,7 +10,6 @@ import { HeroSquadRail } from './hero-squad-rail'
 import { SQUADMATES } from './hero-solo-data'
 import { heroClock } from './hero-timeline'
 
-/** Quiet product facts: small and muted, with a dot between them. */
 function TrustLine() {
   const t = useTranslations('landing.hero')
   const items = [t('trustDiscord'), t('trustPlayers'), t('trustFree')]
@@ -28,11 +27,8 @@ function TrustLine() {
 }
 
 /**
- * The hero, over a wall of game covers kept almost out of sight, takes the first screen. It tells one
- * story, once: the visitor alone in a lobby, with the solo life floating around the headline, until
- * "solo" is struck out, "build your squad" rises, and four players fly into the visitor's squad. Then
- * one sentence and the two ways in. The story runs on CSS from the first paint; at rest, which is what
- * the server HTML and reduced motion show, the squad is complete.
+ * The hero's story runs on CSS from the first paint; at rest, which is what the server HTML and
+ * reduced motion show, the squad is complete.
  */
 export function HeroSection() {
   const t = useTranslations('landing.hero')

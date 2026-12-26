@@ -14,6 +14,11 @@ export const pageQuerySchema = z.object({
 
 export type PageQuery = z.infer<typeof pageQuerySchema>
 
+/** A list filter the URL may carry empty, which means the filter is not set. */
+export function emptyAsAbsent<T extends z.ZodType>(schema: T) {
+  return z.union([z.literal('').transform(() => undefined), schema]).optional()
+}
+
 export function paginatedResponseSchema<Item extends z.ZodType>(item: Item) {
   return z.object({
     items: z.array(item),
@@ -21,11 +26,4 @@ export function paginatedResponseSchema<Item extends z.ZodType>(item: Item) {
     pageSize: z.literal(PAGE_SIZE),
     total: z.number().int().nonnegative(),
   })
-}
-
-export type PaginatedResponse<Item> = {
-  readonly items: readonly Item[]
-  readonly page: number
-  readonly pageSize: typeof PAGE_SIZE
-  readonly total: number
 }

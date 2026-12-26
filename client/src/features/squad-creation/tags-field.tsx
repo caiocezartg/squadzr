@@ -33,15 +33,12 @@ export interface TagsFieldProps {
   inputId: string
   value: string[]
   onChange: (tags: string[]) => void
-  /** The message the form's validation gave the tags, if any. */
   formError?: string
 }
 
 /**
- * The tags of the create-Squad form: removable chips with an input and "Add" (Enter, comma and space
- * add too, Backspace on an empty input removes the last), and the suggestions not yet added.
- * The input stops taking characters at the length of a tag. The contract decides what a list may hold;
- * a tag it refuses (pasted text with spaces, say) is not added and its message shows under the field.
+ * Enter, comma and space add; Backspace on empty removes. A tag the contract refuses is not added
+ * and its message shows.
  */
 export function TagsField({ inputId, value: tags, onChange, formError }: TagsFieldProps) {
   const t = useTranslations()

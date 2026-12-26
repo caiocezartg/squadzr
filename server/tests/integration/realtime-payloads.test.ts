@@ -1,8 +1,3 @@
-/**
- * CCC-37 intentionally replaces the CCC-33 framing characterization: 16 KiB
- * maxPayload, typed validation errors, and close 1008 for three invalid frames
- * within 60 seconds. The exact size boundary and one byte above remain tested.
- */
 import { afterEach, describe, expect, it } from 'vitest'
 import { roomCreatedMessageSchema, roomSnapshotMessageSchema } from '@squadzr/schemas/ws'
 import { signInMany } from '@test/harness/auth'
@@ -45,10 +40,7 @@ afterEach(async () => {
   await server?.close()
 })
 
-/**
- * A JSON text frame of exactly `bytes` bytes: a valid `ping` padded with an extra `padding`
- * field, used only to cross the payload size limit.
- */
+/** A valid `ping` padded to exactly `bytes` bytes. */
 function paddedJsonFrame(bytes: number): string {
   const envelope = JSON.stringify({ type: 'ping', padding: '' })
   return envelope.replace('"padding":""', `"padding":"${'x'.repeat(bytes - envelope.length)}"`)
@@ -151,6 +143,20 @@ describe('16 KiB maxPayload', () => {
     await socket.serverClosed
     expect(received).toEqual([])
     expect(server.app.websocketServer.clients.size).toBe(0)
+  })
+
+  it.each([
+    ['one buffer', (frame: Buffer) => frame],
+    ['fragments', (frame: Buffer) => [frame.subarray(0, 10_000), frame.subarray(10_000)]],
+  ])('closes with 1009 when the runtime delivers an oversized frame as %s', async (_name, data) => {
+    server = await buildTestServer()
+    const socket = await open(server)
+
+    // Bun's `ws` ignores `maxPayload`, so in production the frame reaches the message listener.
+    socket.server.emit('message', data(Buffer.from(paddedJsonFrame(MAX_PAYLOAD_BYTES + 1))), false)
+
+    expect((await socket.clientClosed).code).toBe(MESSAGE_TOO_BIG)
+    await socket.serverClosed
   })
 
   it('cleans catalog and room subscriptions after an oversized-frame close, keeping Membership', async () => {

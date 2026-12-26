@@ -167,7 +167,7 @@ describe('the socket route', () => {
     first.close()
     second.close()
 
-    await expect(upgrade()).rejects.toThrow()
+    await expect(upgrade()).rejects.toThrow('Unexpected server response: 429')
   })
 
   it('turns a socket past the per-address cap away, and takes one again once one closes', async () => {

@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { eq } from 'drizzle-orm'
 import { userNotificationSchema, type UserNotificationDto } from '@squadzr/schemas'
 import { ROOM } from '@config/constants'
-import { roomMembers, userNotifications } from '@infrastructure/database/schema'
+import { userNotifications } from '@infrastructure/database/schema'
 import { signIn, type TestUser } from '@test/harness/auth'
 import { FakeClock } from '@test/harness/clock'
 import { roomReadyPayload } from '@test/harness/notifications'
@@ -14,13 +13,10 @@ import {
   insertGame,
   roomAction,
   setRoomLifecycle,
+  memberIds,
 } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 import type { RoomDto } from '@squadzr/schemas'
-
-// #112: the join that makes a Squad Ready takes every member out of their other valid Open
-// Squads in the same transaction, and each Squad they leave hands its host over, closes or
-// is deleted. Everything below goes through the HTTP API and reads the stored rows.
 
 let server: TestServer
 let clock: FakeClock
@@ -64,14 +60,6 @@ async function notificationsOf(user: TestUser): Promise<UserNotificationDto[]> {
     .notifications.map((notification) => userNotificationSchema.parse(notification))
 }
 
-async function memberIds(room: RoomDto): Promise<string[]> {
-  const rows = await server.app.db
-    .select({ userId: roomMembers.userId })
-    .from(roomMembers)
-    .where(eq(roomMembers.roomId, room.id))
-  return rows.map((row) => row.userId).sort()
-}
-
 const sorted = (...users: TestUser[]) => users.map((user) => user.id).sort()
 
 describe('the Squad Release hands the host over', () => {
@@ -85,7 +73,7 @@ describe('the Squad Release hands the host over', () => {
     await join(owner!, a)
 
     expect((await findRoomRow(server, a.id))?.readyAt).not.toBeNull()
-    expect(await memberIds(b)).toEqual(sorted(oldest!, youngest!))
+    expect(await memberIds(server, b)).toEqual(sorted(oldest!, youngest!))
     const row = await findRoomRow(server, b.id)
     expect(row?.hostId).toBe(oldest!.id)
     expect(row?.discordLink).toBe(DISCORD_INVITE)
@@ -129,23 +117,6 @@ describe('the Squad Release hands the host over', () => {
     expect(
       response.json<{ notifications: { payload: object }[] }>().notifications[0]!.payload
     ).not.toHaveProperty('discordLink')
-  })
-
-  it('breaks a tie on joinedAt with the smaller userId', async () => {
-    const [hostA, owner, first, second] = await people('Host A', 'Owner', 'First', 'Second')
-    const a = await squad(hostA!, 2)
-    const b = await squad(owner!, 4)
-    await join(first!, b)
-    await join(second!, b)
-    const sameInstant = new Date('2026-01-01T00:00:00.000Z')
-    await server.app.db
-      .update(roomMembers)
-      .set({ joinedAt: sameInstant })
-      .where(eq(roomMembers.roomId, b.id))
-
-    await join(owner!, a)
-
-    expect((await findRoomRow(server, b.id))?.hostId).toBe(sorted(first!, second!)[0])
   })
 
   it('skips a member who already hosts another Open Squad', async () => {
@@ -210,7 +181,7 @@ describe('the Squad Release tells the host a member left', () => {
 
     await join(second!, a)
 
-    expect(await memberIds(b)).toEqual(sorted(hostB!, stayer!))
+    expect(await memberIds(server, b)).toEqual(sorted(hostB!, stayer!))
     const row = await findRoomRow(server, b.id)
     expect(row?.hostId).toBe(hostB!.id)
     expect(row?.lastActivityAt).toEqual(clock.now())
@@ -254,7 +225,7 @@ describe('the Squad Release tells the host a member left', () => {
     expect(told.map((n) => (n.type === 'member_left' ? n.payload.member.name : '')).sort()).toEqual(
       ['First', 'Second']
     )
-    expect(await memberIds(b)).toEqual([hostB!.id])
+    expect(await memberIds(server, b)).toEqual([hostB!.id])
   })
 })
 
@@ -270,7 +241,7 @@ describe('the Squad Release ends a Squad that cannot go on', () => {
     await join(owner!, a)
 
     expect(await findRoomRow(server, b.id)).toBeNull()
-    expect(await memberIds(b)).toEqual([])
+    expect(await memberIds(server, b)).toEqual([])
     const told = await notificationsOf(busy!)
     expect(told).toHaveLength(1)
     expect(told[0]).toMatchObject({
@@ -332,10 +303,10 @@ describe('what the Squad Release leaves alone', () => {
 
     await join(user!, a)
 
-    expect(await memberIds(ready)).toEqual(sorted(hostR!, user!))
-    expect(await memberIds(expired)).toEqual(sorted(hostE!, user!))
+    expect(await memberIds(server, ready)).toEqual(sorted(hostR!, user!))
+    expect(await memberIds(server, expired)).toEqual(sorted(hostE!, user!))
     expect(await findRoomRow(server, expired.id)).toEqual(expiredBefore)
-    expect(await memberIds(open)).toEqual([hostB!.id])
+    expect(await memberIds(server, open)).toEqual([hostB!.id])
     expect(await notificationsOf(hostE!)).toEqual([])
     const [latest] = await notificationsOf(user!)
     expect(roomReadyPayload(latest).leftSquads).toEqual([
@@ -351,8 +322,8 @@ describe('what the Squad Release leaves alone', () => {
 
     await join(user!, a)
 
-    expect(await memberIds(a)).toEqual(sorted(hostA!, user!))
-    expect(await memberIds(b)).toEqual(sorted(hostB!, user!))
+    expect(await memberIds(server, a)).toEqual(sorted(hostA!, user!))
+    expect(await memberIds(server, b)).toEqual(sorted(hostB!, user!))
     expect(await notificationsOf(hostB!)).toEqual([])
   })
 

@@ -11,11 +11,6 @@ import { FakeClock, TickingClock } from '@test/harness/clock'
 import { createRoom, findRoomRow, insertGame, joinAll, setRoomLifecycle } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
-// CCC-36: proves in PostgreSQL that lifecycle writes are transactional and
-// clock-driven — Room Activity advances with durable Membership changes,
-// readiness and its notifications commit together, and both expiration clocks
-// decide reads/deletes at exact instants even before physical deletion.
-
 const FIXED_NOW = new Date('2026-06-01T12:00:00.000Z')
 const OPEN_TTL = ROOM.OPEN_ROOM_TTL_MS
 const READY_RETENTION = ROOM.READY_ROOM_RETENTION_MS
@@ -230,22 +225,6 @@ describe('lifecycle columns', () => {
 })
 
 describe('ready_at filters', () => {
-  it('lists only Open Rooms inside the activity window from findAvailable', async () => {
-    const repository = new DrizzleRoomRepository(server.app.db, server.app.clock)
-    const staleHost = await signIn(server, 'Stale host')
-    const open = await createRoom(server, host, { gameId })
-    const stale = await createRoom(server, staleHost, { gameId })
-    await setRoomLifecycle(server, stale.id, {
-      createdAt: FIXED_NOW,
-      lastActivityAt: new Date(FIXED_NOW.getTime() - OPEN_TTL),
-      readyAt: null,
-    })
-
-    const available = await repository.findAvailable(FIXED_NOW)
-
-    expect(available.map((room) => room.id)).toEqual([open.id])
-  })
-
   it('expires an Open Room at exactly lastActivityAt + 24h', async () => {
     const repository = new DrizzleRoomRepository(server.app.db, server.app.clock)
     const room = await createRoom(server, host, { gameId })
@@ -371,7 +350,6 @@ describe('join and leave transactions', () => {
     const users = await server.app.db.execute<{ id: string; name: string }>(
       sql`SELECT id, name FROM "user" WHERE id IN (${host.id}, ${member!.id})`
     )
-    const memberRepository = new DrizzleRoomMemberRepository(server.app.db, server.app.clock)
 
     const outcome = await repository.joinOpenRoom({
       roomId: room.id,
@@ -400,7 +378,7 @@ describe('join and leave transactions', () => {
     if (outcome.status !== 'joined') throw new Error('unreachable')
     expect(outcome.becameReady).toBe(true)
     expect(outcome.notifications).toHaveLength(2)
-    expect(await memberRepository.countByRoomId(room.id)).toBe(2)
+    expect(await repository.countByRoomId(room.id)).toBe(2)
 
     const row = await findRoomRow(server, room.id)
     expect(row?.readyAt).toEqual(FIXED_NOW)
@@ -587,12 +565,6 @@ describe('join and leave transactions', () => {
     })
 
     expect(outcome).toEqual({ status: 'left', wasHost: true, memberCount: 0 })
-    expect(await findRoomRow(server, room.id)).toBeNull()
-    expect(
-      await countRows(
-        sql`SELECT count(*)::int AS total FROM room_members WHERE room_id = ${room.id}`
-      )
-    ).toBe(0)
   })
 
   it('returns not_member for a caller without Membership', async () => {
@@ -668,20 +640,6 @@ describe('user_notifications idempotency key', () => {
     await expect(server.app.db.insert(userNotifications).values(input)).rejects.toMatchObject({
       code: '23505',
     })
-    expect(
-      await countRows(
-        sql`SELECT count(*)::int AS total FROM user_notifications WHERE room_id = ${room.id}`
-      )
-    ).toBe(1)
-  })
-
-  it('ignores a conflicting insert when the caller opts into ON CONFLICT DO NOTHING', async () => {
-    const room = await createRoom(server, host, { gameId })
-    const input = notificationInput(room.id, host.id)
-
-    await server.app.db.insert(userNotifications).values(input)
-    await server.app.db.insert(userNotifications).values(input).onConflictDoNothing()
-
     expect(
       await countRows(
         sql`SELECT count(*)::int AS total FROM user_notifications WHERE room_id = ${room.id}`

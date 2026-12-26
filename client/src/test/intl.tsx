@@ -35,7 +35,6 @@ export function EnglishIntlProvider({
 
 type Wrapper = ComponentType<{ children: ReactNode }>
 
-/** A render's wrapper: the English provider around the render's own wrapper, when it has one. */
 export function withEnglishIntl(Inner?: Wrapper): Wrapper {
   return function EnglishIntlWrapper({ children }) {
     return <EnglishIntlProvider>{Inner ? <Inner>{children}</Inner> : children}</EnglishIntlProvider>

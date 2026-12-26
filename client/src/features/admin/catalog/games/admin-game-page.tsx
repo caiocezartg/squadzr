@@ -9,7 +9,7 @@ import { GameOpenSquads } from './game-open-squads'
 import { GamePageHeader } from './game-page-header'
 import { GameNotFound, GamePageSkeleton } from './game-page-states'
 import { GameUsage } from './game-usage'
-import { GamesLoadError } from './games-states'
+import { AdminLoadError } from '../../shared/list-states'
 import { useAdminGame } from './games-query'
 
 const PANEL = 'bg-panel flex flex-col gap-5.5 p-5 shadow-[inset_0_0_0_1px_var(--color-line)]'
@@ -37,7 +37,7 @@ export function AdminGamePage({ id }: { readonly id: string }) {
     return (
       <>
         <GamePageHeader title={t('fallbackTitle')} />
-        <GamesLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
+        <AdminLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
       </>
     )
   }

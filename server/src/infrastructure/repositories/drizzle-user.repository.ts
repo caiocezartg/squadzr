@@ -5,25 +5,12 @@ import type { GrantRoleOutcome, IUserRepository } from '@domain/repositories/use
 import type { Database } from '@infrastructure/database/drizzle'
 import { account, user, type UserRow } from '@infrastructure/database/schema/auth'
 import { insertAuditEntry } from './audit-entry-writer'
+import { isUniqueViolation } from './unique-violation'
 
 /** The provider id Better Auth stores on a Discord account row. */
 const DISCORD_PROVIDER_ID = 'discord'
 
-/** The unique index that allows a single owner. */
 const SINGLE_OWNER_INDEX = 'user_single_owner_idx'
-
-/** True when a Postgres error, or the error it is the cause of, is the single-owner index refusing a second owner. */
-function isSecondOwnerViolation(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false
-  const candidate = error as {
-    code?: string
-    constraint_name?: string
-    constraint?: string
-    cause?: unknown
-  }
-  const named = (candidate.constraint_name ?? candidate.constraint) === SINGLE_OWNER_INDEX
-  return (candidate.code === '23505' && named) || isSecondOwnerViolation(candidate.cause)
-}
 
 function mapRowToEntity(row: UserRow): User {
   return {
@@ -80,7 +67,7 @@ export class DrizzleUserRepository implements IUserRepository {
       return await this.writeRole(userId, role, audit)
     } catch (error) {
       // Two runs granting the first owner at once both pass the owner check; the index refuses the loser.
-      if (role === 'owner' && isSecondOwnerViolation(error)) return 'owner_taken'
+      if (role === 'owner' && isUniqueViolation(error, SINGLE_OWNER_INDEX)) return 'owner_taken'
       throw error
     }
   }

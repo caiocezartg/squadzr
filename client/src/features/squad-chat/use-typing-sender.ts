@@ -2,7 +2,6 @@ import { useCallback, useRef } from 'react'
 import { CHAT } from '@squadzr/schemas'
 import type { SquadChatChannel } from './use-squad-chat'
 
-/** What sending typing needs of the Lobby's channel: the signal itself and a revoked Membership. */
 export type TypingSenderChannel = Pick<
   SquadChatChannel,
   'status' | 'membershipRevoked' | 'notifyTyping'

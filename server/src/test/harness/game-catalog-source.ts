@@ -25,7 +25,14 @@ export function createCandidate(
   }
 }
 
-/** In-memory Game Catalog Source for the Catalog Import suites. */
+/** `count` different candidates, numbered from `firstId`. */
+export function createCandidates(count: number, firstId = 7000) {
+  return Array.from({ length: count }, (_, index) => {
+    const igdbId = firstId + index
+    return createCandidate({ igdbId, name: `Game ${igdbId}`, slug: `game-${igdbId}` })
+  })
+}
+
 export class FakeGameCatalogSource implements IGameCatalogSource {
   candidates: GameCatalogCandidate[] = []
   invalid = 0

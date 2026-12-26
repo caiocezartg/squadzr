@@ -69,4 +69,3 @@ export const catalogImportRuns = pgTable(
 )
 
 export type CatalogImportRunRow = typeof catalogImportRuns.$inferSelect
-export type NewCatalogImportRunRow = typeof catalogImportRuns.$inferInsert

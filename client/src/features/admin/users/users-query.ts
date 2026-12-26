@@ -8,12 +8,10 @@ import {
 } from '@squadzr/schemas'
 import { api } from '@/lib/api'
 
-/** The cache key of one page of the user list for a search. */
 export function adminUsersQueryKey(search: string, page: number) {
   return ['admin', 'users', 'list', search, page] as const
 }
 
-/** The cache key of one user's page. */
 export function adminUserQueryKey(id: string) {
   return ['admin', 'users', 'detail', id] as const
 }
@@ -58,7 +56,6 @@ export function useAdminUsers(search: string, page: number) {
   })
 }
 
-/** One user's page. */
 export function useAdminUser(id: string) {
   return useQuery({
     queryKey: adminUserQueryKey(id),

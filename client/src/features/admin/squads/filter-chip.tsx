@@ -7,16 +7,13 @@ type FilterChipProps = ComponentProps<'button'> & {
   /** Marks a chip whose control holds a non-default value. */
   readonly active: boolean
   readonly label: string
-  /** Drawn before the label, such as an icon. */
   readonly leading?: ReactNode
-  /** Drawn after the label, such as the count of active filters. */
   readonly trailing?: ReactNode
 }
 
 /**
- * A toolbar chip that opens a popover. The popover hands its trigger behaviour to this element, so it
- * spreads what it is given onto the button. It is mint while its control narrows or reorders the list,
- * and inverted while its panel is open.
+ * Spreads the props it receives onto the button, because the popover hands it the trigger
+ * behaviour. It is mint while its control narrows or reorders the list.
  */
 export function FilterChip({
   open,

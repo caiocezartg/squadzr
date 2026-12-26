@@ -18,7 +18,6 @@ function createQueryClient(): QueryClient {
         staleTime: 1000 * 60, // 1 minute
         gcTime: 1000 * 60 * 5, // 5 minutes
         retry: (failureCount, error) => {
-          // Don't retry on 4xx errors
           if (error instanceof ApiClientError && error.status >= 400 && error.status < 500) {
             return false
           }
@@ -39,10 +38,7 @@ const getRequestQueryClient = cache(createQueryClient)
 
 let browserQueryClient: QueryClient | undefined
 
-/**
- * The query client of the current environment. On the server it is the client of the current request.
- * In the browser it is one client for the life of the page, so a rerender never resets the cache.
- */
+/** In the browser, one client for the page's life, so a rerender never resets the cache. */
 export function getQueryClient(): QueryClient {
   if (isServer) return getRequestQueryClient()
 

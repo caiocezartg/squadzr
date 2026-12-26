@@ -26,10 +26,7 @@ interface SlotMeterProps {
   readonly tone?: SlotMeterTone
 }
 
-/**
- * The Redesign v2 slot meter (reference, Components). It is decorative to assistive technology:
- * the parent supplies the count as text.
- */
+/** Decorative to assistive technology: the parent supplies the count as text. */
 export function SlotMeter({ filled, total, variant = 'blocks', tone = 'mint' }: SlotMeterProps) {
   const { segments, lit } = computeSlotMeterFill(filled, total)
   const classes = VARIANT_CLASSES[variant]
