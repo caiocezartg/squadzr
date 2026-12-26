@@ -4,7 +4,7 @@ import { igdbClientIdSchema, igdbClientSecretSchema } from './catalog-import-env
 // An unset variable and an empty one both mean "not configured".
 const emptyAsUnset = (value: unknown) => (value === '' ? undefined : value)
 
-function optionalIgdbCredential<Schema extends z.ZodType>(schema: Schema) {
+function optionalVariable<Schema extends z.ZodType>(schema: Schema) {
   return z.preprocess(emptyAsUnset, schema.optional())
 }
 
@@ -41,22 +41,16 @@ const envSchema = z.object({
   CORS_ORIGIN: z.url({ error: 'CORS_ORIGIN must be a valid URL' }).default('http://localhost:5173'),
   // Proxies in front of the API whose x-forwarded-for entries are believed: one edge proxy by default. Only
   // the entries those hops appended are trusted, so a client cannot pick its own address. 0 trusts none.
-  TRUST_PROXY_HOPS: z
-    .string()
-    .regex(/^\d+$/, 'TRUST_PROXY_HOPS must be a whole number of proxies')
-    .default('1')
-    .transform(Number),
+  TRUST_PROXY_HOPS: wholeNumber('TRUST_PROXY_HOPS', 1),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   // The origin lock. Set: a request without this value in the `x-squadzr-edge-auth` header, which the
   // Cloudflare edge writes on everything it forwards, is refused with 403 (the health checks aside). Unset
   // or empty: no lock. Visible ASCII only, so the HTTP layer can carry it unchanged.
-  EDGE_AUTH_TOKEN: z.preprocess(
-    emptyAsUnset,
+  EDGE_AUTH_TOKEN: optionalVariable(
     z
       .string()
       .regex(/^[!-~]+$/, 'EDGE_AUTH_TOKEN must be visible ASCII without spaces')
       .min(32, 'EDGE_AUTH_TOKEN must be at least 32 characters')
-      .optional()
   ),
 
   // Abuse limits, per client address (`request.ip`, which behind the origin lock is the visitor's). Every
@@ -78,19 +72,15 @@ const envSchema = z.object({
   // The bot token of a Discord application, used only to authenticate the invite lookup so Discord rate-limits
   // the application instead of this server's shared address. The bot joins no server. Unset or empty: the
   // lookup is unauthenticated. Visible ASCII only, so the HTTP header can carry it unchanged.
-  DISCORD_BOT_TOKEN: z.preprocess(
-    emptyAsUnset,
-    z
-      .string()
-      .regex(/^[!-~]+$/, 'DISCORD_BOT_TOKEN must be visible ASCII without spaces')
-      .optional()
+  DISCORD_BOT_TOKEN: optionalVariable(
+    z.string().regex(/^[!-~]+$/, 'DISCORD_BOT_TOKEN must be visible ASCII without spaces')
   ),
 
   // IGDB, for the manual Catalog Import run from the admin panel. Optional: without the credentials the
   // API boots and answers 503 `CATALOG_IMPORT_UNAVAILABLE`, while the cron keeps its own environment.
   // Same rules as the cron's (`catalog-import-env.ts`).
-  IGDB_CLIENT_ID: optionalIgdbCredential(igdbClientIdSchema),
-  IGDB_CLIENT_SECRET: optionalIgdbCredential(igdbClientSecretSchema),
+  IGDB_CLIENT_ID: optionalVariable(igdbClientIdSchema),
+  IGDB_CLIENT_SECRET: optionalVariable(igdbClientSecretSchema),
 })
 
 export type Env = z.infer<typeof envSchema>

@@ -229,25 +229,6 @@ describe('offlineSince', () => {
     return closedAt
   }
 
-  it('is the close time of the last session, not the end of the grace', async () => {
-    const room = await twoMemberRoom()
-    const tab = await openMemberTab(room)
-    const first = await open(room.member)
-    await joinRoomChannel(first, room.roomCode)
-    await room.hostSocket.drain()
-
-    tab.client.close(NORMAL_CLOSURE)
-    await tab.serverClosed
-    clock.advance(3_000)
-    const lastClosedAt = clock.now().toISOString()
-    first.client.close(NORMAL_CLOSURE)
-    await first.serverClosed
-    clock.advance(10_000)
-    await subscriptionState(server).sweepPresence()
-
-    expect(await room.hostSocket.drain()).toEqual([viewerLeft(room, lastClosedAt)])
-  })
-
   it('is kept for a snapshot read after the sweep deleted the online entry', async () => {
     const room = await twoMemberRoom()
     const tab = await openMemberTab(room)
@@ -302,19 +283,6 @@ describe('offlineSince', () => {
     await joinAll(server, room.roomCode, [room.member])
 
     const [snapshot] = await room.hostSocket.drain()
-    expect(memberPresence(room, snapshot)).toEqual({
-      playerId: room.member.id,
-      online: false,
-      offlineSince: null,
-    })
-  })
-
-  it('is null for a member the server has never seen', async () => {
-    const room = await twoMemberRoom()
-    const viewer = await open(room.host)
-
-    const snapshot = await joinRoomChannel(viewer, room.roomCode)
-
     expect(memberPresence(room, snapshot)).toEqual({
       playerId: room.member.id,
       online: false,

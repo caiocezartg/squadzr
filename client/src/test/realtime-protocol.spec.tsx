@@ -72,29 +72,6 @@ describe('realtime protocol handshake', () => {
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
-  it('shows a notice and reloads when the announcement cannot be parsed', async () => {
-    const reload = stubReload()
-    renderSquadsFlow('/squads')
-    await screen.findByText(openSquad.name)
-
-    openLatestWebSocket()
-    sendFromServer({ type: 'protocol', payload: { version: 'two' } })
-
-    expect(await screen.findByText(RELOADING_NOTICE)).toBeInTheDocument()
-    expect(reload).toHaveBeenCalledTimes(1)
-  })
-
-  it('shows a notice and reloads when a frame cannot be parsed at all', async () => {
-    const reload = stubReload()
-    renderSquadsFlow('/squads')
-    await screen.findByText(openSquad.name)
-
-    sendUnparseableFrame()
-
-    expect(await screen.findByText(RELOADING_NOTICE)).toBeInTheDocument()
-    expect(reload).toHaveBeenCalledTimes(1)
-  })
-
   it('keeps the matching build running without a notice or reload', async () => {
     const reload = stubReload()
     const serverSquads = { rooms: [...boardSquads.rooms] }

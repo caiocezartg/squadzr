@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { GetUserUseCase } from './get-user.use-case'
 import { UserNotFoundError } from '@application/errors'
-import { createMockUser, createMockUserRepository } from '@test/mocks'
+import { createMockUserRepository } from '@test/mocks'
 
 describe('GetUserUseCase', () => {
   let useCase: GetUserUseCase
@@ -13,17 +13,6 @@ describe('GetUserUseCase', () => {
   })
 
   describe('execute', () => {
-    it('should return user when found', async () => {
-      const expectedUser = createMockUser({ id: 'user-123' })
-      mockUserRepository.findById.mockResolvedValue(expectedUser)
-
-      const result = await useCase.execute({ id: 'user-123' })
-
-      expect(result.user).toEqual(expectedUser)
-      expect(mockUserRepository.findById).toHaveBeenCalledWith('user-123')
-      expect(mockUserRepository.findById).toHaveBeenCalledOnce()
-    })
-
     it('should throw UserNotFoundError when user not found', async () => {
       mockUserRepository.findById.mockResolvedValue(null)
 

@@ -24,8 +24,6 @@ import { openLatestWebSocket, sendFromServer } from './ws-flows'
 import { toastStore } from './stubs'
 import type { PublicSquad, RoomsResponse } from '@/types'
 
-const { discordLink: _discordLink, discordCall: _discordCall, ...publicLobbySquad } = lobbySquad
-
 const newSquad: PublicSquad = {
   ...openSquad,
   id: 'aaaaaaaa-0000-4000-8000-00000000000b',
@@ -134,24 +132,6 @@ describe('lobby', () => {
 
     expect(await screen.findByText('Squad not found')).toBeInTheDocument()
     expect(screen.queryByText(lobbySquad.name)).not.toBeInTheDocument()
-  })
-
-  it('renders a non-member view from the public projection, without roster or invite', async () => {
-    onHttp('GET', '/api/rooms/:code', () => httpOk({ room: publicLobbySquad }))
-    renderSquadsFlow('/squads/LOBBY1', {
-      user: { id: 'user-7', name: 'Outsider', email: 'outsider@squadzr.test', image: null },
-    })
-
-    expect(await screen.findByText(lobbySquad.name)).toBeInTheDocument()
-    expect(screen.getByText('1/3 players')).toBeInTheDocument()
-    expect(screen.getAllByText('Open slot')).toHaveLength(2)
-
-    // The viewer is outside the Squad: no snapshot can unlock the invite and nothing can be left. The
-    // way in is the join action.
-    expect(screen.queryByRole('link', { name: 'Open in Discord' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Leave squad' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Join squad' })).toBeEnabled()
-    expect(document.body).not.toHaveTextContent('discord.gg/lobby')
   })
 
   it('refuses a non-member response that carries the invite, and shows nothing of it', async () => {

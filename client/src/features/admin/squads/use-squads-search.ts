@@ -1,11 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useCallback } from 'react'
+import { useSearchParams } from 'next/navigation'
 import type { AdminSquadSort, Platform, RoomLanguage } from '@squadzr/schemas'
+import {
+  pageParam,
+  scrollToListTop,
+  useSearchDraft,
+  useUrlParamsWriter,
+} from '../shared/use-list-url'
 import { adminSquadsParamsFrom, type AdminSquadsParams } from './squads-query'
-
-export const SEARCH_DEBOUNCE_MS = 300
 
 type SquadsFilters = Omit<AdminSquadsParams, 'search'> & { readonly search: string }
 
@@ -32,13 +36,12 @@ export interface SquadsSearch extends SquadsFilters {
 /**
  * The list's search, filters, sort and page, held in the URL. The search waits 300ms after typing
  * stops, a new search or filter goes back to the first page, a default value drops its parameter,
- * and other parameters (the open Squad) are kept. The writes go through `window.history`, which
- * `useSearchParams` follows without a navigation, so the previous results stay on screen. A filter
- * replaces the history entry; a page adds one.
+ * and other parameters (the open Squad) are kept. A filter replaces the history entry; a page adds
+ * one.
  */
 export function useSquadsSearch(): SquadsSearch {
-  const pathname = usePathname()
   const params = useSearchParams()
+  const writeParams = useUrlParamsWriter()
   const { search, gameId, platform, language, sort, page } = adminSquadsParamsFrom({
     q: params.get('q'),
     gameId: params.get('gameId'),
@@ -47,30 +50,21 @@ export function useSquadsSearch(): SquadsSearch {
     sort: params.get('sort'),
     page: params.get('page'),
   })
-  const [draft, setDraft] = useState(search)
-  const [urlSearch, setUrlSearch] = useState(search)
-
-  // A search the URL changed on its own (a link to the bare list, Back) replaces what the field holds.
-  if (search !== urlSearch) {
-    setUrlSearch(search)
-    if (draft.trim() !== search) setDraft(search)
-  }
 
   const write = useCallback(
-    (next: SquadsFilters, mode: 'push' | 'replace') => {
-      const query = new URLSearchParams(window.location.search)
-      setOrDelete(query, 'q', next.search)
-      setOrDelete(query, 'gameId', next.gameId)
-      setOrDelete(query, 'platform', next.platform)
-      setOrDelete(query, 'language', next.language)
-      setOrDelete(query, 'sort', next.sort === 'newest' ? '' : next.sort)
-      setOrDelete(query, 'page', next.page > 1 ? String(next.page) : '')
-      const value = query.toString()
-      const url = value ? `${pathname}?${value}` : pathname
-      if (mode === 'push') window.history.pushState(null, '', url)
-      else window.history.replaceState(null, '', url)
-    },
-    [pathname]
+    (next: SquadsFilters, mode: 'push' | 'replace') =>
+      writeParams(
+        {
+          q: next.search,
+          gameId: next.gameId,
+          platform: next.platform,
+          language: next.language,
+          sort: next.sort === 'newest' ? '' : next.sort,
+          page: pageParam(next.page),
+        },
+        mode
+      ),
+    [writeParams]
   )
 
   // Any change but a page starts again from the first one.
@@ -80,28 +74,23 @@ export function useSquadsSearch(): SquadsSearch {
     [write, search, gameId, platform, language, sort]
   )
 
-  useEffect(() => {
-    const term = draft.trim()
-    if (term === search) return
-    const timer = setTimeout(() => change({ search: term }), SEARCH_DEBOUNCE_MS)
-    return () => clearTimeout(timer)
-  }, [draft, search, change])
+  const changeSearch = useCallback((term: string) => change({ search: term }), [change])
+  const [draft, setDraft] = useSearchDraft(search, changeSearch)
 
   const clearSearch = useCallback(() => {
     setDraft('')
-    change({ search: '' })
-  }, [change])
+    changeSearch('')
+  }, [setDraft, changeSearch])
 
   const clearFilters = useCallback(() => {
     setDraft('')
     change({ search: '', gameId: '', platform: '', language: '' })
-  }, [change])
+  }, [setDraft, change])
 
   const goTo = useCallback(
     (next: number) => {
       write({ search, gameId, platform, language, sort, page: next }, 'push')
-      // The pages sit under the table, so the next page starts from the top.
-      document.documentElement.scrollTop = 0
+      scrollToListTop()
     },
     [write, search, gameId, platform, language, sort]
   )
@@ -124,9 +113,4 @@ export function useSquadsSearch(): SquadsSearch {
     clearFilters,
     goTo,
   }
-}
-
-function setOrDelete(query: URLSearchParams, key: string, value: string): void {
-  if (value) query.set(key, value)
-  else query.delete(key)
 }

@@ -12,11 +12,7 @@ import { LOCALE_COOKIE } from '@/i18n/locales'
 import ptBR from '@/locales/pt-BR.json'
 import { authStore } from '@/test/stubs'
 import { LandingNavAuth } from './landing-nav-auth'
-
-function readLocaleCookie(): string | undefined {
-  const entry = document.cookie.split('; ').find((cookie) => cookie.startsWith(`${LOCALE_COOKIE}=`))
-  return entry?.slice(LOCALE_COOKIE.length + 1)
-}
+import { readLocaleCookie } from '@/test/locale-cookie'
 
 afterEach(() => {
   document.cookie = `${LOCALE_COOKIE}=; path=/; max-age=0`

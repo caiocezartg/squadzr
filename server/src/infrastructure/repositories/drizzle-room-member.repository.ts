@@ -1,4 +1,4 @@
-import { and, count, eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import type { RoomMember } from '@domain/entities/room-member.entity'
 import type {
   IRoomMemberRepository,
@@ -17,7 +17,9 @@ import { mapRoomColumns, mapRoomMemberRowToEntity } from './room-mapping'
 import { lockUserRow } from './user-lock'
 import {
   advanceRoomActivity,
+  countRoomMembers,
   emitNotifications,
+  findMembershipRow,
   insertMembership,
   joinedOutcome,
   loadRoster,
@@ -64,11 +66,7 @@ export class DrizzleRoomMemberRepository implements IRoomMemberRepository {
   }
 
   async countByRoomId(roomId: string): Promise<number> {
-    const result = await this.db
-      .select({ count: count() })
-      .from(roomMembers)
-      .where(eq(roomMembers.roomId, roomId))
-    return result[0]?.count ?? 0
+    return countRoomMembers(this.db, roomId)
   }
 
   async joinOpenRoom(input: JoinOpenRoomInput): Promise<JoinOpenRoomOutcome> {
@@ -178,13 +176,8 @@ export class DrizzleRoomMemberRepository implements IRoomMemberRepository {
       if (isRoomExpired(room, now, ROOM)) return { status: 'not_found' }
       if (room.readyAt) return { status: 'ready' }
 
-      const membershipRows = await tx
-        .select()
-        .from(roomMembers)
-        .where(and(eq(roomMembers.roomId, input.roomId), eq(roomMembers.userId, input.userId)))
-        .limit(1)
-
-      if (membershipRows.length === 0) return { status: 'not_member' }
+      const membership = await findMembershipRow(tx, input.roomId, input.userId)
+      if (!membership) return { status: 'not_member' }
 
       if (room.hostId === input.userId) {
         // Memberships cascade with the room in the same statement.
@@ -201,15 +194,10 @@ export class DrizzleRoomMemberRepository implements IRoomMemberRepository {
         .set({ lastActivityAt: now, updatedAt: now })
         .where(eq(rooms.id, input.roomId))
 
-      const remainingRows = await tx
-        .select({ currentCount: count() })
-        .from(roomMembers)
-        .where(eq(roomMembers.roomId, input.roomId))
-
       return {
         status: 'left',
         wasHost: false,
-        memberCount: remainingRows[0]?.currentCount ?? 0,
+        memberCount: await countRoomMembers(tx, input.roomId),
       }
     })
   }

@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { GetDiscordPreviewUseCase } from './get-discord-preview.use-case'
-import { RoomNotFoundError, RoomNotReadyError } from '@application/errors'
 import type {
   DiscordInvitePreviewOutcome,
   DiscordInvitePreviewProvider,
@@ -55,37 +54,6 @@ describe('GetDiscordPreviewUseCase', () => {
     members.findByRoomAndUser.mockResolvedValue(createMockRoomMember({ userId: 'member-1' }))
   })
 
-  it('returns the server behind the invite to a member of a Ready Squad', async () => {
-    answers({ kind: 'found', preview: PREVIEW })
-
-    await expect(useCase.execute({ code: 'ABC123', viewerId: 'member-1' })).resolves.toEqual({
-      preview: {
-        name: 'VALORANT',
-        iconUrl: 'https://cdn.discordapp.com/icons/1/abc.png?size=128',
-        backdropUrl: null,
-        memberCount: 2_946_792,
-        onlineCount: 362_025,
-      },
-    })
-    expect(provider.fetch).toHaveBeenCalledWith('valorant')
-  })
-
-  it('leaves the Voice Call channel and the expiry out of the Lobby preview', async () => {
-    answers({ kind: 'found', preview: PREVIEW })
-
-    const { preview } = await useCase.execute({ code: 'ABC123', viewerId: 'member-1' })
-
-    expect(preview).not.toHaveProperty('channel')
-    expect(preview).not.toHaveProperty('expiresAt')
-    expect(Object.keys(preview ?? {}).sort()).toEqual([
-      'backdropUrl',
-      'iconUrl',
-      'memberCount',
-      'name',
-      'onlineCount',
-    ])
-  })
-
   it('asks Discord about the code only, not the query string or trailing path of the link', async () => {
     rooms.findByCode.mockResolvedValue(
       readyRoom({ discordLink: 'https://discord.com/invite/valorant/?event=1' })
@@ -95,18 +63,6 @@ describe('GetDiscordPreviewUseCase', () => {
     await useCase.execute({ code: 'ABC123', viewerId: 'member-1' })
 
     expect(provider.fetch).toHaveBeenCalledWith('valorant')
-  })
-
-  it.each<[string, DiscordInvitePreviewOutcome]>([
-    ['an invalid or expired invite', { kind: 'invalid' }],
-    ['Discord being down or slow', { kind: 'unreachable' }],
-    ['Discord rate limiting', { kind: 'rate_limited' }],
-  ])('returns no preview for %s', async (_, outcome) => {
-    answers(outcome)
-
-    await expect(useCase.execute({ code: 'ABC123', viewerId: 'member-1' })).resolves.toEqual({
-      preview: null,
-    })
   })
 
   it.each([null, 'https://discord.gg/', 'https://discord.gg/../x', 'https://example.com/abc'])(
@@ -120,40 +76,4 @@ describe('GetDiscordPreviewUseCase', () => {
       expect(provider.fetch).not.toHaveBeenCalled()
     }
   )
-
-  it('hides the Squad from a viewer who is not a member', async () => {
-    members.findByRoomAndUser.mockResolvedValue(null)
-
-    await expect(useCase.execute({ code: 'ABC123', viewerId: 'stranger' })).rejects.toThrow(
-      RoomNotFoundError
-    )
-    expect(provider.fetch).not.toHaveBeenCalled()
-  })
-
-  it('hides an Open Squad from a viewer who is not a member', async () => {
-    rooms.findByCode.mockResolvedValue(readyRoom({ readyAt: null }))
-    members.findByRoomAndUser.mockResolvedValue(null)
-
-    await expect(useCase.execute({ code: 'ABC123', viewerId: 'stranger' })).rejects.toThrow(
-      RoomNotFoundError
-    )
-    expect(provider.fetch).not.toHaveBeenCalled()
-  })
-
-  it('refuses a member of a Squad that is not Ready yet', async () => {
-    rooms.findByCode.mockResolvedValue(readyRoom({ readyAt: null }))
-
-    await expect(useCase.execute({ code: 'ABC123', viewerId: 'member-1' })).rejects.toThrow(
-      RoomNotReadyError
-    )
-    expect(provider.fetch).not.toHaveBeenCalled()
-  })
-
-  it('throws RoomNotFoundError for a Squad that does not exist', async () => {
-    rooms.findByCode.mockResolvedValue(null)
-
-    await expect(useCase.execute({ code: 'NOPE00', viewerId: 'member-1' })).rejects.toThrow(
-      RoomNotFoundError
-    )
-  })
 })

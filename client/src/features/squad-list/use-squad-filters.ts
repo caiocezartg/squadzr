@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useDebouncedUrlText } from './use-debounced-url-text'
+import { useDebouncedUrlText } from '@/hooks/use-debounced-url-text'
 import {
   SQUADS_SEARCH_DEFAULTS,
   parseLanguageFilter,

@@ -5,11 +5,8 @@ import {
   type AdminUserResponse,
   type AdminUsersResponse,
 } from '@squadzr/schemas'
-import { serverApi } from './api'
 import type { RequestViewer } from './viewer'
-
-// A slow Fastify holds the page for at most this long; the browser then reads the data itself.
-const ADMIN_USERS_TIMEOUT_MS = 2_000
+import { readAsViewer } from './viewer-read'
 
 /**
  * One page of the users as the admin who sent the request may read it. The response is that admin's
@@ -22,20 +19,10 @@ export function loadAdminUsers(
 ): Promise<AdminUsersResponse> {
   const params = new URLSearchParams({ page: String(page) })
   if (search) params.set('q', search)
-  return serverApi.get(
-    `/api/admin/users?${params.toString()}`,
-    adminUsersResponseSchema,
-    { credentials: 'viewer', caching: 'uncached', cookie: viewer.cookie },
-    { timeoutMs: ADMIN_USERS_TIMEOUT_MS }
-  )
+  return readAsViewer(viewer, `/api/admin/users?${params.toString()}`, adminUsersResponseSchema)
 }
 
 /** One user's page, read the same way. */
 export function loadAdminUser(viewer: RequestViewer, id: string): Promise<AdminUserResponse> {
-  return serverApi.get(
-    `/api/admin/users/${encodeURIComponent(id)}`,
-    adminUserResponseSchema,
-    { credentials: 'viewer', caching: 'uncached', cookie: viewer.cookie },
-    { timeoutMs: ADMIN_USERS_TIMEOUT_MS }
-  )
+  return readAsViewer(viewer, `/api/admin/users/${encodeURIComponent(id)}`, adminUserResponseSchema)
 }

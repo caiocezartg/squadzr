@@ -388,6 +388,7 @@ describe('squad card — preview', () => {
     const card = screen.getByRole('group', {
       name: 'Ranked grind — League of Legends, EN-US, 1 of 5 players',
     })
+    expect(card).not.toHaveAttribute('tabindex')
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
     expect(within(card).getByText('#••••••')).toBeInTheDocument()
@@ -396,15 +397,6 @@ describe('squad card — preview', () => {
     fireEvent.click(card)
 
     expect(onJoin).not.toHaveBeenCalled()
-  })
-
-  it('is not an action the viewer can focus or press', () => {
-    render(<SquadCard squad={openSquad} preview />)
-
-    const card = screen.getByRole('group')
-    expect(card).not.toHaveAttribute('tabindex')
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it("draws no viewer seat, no hover and no glow, even for the viewer's own Squad", () => {

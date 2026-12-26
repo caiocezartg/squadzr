@@ -1,8 +1,6 @@
 'use client'
 
-import { TriangleAlert } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { Button } from '@/components/ds/button'
 
 /**
  * The Overview's loading state, only when the cache has never held it: the four tiles and the chart
@@ -28,28 +26,4 @@ export function ActivitySkeleton() {
   const t = useTranslations('admin.overview.activity')
 
   return <div role="status" aria-label={t('loading')} className="bg-card h-[270px] animate-pulse" />
-}
-
-interface OverviewLoadErrorProps {
-  readonly message: string
-  readonly onRetry: () => void
-}
-
-export function OverviewLoadError({ message, onRetry }: OverviewLoadErrorProps) {
-  const t = useTranslations('admin.overview')
-
-  return (
-    <div className="flex flex-col items-start gap-3">
-      <div
-        role="alert"
-        className="bg-danger-ground text-danger flex w-full items-center gap-3 px-4 py-3.5 text-sm font-semibold"
-      >
-        <TriangleAlert aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.4} />
-        {message}
-      </div>
-      <Button variant="secondary" onClick={onRetry}>
-        {t('retry')}
-      </Button>
-    </div>
-  )
 }

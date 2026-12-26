@@ -15,6 +15,7 @@ import type { IGameCatalogSource } from '@domain/services/game-catalog-source.in
 import type { DiscordInvitePreviewProvider } from '@domain/services/discord-invite-preview-provider.interface'
 import { SystemClock } from '@infrastructure/services/system-clock'
 import errorHandlerPlugin from '@infrastructure/plugins/error-handler.plugin'
+import responseCachingPlugin from '@infrastructure/plugins/response-caching.plugin'
 import edgeGuardPlugin from '@infrastructure/plugins/edge-guard.plugin'
 import requestRateLimitPlugin from '@infrastructure/plugins/request-rate-limit.plugin'
 import originGuardPlugin from '@infrastructure/plugins/origin-guard.plugin'
@@ -169,7 +170,9 @@ export async function buildApp({
 
   await fastify.register(errorHandlerPlugin, { config: env })
 
-  // First of all: a request that did not come through the edge gets nothing, not even a CORS answer.
+  await fastify.register(responseCachingPlugin)
+
+  // A request that did not come through the edge gets nothing, not even a CORS answer.
   await fastify.register(edgeGuardPlugin, { token: env.EDGE_AUTH_TOKEN })
 
   await fastify.register(cors, {

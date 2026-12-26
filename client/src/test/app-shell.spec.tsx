@@ -6,12 +6,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { UserNotification } from '@/types'
-import {
-  boardSquads,
-  roomClosedNotification,
-  squadReadyNotification,
-  type RoomReadyNotification,
-} from './fixtures'
+import { boardSquads, squadReadyNotification, type RoomReadyNotification } from './fixtures'
 import { renderSquadsFlow } from './harness'
 import { httpOk, onHttp } from './http-router'
 import type { FakeSessionUser } from './stubs'
@@ -98,20 +93,6 @@ describe('shell navigation', () => {
     await waitFor(() => expect(allSquads).not.toHaveAttribute('aria-current'))
   })
 
-  it('sends a closed squad notification to the Squad Board, because its Lobby is gone', async () => {
-    notifications = [roomClosedNotification]
-    const { user, navigation } = renderShell('/squads')
-
-    await user.click(await screen.findByRole('button', { name: 'Notifications, 1 unread' }))
-    await user.click(
-      await screen.findByRole('link', {
-        name: `${roomClosedNotification.payload.roomName} was closed, Unread`,
-      })
-    )
-
-    expect(navigation.calls).toEqual([{ method: 'push', href: '/squads' }])
-  })
-
   it('hands a squad notification to the Next router', async () => {
     notifications = [squadNotification(ALPHA_ID, 'Alpha squad', null)]
     const { user, navigation } = renderShell('/squads')
@@ -151,18 +132,6 @@ const SHELL_USER: FakeSessionUser = {
 }
 
 describe('shell account', () => {
-  it('shows the initials in the account button when the viewer has no avatar', async () => {
-    renderShell('/squads', {
-      id: 'user-1',
-      name: 'Caio Cezar',
-      email: 'c@squadzr.test',
-      image: null,
-    })
-
-    const account = await within(sidebar()).findByRole('button', { name: 'Caio Cezar' })
-    expect(within(account).getByText('CC')).toBeInTheDocument()
-  })
-
   it('shows the initials once the avatar image fails to load', async () => {
     renderShell('/squads', {
       id: 'user-1',

@@ -11,7 +11,8 @@ import { SidePanel } from './side-panel'
 import { SquadFacts } from './squad-facts'
 import { SquadMembers } from './squad-members'
 import { SquadThumb, useSquadMeta } from './squad-parts'
-import { SquadPanelError, SquadPanelGone, SquadPanelSkeleton } from './squad-panel-states'
+import { AdminLoadError } from '../shared/list-states'
+import { SquadPanelGone, SquadPanelSkeleton } from './squad-panel-states'
 import { useSquadPanelView, type SquadPanelView } from './use-squad-panel-view'
 
 interface SquadPanelProps {
@@ -106,6 +107,8 @@ interface SquadPanelBodyProps {
 }
 
 function SquadPanelBody({ view, onClose, onRetry }: SquadPanelBodyProps) {
+  const t = useTranslations('admin.squads.panel')
+
   switch (view?.kind) {
     case 'detail':
       return (
@@ -117,7 +120,7 @@ function SquadPanelBody({ view, onClose, onRetry }: SquadPanelBodyProps) {
     case 'gone':
       return <SquadPanelGone onClose={onClose} />
     case 'error':
-      return <SquadPanelError onRetry={onRetry} />
+      return <AdminLoadError message={t('loadError')} onRetry={onRetry} />
     default:
       return <SquadPanelSkeleton />
   }

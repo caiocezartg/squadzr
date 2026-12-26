@@ -1,6 +1,6 @@
 'use client'
 
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { Platform } from '@squadzr/schemas'
 import { Tag } from '@/components/ds/tag'
 import { cn } from '@/lib/utils'
@@ -54,11 +54,6 @@ export function FeaturedRank({ rank }: { readonly rank: number | null }) {
 
   if (rank === null) return <NoValue />
   return <span className="tabular-nums">{t('featuredRank', { rank })}</span>
-}
-
-export function GameCount({ value }: { readonly value: number }) {
-  const format = useFormatter()
-  return <span className="tabular-nums">{format.number(value)}</span>
 }
 
 export function GameCover({ url }: { readonly url: string }) {

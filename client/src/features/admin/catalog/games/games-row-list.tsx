@@ -7,7 +7,8 @@ import { AppLink } from '@/components/layout/app-link'
 import { SquadThumb } from '../../squads/squad-parts'
 import { adminGameHref } from './game-links'
 import { useGamesListQuery } from './game-list-links'
-import { FeaturedRank, GameCount, GamePlatforms, GamePlayers, GameStatusBadge } from './game-parts'
+import { RunCount } from '../run-parts'
+import { FeaturedRank, GamePlatforms, GamePlayers, GameStatusBadge } from './game-parts'
 
 /**
  * The games below 640px: one card per game, each a link to its page, with the table's fields stacked
@@ -54,16 +55,16 @@ function GameCard({
             <GamePlayers min={game.minPlayers} max={game.maxPlayers} />
           </CardFact>
           <CardFact label={t('popularity')}>
-            <GameCount value={game.popularity} />
+            <RunCount value={game.popularity} />
           </CardFact>
           <CardFact label={t('featured')}>
             <FeaturedRank rank={game.featuredRank} />
           </CardFact>
           <CardFact label={t('openSquads')}>
-            <GameCount value={game.usage.openSquads} />
+            <RunCount value={game.usage.openSquads} />
           </CardFact>
           <CardFact label={t('completedSquads')}>
-            <GameCount value={game.usage.completedSquads} />
+            <RunCount value={game.usage.completedSquads} />
           </CardFact>
         </span>
       </span>

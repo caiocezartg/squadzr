@@ -171,6 +171,15 @@ export async function joinAll(server: TestServer, code: string, users: TestUser[
 }
 
 /** Durable Membership as stored in PostgreSQL, independent of any HTTP projection. */
+/** The members of a room, sorted by user id. */
+export async function memberIds(server: TestServer, room: RoomDto): Promise<string[]> {
+  const rows = await server.app.db
+    .select({ userId: roomMembers.userId })
+    .from(roomMembers)
+    .where(eq(roomMembers.roomId, room.id))
+  return rows.map((row) => row.userId).sort()
+}
+
 export async function countMembers(server: TestServer, roomId: string): Promise<number> {
   const [row] = await server.app.db
     .select({ total: count() })

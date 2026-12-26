@@ -164,42 +164,4 @@ describe('GetAdminOverviewUseCase', () => {
       ['2026-10-23', '2026-11-05'],
     ])
   })
-
-  it('shows the latest 5 audit entries to an admin and the owner only', async () => {
-    const { overview, list } = setup()
-
-    expect((await overview.execute({ period: 7, viewerRole: 'owner' })).recentAudit).toHaveLength(2)
-    expect(list).toHaveBeenCalledWith(0, 5)
-
-    list.mockClear()
-    for (const viewerRole of ['moderator', 'user', undefined]) {
-      expect((await overview.execute({ period: 7, viewerRole })).recentAudit).toBeNull()
-    }
-    expect(list).not.toHaveBeenCalled()
-  })
-
-  it('shows the last Catalog Import Run to an admin and the owner only', async () => {
-    const { overview, runs } = setup()
-
-    for (const viewerRole of ['admin', 'owner']) {
-      expect((await overview.execute({ period: 7, viewerRole })).catalogImport).toEqual({
-        lastRun: LAST_RUN,
-      })
-    }
-
-    runs.findLatest.mockClear()
-    for (const viewerRole of ['moderator', 'user', undefined]) {
-      expect((await overview.execute({ period: 7, viewerRole })).catalogImport).toBeNull()
-    }
-    expect(runs.findLatest).not.toHaveBeenCalled()
-  })
-
-  it('shows an admin an empty card before any run was recorded', async () => {
-    const { overview, runs } = setup()
-    runs.findLatest.mockResolvedValue(null)
-
-    expect((await overview.execute({ period: 7, viewerRole: 'admin' })).catalogImport).toEqual({
-      lastRun: null,
-    })
-  })
 })

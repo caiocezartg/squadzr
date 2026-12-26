@@ -1,6 +1,7 @@
 import 'server-only'
 import type { QueryClient } from '@tanstack/react-query'
 import { loadAuditEntries } from '@/lib/server/admin-audit'
+import { prefetchLogged } from '@/lib/server/prefetch-logged'
 import type { RequestViewer } from '@/lib/server/viewer'
 import { auditQueryKey } from './audit-query'
 
@@ -15,16 +16,7 @@ export function prefetchAuditEntriesAndWait(
   viewer: RequestViewer,
   page: number
 ): Promise<void> {
-  return queryClient.prefetchQuery({
-    queryKey: auditQueryKey(page),
-    queryFn: async () => {
-      try {
-        return await loadAuditEntries(viewer, page)
-      } catch (error) {
-        console.error('Audit read failed; the browser reads it instead:', error)
-        throw error
-      }
-    },
-    retry: false,
-  })
+  return prefetchLogged(queryClient, auditQueryKey(page), 'Audit', () =>
+    loadAuditEntries(viewer, page)
+  )
 }

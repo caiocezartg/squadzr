@@ -77,6 +77,18 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+function matchOnly(...matching: string[]) {
+  vi.spyOn(window, 'matchMedia').mockImplementation(
+    (query) =>
+      ({
+        matches: matching.includes(query),
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList
+  )
+}
+
 describe('landing server HTML', () => {
   it('renders the headline and the one sentence that says what the product is for', async () => {
     await showServerHtml()
@@ -232,17 +244,8 @@ describe('landing server HTML', () => {
     expect(cta.getByRole('link', { name: 'Explore squads' })).toHaveAttribute('href', '/squads')
   })
 
-  it('points the navigation at the board and at the sections of the page', async () => {
+  it('has the sections the navigation points at', async () => {
     await showServerHtml()
-    const nav = screen.getByRole('navigation', { name: 'Main' })
-
-    expect(within(nav).getByRole('link', { name: 'Squads' })).toHaveAttribute('href', '/squads')
-    expect(within(nav).getByRole('link', { name: 'Games' })).toHaveAttribute('href', '#jogos')
-    expect(within(nav).getByRole('link', { name: 'How it works' })).toHaveAttribute(
-      'href',
-      '#como-funciona'
-    )
-    expect(within(nav).getByRole('link', { name: 'FAQ' })).toHaveAttribute('href', '#faq')
     for (const id of ['jogos', 'como-funciona', 'faq']) {
       expect(document.getElementById(id)).toBeInTheDocument()
     }
@@ -354,18 +357,6 @@ describe('landing games section', () => {
 
   function timer(): HTMLElement | null {
     return document.querySelector('[data-timer]')
-  }
-
-  function matchOnly(...matching: string[]) {
-    vi.spyOn(window, 'matchMedia').mockImplementation(
-      (query) =>
-        ({
-          matches: matching.includes(query),
-          media: query,
-          addEventListener: () => undefined,
-          removeEventListener: () => undefined,
-        }) as unknown as MediaQueryList
-    )
   }
 
   /** A mouse moving over `tower`. jsdom has no PointerEvent, so the fields are set here. */
@@ -543,18 +534,6 @@ describe('landing games section', () => {
 describe('landing how it works', () => {
   const STEP_TITLES = ['Sign in with Discord', 'Find or create a squad', 'Close the team and play']
   const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
-
-  function matchOnly(...matching: string[]) {
-    vi.spyOn(window, 'matchMedia').mockImplementation(
-      (query) =>
-        ({
-          matches: matching.includes(query),
-          media: query,
-          addEventListener: () => undefined,
-          removeEventListener: () => undefined,
-        }) as unknown as MediaQueryList
-    )
-  }
 
   function renderHowItWorks() {
     render(

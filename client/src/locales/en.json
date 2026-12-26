@@ -556,6 +556,7 @@
     "badge": "Admin",
     "caption": "Admin",
     "menu": "Admin menu",
+    "retry": "Try again",
     "home": "Squadzr — home",
     "accountMenuLink": "Admin",
     "nav": {
@@ -572,7 +573,6 @@
       "description": "Live numbers, activity and the latest admin actions.",
       "loading": "Loading the overview",
       "loadError": "Couldn't load the overview.",
-      "retry": "Try again",
       "period": {
         "label": "Period",
         "days": "{count, plural, one {# day} other {# days}}"
@@ -705,7 +705,6 @@
       },
       "loading": "Loading squads",
       "loadError": "Couldn't load the squads.",
-      "retry": "Try again",
       "closed": "“{name}” was closed.",
       "panel": {
         "fallbackTitle": "Squad",
@@ -780,7 +779,6 @@
       },
       "loading": "Loading users",
       "loadError": "Couldn't load the users.",
-      "retry": "Try again",
       "detail": {
         "caption": "Admin · Users",
         "back": "All users",
@@ -873,7 +871,6 @@
       },
       "loading": "Loading the run history",
       "loadError": "Couldn't load the run history.",
-      "retry": "Try again",
       "panel": {
         "caption": "Catalog Import",
         "title": "Run of {date}",
@@ -1077,8 +1074,7 @@
         "action": "Go to the first page"
       },
       "loading": "Loading the audit",
-      "loadError": "Couldn't load the audit.",
-      "retry": "Try again"
+      "loadError": "Couldn't load the audit."
     }
   },
   "legal": {

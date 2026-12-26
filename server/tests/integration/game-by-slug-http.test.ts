@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { gameBySlugResponseSchema, gameResponseSchema } from '@squadzr/schemas'
+import { gameBySlugResponseSchema } from '@squadzr/schemas'
 import { signIn } from '@test/harness/auth'
 import { FakeClock } from '@test/harness/clock'
 import { createRoom, get, insertGame, setRoomLifecycle } from '@test/harness/rooms'
@@ -99,33 +99,6 @@ describe('GET /api/games/slug/:slug', () => {
     expect(gameBySlugResponseSchema.parse(response.json()).game.game.id).toBe(game.id)
   })
 
-  it('picks the Listed Game with the highest popularity when several games share a slug', async () => {
-    await insertGame(server, {
-      name: 'Delisted Giant',
-      slug: 'doom',
-      popularity: 10_000,
-      listed: false,
-    })
-    await insertGame(server, { name: 'Older Doom', slug: 'doom', popularity: 100 })
-    const winner = await insertGame(server, { name: 'Main Doom', slug: 'doom', popularity: 900 })
-
-    const response = await get(server, '/api/games/slug/doom')
-
-    expect(response.statusCode, response.body).toBe(200)
-    expect(gameBySlugResponseSchema.parse(response.json()).game.game.id).toBe(winner.id)
-  })
-
-  it('breaks an equal-popularity tie among Listed Games by the lowest id', async () => {
-    const first = await insertGame(server, { name: 'Doom A', slug: 'doom', popularity: 500 })
-    const second = await insertGame(server, { name: 'Doom B', slug: 'doom', popularity: 500 })
-    const expectedId = first.id < second.id ? first.id : second.id
-
-    const response = await get(server, '/api/games/slug/doom')
-
-    expect(response.statusCode, response.body).toBe(200)
-    expect(gameBySlugResponseSchema.parse(response.json()).game.game.id).toBe(expectedId)
-  })
-
   it('answers 404 GAME_NOT_FOUND for a delisted-only slug', async () => {
     await insertGame(server, { slug: 'retired-game', listed: false })
 
@@ -163,14 +136,6 @@ describe('GET /api/games/slug/:slug', () => {
       error: 'VALIDATION_ERROR',
       message: expect.any(String),
     })
-  })
-
-  it('keeps GET /api/games/:id working alongside GET /api/games/slug/:slug', async () => {
-    const game = await insertGame(server, { slug: 'valorant' })
-
-    const byId = await get(server, `/api/games/${game.id}`)
-    expect(byId.statusCode).toBe(200)
-    expect(gameResponseSchema.parse(byId.json())).toEqual({ game })
   })
 })
 

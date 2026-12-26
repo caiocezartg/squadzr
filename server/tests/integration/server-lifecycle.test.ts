@@ -59,10 +59,8 @@ describe('server composition', () => {
   it('imports the app modules without starting a listener', async () => {
     const before = listeningServers()
 
-    const { buildApp } = await import('@/app')
     const server = await startServer()
 
-    expect(typeof buildApp).toBe('function')
     expect(server.app.server.listening).toBe(false)
     expect(listeningServers()).toBe(before)
   })

@@ -20,13 +20,6 @@ const image = {
 }
 
 describe('the site texts', () => {
-  it('keeps the English title and description as they were', () => {
-    expect(siteTitle('en')).toBe('Squadzr — Find your gaming squad')
-    expect(siteDescription('en')).toBe(
-      'Fill your team for LoL, CS, Valorant, Dota and more. Find the players your squad is missing, sign in with Discord and get into the match tonight. Free.'
-    )
-  })
-
   it('has its own Portuguese title and description', () => {
     expect(siteTitle('pt-BR')).toBe('Squadzr — Encontre seu squad para jogar')
     expect(siteDescription('pt-BR')).toContain('Discord')

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 import { AdminPageHeader } from '../shell/admin-page-header'
 import { SquadPanel } from './squad-panel'
 import { SquadsResults } from './squads-results'
-import { SquadsLoadError, SquadsSkeleton } from './squads-states'
+import { AdminLoadError, ListSkeleton } from '../shared/list-states'
 import { useAdminSquads } from './squads-query'
 import { SquadsToolbar } from './squads-toolbar'
 import { useFilteredGameName } from './use-game-name'
@@ -71,9 +71,9 @@ export function AdminSquadsPage() {
           />
         </div>
       ) : query.isError ? (
-        <SquadsLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
+        <AdminLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
       ) : (
-        <SquadsSkeleton />
+        <ListSkeleton label={t('loading')} rowClassName="h-16" />
       )}
       <SquadPanel
         squadId={selection.squadId}

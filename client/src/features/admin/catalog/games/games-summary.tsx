@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import type { AdminGamesSummaryDto } from '@squadzr/schemas'
 import { StatTile } from '../../overview/stat-tile'
 import { LastImportChanges } from './last-import-changes'
-import { GamesLoadError } from './games-states'
+import { AdminLoadError } from '../../shared/list-states'
 import { useAdminGamesSummary } from './games-query'
 
 /**
@@ -17,7 +17,7 @@ export function GamesSummary() {
 
   if (query.data) return <GamesSummaryView summary={query.data} />
   if (query.isError) {
-    return <GamesLoadError message={t('summaryLoadError')} onRetry={() => void query.refetch()} />
+    return <AdminLoadError message={t('summaryLoadError')} onRetry={() => void query.refetch()} />
   }
   return (
     <div role="status" aria-label={t('summary.loading')} className="bg-card h-32 animate-pulse" />

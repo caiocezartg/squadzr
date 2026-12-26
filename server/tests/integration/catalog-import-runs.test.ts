@@ -10,7 +10,11 @@ import { createDatabase } from '@infrastructure/database/drizzle'
 import { DrizzleCatalogImportRunRepository } from '@infrastructure/repositories/drizzle-catalog-import-run.repository'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
 import { runCatalogImport, type CatalogImportLogger } from '@interface/catalog/catalog-import-entry'
-import { createCandidate, FakeGameCatalogSource } from '@test/harness/game-catalog-source'
+import {
+  createCandidate,
+  createCandidates,
+  FakeGameCatalogSource,
+} from '@test/harness/game-catalog-source'
 import { FakeClock } from '@test/harness/clock'
 import { failAtRelist } from '@test/harness/failing-game-repository'
 import {
@@ -84,13 +88,6 @@ function captureLogger(): {
   }
 }
 
-function candidates(count: number, firstId = 7000) {
-  return Array.from({ length: count }, (_, index) => {
-    const igdbId = firstId + index
-    return createCandidate({ igdbId, name: `Game ${igdbId}`, slug: `game-${igdbId}` })
-  })
-}
-
 async function runs(): Promise<RunRow[]> {
   const { rows } = await client.query<RunRow>(
     'SELECT * FROM "catalog_import_runs" ORDER BY "requested_at", "id"'
@@ -132,7 +129,7 @@ async function run(overrides: {
 
 describe('a cron run against the database', () => {
   it('records one scheduled run that succeeded with the counts and the Listed Games count', async () => {
-    source.withCandidates(candidates(12)).withInvalid(2)
+    source.withCandidates(createCandidates(12)).withInvalid(2)
     const recorded = captureLogger()
 
     const exitCode = await run({ logger: recorded.logger })
@@ -161,9 +158,9 @@ describe('a cron run against the database', () => {
   })
 
   it('records a safety stop even though the import rolled back, and exits 1', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     await run({ logger: captureLogger().logger })
-    source.withCandidates(candidates(3))
+    source.withCandidates(createCandidates(3))
     const recorded = captureLogger()
 
     const exitCode = await run({ logger: recorded.logger })
@@ -199,7 +196,7 @@ describe('a cron run against the database', () => {
   })
 
   it('records a failure after the import already wrote, with the catalog rolled back', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     await run({ logger: captureLogger().logger })
     const before = await catalogRows()
     // 7000 is updated and 7001 is absent from the candidates, so it is delisted; the relist then
@@ -250,9 +247,9 @@ describe('a cron run against the database', () => {
   })
 
   it('keeps the fraction-check override working for the cron', async () => {
-    source.withCandidates(candidates(40))
+    source.withCandidates(createCandidates(40))
     await run({ logger: captureLogger().logger })
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
 
     const blocked = await run({ logger: captureLogger().logger })
     const allowed = await run({ overrideFractionCheck: true, logger: captureLogger().logger })
@@ -267,7 +264,7 @@ describe('a cron run against the database', () => {
   })
 
   it('logs, exits 0 and records nothing while a run holds the slot', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     await insertRun('running', {
       requestedAt: new Date(NOW.getTime() - MINUTE),
       startedAt: new Date(NOW.getTime() - MINUTE),
@@ -285,7 +282,7 @@ describe('a cron run against the database', () => {
   })
 
   it('logs, exits 0 and records nothing while a requested run is waiting', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     await insertRun('requested', { requestedAt: new Date(NOW.getTime() - 5 * MINUTE) })
     const recorded = captureLogger()
 
@@ -298,7 +295,7 @@ describe('a cron run against the database', () => {
   })
 
   it('marks a running run silent for over 2 minutes interrupted and runs in its place', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     const staleId = await insertRun('running', {
       requestedAt: new Date(NOW.getTime() - 10 * MINUTE),
       startedAt: new Date(NOW.getTime() - 10 * MINUTE),
@@ -317,7 +314,7 @@ describe('a cron run against the database', () => {
   })
 
   it('marks a requested run unclaimed for over 10 minutes interrupted and runs in its place', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     const staleId = await insertRun('requested', {
       requestedAt: new Date(NOW.getTime() - 10 * MINUTE - 1),
     })
@@ -331,7 +328,7 @@ describe('a cron run against the database', () => {
   })
 
   it('marks a running run with no heartbeat ever written interrupted by its start instant', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     const staleId = await insertRun('running', {
       requestedAt: new Date(NOW.getTime() - 10 * MINUTE),
       startedAt: new Date(NOW.getTime() - 5 * MINUTE),
@@ -350,7 +347,7 @@ describe('a cron run against the database', () => {
   })
 
   it('keeps a running run with no heartbeat that started less than 2 minutes ago', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     await insertRun('running', {
       requestedAt: new Date(NOW.getTime() - 5 * MINUTE),
       startedAt: new Date(NOW.getTime() - MINUTE),
@@ -366,7 +363,7 @@ describe('a cron run against the database', () => {
   })
 
   it('keeps a running run whose heartbeat is exactly 2 minutes old', async () => {
-    source.withCandidates(candidates(12))
+    source.withCandidates(createCandidates(12))
     await insertRun('running', {
       requestedAt: new Date(NOW.getTime() - 5 * MINUTE),
       startedAt: new Date(NOW.getTime() - 5 * MINUTE),

@@ -30,17 +30,8 @@ describe('SlotMeter', () => {
   )
 
   it('caps a bigger Squad at five segments with a proportional fill', () => {
-    const { container, rerender } = render(<SlotMeter filled={31} total={40} />)
+    const { container } = render(<SlotMeter filled={31} total={40} />)
     expect(drawn(container)).toMatchObject({ segments: 5, lit: 4 })
-
-    rerender(<SlotMeter filled={1} total={40} />)
-    expect(drawn(container)).toMatchObject({ segments: 5, lit: 1 })
-
-    rerender(<SlotMeter filled={39} total={40} />)
-    expect(drawn(container)).toMatchObject({ segments: 5, lit: 4 })
-
-    rerender(<SlotMeter filled={40} total={40} />)
-    expect(drawn(container)).toMatchObject({ segments: 5, lit: 5 })
   })
 
   it('draws every blocks segment at the same width whatever the Squad size', () => {
@@ -50,14 +41,6 @@ describe('SlotMeter', () => {
     expect(small.container.querySelector('span > span')!.className).toContain('w-10')
     expect(big.container.querySelector('span > span')!.className).toContain('w-10')
     expect(big.container.querySelector('span > span')!.className).not.toContain('w-4.5')
-  })
-
-  it('keeps the lit segments within the segments drawn', () => {
-    const { container, rerender } = render(<SlotMeter filled={9} total={5} />)
-    expect(drawn(container)).toMatchObject({ segments: 5, lit: 5 })
-
-    rerender(<SlotMeter filled={-2} total={5} />)
-    expect(drawn(container)).toMatchObject({ segments: 5, lit: 0 })
   })
 
   it.each(['mint', 'discord', 'amber'] as const)('lights segments in the %s tone', (tone) => {

@@ -22,18 +22,25 @@ export async function withinDeadline<T>(work: Promise<T>, description: string): 
 
 /**
  * A missing `FOR UPDATE` never parks, so it fails here. The activity snapshot is cached per
- * transaction, hence cleared on every poll.
+ * transaction, hence cleared on every poll. Only sessions parked on a query like one of `queryPatterns` count.
  */
-export async function waitForLockedSessions(control: pg.Client, expected: number): Promise<void> {
+export async function waitForLockedSessions(
+  control: pg.Client,
+  expected: number,
+  queryPatterns: readonly string[] = ['%for update', '%for no key update']
+): Promise<void> {
   const deadline = performance.now() + COMPLETION_LIMIT_MS
   while (performance.now() < deadline) {
     await control.query('SELECT pg_stat_clear_snapshot()')
-    const { rows } = await control.query<{ waiting: number }>(`
+    const { rows } = await control.query<{ waiting: number }>(
+      `
       SELECT count(*)::int AS waiting FROM pg_stat_activity
       WHERE datname = current_database()
         AND wait_event_type = 'Lock'
-        AND (query LIKE '%for update' OR query LIKE '%for no key update')
-    `)
+        AND query LIKE ANY($1::text[])
+    `,
+      [queryPatterns]
+    )
     if ((rows[0]?.waiting ?? 0) >= expected) return
     await new Promise((resolve) => setTimeout(resolve, 10))
   }

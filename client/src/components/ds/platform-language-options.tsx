@@ -1,22 +1,18 @@
-'use client'
-
 import { useId } from 'react'
 import { useTranslations } from 'next-intl'
 import { PLATFORMS, type Platform, type RoomLanguage } from '@squadzr/schemas'
-import { ChoiceChips } from '@/components/ds/choice-chips'
-import { PlatformIcon } from '@/components/ds/platform-icon'
-import { Segmented } from '@/components/ds/segmented'
+import { ChoiceChips } from './choice-chips'
+import { PlatformIcon } from './platform-icon'
+import { Segmented } from './segmented'
 
 interface PlatformLanguageOptionsProps {
-  /** The platform the URL keeps; empty is every platform. */
-  readonly platform: Platform | ''
-  /** The Squad language the URL keeps; empty is every language. */
-  readonly language: RoomLanguage | ''
-  readonly onPlatformChange: (platform: Platform | '') => void
-  readonly onLanguageChange: (language: RoomLanguage | '') => void
+  readonly platform: Platform | 'all'
+  readonly language: RoomLanguage | 'all'
+  readonly onPlatformChange: (platform: Platform | 'all') => void
+  readonly onLanguageChange: (language: RoomLanguage | 'all') => void
 }
 
-/** "All" stands for the empty value, and every change applies at once. */
+/** The Squad language and platform of a list's filters; every change applies at once. */
 export function PlatformLanguageOptions({
   platform,
   language,
@@ -34,8 +30,8 @@ export function PlatformLanguageOptions({
         <Segmented
           label={t('language')}
           fluid
-          value={language || 'all'}
-          onChange={(next) => onLanguageChange(next === 'all' ? '' : next)}
+          value={language}
+          onChange={onLanguageChange}
           options={[
             { value: 'all', label: t('languageAll') },
             { value: 'pt-br', label: 'PT-BR' },
@@ -58,8 +54,8 @@ export function PlatformLanguageOptions({
               icon: <PlatformIcon platform={value} className="size-3" />,
             })),
           ]}
-          value={platform || 'all'}
-          onChange={(next) => onPlatformChange(next === 'all' ? '' : next)}
+          value={platform}
+          onChange={onPlatformChange}
         />
       </div>
     </div>

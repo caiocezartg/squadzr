@@ -8,7 +8,8 @@ import { ActivityPanel } from './activity-panel'
 import { CatalogImportPanel } from './catalog-import-panel'
 import { useOverview } from './overview-query'
 import { OverviewStats } from './overview-stats'
-import { OverviewLoadError, OverviewSkeleton } from './overview-states'
+import { AdminLoadError } from '../shared/list-states'
+import { OverviewSkeleton } from './overview-states'
 import { PeriodSwitch } from './period-switch'
 import { RecentAuditPanel } from './recent-audit-panel'
 import { useOverviewPeriod } from './use-overview-period'
@@ -29,7 +30,7 @@ export function AdminOverviewPage() {
       {query.data ? (
         <OverviewContent overview={query.data} period={period} busy={query.isPlaceholderData} />
       ) : query.isError ? (
-        <OverviewLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
+        <AdminLoadError message={t('loadError')} onRetry={() => void query.refetch()} />
       ) : (
         <OverviewSkeleton />
       )}

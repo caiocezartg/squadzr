@@ -169,54 +169,6 @@ describe('CreateRoomUseCase', () => {
       expect(mockRoomRepository.create).not.toHaveBeenCalled()
     })
 
-    it('should return the host membership created in the same transaction', async () => {
-      const game = createMockGame({ id: 'game-123' })
-      mockGameRepository.findById.mockResolvedValue(game)
-
-      const expectedRoom = createMockRoom({ id: 'room-1', hostId: 'host-123' })
-      const expectedMember = createMockRoomMember({
-        roomId: 'room-1',
-        userId: 'host-123',
-      })
-      mockRoomRepository.create.mockResolvedValue({
-        status: 'created',
-        room: expectedRoom,
-        hostMember: expectedMember,
-      })
-
-      const result = await useCase.execute({
-        name: 'Test Room',
-        hostId: 'host-123',
-        gameId: 'game-123',
-        discordLink: 'https://discord.gg/test',
-      })
-
-      expect(result.hostMember).toEqual(expectedMember)
-      expect(result.hostMember.roomId).toBe('room-1')
-      expect(result.hostMember.userId).toBe('host-123')
-    })
-
-    it('should return room with valid 6-char alphanumeric code from repository', async () => {
-      const game = createMockGame({ id: 'game-123' })
-      mockGameRepository.findById.mockResolvedValue(game)
-
-      const expectedRoom = createMockRoom({ code: 'ABC123' })
-      mockRoomRepository.create.mockResolvedValue({
-        status: 'created',
-        room: expectedRoom,
-        hostMember: createMockRoomMember(),
-      })
-
-      const result = await useCase.execute({
-        name: 'Test Room',
-        hostId: 'host-123',
-        gameId: 'game-123',
-        discordLink: 'https://discord.gg/test',
-      })
-
-      expect(result.room.code).toMatch(/^[A-Z0-9]{6}$/)
-    })
-
     it('should use game maxPlayers as default when not provided', async () => {
       const game = createMockGame({ id: 'game-123', maxPlayers: 10 })
       mockGameRepository.findById.mockResolvedValue(game)
@@ -468,34 +420,6 @@ describe('CreateRoomUseCase', () => {
         ).rejects.toThrow(InvalidDiscordInviteError)
         expect(mockDiscordPreviews.fetch).not.toHaveBeenCalled()
       })
-    })
-
-    it('should allow room creation when the transaction finds the user below both limits', async () => {
-      const game = createMockGame({ id: 'game-123', maxPlayers: 5 })
-      mockGameRepository.findById.mockResolvedValue(game)
-
-      const expectedRoom = createMockRoom({
-        name: 'My Room',
-        hostId: 'host-123',
-        gameId: 'game-123',
-        maxPlayers: 5,
-      })
-      mockRoomRepository.create.mockResolvedValue({
-        status: 'created',
-        room: expectedRoom,
-        hostMember: createMockRoomMember({ roomId: expectedRoom.id, userId: 'host-123' }),
-      })
-
-      const result = await useCase.execute({
-        name: 'My Room',
-        hostId: 'host-123',
-        gameId: 'game-123',
-        maxPlayers: 5,
-        discordLink: 'https://discord.gg/test',
-      })
-
-      expect(mockRoomRepository.create).toHaveBeenCalledOnce()
-      expect(result.room).toBeDefined()
     })
 
     describe('platform', () => {

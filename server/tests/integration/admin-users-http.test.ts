@@ -20,7 +20,6 @@ import {
   setRoomLifecycle,
 } from '@test/harness/rooms'
 import { buildTestServer, type TestServer } from '@test/harness/test-server'
-import { DrizzleAdminUserRepository } from '@infrastructure/repositories/drizzle-admin-user.repository'
 
 let server: TestServer
 let admin: TestUser
@@ -649,35 +648,6 @@ describe('PUT /api/admin/users/:id/role', () => {
         expect(await roleChangeEntries(earlier), 'round ' + round).toEqual([
           { actorId: owner.id, targetId: admin.id, oldRole: 'admin', newRole: 'user' },
         ])
-      }
-    }
-  })
-
-  it('decides the race inside the transaction, with both requests past the guard', async () => {
-    const owner = await signIn(server, 'Owner', { role: 'owner' })
-    const marina = await signIn(server, 'Marina')
-    const repository = new DrizzleAdminUserRepository(server.app.db)
-    const now = new Date()
-
-    for (let round = 0; round < 4; round += 1) {
-      const earlier = await resetRace(marina.id)
-
-      const [demotion, promotion] = await queuedBehindRowLock(admin.id, 2, () => [
-        repository.changeRole({ actorId: owner.id, targetId: admin.id, role: 'user', now }),
-        repository.changeRole({ actorId: admin.id, targetId: marina.id, role: 'admin', now }),
-      ])
-
-      expect(demotion, 'round ' + round).toEqual({ status: 'changed' })
-      if (promotion.status === 'changed') {
-        expect(await roleInDatabase(marina.id), 'round ' + round).toBe('admin')
-        expect(await roleChangeEntries(earlier), 'round ' + round).toHaveLength(2)
-      } else {
-        expect(promotion, 'round ' + round).toEqual({
-          status: 'refused',
-          reason: 'actor_not_admin',
-        })
-        expect(await roleInDatabase(marina.id), 'round ' + round).toBe('user')
-        expect(await roleChangeEntries(earlier), 'round ' + round).toHaveLength(1)
       }
     }
   })

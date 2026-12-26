@@ -7,7 +7,8 @@ import type { AdminGameDetailDto } from '@squadzr/schemas'
 import { NoValue } from '../../shared/no-value'
 import { UserSectionHeading } from '../../users/user-section-heading'
 import { RunInstant } from '../run-parts'
-import { FeaturedRank, GameCount, GamePlatforms, GamePlayers } from './game-parts'
+import { RunCount } from '../run-parts'
+import { FeaturedRank, GamePlatforms, GamePlayers } from './game-parts'
 
 /** IGDB addresses a game's page by its slug. */
 function igdbHref(slug: string): string {
@@ -34,7 +35,7 @@ export function GameFields({ game }: { readonly game: AdminGameDetailDto }) {
           <GamePlayers min={game.minPlayers} max={game.maxPlayers} />
         </Field>
         <Field label={t('popularity')}>
-          <GameCount value={game.popularity} />
+          <RunCount value={game.popularity} />
         </Field>
         <Field label={t('featuredRank')}>
           <FeaturedRank rank={game.featuredRank} />

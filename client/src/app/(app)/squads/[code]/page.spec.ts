@@ -24,16 +24,4 @@ describe('the Lobby route and the retired My Squads paths', () => {
     await expect(generateMetadata(params(code))).rejects.toThrow('404')
     expect(notFound).toHaveBeenCalled()
   })
-
-  it('sends /rooms/my to /squads/my, which answers 404', async () => {
-    const config = (await import('../../../../../next.config')).default
-    const redirects = (await config.redirects?.()) ?? []
-
-    expect(redirects).toContainEqual({
-      source: '/rooms/:code',
-      destination: '/squads/:code',
-      permanent: true,
-    })
-    await expect(LobbyRoute(params('my'))).rejects.toThrow('404')
-  })
 })

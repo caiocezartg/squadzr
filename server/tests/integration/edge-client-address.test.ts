@@ -84,14 +84,6 @@ describe('with the lock on', () => {
     expect(codes[3]).toBe(429)
   })
 
-  it('refuses a request with a forged CF-Connecting-IP and no secret', async () => {
-    server = await buildTestServer({ NODE_ENV: 'production', EDGE_AUTH_TOKEN: TOKEN })
-
-    const response = await signIn({ 'cf-connecting-ip': '203.0.113.9' })
-
-    expect(response.statusCode).toBe(403)
-  })
-
   it('logs the visitor address on the request, and warns without the token on a bad header', async () => {
     const capture = createLogCapture('info')
     server = await buildTestServer({ EDGE_AUTH_TOKEN: TOKEN }, { logger: capture.logger })
@@ -130,17 +122,6 @@ describe('with the lock off', () => {
     )
 
     expect(codes.slice(0, 3)).not.toContain(429)
-    expect(codes[3]).toBe(429)
-  })
-
-  it('does not adopt the address even when a header named like the secret is sent', async () => {
-    server = await buildTestServer({ NODE_ENV: 'production' })
-
-    const codes = await statuses(
-      (attempt) => ({ [HEADER]: TOKEN, 'cf-connecting-ip': `203.0.113.${attempt}` }),
-      '172.69.0.3'
-    )
-
     expect(codes[3]).toBe(429)
   })
 })

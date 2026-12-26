@@ -15,6 +15,7 @@ import { mapRoomColumns, mapRoomMemberRowToEntity, mapRoomRowToEntity } from './
 import { memberPreviewColumn } from './member-preview'
 import { countActiveMemberships, countHostedOpenRooms } from './room-limits'
 import { lockUserRow } from './user-lock'
+import { isUniqueViolation } from './unique-violation'
 
 /**
  * The Game columns a Squad carries. Selected with the Squad itself, in the same
@@ -57,12 +58,6 @@ function generateRoomCode(): string {
     code += chars.charAt(randomInt(chars.length))
   }
   return code
-}
-
-function isUniqueConstraintViolation(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false
-  const candidate = error as { code?: string; cause?: unknown }
-  return candidate.code === '23505' || isUniqueConstraintViolation(candidate.cause)
 }
 
 type MyRoomRow = RoomRow & {
@@ -274,7 +269,7 @@ export class DrizzleRoomRepository implements IRoomRepository {
           }
         })
       } catch (error) {
-        if (attempt < MAX_ATTEMPTS - 1 && isUniqueConstraintViolation(error)) continue
+        if (attempt < MAX_ATTEMPTS - 1 && isUniqueViolation(error)) continue
         throw error
       }
     }

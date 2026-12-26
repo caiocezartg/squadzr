@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { SlidersHorizontal } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import type { Platform, RoomLanguage } from '@squadzr/schemas'
+import { PlatformLanguageOptions } from '@/components/ds/platform-language-options'
 import { Popover } from '@/components/ds/popover'
 import { cn } from '@/lib/utils'
 import { FilterChip } from './filter-chip'
-import { PlatformLanguageOptions } from './platform-language-options'
 
 interface PlatformLanguageFilterProps {
   readonly platform: Platform | ''
@@ -43,7 +43,12 @@ export function PlatformLanguageFilter(props: PlatformLanguageFilterProps) {
         />
       }
     >
-      <PlatformLanguageOptions {...props} />
+      <PlatformLanguageOptions
+        platform={props.platform || 'all'}
+        language={props.language || 'all'}
+        onPlatformChange={(next) => props.onPlatformChange(next === 'all' ? '' : next)}
+        onLanguageChange={(next) => props.onLanguageChange(next === 'all' ? '' : next)}
+      />
     </Popover>
   )
 }

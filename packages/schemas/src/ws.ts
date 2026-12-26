@@ -37,24 +37,23 @@ const baseWsMessageSchema = z.object({
   timestamp: z.number().default(() => Date.now()),
 })
 
+const roomCodeSchema = z
+  .string()
+  .length(6)
+  .transform((code) => code.toUpperCase())
+
 // Client only sends roomCode - userId comes from authenticated session
 const joinRoomMessageSchema = baseWsMessageSchema.extend({
   type: z.literal('join_room'),
   payload: z.object({
-    roomCode: z
-      .string()
-      .length(6)
-      .transform((code) => code.toUpperCase()),
+    roomCode: roomCodeSchema,
   }),
 })
 
 const leaveRoomMessageSchema = baseWsMessageSchema.extend({
   type: z.literal('leave_room'),
   payload: z.object({
-    roomCode: z
-      .string()
-      .length(6)
-      .transform((code) => code.toUpperCase()),
+    roomCode: roomCodeSchema,
   }),
 })
 
@@ -62,10 +61,7 @@ const leaveRoomMessageSchema = baseWsMessageSchema.extend({
 const chatTypingFrameSchema = baseWsMessageSchema.extend({
   type: z.literal('chat_typing'),
   payload: z.object({
-    roomCode: z
-      .string()
-      .length(6)
-      .transform((code) => code.toUpperCase()),
+    roomCode: roomCodeSchema,
   }),
 })
 

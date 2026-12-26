@@ -1,14 +1,5 @@
 import { useTranslations } from 'next-intl'
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? '')
-    .join('')
-    .toUpperCase()
-}
+import { initialsOf } from '@/lib/initials-of'
 
 export interface DiscordServerRowProps {
   name: string
@@ -29,7 +20,7 @@ export function DiscordServerRow({ name, iconUrl, memberCount }: DiscordServerRo
           aria-hidden
           className="bg-discord font-display flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold text-white"
         >
-          {initials(name)}
+          {initialsOf(name)}
         </span>
       )}
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">

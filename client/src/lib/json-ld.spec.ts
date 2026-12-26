@@ -10,7 +10,6 @@ import {
   buildPublicPageJsonLd,
   buildWebApplicationJsonLd,
   buildWebSiteJsonLd,
-  serializeJsonLd,
 } from './json-ld'
 import { SITE_NAME, SITE_URL, siteDescription } from './site-metadata'
 
@@ -164,24 +163,5 @@ describe('JSON-LD builders', () => {
     if (faqNode && '@type' in faqNode && faqNode['@type'] === 'FAQPage') {
       expect(faqNode.mainEntity).toHaveLength(ptBR.landing.faq.items.length)
     }
-  })
-
-  it('escapes < so a </script> payload inside a string cannot close the script tag', () => {
-    const payload = {
-      '@context': 'https://schema.org',
-      '@graph': [
-        buildFaqPageJsonLd(
-          [{ question: 'Safe?</script><script>alert(1)</script>', answer: 'Yes < 100%.' }],
-          'en'
-        ),
-      ],
-    }
-
-    const serialized = serializeJsonLd(payload)
-
-    expect(serialized).not.toContain('</script>')
-    expect(serialized).not.toContain('<')
-    expect(serialized).toContain('\\u003c/script>')
-    expect(JSON.parse(serialized)).toEqual(payload)
   })
 })

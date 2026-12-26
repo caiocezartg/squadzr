@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { catalogImportRunStatusSchema } from './admin-catalog'
+import { catalogImportRunStatusSchema, countSchema } from './admin-catalog'
 import { isoDateTimeSchema } from './date'
 import { adminSquadSchema } from './admin-squads'
 import { gameGenreSchema } from './game'
-import { pageQuerySchema, paginatedResponseSchema } from './pagination'
+import { emptyAsAbsent, pageQuerySchema, paginatedResponseSchema } from './pagination'
 import { platformSchema } from './platform'
 
 // The read-only Games view of the admin Catalog, listed games or not, with their usage.
@@ -39,10 +39,6 @@ export const adminGameSortSchema = z.enum(ADMIN_GAME_SORTS)
 
 export type AdminGameSort = z.infer<typeof adminGameSortSchema>
 
-function emptyAsAbsent<T extends z.ZodType>(schema: T) {
-  return z.union([z.literal('').transform(() => undefined), schema]).optional()
-}
-
 // Query values arrive as strings: a blank search or an empty filter means "no filter". `q` matches the
 // name or an alias, ignoring case, accents and punctuation.
 export const adminGamesQuerySchema = pageQuerySchema.extend({
@@ -57,8 +53,6 @@ export const adminGamesQuerySchema = pageQuerySchema.extend({
 })
 
 export const adminGameIdParamSchema = z.object({ id: z.uuid() })
-
-const countSchema = z.number().int().nonnegative()
 
 // How a game is used: its Open Squads right now and every Squad that became Ready for it, all time.
 export const adminGameUsageSchema = z.object({

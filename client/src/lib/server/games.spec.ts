@@ -1,27 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { API_INTERNAL_URL } from '@/env.server'
 import { ApiClientError, ApiContractError } from '@/lib/api-contract'
+import { jsonResponse, sentInit, stubFetch } from '@/test/fetch-stub'
 import { popularGames } from '@/test/fixtures'
 import { INDEXABLE_GAME_LIMIT, loadGameBySlug, loadIndexableGames, loadPopularGames } from './games'
-
-type RecordedInit = RequestInit & { next?: { revalidate?: number } }
-
-function stubFetch(response: Response) {
-  const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => response)
-  vi.stubGlobal('fetch', fetchMock)
-  return fetchMock
-}
-
-function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { 'content-type': 'application/json' },
-  })
-}
-
-function sentInit(fetchMock: ReturnType<typeof stubFetch>): RecordedInit {
-  return fetchMock.mock.calls[0]?.[1] as RecordedInit
-}
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -29,26 +11,12 @@ afterEach(() => {
 })
 
 describe('loadPopularGames', () => {
-  it('returns the total and the games the response carries, parsed against the contract', async () => {
+  it('reads the games with no cookie, revalidated every five minutes, parsed against the contract', async () => {
     const fetchMock = stubFetch(jsonResponse(popularGames))
 
     await expect(loadPopularGames()).resolves.toEqual(popularGames)
     expect(fetchMock.mock.calls[0]?.[0]).toBe(`${API_INTERNAL_URL}/api/games/popular`)
-  })
-
-  it('sends no cookie', async () => {
-    const fetchMock = stubFetch(jsonResponse(popularGames))
-
-    await loadPopularGames()
-
     expect(new Headers(sentInit(fetchMock).headers).has('cookie')).toBe(false)
-  })
-
-  it('is revalidated every five minutes', async () => {
-    const fetchMock = stubFetch(jsonResponse(popularGames))
-
-    await loadPopularGames()
-
     expect(sentInit(fetchMock).next).toEqual({ revalidate: 300 })
   })
 

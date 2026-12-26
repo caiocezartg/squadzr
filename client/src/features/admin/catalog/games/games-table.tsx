@@ -6,7 +6,8 @@ import { AppLink } from '@/components/layout/app-link'
 import { SquadThumb } from '../../squads/squad-parts'
 import { adminGameHref } from './game-links'
 import { useGamesListQuery } from './game-list-links'
-import { FeaturedRank, GameCount, GamePlatforms, GamePlayers, GameStatusBadge } from './game-parts'
+import { RunCount } from '../run-parts'
+import { FeaturedRank, GamePlatforms, GamePlayers, GameStatusBadge } from './game-parts'
 
 const HEADER_CELL =
   'type-label text-faint px-2.5 pb-2.5 text-left align-bottom whitespace-nowrap xl:px-3'
@@ -92,7 +93,7 @@ function GamesTableRow({
         <GamePlayers min={game.minPlayers} max={game.maxPlayers} />
       </td>
       <td className={`${NUMBER_CELL} max-xl:hidden`}>
-        <GameCount value={game.popularity} />
+        <RunCount value={game.popularity} />
       </td>
       <td className={NUMBER_CELL}>
         <FeaturedRank rank={game.featuredRank} />
@@ -101,10 +102,10 @@ function GamesTableRow({
         <GameStatusBadge listed={game.listed} />
       </td>
       <td className={NUMBER_CELL}>
-        <GameCount value={game.usage.openSquads} />
+        <RunCount value={game.usage.openSquads} />
       </td>
       <td className={NUMBER_CELL}>
-        <GameCount value={game.usage.completedSquads} />
+        <RunCount value={game.usage.completedSquads} />
       </td>
     </tr>
   )

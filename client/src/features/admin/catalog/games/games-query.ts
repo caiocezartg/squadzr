@@ -59,6 +59,15 @@ export function adminGamesParamsFrom(values: {
   }
 }
 
+export function adminGamesParamsOf(params: URLSearchParams): AdminGamesParams {
+  return adminGamesParamsFrom({
+    q: params.get('q'),
+    status: params.get('status'),
+    sort: params.get('sort'),
+    page: params.get('page'),
+  })
+}
+
 /**
  * One page of the Games list. A page the cache holds (the server's prefetch, an earlier visit) renders
  * at once; moving to one the cache lacks keeps the previous results on screen until the new ones land.

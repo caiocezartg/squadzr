@@ -2,6 +2,7 @@ import 'server-only'
 import type { QueryClient } from '@tanstack/react-query'
 import { ACTIVITY_METRICS, type OverviewPeriod } from '@squadzr/schemas'
 import { loadAdminActivity, loadAdminOverview } from '@/lib/server/admin-overview'
+import { prefetchLogged } from '@/lib/server/prefetch-logged'
 import type { RequestViewer } from '@/lib/server/viewer'
 import { activityQueryKey, overviewQueryKey } from './overview-query'
 
@@ -16,27 +17,14 @@ export async function prefetchAdminOverviewAndWait(
   viewer: RequestViewer,
   period: OverviewPeriod
 ): Promise<void> {
-  const logFailure = async <T>(label: string, read: () => Promise<T>): Promise<T> => {
-    try {
-      return await read()
-    } catch (error) {
-      console.error(`${label} read failed; the browser reads it instead:`, error)
-      throw error
-    }
-  }
-
   await Promise.all([
-    queryClient.prefetchQuery({
-      queryKey: overviewQueryKey(period),
-      queryFn: () => logFailure('Overview', () => loadAdminOverview(viewer, period)),
-      retry: false,
-    }),
+    prefetchLogged(queryClient, overviewQueryKey(period), 'Overview', () =>
+      loadAdminOverview(viewer, period)
+    ),
     ...ACTIVITY_METRICS.map((metric) =>
-      queryClient.prefetchQuery({
-        queryKey: activityQueryKey(metric, period),
-        queryFn: () => logFailure('Activity', () => loadAdminActivity(viewer, metric, period)),
-        retry: false,
-      })
+      prefetchLogged(queryClient, activityQueryKey(metric, period), 'Activity', () =>
+        loadAdminActivity(viewer, metric, period)
+      )
     ),
   ])
 }

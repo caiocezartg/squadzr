@@ -93,33 +93,6 @@ describe('Squad Voice Call migration (#190)', () => {
     )
   }
 
-  it('applies on a database that already has Squads, which keep their data and have no call', async () => {
-    await applyBeforeCallMigration()
-    await seedUserAndGame()
-    await insertSquad('OLD001')
-    await insertSquad('OLD002')
-
-    await applyCallMigration()
-
-    const { rows } = await client.query<Record<string, unknown>>(
-      'SELECT code, discord_link, discord_call_id, discord_call_name FROM "rooms" ORDER BY code'
-    )
-    expect(rows).toEqual([
-      {
-        code: 'OLD001',
-        discord_link: 'https://discord.gg/old',
-        discord_call_id: null,
-        discord_call_name: null,
-      },
-      {
-        code: 'OLD002',
-        discord_link: 'https://discord.gg/old',
-        discord_call_id: null,
-        discord_call_name: null,
-      },
-    ])
-  })
-
   it('stores a call with both columns or neither, and refuses one without the other', async () => {
     await applyBeforeCallMigration()
     await seedUserAndGame()

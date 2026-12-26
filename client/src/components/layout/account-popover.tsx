@@ -10,9 +10,7 @@ import { useMediaQuery } from '@/components/ds/use-media-query'
 import { usePlayerProfileLink } from '@/features/player-profile'
 import { useSignOut } from '@/hooks/use-sign-out'
 import { AccountButton } from './account-button'
-
-/** The width from which the sidebar is fixed beside the page (app-shell's `lg`), not a drawer. */
-const FIXED_SIDEBAR_QUERY = '(min-width: 1024px)'
+import { WIDE_QUERY } from './wide-query'
 
 export interface AccountPopoverProps {
   readonly user: SessionDto['user']
@@ -34,7 +32,7 @@ export function AccountPopover({ user, defaultOpen, takeFocus }: AccountPopoverP
   const t = useTranslations()
   const signOutViewer = useSignOut()
   const profileLink = usePlayerProfileLink()
-  const besideSidebar = useMediaQuery(FIXED_SIDEBAR_QUERY)
+  const besideSidebar = useMediaQuery(WIDE_QUERY)
   const [open, setOpen] = useState(defaultOpen)
   // The focus is taken once, as the button appears, and never again when this renders.
   const pendingFocus = useRef(takeFocus)
