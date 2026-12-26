@@ -19,6 +19,7 @@ interface GameCardProps {
  * Game Page when its slug leads there; a game whose slug belongs to another one is only shown.
  */
 export function GameCard({ entry, releaseYear, rank }: GameCardProps) {
+  const t = useTranslations('gamesCatalog')
   const { game, openSquadCount } = entry
 
   return (
@@ -52,8 +53,11 @@ export function GameCard({ entry, releaseYear, rank }: GameCardProps) {
         )}
       </span>
       <span className="flex min-h-5 items-center gap-2">
-        <GameSummary entry={entry} />
+        <GenreName entry={entry} />
         {openSquadCount > 0 && <OpenSquads count={openSquadCount} />}
+      </span>
+      <span className="text-text-3 block truncate text-xs">
+        {t('squadLimit', { count: game.maxPlayers })}
       </span>
     </CardFrame>
   )
@@ -80,17 +84,14 @@ function CardFrame({
   )
 }
 
-function GameSummary({ entry: { game } }: { readonly entry: CatalogGameDto }) {
-  const t = useTranslations('gamesCatalog')
-  const tGenres = useTranslations('genres')
+function GenreName({ entry: { game } }: { readonly entry: CatalogGameDto }) {
+  const t = useTranslations('genres')
   const [genre] = game.genres
-  const size = t('upTo', { count: game.maxPlayers })
-  // A genre IGDB adds later has no translation yet, so it keeps the name the catalog sends.
-  const genreName = genre && (isCatalogGenre(genre.slug) ? tGenres(genre.slug) : genre.name)
 
   return (
     <span className="text-text-3 min-w-0 flex-1 truncate text-xs">
-      {genreName ? `${genreName} · ${size}` : size}
+      {/* A genre IGDB adds later has no translation yet, so it keeps the name the catalog sends. */}
+      {genre && (isCatalogGenre(genre.slug) ? t(genre.slug) : genre.name)}
     </span>
   )
 }

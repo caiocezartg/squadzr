@@ -35,7 +35,7 @@ function SkeletonCards({ count }: { readonly count: number }) {
     <div key={index}>
       <div className="bg-card aspect-3/4" />
       <div className="bg-card mt-2.5 h-4 w-3/4" />
-      <div className="bg-card mt-1.5 h-3.5 w-1/2" />
+      <div className="bg-card mt-1.5 h-8 w-1/2" />
     </div>
   ))
 }

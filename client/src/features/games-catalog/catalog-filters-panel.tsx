@@ -1,11 +1,12 @@
 import { useId, type ReactNode } from 'react'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { GAME_SQUAD_SIZES, PLATFORMS, type GameSquadSize } from '@squadzr/schemas'
 import { Button } from '@/components/ds/button'
 import { ChoiceChips } from '@/components/ds/choice-chips'
 import { PlatformIcon } from '@/components/ds/platform-icon'
 import { Segmented } from '@/components/ds/segmented'
 import { CATALOG_GENRES } from './catalog-genres'
+import { roundedCount } from './rounded-count'
 import { squadSizeLabel } from './squad-size-label'
 import { GenreChips } from './genre-chips'
 import type { CatalogFilters } from './use-catalog-filters'
@@ -22,6 +23,7 @@ export function CatalogFiltersPanel({ filters, total, onClose }: CatalogFiltersP
   const t = useTranslations('gamesCatalog')
   const tBoard = useTranslations('ds.board')
   const tPlatforms = useTranslations('platforms')
+  const format = useFormatter()
   const { state, change } = filters
 
   return (
@@ -95,7 +97,9 @@ export function CatalogFiltersPanel({ filters, total, onClose }: CatalogFiltersP
       </Group>
 
       <Button size="lg" full onClick={onClose}>
-        {total === undefined ? t('showUnknown') : t('show', { count: total })}
+        {total === undefined
+          ? t('showUnknown')
+          : t('show', { count: total, shown: roundedCount(total, format.number) })}
       </Button>
     </div>
   )

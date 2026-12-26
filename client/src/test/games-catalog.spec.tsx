@@ -71,7 +71,7 @@ describe('the list', () => {
     expect(ranked[0]).toHaveTextContent('1Game 1')
     expect(ranked[4]).toHaveTextContent('5Game 5')
     expect(names()).toHaveLength(23)
-    expect(main().getByText('60 multiplayer games')).toBeInTheDocument()
+    expect(main().getByText(/^Find your next game/)).toBeInTheDocument()
     expect(order('Most popular')).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -79,7 +79,8 @@ describe('the list', () => {
     renderGames()
 
     const card = await main().findByRole('link', { name: /Game 2(?!\d)/ })
-    expect(card).toHaveTextContent('Shooter · up to 5')
+    expect(card).toHaveTextContent('Shooter')
+    expect(card).toHaveTextContent('Up to 5 per squad')
     expect(card).toHaveTextContent('1 open squad')
     expect(card).toHaveAttribute('href', '/games/game-2')
     expect(main().getByRole('link', { name: /Game 1(?!\d)/ })).not.toHaveTextContent('open squad')

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useTranslations } from 'next-intl'
+import { useFormatter, useTranslations } from 'next-intl'
 import { EmptyState } from '@/components/ds/empty-state'
 import { Pagination } from '@/components/ds/pagination'
 import { GamesIcon } from '@/components/icons/squad-icons'
@@ -9,6 +9,7 @@ import { CatalogSort } from './catalog-sort'
 import { CATALOG_GRID, GamesCatalogSkeleton } from './catalog-skeleton'
 import { GameCard } from './game-card'
 import { NumberedGames } from './numbered-games'
+import { roundedCount } from './rounded-count'
 import type { CatalogFilters } from './use-catalog-filters'
 import type { CatalogPage } from './use-catalog-page'
 
@@ -25,6 +26,7 @@ interface CatalogResultsProps {
  */
 export function CatalogResults({ catalog, filters, loading }: CatalogResultsProps) {
   const t = useTranslations('gamesCatalog')
+  const format = useFormatter()
   const { state, setPage } = filters
   const { games, total, ranking } = catalog
   const numbered = ranking && catalog.page === 1
@@ -56,7 +58,9 @@ export function CatalogResults({ catalog, filters, loading }: CatalogResultsProp
     <div ref={topRef} aria-busy={loading} className="scroll-mt-20 lg:scroll-mt-0">
       <div className="mt-6.5 mb-3.5 flex flex-wrap items-center justify-between gap-x-4.5 gap-y-1">
         <h2 className="type-panel-title-sm text-text">
-          {numbered ? t('sortPopular') : t('results', { count: total })}
+          {numbered
+            ? t('sortPopular')
+            : t('results', { count: total, shown: roundedCount(total, format.number) })}
         </h2>
         <CatalogSort sort={state.sort} onChange={(sort) => filters.change({ sort })} />
       </div>

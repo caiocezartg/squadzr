@@ -25,9 +25,7 @@ export function GamesCatalogView() {
   return (
     <div className="@container mx-auto flex max-w-7xl flex-col px-4 pt-6 pb-12 sm:px-6 lg:px-10 lg:pt-7.5">
       <h1 className="type-page-title max-sm:text-[44px]">{t('title')}</h1>
-      <p className="type-body text-text-3 mt-2.5 mb-4.5 min-h-5">
-        {catalog.data && t('totalGames', { count: catalog.data.totalGames })}
-      </p>
+      <p className="type-body text-text-3 mt-2.5 mb-4.5">{t('description')}</p>
 
       <FilterBar
         searchLabel={t('searchLabel')}
