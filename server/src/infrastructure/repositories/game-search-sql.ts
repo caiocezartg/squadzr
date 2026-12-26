@@ -102,7 +102,7 @@ export function playerSearchRelevance(term: string): SQL[] {
   return [matchKind(term), bySimilarityOnly(term, score)]
 }
 
-export async function hasExactListedGame(executor: SearchExecutor, term: string): Promise<boolean> {
+async function hasExactListedGame(executor: SearchExecutor, term: string): Promise<boolean> {
   const rows = await executor
     .select({ id: games.id })
     .from(games)
@@ -134,4 +134,18 @@ export async function runGameSearch<T>(
     )
     return work(tx, true)
   })
+}
+
+/**
+ * {@link runGameSearch} under the player's rule: when a Listed Game has the term as its name
+ * or an alias, `keepsSimilar` is false and the Games that are only similar are left out.
+ */
+export async function runPlayerSearch<T>(
+  db: Database,
+  term: string,
+  work: (executor: SearchExecutor, keepsSimilar: boolean) => Promise<T>
+): Promise<T> {
+  return runGameSearch(db, term, async (executor, withSimilarity) =>
+    work(executor, withSimilarity && !(await hasExactListedGame(executor, term)))
+  )
 }

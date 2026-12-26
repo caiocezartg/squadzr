@@ -558,6 +558,9 @@ Integration projects follow the same naming convention:
   `GET /api/games/slug/:slug` when the winning Game falls outside the popular page, popularity
   ties or a rival is delisted. A schema test in `contracts.spec.ts` checks the optional boolean
   and compatibility with earlier responses.
+  `games-catalog-http` (#255) drives `GET /api/games/catalog`: each filter alone and all of them with
+  a search, the three orders and their ties, walking the pages, the totals past the end, the same
+  matches as `GET /api/games`, and the same Open Squad counts and slug owners as the popular list.
   `catalog-import` (CCC-89) drives the use case with a fake Game Catalog Source against an isolated
   PostgreSQL: first run, idempotent re-run, update with a slug change, delist and relist, both
   safety stops and the override, mid-run rollbacks of new and existing rows, concurrent runs

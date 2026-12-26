@@ -1,8 +1,20 @@
 import { normalizeSearchText } from '@squadzr/schemas'
-import { and, asc, desc, eq, getTableColumns, gt, inArray, sql } from 'drizzle-orm'
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  gt,
+  inArray,
+  isNotNull,
+  sql,
+  type SQL,
+} from 'drizzle-orm'
 import { alias, union } from 'drizzle-orm/pg-core'
 import type {
   CatalogEntry,
+  CatalogPage,
   Game,
   GameDetails,
   GameFacet,
@@ -16,6 +28,7 @@ import type {
   UpsertGameInput,
 } from '@domain/entities/game.entity'
 import type {
+  FindCatalogPageInput,
   FindGameBySlugInput,
   FindListedSimilarGamesInput,
   FindPopularGamesInput,
@@ -28,29 +41,37 @@ import { buildSearchText, normalizeAliases } from '@domain/services/search-text'
 import { gameDetails } from '@infrastructure/database/schema/game-details'
 import { games, type GameRow } from '@infrastructure/database/schema/games'
 import { rooms } from '@infrastructure/database/schema/rooms'
+import { catalogFilters, catalogOrder } from './game-catalog-sql'
 import {
   gameSearchMatch,
-  hasExactListedGame,
   playerSearchRelevance,
-  runGameSearch,
+  runPlayerSearch,
   type SearchExecutor,
 } from './game-search-sql'
 import { mapDetailsRow, toDetailsColumns } from './game-details-mapping'
 import { validOpenRoomCondition } from './open-room-rules'
 
 /**
- * The rows Game Search reads: a Game with the year of the release date its details hold,
- * null without details or without a date. A subquery, not a join: PostgreSQL then reads the
- * details of the Games within the limit only, not of every match it sorts.
+ * The year of the release date the details of the outer `games` row hold, null without
+ * details or without a date.
  */
-function selectSearchRows(executor: SearchExecutor) {
+function releaseYearOf(executor: SearchExecutor) {
   const releaseYear = executor
     .select({ year: sql`EXTRACT(YEAR FROM ${gameDetails.releaseDate})::int` })
     .from(gameDetails)
     .where(eq(gameDetails.gameId, games.id))
 
+  return sql<number | null>`(${releaseYear})`
+}
+
+/**
+ * The rows Game Search reads: a Game with its release year. A subquery, not a join:
+ * PostgreSQL then reads the details of the Games within the limit only, not of every match
+ * it sorts.
+ */
+function selectSearchRows(executor: SearchExecutor) {
   return executor
-    .select({ ...getTableColumns(games), releaseYear: sql<number | null>`(${releaseYear})` })
+    .select({ ...getTableColumns(games), releaseYear: releaseYearOf(executor) })
     .from(games)
 }
 
@@ -165,11 +186,11 @@ function openSquadColumns(openSquads: ReturnType<typeof buildOpenSquadsSubquery>
   }
 }
 
-/** The Open Squad count of each of these Games that has one; no tags are read. */
+/** The Open Squad count of each Game that has one, `gameIds` only when given; no tags are read. */
 function buildOpenSquadCountSubquery(
-  executor: DatabaseExecutor,
-  gameIds: readonly string[],
-  now: Date
+  executor: SearchExecutor,
+  now: Date,
+  gameIds?: readonly string[]
 ) {
   return executor
     .select({
@@ -177,7 +198,7 @@ function buildOpenSquadCountSubquery(
       openSquadCount: sql<number>`count(*)`.mapWith(Number).as('open_squad_count'),
     })
     .from(rooms)
-    .where(and(inArray(rooms.gameId, [...gameIds]), validOpenRoomCondition(now)))
+    .where(and(gameIds && inArray(rooms.gameId, [...gameIds]), validOpenRoomCondition(now)))
     .groupBy(rooms.gameId)
     .as('open_squad_counts')
 }
@@ -186,7 +207,7 @@ function buildOpenSquadCountSubquery(
  * Whether the `games` row of the outer statement owns its slug: one indexed
  * lookup per returned row, under the slug lookup's tie-break.
  */
-function ownsSlug(executor: DatabaseExecutor) {
+function ownsSlug(executor: SearchExecutor) {
   const ownerId = executor
     .select({ id: slugCandidate.id })
     .from(slugCandidate)
@@ -195,6 +216,79 @@ function ownsSlug(executor: DatabaseExecutor) {
     .limit(1)
 
   return sql<boolean>`${games.id} = (${ownerId})`
+}
+
+/** How a search narrows the catalog and ranks what is left. */
+interface CatalogSearch {
+  readonly match: SQL
+  readonly relevance: readonly SQL[]
+}
+
+/**
+ * One page of the catalog with its totals. The page's ids come first, in a subquery that
+ * sorts only what the order reads; the Games, their release years and their slug owners are
+ * then read for those ids alone, however deep the page is.
+ */
+async function selectCatalogPage(
+  executor: SearchExecutor,
+  input: FindCatalogPageInput,
+  search?: CatalogSearch
+): Promise<CatalogPage> {
+  const openSquads = buildOpenSquadCountSubquery(executor, input.now)
+  const openSquadCount = sql<number>`coalesce(${openSquads.openSquadCount}, 0)`
+  const matches = and(
+    eq(games.listed, true),
+    catalogFilters(input),
+    input.onlyWithOpenSquads ? isNotNull(openSquads.gameId) : undefined,
+    search?.match
+  )
+  const order = catalogOrder(input.sort, search?.relevance ?? [], openSquadCount)
+
+  const page = executor
+    .select({
+      id: games.id,
+      openSquadCount: openSquadCount.mapWith(Number).as('page_open_squad_count'),
+      position: sql<number>`row_number() over (order by ${sql.join(order, sql`, `)})`.as(
+        'position'
+      ),
+    })
+    .from(games)
+    .leftJoin(openSquads, eq(openSquads.gameId, games.id))
+    .where(matches)
+    .orderBy(...order)
+    .limit(input.limit)
+    .offset(input.offset)
+    .as('page')
+
+  const rows = await executor
+    .select({
+      game: { ...getTableColumns(games), releaseYear: releaseYearOf(executor) },
+      openSquadCount: page.openSquadCount,
+      isCanonicalForSlug: ownsSlug(executor),
+    })
+    .from(page)
+    .innerJoin(games, eq(games.id, page.id))
+    .orderBy(page.position)
+
+  const total = executor
+    .select({ total: sql`count(*)` })
+    .from(games)
+    .leftJoin(openSquads, eq(openSquads.gameId, games.id))
+    .where(matches)
+  // Apart from the page: one past the end has no row to carry them.
+  const [totals] = await executor
+    .select({
+      totalGames: sql<number>`count(*)`.mapWith(Number),
+      total: sql<number>`(${total})`.mapWith(Number),
+    })
+    .from(games)
+    .where(eq(games.listed, true))
+
+  return {
+    totalGames: totals?.totalGames ?? 0,
+    total: totals?.total ?? 0,
+    games: rows.map((row) => ({ ...row, game: mapSearchRow(row.game) })),
+  }
 }
 
 function mapPopularGameRow(row: {
@@ -270,10 +364,21 @@ export class DrizzleGameRepository implements IGameRepository {
    * out. Results are ranked by how the term matched.
    */
   private async searchByTerm(term: string, limit: number): Promise<SearchedGame[]> {
-    return runGameSearch(this.db, term, async (executor, withSimilarity) => {
-      const keepsSimilar = withSimilarity && !(await hasExactListedGame(executor, term))
-      return selectGamesByTerm(executor, term, limit, keepsSimilar)
-    })
+    return runPlayerSearch(this.db, term, (executor, keepsSimilar) =>
+      selectGamesByTerm(executor, term, limit, keepsSimilar)
+    )
+  }
+
+  async findCatalogPage(input: FindCatalogPageInput): Promise<CatalogPage> {
+    const term = normalizeSearchText(input.search ?? '')
+    if (term === '') return selectCatalogPage(this.executor, input)
+
+    return runPlayerSearch(this.db, term, (executor, keepsSimilar) =>
+      selectCatalogPage(executor, input, {
+        match: gameSearchMatch(term, keepsSimilar),
+        relevance: playerSearchRelevance(term),
+      })
+    )
   }
 
   async findPopular({ limit, now }: FindPopularGamesInput): Promise<PopularGames> {
@@ -351,7 +456,7 @@ export class DrizzleGameRepository implements IGameRepository {
   }: FindListedSimilarGamesInput): Promise<StoredSimilarGame[]> {
     if (ids.length === 0) return []
 
-    const openSquads = buildOpenSquadCountSubquery(this.executor, ids, now)
+    const openSquads = buildOpenSquadCountSubquery(this.executor, now, ids)
 
     return this.executor
       .select({

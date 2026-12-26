@@ -9,6 +9,7 @@ function overriding(inner: IGameRepository, overrides: Overrides): IGameReposito
     findCatalogEntries: () => inner.findCatalogEntries(),
     search: (input) => inner.search(input),
     findPopular: (input) => inner.findPopular(input),
+    findCatalogPage: (input) => inner.findCatalogPage(input),
     findBySlug: (input) => inner.findBySlug(input),
     findDetails: (gameId) => inner.findDetails(gameId),
     findListedSimilarGames: (input) => inner.findListedSimilarGames(input),

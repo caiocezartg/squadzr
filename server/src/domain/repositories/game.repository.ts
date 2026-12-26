@@ -1,5 +1,7 @@
+import type { GameSquadSize, GamesCatalogSort, Platform } from '@squadzr/schemas'
 import type {
   CatalogEntry,
+  CatalogPage,
   Game,
   PopularGame,
   PopularGames,
@@ -18,6 +20,23 @@ export interface SearchGamesInput {
 }
 
 export interface FindPopularGamesInput {
+  readonly limit: number
+  /** The instant the Open Room window is measured from. */
+  readonly now: Date
+}
+
+export interface FindCatalogPageInput {
+  /** The player's text; empty, absent or only punctuation does not filter. */
+  readonly search?: string
+  /** The slug of a genre the Game has. */
+  readonly genre?: string
+  readonly platform?: Platform
+  readonly squadSize?: GameSquadSize
+  /** Keeps only the Games with at least one Open Squad. */
+  readonly onlyWithOpenSquads: boolean
+  /** Absent: search relevance with a usable text, `popular` without one. */
+  readonly sort?: GamesCatalogSort
+  readonly offset: number
   readonly limit: number
   /** The instant the Open Room window is measured from. */
   readonly now: Date
@@ -57,6 +76,12 @@ export interface IGameRepository {
    * popularity and name, with their Open Squad count and most used tags.
    */
   findPopular(input: FindPopularGamesInput): Promise<PopularGames>
+  /**
+   * A page of the Listed Games that pass every filter and match the text as
+   * `search` matches it, with the total of them. Every order ends with name and
+   * id, so walking the pages returns each Game once.
+   */
+  findCatalogPage(input: FindCatalogPageInput): Promise<CatalogPage>
   /**
    * The Listed Games sharing `slug` (sorted by popularity descending, then id
    * ascending), each with its Open Squad count and most used tags. Slugs are

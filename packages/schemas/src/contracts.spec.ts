@@ -3,6 +3,8 @@ import {
   GAME_SLUG_MAX_LENGTH,
   gameBySlugResponseSchema,
   gameSlugParamSchema,
+  gamesCatalogQuerySchema,
+  gamesCatalogResponseSchema,
   popularGamesResponseSchema,
   type GameBySlugResponse,
   type GameDetailsDto,
@@ -293,6 +295,58 @@ describe('gamesQuerySchema', () => {
     for (const limit of ['0', '51', '1.5', 'many']) {
       expect(gamesQuerySchema.safeParse({ limit }).success).toBe(false)
     }
+  })
+})
+
+describe('gamesCatalogQuerySchema', () => {
+  it('defaults to the first 24 games, with no filter and no order', () => {
+    expect(gamesCatalogQuerySchema.parse({})).toEqual({ offset: 0, limit: 24 })
+  })
+
+  it('reads every parameter from the query string', () => {
+    const query = {
+      search: 'arena',
+      genre: 'role-playing-rpg',
+      platform: 'pc',
+      squadSize: '6+',
+      openSquads: 'true',
+      sort: 'open-squads',
+    }
+
+    expect(
+      gamesCatalogQuerySchema.parse({ ...query, search: ' arena ', offset: '48', limit: '48' })
+    ).toEqual({ ...query, offset: 48, limit: 48 })
+  })
+
+  it.each([
+    { search: 'a'.repeat(GAME_SEARCH_MAX_LENGTH + 1) },
+    { genre: '' },
+    { genre: 'Role Playing' },
+    { platform: 'dreamcast' },
+    { squadSize: '4' },
+    { openSquads: 'false' },
+    { sort: 'newest' },
+    { offset: '-1' },
+    { offset: '1.5' },
+    { offset: '' },
+    { offset: ' ' },
+    { offset: '0x10' },
+    { offset: '9007199254740992' },
+    { limit: '' },
+    { limit: '0' },
+    { limit: '49' },
+  ])('refuses %o', (query) => {
+    expect(gamesCatalogQuerySchema.safeParse(query).success).toBe(false)
+  })
+})
+
+describe('gamesCatalogResponseSchema', () => {
+  it('requires both totals', () => {
+    const page = { totalGames: 2, total: 0, games: [] }
+
+    expect(gamesCatalogResponseSchema.parse(page)).toEqual(page)
+    expect(gamesCatalogResponseSchema.safeParse({ totalGames: 2, games: [] }).success).toBe(false)
+    expect(gamesCatalogResponseSchema.safeParse({ total: 0, games: [] }).success).toBe(false)
   })
 })
 

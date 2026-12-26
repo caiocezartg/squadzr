@@ -76,6 +76,23 @@ export interface PopularGame {
   readonly isCanonicalForSlug?: boolean
 }
 
+/** One entry of the games catalog. */
+export interface CatalogGame {
+  readonly game: SearchedGame
+  /** Open Squads on this Game at the instant the page was read. */
+  readonly openSquadCount: number
+  /** Wins the tie-break among Listed Games with this slug. Its format can still be invalid. */
+  readonly isCanonicalForSlug: boolean
+}
+
+export interface CatalogPage {
+  /** Every Listed Game in the catalog. */
+  readonly totalGames: number
+  /** The Games that match the search and the filters, not just the returned page. */
+  readonly total: number
+  readonly games: CatalogGame[]
+}
+
 /** Another Game as the Game Page lists it next to one. */
 export type SimilarGame = Pick<Game, 'name' | 'slug' | 'coverUrl'>
 
