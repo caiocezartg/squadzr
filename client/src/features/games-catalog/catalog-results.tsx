@@ -88,6 +88,7 @@ export function CatalogResults({ catalog, filters, loading }: CatalogResultsProp
             page={state.page}
             pageCount={pageCount}
             onPageChange={(page) => {
+              if (page === state.page) return
               pageChanged.current = true
               setPage(page)
             }}

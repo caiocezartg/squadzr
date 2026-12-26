@@ -9,7 +9,7 @@ export const CATALOG_GRID =
  * so its padding leaves room for a lit card's glow and outline.
  */
 export const NUMBERED_ROW =
-  'mb-6.5 grid grid-cols-5 gap-3.5 scrollbar-thin @max-4xl:-mx-4 @max-4xl:snap-x @max-4xl:scroll-px-4 @max-4xl:grid-cols-[repeat(5,170px)] @max-4xl:overflow-x-auto @max-4xl:px-4 @max-4xl:pt-2 @max-4xl:pb-4 sm:@max-4xl:-mx-6 sm:@max-4xl:scroll-px-6 sm:@max-4xl:px-6'
+  'mb-6.5 grid grid-cols-5 gap-3.5 scrollbar-thin @max-4xl:-mx-4 @max-4xl:snap-x @max-4xl:scroll-px-4 @max-4xl:grid-cols-[repeat(5,170px)] @max-4xl:overflow-x-auto @max-4xl:px-4 @max-4xl:pt-2 @max-4xl:pb-4 sm:@max-4xl:-mx-6 sm:@max-4xl:scroll-px-6 sm:@max-4xl:px-6 lg:@max-4xl:-mx-10 lg:@max-4xl:scroll-px-10 lg:@max-4xl:px-10'
 
 /** The list's shape while its first page loads. */
 export function GamesCatalogSkeleton({ numbered }: { readonly numbered: boolean }) {

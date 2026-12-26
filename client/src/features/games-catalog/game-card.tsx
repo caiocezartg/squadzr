@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { CatalogGameDto } from '@squadzr/schemas'
 import { AppLink } from '@/components/layout/app-link'
@@ -30,13 +30,7 @@ export function GameCard({ entry, releaseYear, rank }: GameCardProps) {
           className="card-lit:opacity-55 pointer-events-none absolute inset-[6%_4%_-4%] bg-cover opacity-0 blur-[22px] saturate-[1.4] transition-opacity duration-240"
           style={{ backgroundImage: `url(${JSON.stringify(game.coverUrl)})` }}
         />
-        <img
-          src={game.coverUrl}
-          alt=""
-          loading={rank === undefined ? 'lazy' : 'eager'}
-          decoding="async"
-          className="bg-raised-2 relative block size-full object-cover"
-        />
+        <Cover src={game.coverUrl} loading={rank === undefined ? 'lazy' : 'eager'} />
         {rank !== undefined && (
           <span
             aria-hidden="true"
@@ -60,6 +54,26 @@ export function GameCard({ entry, releaseYear, rank }: GameCardProps) {
         {t('squadLimit', { count: game.maxPlayers })}
       </span>
     </CardFrame>
+  )
+}
+
+/** The cover on its ground, which stays alone when the image fails. */
+function Cover({ src, loading }: { readonly src: string; readonly loading: 'lazy' | 'eager' }) {
+  const [failed, setFailed] = useState(false)
+
+  return (
+    <span className="bg-raised-2 relative block size-full">
+      {!failed && (
+        <img
+          src={src}
+          alt=""
+          loading={loading}
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="block size-full object-cover"
+        />
+      )}
+    </span>
   )
 }
 

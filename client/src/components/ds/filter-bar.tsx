@@ -9,6 +9,8 @@ interface FilterBarProps {
   readonly searchLabel: string
   readonly searchPlaceholder: string
   readonly search: string
+  /** The longest search the list takes. */
+  readonly searchMaxLength?: number
   readonly onSearchChange: (search: string) => void
   readonly activeFilterCount: number
   /** The panel the "Filters" button opens; it gets the command that closes it. */
@@ -20,6 +22,7 @@ export function FilterBar({
   searchLabel,
   searchPlaceholder,
   search,
+  searchMaxLength,
   onSearchChange,
   activeFilterCount,
   panel,
@@ -35,6 +38,7 @@ export function FilterBar({
           label={searchLabel}
           placeholder={searchPlaceholder}
           value={search}
+          maxLength={searchMaxLength}
           onChange={onSearchChange}
         />
       </div>

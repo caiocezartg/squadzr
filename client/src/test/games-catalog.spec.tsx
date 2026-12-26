@@ -1,6 +1,6 @@
 /** The Games page in the app shell: the list, search, filters, orders, pages and its other states. */
 
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { catalogEntry, registerGamesCatalog } from './games-catalog-api'
 import { boardSquads } from './fixtures'
@@ -84,6 +84,18 @@ describe('the list', () => {
     expect(card).toHaveTextContent('1 open squad')
     expect(card).toHaveAttribute('href', '/games/game-2')
     expect(main().getByRole('link', { name: /Game 1(?!\d)/ })).not.toHaveTextContent('open squad')
+  })
+
+  it('leaves the ground alone where a cover fails to load', async () => {
+    renderGames()
+    const card = await main().findByRole('link', { name: /Game 2(?!\d)/ })
+    const cover = card.querySelector('img')
+    if (!cover) throw new Error('no cover')
+
+    fireEvent.error(cover)
+
+    expect(card.querySelector('img')).toBeNull()
+    expect(card).toHaveTextContent('Game 2')
   })
 
   it('goes on from the 24th game on page 2, with no numbered row', async () => {

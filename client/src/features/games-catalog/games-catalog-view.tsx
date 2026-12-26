@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
+import { GAME_SEARCH_MAX_LENGTH } from '@squadzr/schemas'
 import { FilterBar } from '@/components/ds/filter-bar'
 import { LoadError } from '@/components/ds/load-error'
 import { CatalogFilterChips } from './catalog-filter-chips'
@@ -31,6 +32,7 @@ export function GamesCatalogView() {
         searchLabel={t('searchLabel')}
         searchPlaceholder={t('searchPlaceholder')}
         search={filters.localSearch}
+        searchMaxLength={GAME_SEARCH_MAX_LENGTH}
         onSearchChange={filters.setLocalSearch}
         activeFilterCount={filters.activeCount}
         panel={(close) => <CatalogFiltersPanel filters={filters} total={total} onClose={close} />}
