@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 
 /** The controls that start the movement of the Squad icon inside them. */
-const HOST = 'a, button, [data-icon-host]'
+const HOST = 'a, button'
 const DISABLED = ':disabled, [aria-disabled="true"]'
 
 /** As long as the longest movement that plays once (`src/styles/icons.css`). */

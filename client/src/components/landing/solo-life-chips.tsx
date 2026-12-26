@@ -1,8 +1,8 @@
 'use client'
 
 import type { ComponentType, CSSProperties } from 'react'
-import { ClockIcon, NoPlayerIcon, SendIcon } from '@/components/icons/sign-icons'
-import { ProfileIcon, SearchIcon, UsersIcon, type IconProps } from '@/components/icons/squad-icons'
+import { ClockIcon, NoPlayerIcon, SearchIcon, SendIcon } from '@/components/icons/sign-icons'
+import { ProfileIcon, UsersIcon, type IconProps } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { SOLO_CHIPS, type HeroSpots, type SoloChip, type SoloChipKey } from './hero-solo-data'

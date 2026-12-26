@@ -93,7 +93,7 @@
 
   /* Hover, for a fine pointer only: positions held while the pointer stays. */
   @media (hover: hover) and (pointer: fine) {
-    :where(a, button, [data-icon-host]):where(:not(:disabled, [aria-disabled='true'])):hover {
+    :where(a, button):where(:not(:disabled, [aria-disabled='true'])):hover {
       & [data-squad-icon='squads'] {
         & .part-a {
           transform: translate(-1.6px, -1.2px) rotate(-8deg);
@@ -189,15 +189,6 @@
       }
       & .part-a {
         animation: icon-tap 300ms 160ms var(--ease-out);
-      }
-    }
-
-    & [data-squad-icon='search'] {
-      & .part-lens {
-        animation: icon-seek 620ms var(--ease-in-out);
-      }
-      & .part-a {
-        animation: icon-peek 620ms var(--ease-out);
       }
     }
 
@@ -317,27 +308,6 @@
 @keyframes icon-tap {
   50% {
     transform: scale(0.6);
-  }
-}
-
-@keyframes icon-seek {
-  25% {
-    transform: translate(1.5px, -1.5px);
-  }
-  50% {
-    transform: translate(2.5px, 1px);
-  }
-  75% {
-    transform: translate(-1px, 1.5px);
-  }
-}
-
-@keyframes icon-peek {
-  25% {
-    transform: translateX(-1.2px);
-  }
-  65% {
-    transform: translateX(1.2px);
   }
 }
 

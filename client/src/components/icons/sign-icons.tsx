@@ -37,6 +37,10 @@ export const PlusIcon = pathSign('plus', 'M12 5v14M5 12h14')
 export const MinusIcon = pathSign('minus', 'M5 12h14')
 export const CheckIcon = pathSign('check', 'M5 12.5l4.5 4.5L19 7')
 export const DoubleCheckIcon = pathSign('double-check', 'M2.5 12.5L7 17l9-10M12.5 16l1 1 8.5-10')
+export const SearchIcon = pathSign(
+  'search',
+  'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15zM16 16l5 5'
+)
 export const MenuIcon = pathSign('menu', 'M4 6h16M4 12h16M4 18h16')
 export const ArrowLeftIcon = pathSign('arrow-left', 'M20 12H5M11 5.5L4.5 12l6.5 6.5')
 export const ArrowRightIcon = pathSign('arrow-right', 'M4 12h15M13 5.5l6.5 6.5-6.5 6.5')

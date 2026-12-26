@@ -10,7 +10,6 @@ export type SquadIconName =
   | 'create'
   | 'enter'
   | 'leave'
-  | 'search'
   | 'filter'
   | 'bell'
   | 'users'
@@ -23,7 +22,7 @@ export type SquadIconName =
   | 'profile'
 
 /**
- * The frame of the 16 Squad icons: a filled circle is a player, and the circle with a plus is an open
+ * The frame of the 15 Squad icons: a filled circle is a player, and the circle with a plus is an open
  * seat. The icon draws in the text colour. Two custom properties, inherited from the control around
  * it, set the rest: `--icon-cut`, the ground's colour, parts overlapping avatars and draws the eyes;
  * `--icon-accent` colours the part that acts.
@@ -163,21 +162,6 @@ export function LeaveIcon(props: IconProps) {
     <SquadIcon name="leave" {...props}>
       <path d="M11.5 3h-9v18h9" />
       <Player x={14.5} y={12} r={6} part="part-a" />
-    </SquadIcon>
-  )
-}
-
-export function SearchIcon(props: IconProps) {
-  return (
-    <SquadIcon name="search" {...props}>
-      <g className="squad-icon-part part-lens">
-        <circle cx={10.2} cy={10.2} r={7.7} />
-        <path d="M15.8 15.800l6 6" />
-        <g className="squad-icon-part part-a squad-icon-accent">
-          <circle className="squad-icon-solid" cx={10.2} cy={8.6} r={2.5} />
-          <path className="squad-icon-solid" d="M5.7 15.200a4.6 4 0 0 1 9 0a6.5 6.5 0 0 1-9 0z" />
-        </g>
-      </g>
     </SquadIcon>
   )
 }

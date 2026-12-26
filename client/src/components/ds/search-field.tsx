@@ -2,8 +2,7 @@
 
 import { useId, useRef } from 'react'
 import type { ComponentPropsWithoutRef } from 'react'
-import { CloseIcon } from '@/components/icons/sign-icons'
-import { SearchIcon } from '@/components/icons/squad-icons'
+import { CloseIcon, SearchIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 
@@ -56,9 +55,8 @@ export function SearchField({
 
   return (
     <div
-      data-icon-host
       className={cn(
-        '[--icon-accent:var(--color-mint)] font-body flex w-full items-center gap-2.5',
+        'font-body flex w-full items-center gap-2.5',
         field
           ? 'min-h-13.5 bg-[#0c0d10] pr-2 pl-4 shadow-[inset_0_0_0_1.5px_var(--color-track)] focus-within:shadow-[inset_0_0_0_1.5px_var(--color-mint)]'
           : 'min-h-11.5 pr-1.5 pl-3',
@@ -66,7 +64,7 @@ export function SearchField({
         className
       )}
     >
-      <SearchIcon aria-hidden className="text-muted size-5 shrink-0" />
+      <SearchIcon aria-hidden className="text-muted size-4.5 shrink-0" strokeWidth={2.4} />
       <label htmlFor={inputId} className="sr-only">
         {label}
       </label>
