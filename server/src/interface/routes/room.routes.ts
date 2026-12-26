@@ -12,6 +12,8 @@ import {
   gameIdParamSchema,
   gameResponseSchema,
   gameSlugParamSchema,
+  gamesCatalogQuerySchema,
+  gamesCatalogResponseSchema,
   gamesQuerySchema,
   gamesResponseSchema,
   joinRoomResponseSchema,
@@ -60,6 +62,20 @@ export async function roomRoutes(fastify: FastifyInstance): Promise<void> {
       },
     },
     handler: gameController.popular.bind(gameController),
+  })
+
+  app.get('/api/games/catalog', {
+    schema: {
+      tags: ['Games'],
+      summary: 'Browse the games catalog',
+      description:
+        'Returns a page of Listed Games. A game must pass every filter and the search, which matches as in GET /api/games. Without a sort, a usable search ranks by relevance and anything else by popularity; every order ends with name and id. A genre no game has, or an offset past the end, returns an empty page. Each entry carries the open Squad count and isCanonicalForSlug, which identifies the winner among Listed Games sharing a slug. The response includes the total of matching games and the total of Listed Games.',
+      querystring: gamesCatalogQuerySchema,
+      response: {
+        200: gamesCatalogResponseSchema,
+      },
+    },
+    handler: gameController.catalog.bind(gameController),
   })
 
   app.get('/api/games/slug/:slug', {
