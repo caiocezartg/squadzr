@@ -74,7 +74,7 @@ function PlayerStack({ players }: { readonly players: readonly NotificationPerso
 function LeftSquads({ squads }: { readonly squads: readonly LeftSquad[] }) {
   const t = useTranslations('ds.notifications')
   return (
-    <span className="bg-track mt-1 flex flex-col gap-1.5 px-2.25 py-2">
+    <span className="bg-track [--icon-cut:var(--color-track)] mt-1 flex flex-col gap-1.5 px-2.25 py-2">
       <span className="text-text-3 flex items-center gap-1.5 text-[11px] font-bold tracking-[.06em] uppercase">
         <LeaveIcon aria-hidden className="size-3.5 shrink-0" />
         {t('leftSquads', { count: squads.length })}
