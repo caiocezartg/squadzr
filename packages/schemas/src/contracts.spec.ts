@@ -328,6 +328,11 @@ describe('gamesCatalogQuerySchema', () => {
     { sort: 'newest' },
     { offset: '-1' },
     { offset: '1.5' },
+    { offset: '' },
+    { offset: ' ' },
+    { offset: '0x10' },
+    { offset: '9007199254740992' },
+    { limit: '' },
     { limit: '0' },
     { limit: '49' },
   ])('refuses %o', (query) => {

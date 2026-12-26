@@ -122,6 +122,9 @@ export type GamesCatalogSort = z.infer<typeof gamesCatalogSortSchema>
 
 export const GAMES_CATALOG_MAX_LIMIT = 48
 
+// Coercion alone reads "" as 0 and "0x10" as 16.
+const digitsSchema = z.string().regex(/^\d+$/).transform(Number)
+
 // Games catalog query: a page of Listed Games. A Game must pass every filter and
 // the search. Without `sort`, a usable search ranks by relevance and anything else
 // by popularity. A genre no Game has is valid and matches nothing. Fastify delivers
@@ -137,8 +140,8 @@ export const gamesCatalogQuerySchema = z.object({
   squadSize: gameSquadSizeSchema.optional(),
   openSquads: z.literal('true').optional(),
   sort: gamesCatalogSortSchema.optional(),
-  offset: z.coerce.number().int().min(0).default(0),
-  limit: z.coerce.number().int().min(1).max(GAMES_CATALOG_MAX_LIMIT).default(24),
+  offset: digitsSchema.pipe(z.number().int().min(0)).default(0),
+  limit: digitsSchema.pipe(z.number().int().min(1).max(GAMES_CATALOG_MAX_LIMIT)).default(24),
 })
 
 export type GamesCatalogQuery = z.infer<typeof gamesCatalogQuerySchema>
