@@ -30,7 +30,6 @@ export interface CatalogGame {
   /** A Featured Game's place, first at 1; it ranks after Open Squads and before popularity. */
   readonly featuredRank?: number
   readonly openSquadCount?: number
-  readonly topTags?: readonly string[]
   /** What an import read from IGDB about the game; absent until one has. */
   readonly details?: GameDetailsDto
 }
@@ -251,8 +250,8 @@ function slugOwner(listed: readonly CatalogGame[], slug: string): CatalogGame | 
   return listed.filter((entry) => entry.game.slug === slug).sort(bySlugOwnership)[0]
 }
 
-function popularEntry({ game, openSquadCount = 0, topTags = [] }: CatalogGame) {
-  return { game, openSquadCount, topTags: [...topTags] }
+function popularEntry({ game, openSquadCount = 0 }: CatalogGame) {
+  return { game, openSquadCount }
 }
 
 export function installGamesApi(
