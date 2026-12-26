@@ -1,5 +1,17 @@
-import type { GameDetailsDto, GameDto, GameSummaryDto, PopularGameDto } from '@squadzr/schemas'
-import type { Game, GameSummary, PopularGame, SearchedGame } from '@domain/entities/game.entity'
+import type {
+  CatalogGameDto,
+  GameDetailsDto,
+  GameDto,
+  GameSummaryDto,
+  PopularGameDto,
+} from '@squadzr/schemas'
+import type {
+  CatalogGame,
+  Game,
+  GameSummary,
+  PopularGame,
+  SearchedGame,
+} from '@domain/entities/game.entity'
 import type { ResolvedGameDetails } from '@application/use-cases/game/get-game-by-slug.use-case'
 
 /**
@@ -51,6 +63,14 @@ export function toPopularGameDto({
     topTags: [...topTags],
     ...(isCanonicalForSlug !== undefined && { isCanonicalForSlug }),
   }
+}
+
+export function toCatalogGameDto({
+  game,
+  openSquadCount,
+  isCanonicalForSlug,
+}: CatalogGame): CatalogGameDto {
+  return { game: toSearchedGameDto(game), openSquadCount, isCanonicalForSlug }
 }
 
 export function toGameDetailsDto(details: ResolvedGameDetails): GameDetailsDto {

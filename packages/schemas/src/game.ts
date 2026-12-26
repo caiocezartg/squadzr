@@ -24,7 +24,8 @@ export const gameSchema = z.object({
   createdAt: isoDateTimeSchema,
   updatedAt: isoDateTimeSchema,
   // The year of the release date, which tells same-name Games apart. Only
-  // `GET /api/games` sends it, and only for a Game the catalog has a date for.
+  // `GET /api/games` and `GET /api/games/catalog` send it, and only for a Game the
+  // catalog has a date for.
   releaseYear: z.number().int().optional(),
 })
 
@@ -103,6 +104,66 @@ export const popularGamesResponseSchema = z.object({
 })
 
 export type PopularGamesResponse = z.infer<typeof popularGamesResponseSchema>
+
+// How many people the Game's Squad holds, read from its `maxPlayers`.
+export const GAME_SQUAD_SIZES = ['2', '3-4', '5', '6+'] as const
+
+export const gameSquadSizeSchema = z.enum(GAME_SQUAD_SIZES)
+
+export type GameSquadSize = z.infer<typeof gameSquadSizeSchema>
+
+// `popular` is by popularity and `open-squads` by Open Squads, both highest first;
+// `name` is A to Z, ignoring case and accents.
+export const GAMES_CATALOG_SORTS = ['popular', 'open-squads', 'name'] as const
+
+export const gamesCatalogSortSchema = z.enum(GAMES_CATALOG_SORTS)
+
+export type GamesCatalogSort = z.infer<typeof gamesCatalogSortSchema>
+
+export const GAMES_CATALOG_MAX_LIMIT = 48
+
+// Coercion alone reads "" as 0 and "0x10" as 16.
+const digitsSchema = z.string().regex(/^\d+$/).transform(Number)
+
+// Games catalog query: a page of Listed Games. A Game must pass every filter and
+// the search. Without `sort`, a usable search ranks by relevance and anything else
+// by popularity. A genre no Game has is valid and matches nothing. Fastify delivers
+// query values as strings.
+export const gamesCatalogQuerySchema = z.object({
+  search: z.string().trim().max(GAME_SEARCH_MAX_LENGTH).optional(),
+  genre: z
+    .string()
+    .max(GAME_SLUG_MAX_LENGTH)
+    .regex(/^[a-z0-9-]+$/)
+    .optional(),
+  platform: platformSchema.optional(),
+  squadSize: gameSquadSizeSchema.optional(),
+  openSquads: z.literal('true').optional(),
+  sort: gamesCatalogSortSchema.optional(),
+  offset: digitsSchema.pipe(z.number().int().min(0)).default(0),
+  limit: digitsSchema.pipe(z.number().int().min(1).max(GAMES_CATALOG_MAX_LIMIT)).default(24),
+})
+
+export type GamesCatalogQuery = z.infer<typeof gamesCatalogQuerySchema>
+
+export const catalogGameSchema = z.object({
+  game: gameSchema,
+  openSquadCount: z.number().int().nonnegative(),
+  // Whether the Game's slug resolves to this Game, among the Listed Games sharing it.
+  isCanonicalForSlug: z.boolean(),
+})
+
+export type CatalogGameDto = z.infer<typeof catalogGameSchema>
+
+export const gamesCatalogResponseSchema = z.object({
+  // Every Listed Game.
+  totalGames: z.number().int().nonnegative(),
+  // The Games that match the search and the filters, on every page.
+  total: z.number().int().nonnegative(),
+  games: z.array(catalogGameSchema),
+})
+
+export type GamesCatalogResponse = z.infer<typeof gamesCatalogResponseSchema>
 
 export const gamesResponseSchema = z.object({ games: z.array(gameSchema) })
 
