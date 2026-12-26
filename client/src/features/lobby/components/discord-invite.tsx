@@ -1,7 +1,8 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { Check, Copy, ExternalLink, Link as LinkIcon, Lock, Volume2 } from 'lucide-react'
+import { ExternalLinkIcon, SpeakerIcon } from '@/components/icons/sign-icons'
+import { CopyIcon, LinkIcon, LockIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import type { DiscordInviteLink, DiscordServerPreviewDto, SquadCallDto } from '@squadzr/schemas'
 import { Button } from '@/components/ds/button'
@@ -24,8 +25,8 @@ const ACTION_CLASSES = 'max-sm:px-2.5 @2xl:px-4'
 const CALL_CLASSES = 'flex min-h-12 items-center gap-3 border-t px-3.5 py-2.5'
 
 const DIMMED_ACTIONS = [
-  ['copyLink', Copy],
-  ['open', ExternalLink],
+  ['copyLink', CopyIcon],
+  ['open', ExternalLinkIcon],
 ] as const
 
 const TITLE_CLASSES = 'font-display text-[34px] leading-none font-black uppercase @2xl:text-[40px]'
@@ -54,7 +55,7 @@ export function LockedInvite({ filled, total, pending = false }: LockedInvitePro
         <div className="bg-bg/45 flex flex-col">
           <div className="flex items-center gap-3.5 px-3.5 pt-3.5 pb-3">
             <span className="bg-raised text-discord-soft flex size-13 shrink-0 items-center justify-center rounded-2xl">
-              <Lock aria-hidden="true" className="size-5.5 stroke-[2.4]" />
+              <LockIcon aria-hidden="true" className="size-6" />
             </span>
             <p className="text-text-3 text-[14px] leading-snug font-semibold">{t('lockedBody')}</p>
           </div>
@@ -201,13 +202,13 @@ export function ReadyInvite({
                     idle={
                       <>
                         {t('copyLink')}
-                        <Copy className="size-3.75" />
+                        <CopyIcon className="size-5.5" />
                       </>
                     }
                     done={
                       <>
                         {t('copied')}
-                        <Check className="size-3.75" />
+                        <CopyIcon copied className="size-5.5" />
                       </>
                     }
                   />
@@ -217,7 +218,7 @@ export function ReadyInvite({
                   href={invite.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  icon={<ExternalLink />}
+                  icon={<ExternalLinkIcon />}
                   iconPosition="end"
                   className={ACTION_CLASSES}
                 >
@@ -261,7 +262,7 @@ function CallLine({ name, label }: CallLineProps) {
     <p className={cn(CALL_CLASSES, 'border-white/10')}>
       <span className="type-label shrink-0 text-white/75">{label}</span>
       <span className="flex min-w-0 flex-1 items-center gap-2">
-        <Volume2 aria-hidden="true" className="size-4 shrink-0 stroke-[2.4] opacity-70" />
+        <SpeakerIcon aria-hidden="true" className="size-4 shrink-0 stroke-[2.4] opacity-70" />
         <span className="min-w-0 truncate text-[15px]/5 font-extrabold" title={name}>
           {name}
         </span>

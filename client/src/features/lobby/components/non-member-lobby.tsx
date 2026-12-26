@@ -1,6 +1,6 @@
 'use client'
 
-import { UserPlus } from 'lucide-react'
+import { EnterIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import type { Player, PublicSquad } from '@/types'
@@ -35,7 +35,7 @@ export function NonMemberLobby({ squad, viewerId, joining, onJoin }: NonMemberLo
       <div className="@container">
         <div className="flex items-center justify-between gap-2">
           <ExploreSquadsButton />
-          <Button icon={<UserPlus />} disabled={joining} aria-busy={joining} onClick={onJoin}>
+          <Button icon={<EnterIcon />} disabled={joining} aria-busy={joining} onClick={onJoin}>
             {t('joinSquad')}
           </Button>
         </div>

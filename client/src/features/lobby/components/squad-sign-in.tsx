@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl'
-import { LayoutGrid } from 'lucide-react'
+import { SquadsIcon } from '@/components/icons/squad-icons'
 import { Button } from '@/components/ds/button'
 import { NoticeScreen } from '@/components/ds/notice-screen'
 import { DiscordIcon } from '@/components/ui/icons'
@@ -31,7 +31,7 @@ export function SquadSignIn({ code }: SquadSignInProps) {
       >
         {t('lobby.signInPrompt.signIn')}
       </Button>
-      <Button href="/squads" variant="secondary" full icon={<LayoutGrid />} className="sm:w-auto">
+      <Button href="/squads" variant="secondary" full icon={<SquadsIcon />} className="sm:w-auto">
         {t('lobby.signInPrompt.exploreSquads')}
       </Button>
     </NoticeScreen>

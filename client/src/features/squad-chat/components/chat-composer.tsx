@@ -10,7 +10,8 @@ import {
   type KeyboardEvent,
   type RefObject,
 } from 'react'
-import { Lock, SendHorizontal } from 'lucide-react'
+import { SendIcon } from '@/components/icons/sign-icons'
+import { LockIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { CHAT, chatMessageBodySchema, containsLink } from '@squadzr/schemas'
 import { cn } from '@/lib/utils'
@@ -92,7 +93,7 @@ export function ChatComposer({
         tabIndex={-1}
         className="outline-none border-line bg-card text-text-2 flex min-h-17.25 items-center justify-center gap-2.5 border-t px-4 py-3 text-[13px] leading-snug font-bold tracking-[0.08em] uppercase"
       >
-        <Lock aria-hidden="true" className="text-mint size-4 shrink-0" strokeWidth={2.4} />
+        <LockIcon aria-hidden="true" className="text-mint size-4.5 shrink-0" />
         {t('readOnly')}
       </p>
     )
@@ -128,7 +129,7 @@ export function ChatComposer({
           aria-label={t('send')}
           className="press bg-mint text-mint-ink hover-fine:bg-mint-hover disabled:bg-track disabled:text-faint focus-visible:outline-text flex size-11 shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2"
         >
-          <SendHorizontal aria-hidden="true" className="size-4.5" strokeWidth={2.4} />
+          <SendIcon aria-hidden="true" className="size-4.5" strokeWidth={2.4} />
         </button>
       </div>
       {cooldown && <CooldownBar key={cooldown.endsAt} cooldown={cooldown} />}

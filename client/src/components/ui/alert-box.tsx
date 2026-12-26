@@ -1,4 +1,4 @@
-import { XCircle, X } from 'lucide-react'
+import { CloseCircleIcon, CloseIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 
 interface AlertBoxProps {
@@ -13,7 +13,7 @@ export function AlertBox({ message, onClose }: AlertBoxProps) {
       role="alert"
       className="bg-danger-ground text-danger flex items-center gap-3 px-4 py-3 text-sm font-semibold"
     >
-      <XCircle aria-hidden="true" className="size-4 shrink-0" />
+      <CloseCircleIcon aria-hidden="true" className="size-4 shrink-0" />
       <span className="flex-1">{message}</span>
       {onClose && (
         <button
@@ -22,7 +22,7 @@ export function AlertBox({ message, onClose }: AlertBoxProps) {
           className="press flex size-8 shrink-0 items-center justify-center opacity-70 hover-fine:opacity-100"
           aria-label={t('common.close')}
         >
-          <X aria-hidden="true" className="size-4" />
+          <CloseIcon aria-hidden="true" className="size-4" />
         </button>
       )}
     </div>

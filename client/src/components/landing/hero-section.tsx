@@ -2,7 +2,7 @@
 
 import { useRef } from 'react'
 import { useTranslations } from 'next-intl'
-import { LayoutGrid, Plus } from 'lucide-react'
+import { CreateIcon, SquadsIcon } from '@/components/icons/squad-icons'
 import { Button } from '@/components/ds/button'
 import { HeroCoverWall } from './hero-cover-wall'
 import { HeroHeadline } from './hero-headline'
@@ -53,10 +53,10 @@ export function HeroSection() {
         </p>
         {/* The calls take the sidebar's icons, before the label. Below 640px they stack, one width for both. */}
         <div className="mt-6 flex w-full flex-wrap items-center justify-center gap-3 max-sm:max-w-80 max-sm:flex-col max-sm:items-stretch sm:mt-7.5">
-          <Button href="/squads" size="lg" icon={<LayoutGrid />}>
+          <Button href="/squads" size="lg" icon={<SquadsIcon />}>
             {t('exploreSquads')}
           </Button>
-          <Button href="/squads?create=1" variant="secondary" size="lg" icon={<Plus />}>
+          <Button href="/squads?create=1" variant="secondary" size="lg" icon={<CreateIcon />}>
             {t('createSquad')}
           </Button>
         </div>

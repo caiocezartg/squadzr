@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type KeyboardEvent } from 'react'
-import { Minus, Plus } from 'lucide-react'
+import { MinusIcon, PlusIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { CONTROL_CLASSES } from './form-field'
@@ -94,7 +94,7 @@ export function PlayerStepper({ labelledBy, value, min, max, onChange }: PlayerS
         }}
         className={stepButtonClasses(atMin)}
       >
-        <Minus aria-hidden className="size-4" strokeWidth={2.8} />
+        <MinusIcon aria-hidden className="size-4" strokeWidth={2.8} />
       </button>
       <input
         type="text"
@@ -124,7 +124,7 @@ export function PlayerStepper({ labelledBy, value, min, max, onChange }: PlayerS
         }}
         className={stepButtonClasses(atMax)}
       >
-        <Plus aria-hidden className="size-4" strokeWidth={2.8} />
+        <PlusIcon aria-hidden className="size-4" strokeWidth={2.8} />
       </button>
     </div>
   )

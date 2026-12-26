@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { LogOut, ShieldCheck, UserRound } from 'lucide-react'
+import { ShieldCheckIcon } from '@/components/icons/sign-icons'
+import { LeaveIcon, ProfileIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { canAccessAdminPanel, type SessionDto } from '@squadzr/schemas'
 import { Button } from '@/components/ds/button'
@@ -67,7 +68,7 @@ export function AccountPopover({ user, defaultOpen, takeFocus }: AccountPopoverP
       <Button
         variant="ghost"
         full
-        icon={<UserRound />}
+        icon={<ProfileIcon />}
         onClick={openOwnProfile}
         onPointerEnter={() => profileLink.prefetch(user.id)}
         onFocus={() => profileLink.prefetch(user.id)}
@@ -80,7 +81,7 @@ export function AccountPopover({ user, defaultOpen, takeFocus }: AccountPopoverP
           variant="ghost"
           full
           href="/admin"
-          icon={<ShieldCheck />}
+          icon={<ShieldCheckIcon />}
           onClick={() => setOpen(false)}
           className="justify-start"
         >
@@ -90,7 +91,7 @@ export function AccountPopover({ user, defaultOpen, takeFocus }: AccountPopoverP
       <Button
         variant="ghost"
         full
-        icon={<LogOut />}
+        icon={<LeaveIcon />}
         onClick={() => void handleSignOut()}
         className="justify-start"
       >

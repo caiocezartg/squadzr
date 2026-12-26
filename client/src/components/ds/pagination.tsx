@@ -1,6 +1,6 @@
 'use client'
 
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { pageWindow } from './pagination-window'
@@ -52,7 +52,7 @@ export function Pagination({
         onClick={() => onPageChange(current - 1)}
         className={step}
       >
-        <ChevronLeft aria-hidden className="size-3.75" strokeWidth={2.6} />
+        <ChevronLeftIcon aria-hidden className="size-3.75" strokeWidth={2.6} />
       </button>
       <span
         className={cn(
@@ -110,7 +110,7 @@ export function Pagination({
         onClick={() => onPageChange(current + 1)}
         className={step}
       >
-        <ChevronRight aria-hidden className="size-3.75" strokeWidth={2.6} />
+        <ChevronRightIcon aria-hidden className="size-3.75" strokeWidth={2.6} />
       </button>
     </nav>
   )

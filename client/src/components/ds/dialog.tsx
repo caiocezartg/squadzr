@@ -2,7 +2,7 @@
 
 import type { ReactElement, ReactNode } from 'react'
 import { Dialog as BaseDialog } from '@base-ui-components/react/dialog'
-import { X } from 'lucide-react'
+import { CloseIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { useInstantDismiss } from './use-instant-dismiss'
@@ -97,7 +97,7 @@ export function Dialog({
               closeClassName
             )}
           >
-            <X aria-hidden className="size-4" strokeWidth={2.4} />
+            <CloseIcon aria-hidden className="size-4" strokeWidth={2.4} />
           </BaseDialog.Close>
           <BaseDialog.Title
             className={cn('type-panel-title text-text px-6 pt-6 pr-16', hideTitle && 'sr-only')}

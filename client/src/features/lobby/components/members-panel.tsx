@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import * as m from 'motion/react-m'
-import { Check, Copy } from 'lucide-react'
+import { CopyIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import { CopySwap } from '@/components/ds/copy-swap'
@@ -115,13 +115,13 @@ export function MembersPanel({
               idle={
                 <>
                   #{squadCode}
-                  <Copy className="size-3.25 stroke-[2.6]" />
+                  <CopyIcon className="size-4.5" />
                 </>
               }
               done={
                 <>
                   {t('copied')}
-                  <Check className="size-3.25 stroke-[2.6]" />
+                  <CopyIcon copied className="size-4.5" />
                 </>
               }
             />

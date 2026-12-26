@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
-import { Menu, X } from 'lucide-react'
+import { CloseIcon, MenuIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { LanguageToggle } from '@/components/layout/language-toggle'
 import { cn } from '@/lib/utils'
@@ -82,7 +82,11 @@ export function LandingNav() {
             }}
             className="press bg-card text-text hover-fine:bg-raised-2 focus-visible:outline-mint ml-auto flex size-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
           >
-            {open ? <X aria-hidden className="size-5" /> : <Menu aria-hidden className="size-5" />}
+            {open ? (
+              <CloseIcon aria-hidden className="size-5" />
+            ) : (
+              <MenuIcon aria-hidden className="size-5" />
+            )}
           </button>
 
           <div

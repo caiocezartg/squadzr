@@ -1,6 +1,6 @@
 'use client'
 
-import { LayoutGrid, Plus } from 'lucide-react'
+import { CreateIcon, SquadsIcon } from '@/components/icons/squad-icons'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
@@ -32,7 +32,7 @@ export function SidebarContent({ onNavigate, withBell = false }: SidebarContentP
   const onBoard = pathname === '/squads'
 
   return (
-    <div className="flex h-full flex-col gap-6.5 px-4 pt-6 pb-5">
+    <div className="[--icon-cut:var(--color-menu)] flex h-full flex-col gap-6.5 px-4 pt-6 pb-5">
       <div className={cn('flex items-center justify-between gap-2', withBell && 'min-h-11')}>
         <AppLink
           href={localizedPath('/', locale)}
@@ -48,7 +48,7 @@ export function SidebarContent({ onNavigate, withBell = false }: SidebarContentP
       <div className="flex flex-col gap-2">
         <Button
           full
-          icon={<Plus />}
+          icon={<CreateIcon />}
           onClick={() => {
             onNavigate?.()
             requestCreate()
@@ -66,13 +66,13 @@ export function SidebarContent({ onNavigate, withBell = false }: SidebarContentP
           onClick={onNavigate}
           aria-current={onBoard ? 'page' : undefined}
           className={cn(
-            'type-ui focus-visible:outline-mint flex min-h-11 items-center gap-3 p-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2',
+            '[--icon-accent:var(--color-mint)] type-ui focus-visible:outline-mint flex min-h-11 items-center gap-3 p-3 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2',
             onBoard
-              ? 'bg-raised text-text shadow-[inset_2px_0_0_var(--color-mint)]'
-              : 'text-text-3 hover-fine:bg-card hover-fine:text-text'
+              ? 'bg-raised [--icon-cut:var(--color-raised)] text-text shadow-[inset_2px_0_0_var(--color-mint)]'
+              : 'text-text-3 hover-fine:bg-card hover-fine:[--icon-cut:var(--color-card)] hover-fine:text-text'
           )}
         >
-          <LayoutGrid aria-hidden className="size-4.25 shrink-0" strokeWidth={2.2} />
+          <SquadsIcon aria-hidden className="size-5.75 shrink-0" />
           {t('allSquads')}
           <OpenSquadCount className="font-mono text-text-3 ml-auto text-[11px] font-bold" />
         </AppLink>

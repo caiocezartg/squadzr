@@ -109,7 +109,7 @@ function AnchoredPanel({
         <BasePopover.Positioner side={side} align={align} sideOffset={sideOffset} className="z-50">
           <BasePopover.Popup
             className={cn(
-              'bg-raised text-text origin-(--transform-origin) p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_24px_60px_-20px_rgba(0,0,0,0.9)] outline-none',
+              'bg-raised [--icon-cut:var(--color-raised)] text-text origin-(--transform-origin) p-5 shadow-[0_0_0_1px_rgba(255,255,255,0.06),0_24px_60px_-20px_rgba(0,0,0,0.9)] outline-none',
               'transition-[opacity,scale] duration-200 ease-out',
               'data-starting-style:opacity-0 data-ending-style:opacity-0',
               'motion-safe:data-starting-style:scale-[0.96] motion-safe:data-ending-style:scale-[0.96]',

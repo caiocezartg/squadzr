@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import { MessageSquare } from 'lucide-react'
+import { ChatIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { useSession } from '@/hooks/use-session'
 import { useSquadChat, type SquadChatChannel } from '../use-squad-chat'
@@ -91,7 +91,7 @@ export function SquadChatDock({
         onClick={() => setOpen(!open)}
         className="press bg-mint text-mint-ink hover-fine:bg-mint-hover focus-visible:outline-text fixed right-5 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-40 flex h-12 items-center gap-2 px-4.5 shadow-[0_12px_32px_-12px_rgba(0,255,162,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        <MessageSquare aria-hidden="true" className="size-4.5" strokeWidth={2.6} />
+        <ChatIcon aria-hidden="true" className="size-5.5" />
         <span className="font-display text-[19px] leading-none font-black uppercase">
           {t('launcher')}
         </span>

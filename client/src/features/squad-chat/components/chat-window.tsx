@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode, type RefObject } from 'react'
 import { Dialog } from '@base-ui-components/react/dialog'
-import { X } from 'lucide-react'
+import { CloseIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { BottomSheet } from '@/components/ds/bottom-sheet'
 import { NARROW_QUERY, useMediaQuery } from '@/components/ds/use-media-query'
@@ -111,7 +111,7 @@ function DesktopPanel({
               aria-label={t('close')}
               className="press bg-raised-2 text-text-3 hover-fine:text-text focus-visible:outline-text flex size-9 shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2"
             >
-              <X aria-hidden="true" className="size-4" strokeWidth={2.4} />
+              <CloseIcon aria-hidden="true" className="size-4" strokeWidth={2.4} />
             </Dialog.Close>
           </header>
           {children}

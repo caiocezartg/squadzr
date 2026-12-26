@@ -2,7 +2,8 @@
 
 import { useId, useRef } from 'react'
 import type { ComponentPropsWithoutRef } from 'react'
-import { Search, X } from 'lucide-react'
+import { CloseIcon } from '@/components/icons/sign-icons'
+import { SearchIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 
@@ -55,8 +56,9 @@ export function SearchField({
 
   return (
     <div
+      data-icon-host
       className={cn(
-        'font-body flex w-full items-center gap-2.5',
+        '[--icon-accent:var(--color-mint)] font-body flex w-full items-center gap-2.5',
         field
           ? 'min-h-13.5 bg-[#0c0d10] pr-2 pl-4 shadow-[inset_0_0_0_1.5px_var(--color-track)] focus-within:shadow-[inset_0_0_0_1.5px_var(--color-mint)]'
           : 'min-h-11.5 pr-1.5 pl-3',
@@ -64,7 +66,7 @@ export function SearchField({
         className
       )}
     >
-      <Search aria-hidden className="text-muted size-4.5 shrink-0" strokeWidth={2.4} />
+      <SearchIcon aria-hidden className="text-muted size-5 shrink-0" />
       <label htmlFor={inputId} className="sr-only">
         {label}
       </label>
@@ -97,7 +99,7 @@ export function SearchField({
           onClick={clear}
           className="press bg-raised-2 text-text-3 focus-visible:outline-text hover-fine:text-text flex size-9.5 shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
-          <X aria-hidden className="size-3.25" strokeWidth={2.8} />
+          <CloseIcon aria-hidden className="size-3.25" strokeWidth={2.8} />
         </button>
       )}
     </div>

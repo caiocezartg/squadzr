@@ -1,7 +1,8 @@
 'use client'
 
 import type { MouseEvent, ReactNode } from 'react'
-import { Gamepad2, X } from 'lucide-react'
+import { CloseIcon } from '@/components/icons/sign-icons'
+import { GamesIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { useTimeAgo } from '@/hooks/use-time-ago'
 import { cn } from '@/lib/utils'
@@ -30,7 +31,7 @@ export function NotificationMedia({
           badge
         )}
       >
-        <BadgeIcon className="size-3.5" />
+        <BadgeIcon className="size-4" />
       </span>
     </span>
   )
@@ -47,8 +48,8 @@ export function NotificationCover({
 }) {
   if (!coverUrl) {
     return (
-      <span className="bg-track text-muted flex size-full items-center justify-center">
-        <Gamepad2 aria-hidden className="size-4" />
+      <span className="bg-track [--icon-cut:var(--color-track)] text-muted flex size-full items-center justify-center">
+        <GamesIcon aria-hidden className="size-5" />
       </span>
     )
   }
@@ -84,7 +85,7 @@ function NotificationEyebrow({
         !unread && 'opacity-60'
       )}
     >
-      <Icon className="size-3 shrink-0" strokeWidth={2.4} />
+      <Icon className="size-3.5 shrink-0" />
       <span className="truncate">{t(type)}</span>
     </span>
   )
@@ -161,7 +162,7 @@ export function NotificationRow({
         aria-label={label ? (unread ? `${label}, ${t('unread')}` : label) : undefined}
         onClick={handleClick}
         className={cn(
-          'hover-fine:bg-line hover-fine:[--ground:var(--color-line)] focus-visible:outline-text flex w-full items-start gap-3.25 py-3 pr-9 pl-3 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2',
+          '[--icon-cut:var(--ground)] hover-fine:bg-line hover-fine:[--ground:var(--color-line)] focus-visible:outline-text flex w-full items-start gap-3.25 py-3 pr-9 pl-3 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2',
           unread
             ? cn('bg-raised-2 [--ground:var(--color-raised-2)]', tone.edge)
             : 'bg-raised [--ground:var(--color-raised)]'
@@ -189,7 +190,7 @@ export function NotificationRow({
         aria-label={t('dismiss', { squad: squadName })}
         className="text-muted hover-fine:text-text focus-visible:outline-text absolute top-1 right-1 flex size-8 items-center justify-center opacity-0 transition-[opacity,color] duration-150 group-hover-fine:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:-outline-offset-2 pointer-coarse:opacity-100"
       >
-        <X aria-hidden className="size-3.5" strokeWidth={2.4} />
+        <CloseIcon aria-hidden className="size-3.5" strokeWidth={2.4} />
       </button>
     </li>
   )

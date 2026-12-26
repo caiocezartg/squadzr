@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react'
-import { SlidersHorizontal } from 'lucide-react'
+import { FilterIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { Popover } from '@/components/ds/popover'
 import { SearchField } from '@/components/ds/search-field'
@@ -69,10 +69,12 @@ function FiltersButton({
       {...triggerProps}
       className={cn(
         'press focus-visible:outline-mint inline-flex min-h-11.5 shrink-0 items-center gap-2.25 px-4 font-body text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2',
-        open ? 'bg-text text-bg' : 'bg-raised-2 text-text hover-fine:bg-track'
+        open
+          ? 'bg-text [--icon-cut:var(--color-text)] text-bg'
+          : 'bg-raised-2 [--icon-cut:var(--color-raised-2)] text-text hover-fine:bg-track hover-fine:[--icon-cut:var(--color-track)]'
       )}
     >
-      <SlidersHorizontal aria-hidden="true" className="size-4" strokeWidth={2.4} />
+      <FilterIcon aria-hidden="true" className="size-5.5" />
       {t('filters')}
       {count > 0 && (
         <>

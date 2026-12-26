@@ -1,4 +1,9 @@
-import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react'
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  SpinnerIcon,
+} from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 
@@ -30,7 +35,7 @@ export function CreateSquadFooter({
           {t('ds.createSquad.cancel')}
         </Button>
       ) : (
-        <Button variant="ghost" icon={<ArrowLeft aria-hidden />} onClick={onBack}>
+        <Button variant="ghost" icon={<ArrowLeftIcon aria-hidden />} onClick={onBack}>
           {t('ds.createSquad.back')}
         </Button>
       )}
@@ -39,7 +44,13 @@ export function CreateSquadFooter({
           type="submit"
           size="lg"
           disabled={creating}
-          icon={creating ? <Loader2 aria-hidden className="animate-spin" /> : <Check aria-hidden />}
+          icon={
+            creating ? (
+              <SpinnerIcon aria-hidden className="animate-spin" />
+            ) : (
+              <CheckIcon aria-hidden />
+            )
+          }
           iconPosition="end"
         >
           {creating ? t('ds.createSquad.creating') : t('ds.createSquad.submit')}
@@ -49,7 +60,7 @@ export function CreateSquadFooter({
           type="submit"
           size="lg"
           disabled={!canContinue}
-          icon={<ArrowRight aria-hidden />}
+          icon={<ArrowRightIcon aria-hidden />}
           iconPosition="end"
         >
           {t('ds.createSquad.continue')}

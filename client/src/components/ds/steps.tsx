@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { CheckIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 
@@ -57,7 +57,7 @@ export function Steps({ steps, current, label, className }: StepsProps) {
               )}
             >
               <span className="inline-flex items-center gap-1.75 @max-[23.5rem]:flex">
-                {done && <Check aria-hidden className="size-2.75" strokeWidth={3.4} />}
+                {done && <CheckIcon aria-hidden className="size-2.75" strokeWidth={3.4} />}
                 {prefix}
               </span>
               {name && <span className="@max-[23.5rem]:hidden">{SEPARATOR}</span>}

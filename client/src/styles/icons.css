@@ -1,0 +1,392 @@
+/*
+  The Squad icons (src/components/icons/squad-icons.tsx). The control around an icon starts its
+  movement: hover holds a position through transitions, and the marks of IconMotion play the movements
+  that run once and hold the action a click completed.
+
+  --icon-cut is the ground under the icon. It is registered as a colour so it can follow a control's
+  background through its transition.
+*/
+@property --icon-cut {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #07080a;
+}
+
+.squad-icon {
+  overflow: visible;
+}
+
+.squad-icon-solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.squad-icon-player {
+  fill: currentColor;
+  stroke: var(--icon-cut);
+  stroke-width: 2.6;
+  paint-order: stroke;
+}
+
+.squad-icon-ground {
+  fill: var(--icon-cut);
+}
+
+.squad-icon-cut-fill {
+  fill: var(--icon-cut);
+  stroke: none;
+}
+
+.squad-icon-cut-line {
+  stroke: var(--icon-cut);
+}
+
+.squad-icon-accent {
+  color: var(--icon-accent, currentColor);
+}
+
+[data-squad-icon='users'] .part-behind {
+  opacity: 0.55;
+}
+
+/* At rest the seat hides one player and lets the other peek out. */
+[data-squad-icon='create'] {
+  & .part-z {
+    transform: translateX(2px);
+  }
+  & .part-a {
+    transform: translateX(1px);
+  }
+  & .part-face {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .squad-icon-part {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition:
+      transform 240ms var(--ease-out),
+      opacity 180ms ease,
+      color 180ms ease;
+  }
+
+  [data-squad-icon='create'] .part-ring,
+  [data-squad-icon='link'] .part-b {
+    transition:
+      transform 240ms var(--ease-out),
+      fill 180ms ease;
+  }
+
+  [data-squad-icon='create'] .part-face {
+    transform: scale(0.7);
+  }
+
+  [data-squad-icon='lock'] .part-shackle {
+    transform-origin: 100% 100%;
+  }
+
+  [data-squad-icon='bell'] .part-bell {
+    transform-origin: 50% 0;
+  }
+
+  /* Hover, for a fine pointer only: positions held while the pointer stays. */
+  @media (hover: hover) and (pointer: fine) {
+    :where(a, button, [data-icon-host]):where(:not(:disabled, [aria-disabled='true'])):hover {
+      & [data-squad-icon='squads'] {
+        & .part-a {
+          transform: translate(-1.6px, -1.2px) rotate(-8deg);
+        }
+        & .part-b {
+          transform: translate(1.6px, -1.2px) rotate(8deg);
+        }
+        & .part-c {
+          color: var(--icon-accent, currentColor);
+          transform: translateY(1px) scale(1.06);
+        }
+      }
+
+      & [data-squad-icon='create'] {
+        & .part-z {
+          transform: translateX(-12px);
+        }
+        & .part-a {
+          transform: translateX(-2px);
+        }
+        & .part-seat {
+          transform: translateX(2px);
+        }
+        & .part-plus {
+          transform: rotate(90deg);
+        }
+      }
+
+      & [data-squad-icon='enter'] .part-a {
+        transform: translateX(5.5px);
+      }
+
+      & [data-squad-icon='leave'] .part-a {
+        transform: translateX(4px);
+      }
+
+      & [data-squad-icon='filter'] {
+        & .part-a {
+          transform: translateX(-7px);
+        }
+        & .part-b {
+          transform: translateX(7px);
+        }
+      }
+
+      & [data-squad-icon='users'] {
+        & .part-a {
+          opacity: 1;
+          transform: translateX(-1.8px);
+        }
+        & .part-b {
+          opacity: 1;
+          transform: translateX(1.8px);
+        }
+        & .part-c {
+          transform: scale(1.06);
+        }
+      }
+
+      & [data-squad-icon='lock'] {
+        & .part-shackle {
+          transform: translateY(-2.4px) rotate(9deg);
+        }
+        & .part-a {
+          transform: scale(1.2);
+        }
+      }
+
+      & [data-squad-icon='copy'] .part-a {
+        transform: translate(-1.2px, 1.2px);
+      }
+
+      & [data-squad-icon='ready'] .part-a {
+        transform: scale(1.06);
+      }
+
+      & [data-squad-icon='link'] {
+        & .part-a {
+          transform: translate(1.8px, -1.8px);
+        }
+        & .part-b {
+          transform: translate(-1.8px, 1.8px);
+        }
+      }
+    }
+  }
+
+  /* The movements that play once. */
+  [data-icon-play] {
+    & [data-squad-icon='games'] {
+      & .part-pad {
+        animation: icon-tilt 520ms var(--ease-out);
+      }
+      & .part-a {
+        animation: icon-tap 300ms 160ms var(--ease-out);
+      }
+    }
+
+    & [data-squad-icon='search'] {
+      & .part-lens {
+        animation: icon-seek 620ms var(--ease-in-out);
+      }
+      & .part-a {
+        animation: icon-peek 620ms var(--ease-out);
+      }
+    }
+
+    & [data-squad-icon='bell'] {
+      & .part-bell {
+        animation: icon-swing 620ms var(--ease-out);
+      }
+      & .part-a {
+        animation: icon-clap 620ms var(--ease-out);
+      }
+    }
+
+    & [data-squad-icon='crown'],
+    & [data-squad-icon='chat'] {
+      & .part-a {
+        animation: icon-hop 320ms var(--ease-out);
+      }
+      & .part-b {
+        animation: icon-hop 320ms 80ms var(--ease-out);
+      }
+      & .part-c {
+        animation: icon-hop 320ms 160ms var(--ease-out);
+      }
+    }
+
+    & [data-squad-icon='ready'] .part-check {
+      animation: icon-draw 380ms var(--ease-out);
+    }
+
+    & [data-squad-icon='profile'] .part-a {
+      animation: icon-nod 420ms var(--ease-out);
+    }
+  }
+
+  /* The click: the action completes in the icon, and one outline spreads from a pressable control. */
+  .press[data-icon-pressed] {
+    animation: icon-ping 480ms var(--ease-out);
+  }
+
+  [data-icon-pressed] {
+    & [data-squad-icon='squads'] .part-c {
+      transform: translateY(1px) scale(1.16);
+    }
+
+    & [data-squad-icon='games'] .part-a {
+      transform: scale(0.6);
+    }
+
+    & [data-squad-icon='create'] {
+      & .part-z {
+        transform: translateX(-12px);
+      }
+      & .part-a {
+        transform: translateX(-2px);
+      }
+      & .part-seat {
+        transform: translateX(2px);
+      }
+      & .part-ring {
+        fill: currentColor;
+      }
+      & .part-plus {
+        opacity: 0;
+        transform: rotate(180deg) scale(0.6);
+      }
+      & .part-face {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    & [data-squad-icon='enter'] .part-a {
+      transform: translateX(7px) scale(0.94);
+    }
+
+    & [data-squad-icon='leave'] .part-a {
+      opacity: 0;
+      transform: translateX(11px);
+    }
+
+    & [data-squad-icon='lock'] .part-shackle {
+      transform: translateY(-3px) rotate(24deg);
+    }
+
+    & [data-squad-icon='link'] {
+      & .part-a {
+        transform: translate(1.8px, -1.8px);
+      }
+      & .part-b {
+        fill: currentColor;
+        transform: translate(-1.8px, 1.8px);
+      }
+    }
+  }
+}
+
+@keyframes icon-ping {
+  from {
+    outline: 2px solid var(--icon-ping, currentColor);
+    outline-offset: 0;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 8px;
+  }
+}
+
+@keyframes icon-tilt {
+  30% {
+    transform: rotate(-9deg);
+  }
+  65% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes icon-tap {
+  50% {
+    transform: scale(0.6);
+  }
+}
+
+@keyframes icon-seek {
+  25% {
+    transform: translate(1.5px, -1.5px);
+  }
+  50% {
+    transform: translate(2.5px, 1px);
+  }
+  75% {
+    transform: translate(-1px, 1.5px);
+  }
+}
+
+@keyframes icon-peek {
+  25% {
+    transform: translateX(-1.2px);
+  }
+  65% {
+    transform: translateX(1.2px);
+  }
+}
+
+@keyframes icon-swing {
+  20% {
+    transform: rotate(13deg);
+  }
+  45% {
+    transform: rotate(-10deg);
+  }
+  70% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes icon-clap {
+  20% {
+    transform: translateX(-3px);
+  }
+  45% {
+    transform: translateX(2.5px);
+  }
+  70% {
+    transform: translateX(-1px);
+  }
+}
+
+@keyframes icon-hop {
+  45% {
+    transform: translateY(-2.6px);
+  }
+}
+
+@keyframes icon-nod {
+  35% {
+    transform: translateY(1.5px) rotate(-6deg);
+  }
+  70% {
+    transform: translateY(-0.5px);
+  }
+}
+
+@keyframes icon-draw {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}

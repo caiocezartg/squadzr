@@ -1,6 +1,7 @@
 'use client'
 
-import { ExternalLink, Lock, Plus } from 'lucide-react'
+import { ExternalLinkIcon, PlusIcon } from '@/components/icons/sign-icons'
+import { LockIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { SlotMeter } from '@/components/ds/slot-meter'
 import { DiscordIcon } from '@/components/ui/icons'
@@ -77,7 +78,7 @@ function MemberCell({ member, arriving }: MemberCellProps) {
       ) : (
         <>
           <span className="bg-raised-2 text-muted flex size-7 shrink-0 items-center justify-center rounded-full shadow-[inset_0_0_0_1.5px_#34353c]">
-            <Plus className="size-3" strokeWidth={2.6} />
+            <PlusIcon className="size-3" strokeWidth={2.6} />
           </span>
           <span className="text-text-2 min-w-0 flex-1 truncate text-[12.5px] font-bold">
             {t('openSlot')}
@@ -103,7 +104,7 @@ function InviteBanner({ ready, live }: { readonly ready: boolean; readonly live:
       >
         <span className="flex min-w-0 items-center gap-2.5">
           <span className="bg-raised text-discord-soft flex size-7 shrink-0 items-center justify-center rounded-lg">
-            <Lock className="size-3.5" strokeWidth={2.4} />
+            <LockIcon className="size-4" />
           </span>
           <span className="text-text-3 truncate text-[11.5px] font-semibold">
             {t('lockedBody')}
@@ -136,7 +137,7 @@ function InviteBanner({ ready, live }: { readonly ready: boolean; readonly live:
           </span>
           <span className="flex shrink-0 items-center gap-1 bg-white px-2 py-1.25 text-[10.5px] font-extrabold text-[#2b33a8]">
             {t('open')}
-            <ExternalLink className="size-2.75" strokeWidth={2.8} />
+            <ExternalLinkIcon className="size-2.75" strokeWidth={2.8} />
           </span>
         </span>
       </span>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Play } from 'lucide-react'
+import { PlayIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import { useReducedMotion } from '@/hooks/use-reduced-motion'
@@ -32,7 +32,7 @@ export function VoiceCallHelpMedia() {
         className="block h-auto w-full bg-[#0c0d10] shadow-[0_0_0_1px_var(--color-line)]"
       />
       {still && (
-        <Button variant="secondary" size="sm" icon={<Play />} onClick={() => setPlayed(true)}>
+        <Button variant="secondary" size="sm" icon={<PlayIcon />} onClick={() => setPlayed(true)}>
           {t('playAnimation')}
         </Button>
       )}

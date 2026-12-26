@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl'
-import { LayoutGrid, Plus } from 'lucide-react'
+import { CreateIcon, SquadsIcon } from '@/components/icons/squad-icons'
 import { Button } from '@/components/ds/button'
 import { NoticeScreen } from '@/components/ds/notice-screen'
 import { SquadCodeMark } from './squad-code-mark'
@@ -19,14 +19,14 @@ export function SquadNotFound({ code }: SquadNotFoundProps) {
       // The shell's top bar is 3.5rem below 1024px; from there up the page has no bar above it.
       className="min-h-[calc(100dvh-3.5rem)] lg:min-h-dvh"
     >
-      <Button href="/squads" full icon={<LayoutGrid />} className="sm:w-auto">
+      <Button href="/squads" full icon={<SquadsIcon />} className="sm:w-auto">
         {t('squadNotFound.exploreSquads')}
       </Button>
       <Button
         href="/squads?create=1"
         variant="secondary"
         full
-        icon={<Plus />}
+        icon={<CreateIcon />}
         className="sm:w-auto"
       >
         {t('squadNotFound.createSquad')}

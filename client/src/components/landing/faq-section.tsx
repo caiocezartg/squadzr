@@ -1,7 +1,7 @@
 'use client'
 
 import { Accordion } from '@base-ui-components/react/accordion'
-import { Plus } from 'lucide-react'
+import { PlusIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { Reveal } from '@/components/ui/reveal'
 import { SectionEyebrow } from './section-eyebrow'
@@ -48,7 +48,7 @@ export function FAQSection() {
                     className="bg-raised-2 text-text-2 group-data-panel-open:text-mint flex size-8 shrink-0 items-center justify-center transition-colors duration-250 ease-(--ease-out)"
                   >
                     {/* The plus turns into a × inside its square; the square itself stays put. */}
-                    <Plus
+                    <PlusIcon
                       className="size-3.5 transition-[rotate] duration-250 ease-(--ease-out) group-data-panel-open:rotate-45"
                       strokeWidth={2.8}
                     />

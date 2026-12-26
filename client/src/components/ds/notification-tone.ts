@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
-import { Crown, DoorClosed, ShieldAlert, UserMinus, Users, type LucideIcon } from 'lucide-react'
+import { DoorIcon, ShieldAlertIcon } from '@/components/icons/sign-icons'
+import { CrownIcon, LeaveIcon, ReadyIcon, type IconProps } from '@/components/icons/squad-icons'
 import { DiscordIcon } from '@/components/ui/icons'
 import type { UserNotification } from '@/types'
 
@@ -20,7 +21,7 @@ export interface NotificationTone {
   /** The title's colour and decoration. */
   readonly title: string
   /** The eyebrow's icon. */
-  readonly Icon: LucideIcon
+  readonly Icon: ComponentType<IconProps>
   /** The badge's icon: the eyebrow's, or Discord's on a filled Squad. */
   readonly BadgeIcon: ComponentType<{ readonly className?: string }>
 }
@@ -34,7 +35,7 @@ export const NOTIFICATION_TONES: Record<NotificationType, NotificationTone> = {
     badge: 'bg-discord text-white',
     tint: 'bg-mint/13',
     title: 'text-text',
-    Icon: Users,
+    Icon: ReadyIcon,
     BadgeIcon: DiscordIcon,
   },
   host_transferred: {
@@ -43,17 +44,17 @@ export const NOTIFICATION_TONES: Record<NotificationType, NotificationTone> = {
     badge: 'bg-amber text-mint-ink',
     tint: 'bg-amber/13',
     title: 'text-text',
-    Icon: Crown,
-    BadgeIcon: Crown,
+    Icon: CrownIcon,
+    BadgeIcon: CrownIcon,
   },
   member_left: {
     edge: 'shadow-[inset_3px_0_0_var(--color-discord-soft)]',
     text: 'text-discord-soft',
-    badge: 'bg-discord-soft text-mint-ink',
+    badge: 'bg-discord-soft [--icon-cut:var(--color-discord-soft)] text-mint-ink',
     tint: 'bg-discord-soft/13',
     title: 'text-text',
-    Icon: UserMinus,
-    BadgeIcon: UserMinus,
+    Icon: LeaveIcon,
+    BadgeIcon: LeaveIcon,
   },
   room_closed: {
     edge: 'shadow-[inset_3px_0_0_var(--color-danger)]',
@@ -61,8 +62,8 @@ export const NOTIFICATION_TONES: Record<NotificationType, NotificationTone> = {
     badge: 'bg-danger text-mint-ink',
     tint: 'bg-danger/13',
     title: 'text-text-3 line-through decoration-danger/60',
-    Icon: DoorClosed,
-    BadgeIcon: DoorClosed,
+    Icon: DoorIcon,
+    BadgeIcon: DoorIcon,
   },
   room_closed_by_admin: {
     edge: 'shadow-[inset_3px_0_0_var(--color-danger)]',
@@ -70,7 +71,7 @@ export const NOTIFICATION_TONES: Record<NotificationType, NotificationTone> = {
     badge: 'bg-danger text-mint-ink',
     tint: 'bg-danger/13',
     title: 'text-text-3 line-through decoration-danger/60',
-    Icon: ShieldAlert,
-    BadgeIcon: ShieldAlert,
+    Icon: ShieldAlertIcon,
+    BadgeIcon: ShieldAlertIcon,
   },
 }
