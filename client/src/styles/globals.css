@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './icons.css';
 
 @theme {
   /*
@@ -535,10 +536,11 @@
   hover colour transition, so a control needs no second transition that would replace this one.
 */
 @utility press {
-  transition-property: transform, color, background-color, border-color, box-shadow;
+  transition-property: transform, color, background-color, border-color, box-shadow, --icon-cut;
   transition-duration:
-    var(--dur-press), var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-fast);
-  transition-timing-function: var(--ease-out), ease, ease, ease, ease;
+    var(--dur-press), var(--dur-fast), var(--dur-fast), var(--dur-fast), var(--dur-fast),
+    var(--dur-fast);
+  transition-timing-function: var(--ease-out), ease, ease, ease, ease, ease;
 
   @media (prefers-reduced-motion: no-preference) {
     &:active:not(:disabled, [aria-disabled='true']) {

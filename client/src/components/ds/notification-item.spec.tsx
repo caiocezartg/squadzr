@@ -223,7 +223,7 @@ describe('a host_transferred row', () => {
       'Caio left because another squad of theirs filled. The squad is yours now.'
     )
     expect(screen.getByText('Caio').tagName).toBe('B')
-    expect(container.querySelector('.bg-amber .lucide-crown')).toBeInTheDocument()
+    expect(container.querySelector('.bg-amber [data-squad-icon="crown"]')).toBeInTheDocument()
     expect(container.querySelector('.bg-discord')).toBeNull()
   })
 
@@ -240,7 +240,9 @@ describe('a member_left row', () => {
 
     const row = screen.getByRole('link', { name: `Ana left ${SQUAD}, Unread` })
     expect(row).toHaveTextContent('They joined another squad that filled. A slot opened up.')
-    expect(container.querySelector('.bg-discord-soft .lucide-user-minus')).toBeInTheDocument()
+    expect(
+      container.querySelector('.bg-discord-soft [data-squad-icon="leave"]')
+    ).toBeInTheDocument()
     expect(within(row).getByText('AN')).toBeInTheDocument()
   })
 
@@ -274,7 +276,7 @@ describe('a room_closed row', () => {
     expect(row).toHaveTextContent('The owner, Caio, left and nobody who stayed could take over.')
     expect(screen.getByText(SQUAD)).toHaveClass('line-through', 'text-text-3')
     expect(document.querySelector('img')).toHaveClass('grayscale')
-    expect(container.querySelector('.lucide-door-closed')).toBeInTheDocument()
+    expect(container.querySelector('[data-sign="door"]')).toBeInTheDocument()
   })
 
   it('leads to the Squad Board, because the Lobby no longer exists', () => {
@@ -294,7 +296,7 @@ describe('a room_closed_by_admin row', () => {
     expect(row).toHaveTextContent('This squad was closed by Squadzr moderation.')
     expect(row).toHaveTextContent('“Offensive squad name”')
     expect(screen.getByText(SQUAD)).toHaveClass('line-through')
-    expect(container.querySelector('.lucide-shield-alert')).toBeInTheDocument()
+    expect(container.querySelector('[data-sign="shield-alert"]')).toBeInTheDocument()
   })
 
   it('says it in Brazilian Portuguese, with the reason quoted', () => {

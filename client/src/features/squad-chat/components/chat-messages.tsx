@@ -1,7 +1,7 @@
 'use client'
 
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
-import { ArrowDown, Loader2 } from 'lucide-react'
+import { ArrowDownIcon, SpinnerIcon } from '@/components/icons/sign-icons'
 import { useFormatter, useTranslations } from 'next-intl'
 import { Avatar } from '@/components/ds/avatar'
 import { Button } from '@/components/ds/button'
@@ -108,7 +108,7 @@ function MessageList({ messages, viewerId, ...older }: MessageListProps) {
             aria-label={t('loadingOlder')}
             className="bg-raised-2 text-text-3 flex items-center gap-1.5 px-2.5 py-1 shadow-[0_8px_20px_-10px_rgba(0,0,0,0.9)]"
           >
-            <Loader2 aria-hidden="true" className="size-3 animate-spin" strokeWidth={2.6} />
+            <SpinnerIcon aria-hidden="true" className="size-3 animate-spin" strokeWidth={2.6} />
             <span aria-hidden="true" className="type-label text-[10px]">
               {t('loadingOlder')}
             </span>
@@ -135,7 +135,7 @@ function MessageList({ messages, viewerId, ...older }: MessageListProps) {
             onClick={jumpToBottom}
             className="press animate-menu-in bg-mint text-mint-ink hover-fine:bg-mint-hover focus-visible:outline-text pointer-events-auto flex h-9 items-center gap-1.5 px-3.5 shadow-[0_12px_32px_-12px_rgba(0,255,162,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2"
           >
-            <ArrowDown aria-hidden="true" className="size-3.5" strokeWidth={2.8} />
+            <ArrowDownIcon aria-hidden="true" className="size-3.5" strokeWidth={2.8} />
             <span className="type-label text-[11px]">{t('newMessages')}</span>
           </button>
         </div>

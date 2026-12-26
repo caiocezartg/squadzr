@@ -1,4 +1,5 @@
-import { Bell, CheckCheck } from 'lucide-react'
+import { DoubleCheckIcon } from '@/components/icons/sign-icons'
+import { BellIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { NotificationItem } from '@/components/ds/notification-item'
 import type { UserNotification } from '@/types'
@@ -46,13 +47,13 @@ export function NotificationsPanel({
           title={t('markAllRead')}
           className="press bg-line text-mint hover-fine:bg-track disabled:text-faint disabled:hover-fine:bg-line focus-visible:outline-text flex size-11 shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
-          <CheckCheck aria-hidden className="size-4.25" strokeWidth={2.4} />
+          <DoubleCheckIcon aria-hidden className="size-4.25" strokeWidth={2.4} />
         </button>
       </div>
       {notifications.length === 0 ? (
         <div className="flex flex-col items-center gap-3 px-6 pt-7 pb-8.5 text-center">
           <span className="bg-line text-muted flex size-13 items-center justify-center">
-            <Bell aria-hidden className="size-5.5" strokeWidth={2.2} />
+            <BellIcon aria-hidden className="size-6" />
           </span>
           <p className="text-text text-[15px] font-bold">{t('emptyTitle')}</p>
           <p className="text-text-3 max-w-65 text-[13px]/normal">{t('emptyHint')}</p>

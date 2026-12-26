@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check } from 'lucide-react'
+import { CheckIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { initialsOf } from '@/lib/initials-of'
 import { cn } from '@/lib/utils'
@@ -113,7 +113,7 @@ export function GameOption({
         </span>
         <span className="text-faint truncate text-xs">{detail}</span>
       </span>
-      {selected && <Check aria-hidden className="text-mint size-4 shrink-0" strokeWidth={3} />}
+      {selected && <CheckIcon aria-hidden className="text-mint size-4 shrink-0" strokeWidth={3} />}
     </li>
   )
 }

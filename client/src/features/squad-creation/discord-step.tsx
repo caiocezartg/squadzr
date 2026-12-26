@@ -2,7 +2,8 @@
 
 import { useId, useState } from 'react'
 import { useFormContext, useWatch } from 'react-hook-form'
-import { Check, CircleHelp, Lock } from 'lucide-react'
+import { CheckIcon, HelpIcon } from '@/components/icons/sign-icons'
+import { LockIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { DiscordIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/utils'
@@ -87,7 +88,7 @@ export function DiscordStep({ game, invite, onRetryInvite }: DiscordStepProps) {
               title={t('ds.createSquad.voiceCallHelp.trigger')}
               className="text-mint hover-fine:text-text focus-visible:outline-mint -m-1.5 inline-flex size-7 items-center justify-center rounded-full focus-visible:outline-2"
             >
-              <CircleHelp aria-hidden className="size-4" strokeWidth={2.4} />
+              <HelpIcon aria-hidden className="size-4" strokeWidth={2.4} />
             </button>
           }
           errorId={errorId}
@@ -132,7 +133,7 @@ export function DiscordStep({ game, invite, onRetryInvite }: DiscordStepProps) {
             )}
             {valid && (
               <span className="font-mono text-mint inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold">
-                <Check aria-hidden className="size-3" strokeWidth={3.2} />
+                <CheckIcon aria-hidden className="size-3" strokeWidth={3.2} />
                 {t('ds.createSquad.discordValid')}
               </span>
             )}
@@ -158,7 +159,7 @@ export function DiscordStep({ game, invite, onRetryInvite }: DiscordStepProps) {
           {announcement}
         </p>
         <p className="text-text-3 flex gap-2 text-[12.5px] leading-normal">
-          <Lock aria-hidden className="text-muted mt-0.5 size-3.5 shrink-0" strokeWidth={2.4} />
+          <LockIcon aria-hidden className="text-muted mt-0.5 size-4 shrink-0" />
           {t('ds.createSquad.discordHint')}
         </p>
       </div>

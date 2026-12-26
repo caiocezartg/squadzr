@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { Copy } from 'lucide-react'
+import { CopyIcon } from '@/components/icons/squad-icons'
 import { describe, expect, it, vi } from 'vitest'
 import { Button, type ButtonVariant } from './button'
 
@@ -40,13 +40,13 @@ describe('Button', () => {
   })
 
   it('keeps the icon out of the accessible name, at either end', () => {
-    const { rerender } = render(<Button icon={<Copy data-testid="icon" />}>Copy link</Button>)
+    const { rerender } = render(<Button icon={<CopyIcon data-testid="icon" />}>Copy link</Button>)
     expect(screen.getByRole('button', { name: 'Copy link' })).toContainElement(
       screen.getByTestId('icon')
     )
 
     rerender(
-      <Button icon={<Copy data-testid="icon" />} iconPosition="end">
+      <Button icon={<CopyIcon data-testid="icon" />} iconPosition="end">
         Copy link
       </Button>
     )
@@ -56,7 +56,7 @@ describe('Button', () => {
   })
 
   it('names an icon-only button by its aria-label', () => {
-    render(<Button icon={<Copy />} aria-label="Copy squad link" />)
+    render(<Button icon={<CopyIcon />} aria-label="Copy squad link" />)
 
     expect(screen.getByRole('button', { name: 'Copy squad link' })).toBeInTheDocument()
   })
@@ -98,7 +98,7 @@ describe('Button', () => {
   })
 
   it('names an icon-only link by its aria-label', () => {
-    render(<Button href="/squads" icon={<Copy />} aria-label="Back to squads" />)
+    render(<Button href="/squads" icon={<CopyIcon />} aria-label="Back to squads" />)
 
     expect(screen.getByRole('link', { name: 'Back to squads' })).toHaveAttribute('href', '/squads')
   })

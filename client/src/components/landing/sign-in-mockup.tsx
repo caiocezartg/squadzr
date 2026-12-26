@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { DiscordIcon } from '@/components/ui/icons'
 import { Pointer, Seat, type MockupProps, type Point } from './how-it-works-mockup-parts'
@@ -104,7 +104,7 @@ export function SignInMockup({ mode }: MockupProps) {
             />
             <span className="text-text text-[15px] leading-none font-extrabold">caio_cz</span>
             <span className="text-mint flex items-center gap-1 text-[11.5px] font-semibold">
-              <Check className="size-3.25" strokeWidth={3} />
+              <CheckIcon className="size-3.25" strokeWidth={3} />
               {t('mockup.connected')}
             </span>
             <span
@@ -112,7 +112,7 @@ export function SignInMockup({ mode }: MockupProps) {
               className={`bg-mint text-mint-ink mt-1 flex h-8 items-center gap-1.5 px-3 text-[11.5px] font-extrabold ${FACE_SHOWN}`}
             >
               {t('mockup.explore')}
-              <ArrowRight className="size-3.25" strokeWidth={2.8} />
+              <ArrowRightIcon className="size-3.25" strokeWidth={2.8} />
             </span>
           </span>
         </span>

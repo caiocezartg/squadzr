@@ -1,4 +1,4 @@
-import { LayoutGrid } from 'lucide-react'
+import { SquadsIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import type { HowItWorksStep } from '@/components/landing/how-it-works-step'
@@ -25,7 +25,7 @@ function AboutHero() {
           })}
         </h1>
         <p className="text-text-2 max-w-[60ch] text-[17px]/[1.6] sm:text-lg/[1.6]">{t('lead')}</p>
-        <Button href="/squads" size="lg" full icon={<LayoutGrid />} className="mt-2 sm:w-auto">
+        <Button href="/squads" size="lg" full icon={<SquadsIcon />} className="mt-2 sm:w-auto">
           {t('exploreSquads')}
         </Button>
       </div>

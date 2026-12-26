@@ -1,6 +1,6 @@
 'use client'
 
-import { LayoutGrid } from 'lucide-react'
+import { SquadsIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import { Reveal } from '@/components/ui/reveal'
@@ -63,7 +63,7 @@ export function CTABanner() {
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-3 max-sm:w-full max-sm:max-w-80 max-sm:flex-col">
-            <Button href="/squads" variant="dark" size="lg" icon={<LayoutGrid />}>
+            <Button href="/squads" variant="dark" size="lg" icon={<SquadsIcon />}>
               {t('exploreSquads')}
             </Button>
           </div>

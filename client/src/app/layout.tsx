@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getLocale } from 'next-intl/server'
 import type { ReactNode } from 'react'
 import { Toaster } from 'sonner'
+import { IconMotion } from '@/components/icons/icon-motion'
 import { DocumentTitle } from '@/components/layout/document-title'
 import { QueryProvider } from '@/components/layout/query-provider'
 import { RealtimeUpdateNotice } from '@/components/layout/realtime-update-notice'
@@ -76,6 +77,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
                 {/* Eager, so an error toast shows on the first failure instead of waiting for a chunk. */}
                 <Toaster theme="dark" position="top-center" richColors />
                 <DocumentTitle />
+                <IconMotion />
                 <RealtimeUpdateNotice />
               </QueryProvider>
             </ClockProvider>

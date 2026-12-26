@@ -1,19 +1,20 @@
 'use client'
 
-import type { CSSProperties } from 'react'
-import { Clock, Search, Send, User, Users, UserX, type LucideIcon } from 'lucide-react'
+import type { ComponentType, CSSProperties } from 'react'
+import { ClockIcon, NoPlayerIcon, SearchIcon, SendIcon } from '@/components/icons/sign-icons'
+import { ProfileIcon, UsersIcon, type IconProps } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { SOLO_CHIPS, type HeroSpots, type SoloChip, type SoloChipKey } from './hero-solo-data'
 import { chipTiming } from './hero-timeline'
 
-const CHIP_ICONS: Record<SoloChipKey, LucideIcon> = {
-  queue: Clock,
-  friends: Users,
-  lobby: User,
-  invite: Send,
-  searching: Search,
-  duo: UserX,
+const CHIP_ICONS: Record<SoloChipKey, ComponentType<IconProps>> = {
+  queue: ClockIcon,
+  friends: UsersIcon,
+  lobby: ProfileIcon,
+  invite: SendIcon,
+  searching: SearchIcon,
+  duo: NoPlayerIcon,
 }
 
 /** The chip's spot in each tier and its lean, as the custom properties its classes read. */
@@ -59,8 +60,8 @@ function SoloLifeChip({ chip, index }: SoloLifeChipProps) {
       style={{ ...placement(chip.spots, chip.tilt), ...chipTiming(chip.rank, index) }}
     >
       <span className="motion-safe:animate-hero-bob text-text-2 flex items-center gap-2 bg-[rgba(20,21,26,0.86)] py-1.25 pr-2.75 pl-1.25 font-mono text-[11px] font-bold tracking-[0.04em] whitespace-nowrap shadow-[0_0_0_1px_#2c2d34,0_14px_34px_-14px_rgba(0,0,0,0.9)] backdrop-blur-[6px] md:gap-2.5 md:py-1.5 md:pr-3.5 md:pl-1.5 md:text-[13px]">
-        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2a2b31] text-[#8a8d96] shadow-[inset_0_0_0_1px_#3a3b42] md:size-7.5">
-          <Icon aria-hidden className="size-3.25 md:size-3.75" />
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#2a2b31] [--icon-cut:#2a2b31] text-[#8a8d96] shadow-[inset_0_0_0_1px_#3a3b42] md:size-7.5">
+          <Icon aria-hidden className="size-4 md:size-4.5" />
         </span>
         <span>{t(`${chip.key}.label`)}</span>
         <span className="text-danger">· {t(`${chip.key}.value`)}</span>

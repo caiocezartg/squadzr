@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { LogOut } from 'lucide-react'
+import { LeaveIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { Avatar } from '@/components/ds/avatar'
 import { notificationHref } from '@/lib/notification-links'
@@ -76,7 +76,7 @@ function LeftSquads({ squads }: { readonly squads: readonly LeftSquad[] }) {
   return (
     <span className="bg-track mt-1 flex flex-col gap-1.5 px-2.25 py-2">
       <span className="text-text-3 flex items-center gap-1.5 text-[11px] font-bold tracking-[.06em] uppercase">
-        <LogOut aria-hidden className="size-3 shrink-0" strokeWidth={2.4} />
+        <LeaveIcon aria-hidden className="size-3.5 shrink-0" />
         {t('leftSquads', { count: squads.length })}
       </span>
       <span className="flex flex-wrap gap-1.25">

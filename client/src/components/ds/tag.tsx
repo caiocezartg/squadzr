@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Globe, X } from 'lucide-react'
+import { CloseIcon, GlobeIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import type { Platform } from '@squadzr/schemas'
 import { cn } from '@/lib/utils'
@@ -135,7 +135,7 @@ function StaticTag({ variant = 'tag', size = 'sm', label }: StaticTagProps) {
         style.hashed ? sizes.tag : sizes.lang
       )}
     >
-      {!style.hashed && <Globe aria-hidden="true" className={cn('shrink-0', sizes.globe)} />}
+      {!style.hashed && <GlobeIcon aria-hidden="true" className={cn('shrink-0', sizes.globe)} />}
       {style.hashed ? `#${label}` : label}
     </span>
   )
@@ -218,7 +218,7 @@ function RemovableTag({ label, onClick, icon }: RemovableTagProps) {
     >
       {icon}
       {label}
-      <X aria-hidden="true" className="size-2.75 shrink-0 text-text-3 stroke-[2.8]" />
+      <CloseIcon aria-hidden="true" className="size-2.75 shrink-0 text-text-3 stroke-[2.8]" />
     </button>
   )
 }

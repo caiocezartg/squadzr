@@ -1,4 +1,4 @@
-import { RotateCw } from 'lucide-react'
+import { RetryIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import type { DiscordInviteIssue } from './discord-invite-issue'
@@ -20,7 +20,7 @@ export function DiscordIssueAction({ issue, onRetry, onHelp }: DiscordIssueActio
 
   if (issue?.retryable) {
     return (
-      <Button variant="secondary" size="sm" icon={<RotateCw />} onClick={onRetry}>
+      <Button variant="secondary" size="sm" icon={<RetryIcon />} onClick={onRetry}>
         {t('discordRetry')}
       </Button>
     )

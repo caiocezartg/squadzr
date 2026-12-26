@@ -2,7 +2,7 @@
 
 import { useId, useRef } from 'react'
 import type { ComponentPropsWithoutRef } from 'react'
-import { Search, X } from 'lucide-react'
+import { CloseIcon, SearchIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 
@@ -64,7 +64,7 @@ export function SearchField({
         className
       )}
     >
-      <Search aria-hidden className="text-muted size-4.5 shrink-0" strokeWidth={2.4} />
+      <SearchIcon aria-hidden className="text-muted size-4.5 shrink-0" strokeWidth={2.4} />
       <label htmlFor={inputId} className="sr-only">
         {label}
       </label>
@@ -97,7 +97,7 @@ export function SearchField({
           onClick={clear}
           className="press bg-raised-2 text-text-3 focus-visible:outline-text hover-fine:text-text flex size-9.5 shrink-0 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2"
         >
-          <X aria-hidden className="size-3.25" strokeWidth={2.8} />
+          <CloseIcon aria-hidden className="size-3.25" strokeWidth={2.8} />
         </button>
       )}
     </div>

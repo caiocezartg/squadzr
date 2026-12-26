@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowRight, Check } from 'lucide-react'
+import { ArrowRightIcon, CheckIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { pickAvatarColors } from '@/components/ds/avatar-colors'
 import { coverUrl } from './hero-cover-data'
@@ -171,13 +171,13 @@ function ResultRow({ row, target, state, live, dimmed }: ResultRowProps) {
               className="text-mint absolute inset-0 flex translate-x-2.5 items-center justify-end gap-1 text-[12px] font-extrabold opacity-0 transition-[opacity,translate] duration-[200ms,250ms] ease-(--ease-out) data-shown:translate-x-0 data-shown:opacity-100"
             >
               {t('mockup.join')}
-              <ArrowRight className="size-3.25" strokeWidth={2.8} />
+              <ArrowRightIcon className="size-3.25" strokeWidth={2.8} />
             </span>
             <span
               data-shown={joined ? '' : undefined}
               className="text-mint absolute inset-0 flex items-center justify-end gap-1 text-[11.5px] font-extrabold opacity-0 transition-opacity duration-200 ease-(--ease-out) data-shown:opacity-100"
             >
-              <Check className="size-3.25" strokeWidth={3} />
+              <CheckIcon className="size-3.25" strokeWidth={3} />
               {t('mockup.joined')}
             </span>
           </>

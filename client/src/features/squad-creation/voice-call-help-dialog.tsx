@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { Info, Smartphone } from 'lucide-react'
+import { InfoIcon, PhoneIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { Dialog } from '@/components/ds/dialog'
 import { VoiceCallHelpMedia } from './voice-call-help-media'
@@ -39,8 +39,8 @@ export function VoiceCallHelpDialog({ open, onOpenChange }: VoiceCallHelpDialogP
           ))}
         </ol>
         <div className="border-line flex flex-col gap-2 border-t pt-4">
-          <HelpNote icon={<Smartphone />}>{t('mobileHint')}</HelpNote>
-          <HelpNote icon={<Info />}>{t('vanityNote')}</HelpNote>
+          <HelpNote icon={<PhoneIcon />}>{t('mobileHint')}</HelpNote>
+          <HelpNote icon={<InfoIcon />}>{t('vanityNote')}</HelpNote>
         </div>
       </div>
     </Dialog>

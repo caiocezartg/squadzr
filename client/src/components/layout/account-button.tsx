@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, Ref } from 'react'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRightIcon } from '@/components/icons/sign-icons'
 import type { SessionDto } from '@squadzr/schemas'
 import { Avatar } from '@/components/ds/avatar'
 
@@ -36,7 +36,7 @@ export function AccountButton({ user, ref, ...button }: AccountButtonProps) {
         />
       </span>
       <span className="type-ui min-w-0 flex-1 truncate text-[13px]">{user.name}</span>
-      <ChevronRight
+      <ChevronRightIcon
         aria-hidden
         className="text-muted size-3.5 shrink-0 -rotate-90 transition-transform duration-200 ease-out group-data-popup-open:rotate-90 motion-reduce:transition-none lg:rotate-0 lg:group-data-popup-open:rotate-180"
         strokeWidth={2.4}

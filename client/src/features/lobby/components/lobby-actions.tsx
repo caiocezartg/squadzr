@@ -1,6 +1,6 @@
 'use client'
 
-import { Link as LinkIcon, Lock, LogOut } from 'lucide-react'
+import { CopyIcon, LeaveIcon, LockIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 import { CopySwap } from '@/components/ds/copy-swap'
@@ -54,13 +54,13 @@ export function LobbyActions({
               copied={linkCopied}
               idle={
                 <>
-                  <LinkIcon className="size-3.75 stroke-[2.6]" />
+                  <CopyIcon className="size-5.5" />
                   <span className="@max-[41rem]:hidden">{t('copyLink')}</span>
                 </>
               }
               done={
                 <>
-                  <LinkIcon className="size-3.75 stroke-[2.6]" />
+                  <CopyIcon copied className="size-5.5" />
                   <span className="@max-[41rem]:hidden">{t('linkCopied')}</span>
                 </>
               }
@@ -73,7 +73,7 @@ export function LobbyActions({
               title={tLobby('cannotLeave')}
               aria-label={t('teamClosed')}
               className={ICON_ON_NARROW}
-              icon={<Lock />}
+              icon={<LockIcon />}
             >
               <span className="@max-[41rem]:hidden">{t('teamClosed')}</span>
             </Button>
@@ -82,7 +82,7 @@ export function LobbyActions({
               variant="danger"
               aria-label={leaveLabel}
               className={ICON_ON_NARROW}
-              icon={<LogOut />}
+              icon={<LeaveIcon />}
               onClick={() => void onLeave()}
             >
               <span className="@max-[41rem]:hidden">{leaveLabel}</span>

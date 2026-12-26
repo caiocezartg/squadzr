@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import { Dialog } from '@base-ui-components/react/dialog'
-import { Menu, X } from 'lucide-react'
+import { CloseIcon, MenuIcon } from '@/components/icons/sign-icons'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { useInstantDismiss } from '@/components/ds/use-instant-dismiss'
@@ -41,7 +41,7 @@ export function MobileDrawer({ children }: MobileDrawerProps) {
         aria-label={t('openMenu')}
         className="press text-text-2 hover-fine:bg-raised focus-visible:outline-mint flex size-11 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2"
       >
-        <Menu aria-hidden className="size-5" strokeWidth={2.2} />
+        <MenuIcon aria-hidden className="size-5" strokeWidth={2.2} />
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop
@@ -57,7 +57,7 @@ export function MobileDrawer({ children }: MobileDrawerProps) {
             aria-label={t('closeMenu')}
             className="press bg-raised-2 text-text-3 hover-fine:text-text focus-visible:outline-text absolute top-3 right-3 z-10 flex size-11 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2"
           >
-            <X aria-hidden className="size-4" strokeWidth={2.4} />
+            <CloseIcon aria-hidden className="size-4" strokeWidth={2.4} />
           </Dialog.Close>
           {children(() => setOpen(false))}
         </Dialog.Popup>

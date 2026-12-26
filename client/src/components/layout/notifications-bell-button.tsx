@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react'
-import { Bell } from 'lucide-react'
+import { BellIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 
@@ -28,7 +28,7 @@ export function BellButton({ unreadCount, className, ...props }: BellButtonProps
       )}
       {...props}
     >
-      <Bell aria-hidden className="size-5" strokeWidth={2.2} />
+      <BellIcon aria-hidden className="size-5.5" />
       {unreadCount > 0 && (
         <span
           aria-hidden
@@ -52,7 +52,7 @@ export function BellPlaceholder() {
       aria-hidden
       className="bg-card text-text-2 pointer-events-none hidden size-11 shrink-0 items-center justify-center lg:flex"
     >
-      <Bell className="size-5" strokeWidth={2.2} />
+      <BellIcon className="size-5.5" />
     </span>
   )
 }

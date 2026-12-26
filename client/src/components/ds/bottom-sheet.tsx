@@ -1,7 +1,7 @@
 'use client'
 
 import { Dialog } from '@base-ui-components/react/dialog'
-import { X } from 'lucide-react'
+import { CloseIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import type { ReactElement } from 'react'
@@ -76,7 +76,7 @@ export function BottomSheet({
               closeClassName
             )}
           >
-            <X aria-hidden className="size-4" strokeWidth={2.4} />
+            <CloseIcon aria-hidden className="size-4" strokeWidth={2.4} />
           </Dialog.Close>
           <Dialog.Title
             className={cn('type-panel-title-sm text-text mb-4 pr-12', hideTitle && 'sr-only')}

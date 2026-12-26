@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react'
 import Image from 'next/image'
-import { Plus } from 'lucide-react'
+import { PlusIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { pickAvatarColors } from './avatar-colors'
@@ -142,7 +142,7 @@ export function Avatar({
         )}
         style={isSlot ? undefined : { background: colors.background, color: colors.foreground }}
       >
-        {state === 'open' && <Plus className={cn(sizeStyle.plus, 'stroke-[2.6]')} />}
+        {state === 'open' && <PlusIcon className={cn(sizeStyle.plus, 'stroke-[2.6]')} />}
         {!isSlot && <AvatarFace name={name} image={image} size={size} covered={covered} />}
       </span>
       {host && (

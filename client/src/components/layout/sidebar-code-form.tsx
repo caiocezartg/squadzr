@@ -1,7 +1,7 @@
 'use client'
 
 import { useId, useState, type FormEvent } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { EnterIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { useAppNavigation } from '@/lib/navigation'
 import { lobbyHref, parseSquadCode } from '@/lib/squad-links'
@@ -66,11 +66,11 @@ export function SidebarCodeForm({ onNavigate }: SidebarCodeFormProps) {
           type="submit"
           aria-label={t('codeSubmit')}
           className={cn(
-            'press bg-line text-text hover-fine:bg-track focus-visible:outline-mint flex size-9.5 shrink-0 items-center justify-center',
+            'press bg-line [--icon-cut:var(--color-line)] text-text hover-fine:bg-track hover-fine:[--icon-cut:var(--color-track)] focus-visible:outline-mint flex size-9.5 shrink-0 items-center justify-center',
             'focus-visible:outline-2 focus-visible:-outline-offset-2'
           )}
         >
-          <ArrowRight aria-hidden className="size-3.5" strokeWidth={2.6} />
+          <EnterIcon aria-hidden className="size-5" />
         </button>
       </div>
       {invalid && (

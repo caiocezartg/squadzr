@@ -10,5 +10,5 @@ export function expectLockedInvite(): void {
 
   expect(within(bar).getByText('Unlocked when the squad completes')).toBeInTheDocument()
   expect(within(bar).getByText('discord.gg/••••••••')).toBeInTheDocument()
-  expect(bar.querySelector('svg.lucide-lock')).toBeInTheDocument()
+  expect(bar.querySelector('svg[data-squad-icon="lock"]')).toBeInTheDocument()
 }

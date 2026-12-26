@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeftIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { Button } from '@/components/ds/button'
 
@@ -7,7 +7,7 @@ export function LobbyBackLink() {
   const t = useTranslations()
 
   return (
-    <Button href="/squads" variant="secondary" size="sm" icon={<ArrowLeft />} className="w-fit">
+    <Button href="/squads" variant="secondary" size="sm" icon={<ArrowLeftIcon />} className="w-fit">
       {t('lobby.backToSquads')}
     </Button>
   )

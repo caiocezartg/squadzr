@@ -1,4 +1,4 @@
-import { Clock } from 'lucide-react'
+import { ClockIcon } from '@/components/icons/sign-icons'
 import { useTranslations } from 'next-intl'
 import { CornerMarks } from '@/components/ds/corner-marks'
 import { Tag } from '@/components/ds/tag'
@@ -70,7 +70,7 @@ export function LobbyCover({ squad }: LobbyCoverProps) {
             ))}
           </div>
           <p className="text-text-3 flex items-center gap-1.5 text-[13px]">
-            <Clock aria-hidden="true" className="size-3.25 stroke-[2.4]" />
+            <ClockIcon aria-hidden="true" className="size-3.25 stroke-[2.4]" />
             {t('ds.lobby.created', { time: timeAgo })}
           </p>
         </div>

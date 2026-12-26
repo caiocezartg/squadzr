@@ -1,4 +1,4 @@
-import { TriangleAlert } from 'lucide-react'
+import { WarningIcon } from '@/components/icons/sign-icons'
 import { Button } from './button'
 
 interface LoadErrorProps {
@@ -15,7 +15,7 @@ export function LoadError({ message, retryLabel, onRetry }: LoadErrorProps) {
         role="alert"
         className="bg-danger-ground text-danger flex w-full items-center gap-3 px-4 py-3.5 text-sm font-semibold"
       >
-        <TriangleAlert aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.4} />
+        <WarningIcon aria-hidden="true" className="size-4.5 shrink-0" strokeWidth={2.4} />
         {message}
       </div>
       <Button variant="secondary" onClick={onRetry}>

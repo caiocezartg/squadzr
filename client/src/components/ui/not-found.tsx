@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from 'next-intl'
-import { ArrowLeft, LayoutGrid } from 'lucide-react'
+import { ArrowLeftIcon } from '@/components/icons/sign-icons'
+import { SquadsIcon } from '@/components/icons/squad-icons'
 import { Button } from '@/components/ds/button'
 import { NoticeScreen } from '@/components/ds/notice-screen'
 import { AppLink } from '@/components/layout/app-link'
@@ -35,10 +36,10 @@ export function NotFound() {
         description={t('notFound.description')}
         className="min-h-dvh"
       >
-        <Button href={landing} full icon={<ArrowLeft />} className="sm:w-auto">
+        <Button href={landing} full icon={<ArrowLeftIcon />} className="sm:w-auto">
           {t('notFound.backToHome')}
         </Button>
-        <Button href="/squads" variant="secondary" full icon={<LayoutGrid />} className="sm:w-auto">
+        <Button href="/squads" variant="secondary" full icon={<SquadsIcon />} className="sm:w-auto">
           {t('notFound.exploreSquads')}
         </Button>
       </NoticeScreen>
