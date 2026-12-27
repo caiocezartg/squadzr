@@ -53,6 +53,15 @@ export class DrizzleUserRepository implements IUserRepository {
     return row ? mapRowToEntity(row.person) : null
   }
 
+  async findDiscordAccountId(userId: string): Promise<string | null> {
+    const [row] = await this.db
+      .select({ accountId: account.accountId })
+      .from(account)
+      .where(and(eq(account.providerId, DISCORD_PROVIDER_ID), eq(account.userId, userId)))
+      .limit(1)
+    return row?.accountId ?? null
+  }
+
   async findOwner(): Promise<User | null> {
     const [row] = await this.db.select().from(user).where(eq(user.role, 'owner')).limit(1)
     return row ? mapRowToEntity(row) : null

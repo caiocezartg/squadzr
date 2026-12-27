@@ -27,6 +27,9 @@ export function createMockUserRepository(): MockUserRepository {
     findByIdOrDiscordId: vi
       .fn<(identifier: string) => Promise<User | null>>()
       .mockResolvedValue(null),
+    findDiscordAccountId: vi
+      .fn<(userId: string) => Promise<string | null>>()
+      .mockResolvedValue(null),
     findOwner: vi.fn<() => Promise<User | null>>().mockResolvedValue(null),
     grantRole: vi
       .fn<

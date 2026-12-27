@@ -17,9 +17,6 @@ export interface UserRateLimitOptions {
 // Declares only what the hook touches (see `auth.hook.ts`): a full `FastifyRequest` parameter would pin the
 // route's generics to their defaults and a controller typed by its schema could no longer be the handler.
 type LimitedRequest = Pick<FastifyRequest, 'session'>
-interface LimitedReply {
-  header(name: string, value: number): unknown
-}
 
 export function createUserRateLimit(
   fastify: FastifyInstance,
@@ -32,12 +29,12 @@ export function createUserRateLimit(
     keyGenerator: (request) => request.session?.user?.id ?? request.ip,
   })
 
-  return async function limitPerUser(request: LimitedRequest, reply: LimitedReply): Promise<void> {
+  return async function limitPerUser(request: LimitedRequest): Promise<void> {
     // Fastify hands this hook the whole request; the narrow type above only keeps the route's types intact.
     const result = await check(request as FastifyRequest)
     if (result.isAllowed || !result.isExceeded) return
 
-    reply.header('retry-after', result.ttlInSeconds)
-    throw new RateLimitedError()
+    // At least 1 ms: `retryAfterMs` is a positive integer, and a window may be ending right now.
+    throw new RateLimitedError(Math.max(1, Math.ceil(result.ttl)))
   }
 }

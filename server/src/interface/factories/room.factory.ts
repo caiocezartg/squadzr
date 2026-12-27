@@ -6,6 +6,7 @@ import { DrizzleRoomRepository } from '@infrastructure/repositories/drizzle-room
 import { DrizzleRoomMemberRepository } from '@infrastructure/repositories/drizzle-room-member.repository'
 import { DrizzleGameRepository } from '@infrastructure/repositories/drizzle-game.repository'
 import { DrizzleUserRepository } from '@infrastructure/repositories/drizzle-user.repository'
+import type { IDeliverDiscordNoticesUseCase } from '@application/use-cases/discord-notices/deliver-discord-notices.use-case'
 import { CreateRoomUseCase } from '@application/use-cases/room/create-room.use-case'
 import { GetAvailableRoomsUseCase } from '@application/use-cases/room/get-available-rooms.use-case'
 import { GetDiscordPreviewUseCase } from '@application/use-cases/room/get-discord-preview.use-case'
@@ -19,7 +20,8 @@ export function createRoomController(
   db: Database,
   broadcaster: IRoomBroadcaster,
   clock: Clock,
-  discordPreviews: DiscordInvitePreviewProvider
+  discordPreviews: DiscordInvitePreviewProvider,
+  deliverDiscordNoticesUseCase: IDeliverDiscordNoticesUseCase
 ) {
   const roomRepository = new DrizzleRoomRepository(db, clock)
   const roomMemberRepository = new DrizzleRoomMemberRepository(db, clock)
@@ -66,6 +68,7 @@ export function createRoomController(
     joinRoomUseCase,
     leaveRoomUseCase,
     getMyRoomsUseCase,
+    deliverDiscordNoticesUseCase,
     broadcaster,
   })
 }

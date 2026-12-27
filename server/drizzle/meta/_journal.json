@@ -148,6 +148,13 @@
       "when": 1798069794849,
       "tag": "0020_games_listed_order_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798339106645,
+      "tag": "0021_discord_notice_settings",
+      "breakpoints": true
     }
   ]
 }

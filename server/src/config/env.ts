@@ -69,12 +69,19 @@ const envSchema = z.object({
 
   DISCORD_CLIENT_ID: z.string().min(1, 'DISCORD_CLIENT_ID is required'),
   DISCORD_CLIENT_SECRET: z.string().min(1, 'DISCORD_CLIENT_SECRET is required'),
-  // The bot token of a Discord application, used only to authenticate the invite lookup so Discord rate-limits
-  // the application instead of this server's shared address. The bot joins no server. Unset or empty: the
-  // lookup is unauthenticated. Visible ASCII only, so the HTTP header can carry it unchanged.
+  // The bot token of a Discord application. It authenticates the invite lookup, so Discord rate-limits the
+  // application instead of this server's shared address, and it sends Discord Notices when
+  // DISCORD_NOTICES_ENABLED is on. The bot joins no server. Unset or empty: the lookup is unauthenticated and
+  // no notice is sent. Visible ASCII only, so the HTTP header can carry it unchanged.
   DISCORD_BOT_TOKEN: optionalVariable(
     z.string().regex(/^[!-~]+$/, 'DISCORD_BOT_TOKEN must be visible ASCII without spaces')
   ),
+  // Sends Discord Notices as the bot of DISCORD_BOT_TOKEN, which must belong to the application
+  // DISCORD_CLIENT_ID names. Off by default and without the token: the token may belong to any application,
+  // so it never turns notices on by itself.
+  DISCORD_NOTICES_ENABLED: z
+    .preprocess(emptyAsUnset, z.enum(['true', 'false']).default('false'))
+    .transform((value) => value === 'true'),
 
   // IGDB, for the manual Catalog Import run from the admin panel. Optional: without the credentials the
   // API boots and answers 503 `CATALOG_IMPORT_UNAVAILABLE`, while the cron keeps its own environment.

@@ -32,7 +32,8 @@ export async function roomRoutes(fastify: FastifyInstance): Promise<void> {
     fastify.db,
     fastify.broadcaster,
     fastify.clock,
-    fastify.discordPreviews
+    fastify.discordPreviews,
+    fastify.discordNotices.deliver
   )
   const gameController = createGameController(fastify.db, fastify.clock)
 

@@ -5,7 +5,8 @@ export class RateLimitedError extends AppError {
   readonly statusCode = 429
   readonly code = 'RATE_LIMITED'
 
-  constructor(message = 'Too many requests. Try again shortly.') {
-    super(message)
+  /** `retryAfterMs` is what is left of the window, when the limiter that refused says so. */
+  constructor(readonly retryAfterMs?: number) {
+    super('Too many requests. Try again shortly.')
   }
 }

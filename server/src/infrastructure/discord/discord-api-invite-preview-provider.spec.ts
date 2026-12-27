@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   DiscordApiInvitePreviewProvider,
   type DiscordApiInvitePreviewOptions,
-  type FetchLike,
 } from './discord-api-invite-preview-provider'
+import type { FetchLike } from './discord-request'
 
 /** The shape of a live answer (valorant, with_counts and with_expiration), reduced to the fields in use. */
 const VALORANT = {

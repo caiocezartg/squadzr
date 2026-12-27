@@ -15,6 +15,8 @@ export interface IUserRepository {
    * so an id that happens to match both reads as the user.
    */
   findByIdOrDiscordId(identifier: string): Promise<User | null>
+  /** The id of the Discord account the person signs in with, or null when they have none. */
+  findDiscordAccountId(userId: string): Promise<string | null>
   /** The one owner, or null when none has been made. The database allows at most one. */
   findOwner(): Promise<User | null>
   /**

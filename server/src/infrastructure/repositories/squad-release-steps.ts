@@ -11,6 +11,7 @@ import { games } from '@infrastructure/database/schema/games'
 import { roomMembers } from '@infrastructure/database/schema/room-members'
 import { rooms, type RoomRow } from '@infrastructure/database/schema/rooms'
 import { validOpenRoomCondition } from './open-room-rules'
+import { storedLanguageSchema } from './room-mapping'
 import type { DatabaseTransaction } from './user-lock'
 
 // The Squad Release of a join that made a Squad Ready, in the order its locks are taken:
@@ -194,7 +195,10 @@ function describeDeparture(
     ...departure,
     roomCode: room.code,
     roomName: room.name,
+    gameId: room.gameId,
     gameName: game?.name ?? 'Unknown game',
     ...(game?.coverUrl ? { gameCoverUrl: game.coverUrl } : {}),
+    maxPlayers: room.maxPlayers,
+    language: storedLanguageSchema.parse(room.language),
   }
 }

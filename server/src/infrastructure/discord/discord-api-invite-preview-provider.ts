@@ -1,33 +1,27 @@
-import { z } from 'zod'
 import type {
   DiscordChannelKind,
   DiscordInviteChannel,
   DiscordInvitePreviewOutcome,
   DiscordInvitePreviewProvider,
 } from '@domain/services/discord-invite-preview-provider.interface'
+import { discordInviteResponseSchema, type DiscordInviteResponse } from './discord-invite.schemas'
 import {
-  discordInviteResponseSchema,
-  discordRateLimitResponseSchema,
-  type DiscordInviteResponse,
-} from './discord-invite.schemas'
+  DISCORD_API_URL,
+  DISCORD_TIMEOUT_MS,
+  askDiscord,
+  sleepFor,
+  type FetchLike,
+  type Sleep,
+} from './discord-request'
 
-const INVITES_URL = 'https://discord.com/api/v10/invites'
+const INVITES_URL = `${DISCORD_API_URL}/invites`
 const CDN_URL = 'https://cdn.discordapp.com'
-const DEFAULT_TIMEOUT_MS = 3_000
-/** The longest `retry_after` worth waiting out inside one lookup; a longer one is the caller's to retry. */
-const MAX_RETRY_WAIT_MS = 2_000
 const ICON_SIZE = 128
 const BACKDROP_SIZE = 480
 
 /** Discord's channel types for a voice channel and a stage channel. */
 const VOICE_CHANNEL_TYPE = 2
 const STAGE_CHANNEL_TYPE = 13
-
-/** The part of `fetch` this provider uses, which a test can stand in for. */
-export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
-
-/** Waits for the given milliseconds; a test stands in for it so no spec really sleeps. */
-export type Sleep = (ms: number) => Promise<void>
 
 /** The part of a logger this provider uses; Fastify's logger fits. */
 export interface DiscordLookupLogger {
@@ -48,15 +42,6 @@ export interface DiscordApiInvitePreviewOptions {
   readonly logger?: DiscordLookupLogger
 }
 
-/** A `Retry-After` header in seconds: a plain non-negative decimal, not hex, exponent or `Infinity`. */
-const retryAfterHeaderSchema = z
-  .string()
-  .regex(/^\d+(\.\d+)?$/)
-  .transform(Number)
-  .pipe(z.number().nonnegative().finite())
-
-const sleepFor: Sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
-
 /**
  * Reads an invite's server and target channel from Discord's invite endpoint. A request that takes longer
  * than the timeout is abandoned, a short rate limit is waited out once, and nothing Discord does makes this
@@ -71,7 +56,7 @@ export class DiscordApiInvitePreviewProvider implements DiscordInvitePreviewProv
 
   constructor(options: DiscordApiInvitePreviewOptions = {}) {
     this.fetchImpl = options.fetchImpl ?? fetch
-    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
+    this.timeoutMs = options.timeoutMs ?? DISCORD_TIMEOUT_MS
     this.botToken = options.botToken
     this.sleep = options.sleep ?? sleepFor
     this.logger = options.logger
@@ -85,20 +70,8 @@ export class DiscordApiInvitePreviewProvider implements DiscordInvitePreviewProv
 
   private async lookup(inviteCode: string): Promise<DiscordInvitePreviewOutcome> {
     try {
-      let response = await this.request(inviteCode)
-
-      if (response.status === 429) {
-        const retryAfterMs = await retryAfterOf(response)
-        if (retryAfterMs === undefined || retryAfterMs > MAX_RETRY_WAIT_MS) {
-          return rateLimited(retryAfterMs)
-        }
-
-        await this.sleep(retryAfterMs)
-        response = await this.request(inviteCode)
-        if (response.status === 429) return rateLimited(await retryAfterOf(response))
-      }
-
-      return await toOutcome(response)
+      const answer = await askDiscord(() => this.request(inviteCode), this.sleep)
+      return answer.kind === 'answered' ? await toOutcome(answer.response) : answer
     } catch {
       // A timeout, a network failure or a body that is not JSON.
       return { kind: 'unreachable' }
@@ -130,12 +103,6 @@ export class DiscordApiInvitePreviewProvider implements DiscordInvitePreviewProv
       `Discord invite lookup was ${outcome.kind}`
     )
   }
-}
-
-function rateLimited(retryAfterMs: number | undefined): DiscordInvitePreviewOutcome {
-  return retryAfterMs === undefined
-    ? { kind: 'rate_limited' }
-    : { kind: 'rate_limited', retryAfterMs }
 }
 
 async function toOutcome(response: Response): Promise<DiscordInvitePreviewOutcome> {
@@ -173,28 +140,6 @@ function channelKind(type: number): DiscordChannelKind {
   if (type === VOICE_CHANNEL_TYPE) return 'voice'
   if (type === STAGE_CHANNEL_TYPE) return 'stage'
   return 'other'
-}
-
-/** How long Discord asked to wait, from the 429 body or else the `Retry-After` header, in milliseconds. */
-async function retryAfterOf(response: Response): Promise<number | undefined> {
-  const seconds = (await bodyRetryAfter(response)) ?? headerRetryAfter(response)
-  // At least 1 ms: the 503 contract (`retryAfterMs`) is a positive integer, and Discord may answer 0.
-  return seconds === undefined ? undefined : Math.max(1, Math.ceil(seconds * 1000))
-}
-
-async function bodyRetryAfter(response: Response): Promise<number | undefined> {
-  try {
-    const body = discordRateLimitResponseSchema.safeParse(await response.json())
-    return body.success ? body.data.retry_after : undefined
-  } catch {
-    return undefined
-  }
-}
-
-function headerRetryAfter(response: Response): number | undefined {
-  const header = response.headers.get('Retry-After')?.trim()
-  const parsed = retryAfterHeaderSchema.safeParse(header)
-  return parsed.success ? parsed.data : undefined
 }
 
 /** An animated icon (hash starting `a_`) is a GIF, any other a PNG. */
