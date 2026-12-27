@@ -10,6 +10,15 @@ export function isOfferAnswered(): boolean {
   }
 }
 
+/** Calls back when another tab of this browser records an answer. Returns how to stop listening. */
+export function onOfferAnsweredElsewhere(callback: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === ANSWERED_KEY && event.newValue !== null) callback()
+  }
+  window.addEventListener('storage', onStorage)
+  return () => window.removeEventListener('storage', onStorage)
+}
+
 export function rememberOfferAnswer(): void {
   try {
     localStorage.setItem(ANSWERED_KEY, 'true')

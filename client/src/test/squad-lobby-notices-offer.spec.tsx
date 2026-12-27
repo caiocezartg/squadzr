@@ -124,6 +124,36 @@ describe('when the notices offer shows', () => {
     expect(offer()).not.toBeInTheDocument()
   })
 
+  it('starts the time again when the person goes straight to another Squad', async () => {
+    const other = {
+      ...lobbySquad,
+      id: 'aaaaaaaa-0000-4000-8000-000000000009',
+      code: 'OTHER1',
+      name: 'Other squad',
+    }
+    onHttp('GET', '/api/rooms/:code', ({ params }) =>
+      httpOk(
+        params.code === other.code ? { ...lobbySquadResponse, room: other } : lobbySquadResponse
+      )
+    )
+    const { navigation } = await openLobby()
+    await pass(4_000)
+
+    act(() => navigation.router.push(`/squads/${other.code}`))
+    await screen.findByRole('heading', { name: other.name })
+    openLatestWebSocket()
+    const snapshot = lobbySnapshot()
+    sendFromServer({
+      type: 'room_snapshot',
+      payload: { ...snapshot, room: { ...snapshot.room, ...other } },
+    })
+    await pass(3_000)
+    expect(statusReads()).toBe(0)
+
+    await pass(2_500)
+    await waitFor(() => expect(offer()).toBeVisible())
+  })
+
   it.each(['the chat', 'a dialog'])(
     'waits until %s closes, and steps aside for it',
     async (what) => {
@@ -242,6 +272,21 @@ describe('the notices offer on screen', () => {
 })
 
 describe('the answer to the notices offer', () => {
+  it('given in another tab closes the offer in this one', async () => {
+    await openLobbyWithOffer()
+
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'squadzr:discord-notices:offer-answered',
+          newValue: 'true',
+        })
+      )
+    })
+
+    await waitFor(() => expect(offer()).not.toBeInTheDocument())
+  })
+
   type Flow = Awaited<ReturnType<typeof openLobbyWithOffer>>
 
   it.each<[string, (flow: Flow) => Promise<void>]>([

@@ -43,6 +43,12 @@ describe('SampleNotice', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
+  it('is read as one text, not again word by word', () => {
+    const sample = renderSample(LANGUAGES[0])
+
+    for (const part of sample.children) expect(part).toHaveAttribute('aria-hidden', 'true')
+  })
+
   it('leaves the preview out when it does not load', () => {
     const preview = () =>
       renderedSample.querySelector('img[src="/notices/squad-complete-pt-BR.webp"]')

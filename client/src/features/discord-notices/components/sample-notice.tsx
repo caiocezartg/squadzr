@@ -7,14 +7,18 @@ import { useLocale, useTranslations } from 'next-intl'
  */
 export function SampleNotice() {
   const t = useTranslations('settings.offer.sample')
+  const locale = useLocale()
 
   return (
     <div role="img" aria-label={t('alt')} className="flex gap-2.5 bg-white/4 p-3 text-[13px]/4.75">
-      <span className="bg-bg flex size-8 shrink-0 items-center justify-center rounded-full">
+      <span
+        aria-hidden="true"
+        className="bg-bg flex size-8 shrink-0 items-center justify-center rounded-full"
+      >
         {/* The logo's mark alone: the picture is as wide as the mark, and the rest is cut. */}
         <img src="/squadzr-logo.svg" alt="" className="h-4.5 w-3.25 object-cover object-left" />
       </span>
-      <div className="min-w-0 flex-1">
+      <div aria-hidden="true" className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5">
           <b>SQUADZR</b>
           <span className="bg-discord rounded-[3px] px-1 text-[9px]/3.5 font-semibold">
@@ -26,7 +30,7 @@ export function SampleNotice() {
         <div className="border-mint bg-track rounded-sm border-l-3 px-2.5 py-2">
           <p className="font-bold">{t('squad')}</p>
           <p className="text-text-3 text-xs">Valorant · {t('players')}</p>
-          <SquadPreview />
+          <SquadPreview key={locale} locale={locale} />
         </div>
         <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs font-semibold">
           <span className="rounded-[5px] bg-white/12 px-2.5 py-1.5">{t('joinCall')}</span>
@@ -38,8 +42,7 @@ export function SampleNotice() {
 }
 
 /** A real Squad preview, kept as a file per language. Its space is held, and given up if it does not load. */
-function SquadPreview() {
-  const locale = useLocale()
+function SquadPreview({ locale }: { readonly locale: string }) {
   const [failed, setFailed] = useState(false)
   if (failed) return null
 

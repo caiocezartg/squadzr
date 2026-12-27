@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useDialogOpen } from '@/components/ds/use-dialog-open'
 import { useAfterVisible } from '@/hooks/use-after-visible'
 import { useAppNavigation } from '@/lib/navigation'
 import { nextStep } from './activation-problem'
 import { openDiscordInstall } from './discord-install'
 import { useNoticesStatus } from './notices-status'
-import { isOfferAnswered, rememberOfferAnswer } from './offer-answer'
+import { isOfferAnswered, onOfferAnsweredElsewhere, rememberOfferAnswer } from './offer-answer'
 
 /** How long a person is in the Lobby, with the tab visible, before the offer. */
 const OFFER_DELAY_MS = 5_000
@@ -33,6 +33,8 @@ export function useNoticesOffer(viewerId: string, squadIsOpen: boolean): Notices
     OFFER_DELAY_MS,
     useCallback(() => setPhase(isOfferAnswered() ? 'answered' : 'due'), [])
   )
+
+  useEffect(() => onOfferAnsweredElsewhere(() => setPhase('answered')), [])
 
   const due = phase === 'due' && squadIsOpen
   // Notices can turn on in another tab or on a phone, so coming back to this one asks again.
