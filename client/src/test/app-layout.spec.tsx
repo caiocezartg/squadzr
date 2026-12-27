@@ -184,7 +184,7 @@ describe('(app) layout, the status of Discord Notices', () => {
     expect(queries.map(({ queryKey }) => queryKey[0])).not.toContain('discord-notices')
   })
 
-  it('never holds the page: one slower than the sidebar is left to the browser', async () => {
+  it('does not hold the page for long: a slow one is left to the browser', async () => {
     onHttp('GET', NOTICES, () => new Promise(() => undefined))
 
     const queries = await sentQueries(SESSION_COOKIE)

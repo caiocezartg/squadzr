@@ -14,9 +14,9 @@ import { getRequestViewer } from '@/lib/server/viewer'
  * The shell of the app pages (Squad Board, Games, Lobby). It starts the sidebar's reads on the server and
  * waits for them, two seconds each at most, so the counts are in the HTML; a failed read is left to
  * the browser. The viewer's squads are read only with a session cookie, since the read would answer
- * 401 without one, and so is the status of their Discord Notices, which gets no time of its own. The layout stays mounted between pages, so it renders once per full load. A
- * document that arrives from a Public Page in another language renders again in the visitor's (see
- * LocaleSync).
+ * 401 without one, and so is the status of their Discord Notices, which may take a moment longer than the
+ * sidebar's reads. The layout stays mounted between pages, so it renders once per full load. A document
+ * that arrives from a Public Page in another language renders again in the visitor's (see LocaleSync).
  */
 export default async function AppLayout({ children }: { readonly children: ReactNode }) {
   const viewer = await getRequestViewer()
