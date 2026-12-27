@@ -5,33 +5,34 @@ import { useSession } from '@/hooks/use-session'
 import { api } from '@/lib/api'
 import { NOTICES_PATH, noticesStatusQueryKey } from './notices-contract'
 
+interface NoticesStatusOptions {
+  readonly enabled?: boolean
+  /** Reads the status again whenever the person comes back to the tab. */
+  readonly refetchOnReturn?: boolean
+}
+
 /** Whether the viewer gets Discord Notices. A status already read shows at once and is read again behind it. */
 export function useNoticesStatus(
   viewerId: string,
-  { enabled = true }: { readonly enabled?: boolean } = {}
+  { enabled = true, refetchOnReturn = false }: NoticesStatusOptions = {}
 ) {
   return useQuery({
     queryKey: noticesStatusQueryKey(viewerId),
     queryFn: ({ signal }) => api.get(NOTICES_PATH, discordNoticesStatusSchema, signal),
     enabled,
+    refetchOnWindowFocus: refetchOnReturn && 'always',
   })
 }
 
-/**
- * Keeps the status the server sent with the page for as long as the shell is up, so a Lobby opened later
- * still knows it. It never reads: a read that lands while the Lobby hydrates would not match its HTML.
- * When the session changes, the previous viewer's status leaves the browser.
- */
-export function useKeepNoticesStatus(): void {
+/** Removes a viewer's status from the browser when the session changes. The shell calls it, on every page. */
+export function useForgetNoticesStatus(): void {
   const queryClient = useQueryClient()
   const viewerId = useSession()?.user.id ?? null
-  const keptFor = useRef(viewerId)
-  // A visitor's entry stays empty: nothing reads or writes it.
-  useNoticesStatus(viewerId ?? 'visitor', { enabled: false })
+  const lastViewerId = useRef(viewerId)
 
   useEffect(() => {
-    const previous = keptFor.current
-    keptFor.current = viewerId
+    const previous = lastViewerId.current
+    lastViewerId.current = viewerId
     if (previous !== null && previous !== viewerId) {
       queryClient.removeQueries({ queryKey: noticesStatusQueryKey(previous) })
     }

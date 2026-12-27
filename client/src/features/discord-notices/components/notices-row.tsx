@@ -56,7 +56,7 @@ export function NoticesRow({ viewerId, status, activation }: NoticesRowProps) {
     turn_off: turnOff,
     sign_in: () => void signInWithDiscord('/settings'),
     install: () => {
-      if (!status.installUrl || !openDiscordInstall(status.installUrl)) {
+      if (!openDiscordInstall(status.installUrl)) {
         notifyError(tErrors('DEFAULT'))
       }
     },

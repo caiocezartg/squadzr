@@ -8,7 +8,7 @@ import { AlertBox } from '@/components/ui/alert-box'
 import { MotionProvider } from '@/components/ui/motion-provider'
 import { useSession } from '@/hooks/use-session'
 import { translateErrorCode } from '@/lib/error-messages'
-import { DiscordNoticesOffer, useNoticesOffer } from '@/features/discord-notices'
+import { DiscordNoticesOffer } from '@/features/discord-notices'
 import { useJoinSquad } from '@/features/squad-joining/join'
 import { SquadChatDock, useSquadTyping } from '@/features/squad-chat'
 import { LockedInvite, ReadyInvite } from './components/discord-invite'
@@ -150,14 +150,14 @@ function LobbyContent({ squadCode, channel }: LobbyContentProps) {
           pending={!lobby.hasSnapshot}
           typingIds={typing.typingIds}
         />
-        <MemberInvite
-          key={`invite-${squadCode}`}
-          squadCode={squadCode}
-          lobby={lobby}
-          viewerId={session.user.id}
-          entering={readyEntrance}
-        />
+        <MemberInvite squadCode={squadCode} lobby={lobby} entering={readyEntrance} />
       </LobbyColumns>
+
+      <DiscordNoticesOffer
+        key={`offer-${squadCode}`}
+        viewerId={session.user.id}
+        squadIsOpen={lobby.isMember && lobby.hasSnapshot && !lobby.isReady}
+      />
 
       <SquadChatDock
         key={squadCode}
@@ -174,18 +174,16 @@ function LobbyContent({ squadCode, channel }: LobbyContentProps) {
 interface MemberInviteProps {
   squadCode: string
   lobby: LobbyView
-  viewerId: string
   entering: boolean
 }
 
 /**
  * Nothing renders for a link that is not a valid Discord invite; the server preview is read only
- * once Ready. The offer of Discord Notices closes the locked panel.
+ * once Ready.
  */
-function MemberInvite({ squadCode, lobby, viewerId, entering }: MemberInviteProps) {
+function MemberInvite({ squadCode, lobby, entering }: MemberInviteProps) {
   const invite = lobby.isReady && lobby.discordLink ? parseDiscordInvite(lobby.discordLink) : null
   const discord = useDiscordPreview(squadCode, invite !== null && lobby.squad !== null)
-  const offer = useNoticesOffer(viewerId, lobby.isOpen)
 
   if (!lobby.isReady) {
     return (
@@ -193,7 +191,6 @@ function MemberInvite({ squadCode, lobby, viewerId, entering }: MemberInviteProp
         filled={lobby.players.length}
         total={lobby.maxPlayers}
         pending={!lobby.hasSnapshot}
-        footer={offer && <DiscordNoticesOffer offer={offer} />}
       />
     )
   }

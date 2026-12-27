@@ -599,9 +599,20 @@
     },
     "offer": {
       "label": "Avisos no Discord",
-      "text": "Receba um aviso no Discord quando o squad completar.",
-      "open": "Ligar avisos",
-      "dismiss": "Dispensar"
+      "title": "Saiba na hora que seu squad completar",
+      "body": "O bot te chama no privado do Discord, assim:",
+      "turnOn": "Ligar avisos",
+      "notNow": "Agora não",
+      "sample": {
+        "alt": "Exemplo de aviso do bot no Discord: Seu squad completou! Hora de entrar na call. Ranked de sexta, Valorant, 5 de 5 jogadores.",
+        "app": "APP",
+        "time": "21:04",
+        "sentence": "<b>Seu squad completou!</b> Hora de entrar na call.",
+        "squad": "Ranked de sexta",
+        "players": "5 de 5 jogadores",
+        "joinCall": "Entrar na call",
+        "openSquad": "Abrir o squad"
+      }
     }
   },
   "admin": {

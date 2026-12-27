@@ -41,7 +41,7 @@ The page `/settings`, opened from the account menu: who the viewer is here (name
 _Avoid_: Preferences, account page, profile
 
 **Notices Offer**:
-The last row of the locked invite card in the Lobby of an Open Squad. It offers Discord Notices to a member who has them off, whatever the reason, and opens Settings. The page brings the status with it, kept for that viewer alone, so the offer is there when the Lobby paints. A status that arrives later shows no offer on that visit, so nothing on screen moves, and the next Lobby shows it. A cookie keeps it dismissed on that browser, for the server to read too.
+A floating card in the Lobby of an Open Squad, with a sample of the message. It offers Discord Notices to a member who never had them, or whose last message Discord refused, and not to one who turned them off. It shows after 5 seconds of that visit with the tab visible, and only then is the status read. It is never on screen together with the chat or a dialog: it waits for them, and steps aside when one opens. Turning notices on leaves for Discord and comes back to Settings. That, "Not now", the close button and Escape are answers, kept in that browser's storage, and an answered offer never returns. Leaving the Lobby is not an answer.
 _Avoid_: Banner, popup, onboarding
 
 **Public Page**:

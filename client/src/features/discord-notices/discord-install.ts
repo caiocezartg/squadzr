@@ -16,10 +16,12 @@ export type InstallReturn =
   | { readonly kind: 'ignored' }
 
 /**
- * Leaves for Discord's page that adds the bot, with a `state` only this tab knows. `false` means the
- * browser does not keep the state, so the return could not be trusted and the page stays.
+ * Leaves for Discord's page that adds the bot, with a `state` only this tab knows. `false` means the page
+ * stays: there is no such page, or the browser does not keep the state, so the return could not be trusted.
  */
-export function openDiscordInstall(installUrl: string): boolean {
+export function openDiscordInstall(installUrl: string | null): boolean {
+  if (!installUrl) return false
+
   const state = crypto.randomUUID()
   try {
     sessionStorage.setItem(INSTALL_STATE_KEY, state)

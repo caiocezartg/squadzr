@@ -599,9 +599,20 @@
     },
     "offer": {
       "label": "Discord notices",
-      "text": "Get a Discord message when this squad fills up.",
-      "open": "Turn on notices",
-      "dismiss": "Dismiss"
+      "title": "Know the moment your squad fills up",
+      "body": "The bot messages you privately on Discord, like this:",
+      "turnOn": "Turn on notices",
+      "notNow": "Not now",
+      "sample": {
+        "alt": "Example of a message from the bot on Discord: Your squad is complete! Time to join the call. Friday ranked, Valorant, 5 of 5 players.",
+        "app": "APP",
+        "time": "9:04 PM",
+        "sentence": "<b>Your squad is complete!</b> Time to join the call.",
+        "squad": "Friday ranked",
+        "players": "5 of 5 players",
+        "joinCall": "Join the call",
+        "openSquad": "Open the squad"
+      }
     }
   },
   "admin": {

@@ -1,4 +1,4 @@
-/** Where the viewer's Discord Notices live in the API, and in the query cache of server and browser. */
+/** Where the viewer's Discord Notices live in the API, and in the query cache. */
 export const NOTICES_PATH = '/api/discord-notices'
 
 /**
