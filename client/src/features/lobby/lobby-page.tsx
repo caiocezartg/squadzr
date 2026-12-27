@@ -138,14 +138,26 @@ function LobbyContent({ squadCode, channel }: LobbyContentProps) {
         <AlertBox message={translateErrorCode(lobby.errorCode, t)} onClose={lobby.dismissError} />
       )}
 
-      <MemberPanels
-        key={`panels-${squadCode}`}
-        squadCode={squadCode}
-        lobby={lobby}
-        viewerId={session.user.id}
-        typingIds={typing.typingIds}
-        entering={readyEntrance}
-      />
+      <LobbyColumns cover={<LobbyCover squad={lobby.squad} />}>
+        <MembersPanel
+          key={squadCode}
+          squadCode={squadCode}
+          players={lobby.players}
+          maxPlayers={lobby.maxPlayers}
+          presence={lobby.presence}
+          viewerId={session.user.id}
+          isReady={lobby.isReady}
+          pending={!lobby.hasSnapshot}
+          typingIds={typing.typingIds}
+        />
+        <MemberInvite
+          key={`invite-${squadCode}`}
+          squadCode={squadCode}
+          lobby={lobby}
+          viewerId={session.user.id}
+          entering={readyEntrance}
+        />
+      </LobbyColumns>
 
       <SquadChatDock
         key={squadCode}
@@ -159,57 +171,21 @@ function LobbyContent({ squadCode, channel }: LobbyContentProps) {
   )
 }
 
-interface MemberPanelsProps {
-  squadCode: string
-  lobby: LobbyView
-  viewerId: string
-  typingIds: ReadonlySet<string>
-  entering: boolean
-}
-
-/**
- * The cover, the seats and the invite, with the offer of Discord Notices. An offer known with the first
- * paint goes below the seats where the panels stack, and below them all where they sit side by side. A
- * late one goes last at every width, so nothing on screen moves.
- */
-function MemberPanels({ squadCode, lobby, viewerId, typingIds, entering }: MemberPanelsProps) {
-  const offer = useNoticesOffer(viewerId, lobby.isOpen)
-  const inPlace = offer?.timing === 'in_place'
-
-  return (
-    <>
-      <LobbyColumns cover={<LobbyCover squad={lobby.squad} />}>
-        <MembersPanel
-          squadCode={squadCode}
-          players={lobby.players}
-          maxPlayers={lobby.maxPlayers}
-          presence={lobby.presence}
-          viewerId={viewerId}
-          isReady={lobby.isReady}
-          pending={!lobby.hasSnapshot}
-          typingIds={typingIds}
-        />
-        {inPlace && <DiscordNoticesOffer offer={offer} className="lg:hidden" />}
-        <MemberInvite squadCode={squadCode} lobby={lobby} entering={entering} />
-      </LobbyColumns>
-      {offer && <DiscordNoticesOffer offer={offer} className={inPlace ? 'max-lg:hidden' : ''} />}
-    </>
-  )
-}
-
 interface MemberInviteProps {
   squadCode: string
   lobby: LobbyView
+  viewerId: string
   entering: boolean
 }
 
 /**
  * Nothing renders for a link that is not a valid Discord invite; the server preview is read only
- * once Ready.
+ * once Ready. The offer of Discord Notices closes the locked panel.
  */
-function MemberInvite({ squadCode, lobby, entering }: MemberInviteProps) {
+function MemberInvite({ squadCode, lobby, viewerId, entering }: MemberInviteProps) {
   const invite = lobby.isReady && lobby.discordLink ? parseDiscordInvite(lobby.discordLink) : null
   const discord = useDiscordPreview(squadCode, invite !== null && lobby.squad !== null)
+  const offer = useNoticesOffer(viewerId, lobby.isOpen)
 
   if (!lobby.isReady) {
     return (
@@ -217,6 +193,7 @@ function MemberInvite({ squadCode, lobby, entering }: MemberInviteProps) {
         filled={lobby.players.length}
         total={lobby.maxPlayers}
         pending={!lobby.hasSnapshot}
+        footer={offer && <DiscordNoticesOffer offer={offer} />}
       />
     )
   }

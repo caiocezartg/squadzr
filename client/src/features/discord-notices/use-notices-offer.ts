@@ -3,16 +3,18 @@ import { useNoticesStatus } from './notices-status'
 import { isOfferDismissed, writeOfferDismissed } from './offer-cookie'
 
 export interface NoticesOffer {
-  /** `in_place` was known with the first paint; `late` came after it, so it may only go last. */
-  readonly timing: 'in_place' | 'late'
-  /** It has nothing to offer any more, and only keeps its space, so what is below it does not move. */
-  readonly spent: boolean
+  /**
+   * `spent` has nothing to offer any more, and `dismissed` was closed by the person. Both are blank, and keep
+   * the space of the row where something beside or below it would move.
+   */
+  readonly state: 'shown' | 'spent' | 'dismissed'
   readonly dismiss: () => void
 }
 
 /**
  * The offer of Discord Notices to a member of a Squad, or `null` with nothing to offer. Call it where the
- * page around the offer first paints: that render decides its place for as long as the page is mounted.
+ * page around the offer first paints: an offer that is not known by then never comes, so nothing on screen
+ * moves. The status is still read, and the next Lobby knows it.
  */
 export function useNoticesOffer(viewerId: string, squadIsOpen: boolean): NoticesOffer | null {
   const [dismissed, setDismissed] = useState(
@@ -20,14 +22,14 @@ export function useNoticesOffer(viewerId: string, squadIsOpen: boolean): Notices
   )
   const { data: status } = useNoticesStatus(viewerId, { enabled: !dismissed })
   const offered = squadIsOpen && status?.available === true && !status.enabled
-  const [inPlace] = useState(offered && !dismissed)
+  const [knownAtFirstPaint] = useState(offered && !dismissed)
 
   const dismiss = useCallback(() => {
     setDismissed(true)
     writeOfferDismissed()
   }, [])
 
-  if (dismissed || !squadIsOpen) return null
-  if (inPlace) return { timing: 'in_place', spent: !offered, dismiss }
-  return offered ? { timing: 'late', spent: false, dismiss } : null
+  if (!knownAtFirstPaint || !squadIsOpen) return null
+  if (dismissed) return { state: 'dismissed', dismiss }
+  return { state: offered ? 'shown' : 'spent', dismiss }
 }

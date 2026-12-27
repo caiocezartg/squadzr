@@ -1,12 +1,6 @@
-/**
- * The Lobby's offer of Discord Notices (issue #261): who sees it, when, where, and how it goes away.
- *
- * An offer known when the Lobby paints is rendered twice, each copy hidden by CSS at the widths of the
- * other: below the seats on the single-column Lobby, and below the panels beside the cover. The suite has
- * no stylesheet, so it finds both.
- */
+/** The Lobby's offer of Discord Notices (issue #261): who sees it, when, where, and how it goes away. */
 
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { DiscordNoticesStatusDto } from '@squadzr/schemas'
 import { deferred } from './deferred'
@@ -26,22 +20,22 @@ const { discordLink: _link, discordCall: _call, ...publicSquad } = lobbySquad
 
 const offers = () => screen.queryAllByRole('complementary', { name: 'Discord notices' })
 
-const follows = (earlier: Element, later: Element) =>
-  Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING)
+const inviteCard = () => screen.getByRole('region', { name: 'Discord invite' })
 
-/** Where each offer sits among the Lobby's panels. */
-const places = () => {
-  const seats = screen.getByRole('region', { name: 'Members' })
-  const invite = screen.getByRole('region', { name: 'Discord invite' })
-  return offers().map((offer) =>
-    follows(invite, offer) ? 'end' : follows(seats, offer) ? 'below the seats' : 'above'
-  )
+/** The one offer of the page, which has to be the last thing in the locked invite card. */
+function offerClosingTheCard(): HTMLElement {
+  const [offer, ...others] = offers()
+  expect(others).toEqual([])
+  expect(within(inviteCard()).getByRole('complementary')).toBe(offer)
+  const lastButton = within(inviteCard()).getAllByRole('button').at(-1)
+  expect(offer).toContainElement(lastButton!)
+  return offer!
 }
 
 /** The cache of a browser whose page came with the status, as the layout sends it. */
-function clientKnowing(status: DiscordNoticesStatusDto) {
+function clientKnowing(status: DiscordNoticesStatusDto, viewerId = 'user-1') {
   const queryClient = createTestQueryClient()
-  queryClient.setQueryData(['discord-notices', 'user-1'], status)
+  queryClient.setQueryData(['discord-notices', viewerId], status)
   return queryClient
 }
 
@@ -68,46 +62,53 @@ describe('the notices offer in the Lobby', () => {
     ['turned them off', 'user'],
     ['was refused by Discord', 'refused'],
   ])('leads a member who %s to Settings', async (_, disabledReason) => {
-    serveNoticesStatus({ ...noticesOff, disabledReason })
-    const { user, navigation } = await openLobby()
+    const queryClient = clientKnowing({ ...noticesOff, disabledReason })
+    const { user, navigation } = await openLobby(lobbySnapshot(), { queryClient })
 
-    await user.click(await screen.findByRole('link', { name: 'Turn on notices' }))
+    await user.click(screen.getByRole('link', { name: 'Turn on notices' }))
 
     expect(navigation.calls).toEqual([{ method: 'push', href: '/settings' }])
   })
 
-  it('is in place with the first paint of the Lobby, before the snapshot, and stays there', async () => {
+  it('closes the invite card from the first paint, before the snapshot, and stays there', async () => {
     renderSquadsFlow(LOBBY, { queryClient: clientKnowing(noticesOff) })
     await screen.findByText(lobbySquad.name)
 
-    expect(places()).toEqual(['below the seats', 'end'])
-    const [first] = offers()
+    const offer = offerClosingTheCard()
     openLatestWebSocket()
     sendFromServer({ type: 'room_snapshot', payload: lobbySnapshot() })
     await screen.findByText('2/3 players')
 
-    expect(places()).toEqual(['below the seats', 'end'])
-    expect(offers()[0]).toBe(first)
+    expect(offerClosingTheCard()).toBe(offer)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('goes to the end of the page when the status arrives after the Lobby painted', async () => {
+  it('waits for the next Lobby when the status arrives after this one painted', async () => {
     serveNoticesStatus(noticesOff)
-    await openLobby()
-    await screen.findByRole('link', { name: 'Turn on notices' })
+    const queryClient = createTestQueryClient()
+    const first = await openLobby(lobbySnapshot(), { queryClient })
 
-    expect(places()).toEqual(['end'])
+    await waitFor(() =>
+      expect(queryClient.getQueryData(['discord-notices', 'user-1'])).toEqual(noticesOff)
+    )
+    await screen.findByText('2/3 players')
+    expect(offers()).toEqual([])
+    first.unmount()
+
+    await openLobby(lobbySnapshot(), { queryClient })
+    offerClosingTheCard()
   })
 
   it('keeps its place, out of sight, when notices turn on elsewhere', async () => {
     const queryClient = clientKnowing(noticesOff)
     await openLobby(lobbySnapshot(), { queryClient })
-    const [first] = offers()
+    const offer = offerClosingTheCard()
 
     act(() => queryClient.setQueryData(['discord-notices', 'user-1'], noticesOn))
 
-    await waitFor(() => expect(first).toHaveClass('invisible'))
-    expect(first).toBeInTheDocument()
+    await waitFor(() => expect(offer).toHaveClass('invisible'))
+    expect(offer).toBeInTheDocument()
+    expect(offer).not.toHaveClass('max-lg:hidden')
   })
 
   it.each([
@@ -115,9 +116,8 @@ describe('the notices offer in the Lobby', () => {
     ['this server sends none', noticesUnavailable],
   ])('is hidden when %s', async (_, status) => {
     serveNoticesStatus(status)
-    await openLobby()
+    await openLobby(lobbySnapshot(), { queryClient: clientKnowing(status) })
 
-    await statusWasRead()
     await screen.findByText('2/3 players')
     expect(offers()).toEqual([])
   })
@@ -152,7 +152,7 @@ describe('the notices offer in the Lobby', () => {
 
   it('leaves when the Squad becomes Ready', async () => {
     await openLobby(lobbySnapshot(), { queryClient: clientKnowing(noticesOff) })
-    expect(offers()).toHaveLength(2)
+    offerClosingTheCard()
 
     sendFromServer({ type: 'room_snapshot', payload: readyLobbySnapshot() })
 
@@ -161,8 +161,8 @@ describe('the notices offer in the Lobby', () => {
 
   it('is hidden for a non-member, who is not even asked about', async () => {
     onHttp('GET', '/api/rooms/:code', () => httpOk({ room: publicSquad }))
-    serveNoticesStatus(noticesOff)
     renderSquadsFlow(LOBBY, {
+      queryClient: clientKnowing(noticesOff, 'user-7'),
       user: { id: 'user-7', name: 'Outsider', email: 'o@squadzr.test', image: null },
     })
 
@@ -171,17 +171,25 @@ describe('the notices offer in the Lobby', () => {
     expect(countHttpCalls('GET', '/api/discord-notices')).toBe(0)
   })
 
-  it('stays dismissed on this browser, and stops asking for the status', async () => {
-    serveNoticesStatus(noticesOff)
-    const first = await openLobby()
+  it('goes when dismissed, and keeps its space only beside the cover', async () => {
+    const { user } = await openLobby(lobbySnapshot(), { queryClient: clientKnowing(noticesOff) })
+    const offer = offerClosingTheCard()
 
-    await first.user.click(await screen.findByRole('button', { name: 'Dismiss' }))
-    expect(offers()).toEqual([])
+    await user.click(within(offer).getByRole('button', { name: 'Dismiss' }))
+
+    // The suite has no stylesheet: these classes blank the row, and take it away below the `lg` columns.
+    expect(offer).toHaveClass('invisible', 'max-lg:hidden')
+  })
+
+  it('stays dismissed on this browser, which stops asking for the status', async () => {
+    const first = await openLobby(lobbySnapshot(), { queryClient: clientKnowing(noticesOff) })
+    await first.user.click(screen.getByRole('button', { name: 'Dismiss' }))
     first.unmount()
 
-    await openLobby()
+    const reads = countHttpCalls('GET', '/api/discord-notices')
+    await openLobby(lobbySnapshot(), { queryClient: clientKnowing(noticesOff) })
     await screen.findByText('2/3 players')
     expect(offers()).toEqual([])
-    expect(countHttpCalls('GET', '/api/discord-notices')).toBe(1)
+    expect(countHttpCalls('GET', '/api/discord-notices')).toBe(reads)
   })
 })

@@ -36,13 +36,15 @@ interface LockedInviteProps {
   readonly total: number
   /** The roster has not arrived yet: the meter and the slots left pulse as placeholders. */
   readonly pending?: boolean
+  /** One element, laid out as the panel's last row. */
+  readonly footer?: ReactNode
 }
 
 /**
- * Same height as the Ready panel, so the column does not jump. The mask never carries a character
- * of the invite.
+ * Same height as the Ready panel, footer aside, so the column does not jump. The mask never carries a
+ * character of the invite.
  */
-export function LockedInvite({ filled, total, pending = false }: LockedInviteProps) {
+export function LockedInvite({ filled, total, pending = false, footer }: LockedInviteProps) {
   const t = useTranslations('ds.invite')
 
   return (
@@ -81,6 +83,7 @@ export function LockedInvite({ filled, total, pending = false }: LockedInvitePro
               </Button>
             ))}
           />
+          {footer && <div className="*:border-line *:min-h-12 *:border-t *:px-3.5">{footer}</div>}
         </div>
       </div>
     </section>
