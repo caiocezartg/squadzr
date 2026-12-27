@@ -15,7 +15,9 @@ export function useInstallReturn(): InstallReturn | null {
   }, [])
 
   // On a full load this page mounts before the App Router listens to history writes, so the write above
-  // leaves the router with the old address, which its next refresh would put back. This one it hears.
+  // leaves Next's router with the old address, which its next refresh would put back. It hears this one
+  // only because the state is null: a write that carries the router's own state is taken for one of its
+  // own and skipped. The router copies that state onto the entry itself, so nothing is lost.
   useEffect(() => {
     if (!installReturn) return
     const { pathname, search, hash } = window.location

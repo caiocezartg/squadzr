@@ -41,7 +41,7 @@ The page `/settings`, opened from the account menu: who the viewer is here (name
 _Avoid_: Preferences, account page, profile
 
 **Notices Offer**:
-The line in the Lobby of an Open Squad that offers Discord Notices to a member who has them off, whatever the reason, and opens Settings. The page brings the status with it, so the offer is there when the Lobby paints: below the seats where the panels stack, below them all on wider screens. A status that arrives later puts it last, so it never moves what is on screen. A cookie keeps it dismissed on that browser, for the server to read too.
+The line in the Lobby of an Open Squad that offers Discord Notices to a member who has them off, whatever the reason, and opens Settings. The page brings the status with it, kept for that viewer alone, so the offer is there when the Lobby paints: below the seats where the panels stack, below them all on wider screens. A status that arrives later puts it last, so it never moves what is on screen. A cookie keeps it dismissed on that browser, for the server to read too.
 _Avoid_: Banner, popup, onboarding
 
 **Public Page**:

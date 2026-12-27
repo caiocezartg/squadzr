@@ -6,8 +6,8 @@ import { NOTICES_PATH } from './notices-contract'
 import { useWriteNoticesStatus } from './notices-status'
 
 /** Turns Discord Notices off. The bot stays on the person's account, so they turn back on directly. */
-export function useTurnOff(status: DiscordNoticesStatusDto) {
-  const writeStatus = useWriteNoticesStatus()
+export function useTurnOff(viewerId: string, status: DiscordNoticesStatusDto) {
+  const writeStatus = useWriteNoticesStatus(viewerId)
   const { mutate, isPending, error } = useMutation({
     mutationFn: () => api.delete(NOTICES_PATH),
     onSuccess: () => writeStatus({ ...status, enabled: false, disabledReason: 'user' }),

@@ -31,10 +31,10 @@ export interface NoticesActivation {
  * Turns Discord Notices on. A return from Discord activates by itself, once; every other activation is a
  * button's.
  */
-export function useNoticesActivation(): NoticesActivation {
+export function useNoticesActivation(viewerId: string): NoticesActivation {
   const locale = useLocale()
   const queryClient = useQueryClient()
-  const writeStatus = useWriteNoticesStatus()
+  const writeStatus = useWriteNoticesStatus(viewerId)
   const installReturn = useInstallReturn()
   const [retryAt, setRetryAt] = useState<number | null>(null)
 
@@ -47,7 +47,7 @@ export function useNoticesActivation(): NoticesActivation {
       const waitMs = retryWaitMs(failure)
       if (waitMs > 0) setRetryAt(Date.now() + waitMs)
       if (isUnavailable(failure)) {
-        void queryClient.invalidateQueries({ queryKey: noticesStatusQueryKey })
+        void queryClient.invalidateQueries({ queryKey: noticesStatusQueryKey(viewerId) })
       }
     },
   })

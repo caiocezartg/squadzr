@@ -9,23 +9,22 @@ import { RowProblem } from './row-problem'
 
 /**
  * Discord Notices on the Settings page. The activation lives above the status, because a return from
- * Discord activates while a new document still reads it.
+ * Discord activates while a new document still reads it. Key it by the viewer: a command, a wait or a
+ * problem belongs to the person who caused it.
  */
-export function DiscordNoticesSection() {
+export function DiscordNoticesSection({ viewerId }: { readonly viewerId: string }) {
   const t = useTranslations('settings.notices')
-  const { data: status, isError, refetch } = useNoticesStatus()
-  const activation = useNoticesActivation()
+  const { data: status, isError, refetch } = useNoticesStatus(viewerId)
+  const activation = useNoticesActivation(viewerId)
 
   if (!status) {
     return isError ? (
       <SettingsRow id="discord-notices" name={t('title')} description={t('description')}>
-        <div role="alert" className="col-span-full">
-          <RowProblem
-            text={t('loadError')}
-            action={t('tryAgain')}
-            onAction={() => void refetch()}
-          />
-        </div>
+        <RowProblem
+          role="alert"
+          text={t('loadError')}
+          action={{ label: t('tryAgain'), run: () => void refetch() }}
+        />
       </SettingsRow>
     ) : (
       <div data-testid="discord-notices-skeleton" className="py-4.5">
@@ -35,5 +34,5 @@ export function DiscordNoticesSection() {
   }
   if (!status.available) return null
 
-  return <NoticesRow status={status} activation={activation} />
+  return <NoticesRow viewerId={viewerId} status={status} activation={activation} />
 }

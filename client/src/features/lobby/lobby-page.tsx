@@ -173,7 +173,7 @@ interface MemberPanelsProps {
  * late one goes last at every width, so nothing on screen moves.
  */
 function MemberPanels({ squadCode, lobby, viewerId, typingIds, entering }: MemberPanelsProps) {
-  const offer = useNoticesOffer(lobby.isOpen)
+  const offer = useNoticesOffer(viewerId, lobby.isOpen)
   const inPlace = offer?.timing === 'in_place'
 
   return (

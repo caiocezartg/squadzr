@@ -14,11 +14,11 @@ export interface NoticesOffer {
  * The offer of Discord Notices to a member of a Squad, or `null` with nothing to offer. Call it where the
  * page around the offer first paints: that render decides its place for as long as the page is mounted.
  */
-export function useNoticesOffer(squadIsOpen: boolean): NoticesOffer | null {
+export function useNoticesOffer(viewerId: string, squadIsOpen: boolean): NoticesOffer | null {
   const [dismissed, setDismissed] = useState(
     () => typeof document !== 'undefined' && isOfferDismissed(document.cookie)
   )
-  const { data: status } = useNoticesStatus({ enabled: !dismissed })
+  const { data: status } = useNoticesStatus(viewerId, { enabled: !dismissed })
   const offered = squadIsOpen && status?.available === true && !status.enabled
   const [inPlace] = useState(offered && !dismissed)
 

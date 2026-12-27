@@ -18,7 +18,7 @@ export function SettingsPage() {
       <h1 className="type-page-title text-[38px] sm:text-[44px]">{t('title')}</h1>
       <div className="divide-line border-line mt-5 max-w-180 divide-y border-y">
         <AccountSection user={session.user} />
-        <DiscordNoticesSection />
+        <DiscordNoticesSection key={session.user.id} viewerId={session.user.id} />
       </div>
     </div>
   )

@@ -41,7 +41,7 @@ const places = () => {
 /** The cache of a browser whose page came with the status, as the layout sends it. */
 function clientKnowing(status: DiscordNoticesStatusDto) {
   const queryClient = createTestQueryClient()
-  queryClient.setQueryData(['discord-notices'], status)
+  queryClient.setQueryData(['discord-notices', 'user-1'], status)
   return queryClient
 }
 
@@ -104,7 +104,7 @@ describe('the notices offer in the Lobby', () => {
     await openLobby(lobbySnapshot(), { queryClient })
     const [first] = offers()
 
-    act(() => queryClient.setQueryData(['discord-notices'], noticesOn))
+    act(() => queryClient.setQueryData(['discord-notices', 'user-1'], noticesOn))
 
     await waitFor(() => expect(first).toHaveClass('invisible'))
     expect(first).toBeInTheDocument()

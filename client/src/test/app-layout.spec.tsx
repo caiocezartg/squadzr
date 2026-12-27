@@ -32,6 +32,12 @@ vi.mock('@/lib/server/viewer', () => ({
   getRequestViewer: async () => viewer.current,
 }))
 
+// So does the session, which the root layout reads and the layout shares.
+vi.mock('@/lib/server/session', async () => {
+  const { fakeSession: session } = await import('./stubs')
+  return { getRequestSession: async () => session() }
+})
+
 // The request's language, which the layout hands to LocaleSync: the suite's document is English.
 vi.mock('next-intl/server', () => ({ getLocale: () => Promise.resolve('en') }))
 
@@ -132,7 +138,10 @@ describe('(app) layout server render', () => {
     // The failed read is left out of what the browser receives, so its own read (my-squads.spec,
     // "reads the list in the browser") fetches the list.
     expect(countHttpCalls('GET', '/api/rooms/my')).toBe(1)
-    expect(state.queries.map((query) => query.queryKey)).toEqual([['squads'], ['discord-notices']])
+    expect(state.queries.map((query) => query.queryKey)).toEqual([
+      ['squads'],
+      ['discord-notices', 'user-1'],
+    ])
   })
 })
 
@@ -148,10 +157,13 @@ describe('(app) layout, the status of Discord Notices', () => {
     return state.queries
   }
 
-  it('goes with the page to a signed-in viewer, so the Lobby paints knowing it', async () => {
+  beforeEach(() => signInAsFakeUser())
+
+  it('goes with the page under its viewer, so the Lobby paints knowing it', async () => {
     const queries = await sentQueries(SESSION_COOKIE)
 
     const sent = queries.find(({ queryKey }) => queryKey[0] === 'discord-notices')
+    expect(sent?.queryKey).toEqual(['discord-notices', 'user-1'])
     expect(sent?.state.data).toEqual(noticesOff)
   })
 
@@ -162,6 +174,14 @@ describe('(app) layout, the status of Discord Notices', () => {
     await sentQueries(cookie)
 
     expect(countHttpCalls('GET', NOTICES)).toBe(0)
+  })
+
+  it('is not sent when the session behind the cookie has ended', async () => {
+    signOutFakeUser()
+
+    const queries = await sentQueries(SESSION_COOKIE)
+
+    expect(queries.map(({ queryKey }) => queryKey[0])).not.toContain('discord-notices')
   })
 
   it('never holds the page: one slower than the sidebar is left to the browser', async () => {

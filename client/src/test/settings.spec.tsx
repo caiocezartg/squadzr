@@ -5,7 +5,9 @@
 
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { QueryClient } from '@tanstack/react-query'
 import type { DiscordNoticesStatusDto } from '@squadzr/schemas'
+import { getSession } from '@/lib/auth-client'
 import { loadDocument } from '@/lib/load-document'
 import { deferred } from './deferred'
 import { boardSquads } from './fixtures'
@@ -26,7 +28,7 @@ import {
   type MockHttpResponse,
 } from './http-router'
 import { settleNavigation } from './navigation'
-import { authStore, toastStore } from './stubs'
+import { authStore, signInAsFakeUser, signOutFakeUser, toastStore } from './stubs'
 
 vi.mock('@/lib/load-document', () => ({ loadDocument: vi.fn() }))
 
@@ -473,6 +475,142 @@ describe('Settings, the return from Discord', () => {
     await user.click(await switchIs('off'))
 
     await waitFor(() => expect(screen.queryByText('Discord notices')).not.toBeInTheDocument())
+  })
+})
+
+describe('Settings, when the session changes in another tab', () => {
+  const ANA = { id: 'user-ana', name: 'Ana', email: 'ana@squadzr.test', image: null }
+  const BRUNO = { id: 'user-bruno', name: 'Bruno', email: 'bruno@squadzr.test', image: null }
+
+  /** Opens the page in the shell as Ana, past the session check that follows the mount. */
+  async function openAsAna(status: DiscordNoticesStatusDto) {
+    vi.mocked(getSession).mockClear()
+    serveNoticesStatus(status)
+    const flow = renderSquadsFlow('/settings', { user: ANA, shell: true })
+    await waitFor(() => expect(getSession).toHaveBeenCalled())
+    await settleNavigation()
+    return flow
+  }
+
+  /** The window regains focus, so the session provider asks who the viewer is now. */
+  const focusWindow = () =>
+    act(async () => {
+      window.dispatchEvent(new Event('focus'))
+    })
+
+  async function becomeBruno() {
+    signInAsFakeUser(BRUNO)
+    await focusWindow()
+    await waitFor(() =>
+      expect(screen.getByRole('region', { name: 'Account' })).toHaveTextContent('Bruno')
+    )
+  }
+
+  const cachedStatuses = (queryClient: QueryClient) =>
+    queryClient.getQueriesData({ queryKey: ['discord-notices'] }).flatMap(([, data]) => data ?? [])
+
+  it("never shows one person's switch to the next, who gets their own", async () => {
+    const { user } = await openAsAna(noticesOn)
+    await switchIs('on')
+
+    const brunosStatus = deferred<MockHttpResponse>()
+    onHttp('GET', NOTICES, () => brunosStatus.promise)
+    await becomeBruno()
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
+
+    await act(async () => brunosStatus.resolve(httpOk(noticesOff)))
+    await user.click(await switchIs('off'))
+    expect(loadDocument).toHaveBeenCalledOnce()
+    expect(countHttpCalls('DELETE', NOTICES)).toBe(0)
+  })
+
+  it('keeps no status once the person is signed out, nor for who signs in next', async () => {
+    const { queryClient } = await openAsAna(noticesOn)
+    await switchIs('on')
+
+    signOutFakeUser()
+    await focusWindow()
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to see your settings' })
+    ).toBeVisible()
+    await waitFor(() => expect(cachedStatuses(queryClient)).toEqual([]))
+
+    serveNoticesStatus(noticesOff)
+    await becomeBruno()
+    await switchIs('off')
+  })
+
+  it("does not write a command still in flight into the next person's status", async () => {
+    const answer = deferred<MockHttpResponse>()
+    const { user } = await openAsAna({ ...noticesOff, disabledReason: 'user' })
+    answerActivation(() => answer.promise)
+    await user.click(await switchIs('off'))
+    await waitFor(() => expect(activations()).toHaveLength(1))
+
+    serveNoticesStatus(noticesOff)
+    await becomeBruno()
+    await switchIs('off')
+    await act(async () => answer.resolve(httpOk(noticesOn)))
+    await settleNavigation()
+
+    await switchIs('off')
+  })
+
+  it("does not show one person's problem to the next", async () => {
+    const { user } = await openAsAna({ ...noticesOff, disabledReason: 'user' })
+    answerActivation(() => apiError(429, 'RATE_LIMITED', 90_000))
+    await user.click(await switchIs('off'))
+    expect(await screen.findByText(/Too many tries/)).toBeInTheDocument()
+
+    await becomeBruno()
+    await switchIs('off')
+    expect(screen.queryByText(/Too many tries/)).not.toBeInTheDocument()
+    expect(await theSwitch()).not.toHaveAttribute('aria-disabled')
+  })
+})
+
+describe('Settings, what a screen reader is told', () => {
+  it.each([
+    ['refused', 422, 'DISCORD_DM_REFUSED', /Discord refused the bot's message/],
+    ['failed', 503, 'DISCORD_UNAVAILABLE', /could not turn on your notices/],
+    ['ended by an expired session', 401, 'UNAUTHORIZED', /Your session ended/],
+  ])('announces an activation that was %s', async (_, status, code, text) => {
+    serveNoticesStatus({ ...noticesOff, disabledReason: 'user' })
+    answerActivation(() => apiError(status, code))
+    const { user } = renderSquadsFlow('/settings')
+    const found = await switchIs('off')
+    const announcer = screen.getByRole('status')
+
+    await user.click(found)
+
+    // The same live region from the start: one that arrives with its text may not be announced.
+    await waitFor(() => expect(announcer).toHaveTextContent(text))
+    expect(announcer).toBeInTheDocument()
+  })
+
+  it('announces a wait once, while the countdown keeps running on screen', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    try {
+      serveNoticesStatus({ ...noticesOff, disabledReason: 'user' })
+      answerActivation(() => apiError(429, 'RATE_LIMITED', 50_000))
+      renderSquadsFlow('/settings')
+      fireEvent.click(await switchIs('off'))
+      const waiting = await button(/^Try again in \d+ s$/)
+      const label = waiting.textContent
+      const announcer = screen.getByRole('status')
+      expect(announcer).toHaveTextContent(/Too many tries/)
+      const changes = vi.fn()
+      const observer = new MutationObserver(changes)
+      observer.observe(announcer, { childList: true, subtree: true, characterData: true })
+
+      await act(() => vi.advanceTimersByTimeAsync(5_000))
+      observer.disconnect()
+
+      expect(waiting).not.toHaveTextContent(label)
+      expect(changes).not.toHaveBeenCalled()
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

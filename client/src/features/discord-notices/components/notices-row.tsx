@@ -26,6 +26,7 @@ const PROBLEM_ACTIONS = {
 } as const satisfies Record<Exclude<ActivationProblem, 'wait'>, string>
 
 interface NoticesRowProps {
+  readonly viewerId: string
   readonly status: DiscordNoticesStatusDto
   readonly activation: NoticesActivation
 }
@@ -34,11 +35,11 @@ interface NoticesRowProps {
  * The Discord Notices setting. The switch stands where the server says notices are, never where a click
  * wants them, and a problem's action takes the same step as the switch.
  */
-export function NoticesRow({ status, activation }: NoticesRowProps) {
+export function NoticesRow({ viewerId, status, activation }: NoticesRowProps) {
   const t = useTranslations('settings.notices')
   const tErrors = useTranslations('errors')
   const switchRef = useRef<HTMLButtonElement>(null)
-  const { turningOff, turnOff, problem: turnOffProblem } = useTurnOff(status)
+  const { turningOff, turnOff, problem: turnOffProblem } = useTurnOff(viewerId, status)
   const secondsLeft = useSecondsUntil(activation.retryAt)
 
   const on = status.enabled
@@ -91,22 +92,29 @@ export function NoticesRow({ status, activation }: NoticesRowProps) {
         />
       }
     >
-      <div role="status" className={busy || !problem ? 'sr-only' : 'col-span-full'}>
-        {busy
-          ? t(on ? 'turningOff' : 'turningOn')
-          : problem && (
-              <RowProblem
-                text={t(`problems.${on && problem === 'failed' ? 'turn_off_failed' : problem}`)}
-                action={actionLabel(problem)}
-                waiting={waiting}
-                onAction={() => {
+      <RowProblem
+        role="status"
+        text={
+          busy
+            ? t(on ? 'turningOff' : 'turningOn')
+            : problem
+              ? t(`problems.${on && problem === 'failed' ? 'turn_off_failed' : problem}`)
+              : null
+        }
+        action={
+          problem && !busy
+            ? {
+                label: actionLabel(problem),
+                waiting,
+                run: () => {
                   // The action leaves with the problem, so the keyboard goes on from the switch.
                   switchRef.current?.focus()
                   takeStep[step]()
-                }}
-              />
-            )}
-      </div>
+                },
+              }
+            : null
+        }
+      />
       <NoticesDetails />
     </SettingsRow>
   )
