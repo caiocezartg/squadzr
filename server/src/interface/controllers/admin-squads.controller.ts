@@ -94,10 +94,7 @@ export class AdminSquadsController {
         )
       }
     }
-    this.deps.deliverDiscordNoticesUseCase.execute({
-      notifications: result.notifications,
-      discordLink: null,
-    })
+    this.deps.deliverDiscordNoticesUseCase.execute({ notifications: result.notifications })
 
     await reply.code(204).send()
   }

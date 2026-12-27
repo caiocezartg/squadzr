@@ -7,13 +7,11 @@ import type {
   DiscordNoticeSender,
 } from '@domain/services/discord-notice-sender.interface'
 import type { DiscordNoticesFeature, DiscordNoticesLogger } from './helpers/discord-notices-feature'
-import { toDiscordNotice } from './helpers/to-discord-notice'
+import { toDiscordNotice, type NotifiedSquads } from './helpers/to-discord-notice'
 
-export interface DeliverDiscordNoticesInput {
+export interface DeliverDiscordNoticesInput extends NotifiedSquads {
   /** Already persisted: a notice that is not delivered is still in the bell. */
   readonly notifications: readonly UserNotification[]
-  /** The invite of the Squad that became Ready, or `null` when none did. */
-  readonly discordLink: string | null
 }
 
 export interface IDeliverDiscordNoticesUseCase {
@@ -38,12 +36,12 @@ export class DeliverDiscordNoticesUseCase implements IDeliverDiscordNoticesUseCa
     private readonly logger: DiscordNoticesLogger
   ) {}
 
-  execute({ notifications, discordLink }: DeliverDiscordNoticesInput): void {
+  execute({ notifications, ...squads }: DeliverDiscordNoticesInput): void {
     if (!this.feature || this.stopped) return
     const { sender } = this.feature
 
     const deliveries = notifications.flatMap((notification) => {
-      const notice = toDiscordNotice(notification, discordLink)
+      const notice = toDiscordNotice(notification, squads)
       return notice ? [{ notification, notice }] : []
     })
     if (deliveries.length === 0) return

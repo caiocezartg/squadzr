@@ -1,8 +1,20 @@
-import type { Locale } from '@squadzr/schemas'
+import type { Locale, SquadPreviewKey } from '@squadzr/schemas'
 
 interface DiscordSquadNotice {
   readonly squadName: string
   readonly gameName: string
+}
+
+/** A Squad that still exists: it can be opened, and its slots shown. */
+interface DiscordLiveSquadNotice extends DiscordSquadNotice {
+  readonly squadCode: string
+  /** Its game, slots and language, which its image shows; `null` when they are not known. */
+  readonly preview: SquadPreviewKey | null
+}
+
+/** A Squad that is gone: all that is left to show is its game. */
+interface DiscordClosedSquadNotice extends DiscordSquadNotice {
+  readonly gameCoverUrl: string | null
 }
 
 /** What a direct message says. The sender owns its wording and its Discord formatting. */
@@ -10,10 +22,10 @@ export type DiscordNotice =
   /** The confirmation that turning notices on worked. */
   | { readonly type: 'notices_enabled' }
   /** The only notice that carries the Squad's Discord invite. */
-  | (DiscordSquadNotice & { readonly type: 'room_ready'; readonly discordLink: string | null })
-  | (DiscordSquadNotice & { readonly type: 'host_transferred'; readonly squadCode: string })
-  | (DiscordSquadNotice & { readonly type: 'room_closed' })
-  | (DiscordSquadNotice & { readonly type: 'room_closed_by_admin'; readonly reason: string })
+  | (DiscordLiveSquadNotice & { readonly type: 'room_ready'; readonly discordLink: string | null })
+  | (DiscordLiveSquadNotice & { readonly type: 'host_transferred' })
+  | (DiscordClosedSquadNotice & { readonly type: 'room_closed' })
+  | (DiscordClosedSquadNotice & { readonly type: 'room_closed_by_admin'; readonly reason: string })
 
 /** Who a notice goes to: a known direct message channel, or an account whose channel is still to be opened. */
 export type DiscordNoticeRecipient =

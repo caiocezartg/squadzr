@@ -6,7 +6,7 @@ import type { RoomRow } from '@infrastructure/database/schema/rooms'
 import type { RoomMemberRow } from '@infrastructure/database/schema/room-members'
 
 // A stored language outside the contract reads as pt-br instead of failing the row.
-const languageSchema = roomLanguageSchema.catch('pt-br')
+export const storedLanguageSchema = roomLanguageSchema.catch('pt-br')
 // A stored platform outside the contract reads as no platform instead of failing the row.
 const platformOrNullSchema = platformSchema.nullable().catch(null)
 
@@ -32,7 +32,7 @@ export function mapRoomColumns(row: RoomRow): CreatedRoomEntity {
     discordLink: row.discordLink,
     discordCall: mapDiscordCall(row),
     tags: row.tags,
-    language: languageSchema.parse(row.language),
+    language: storedLanguageSchema.parse(row.language),
     platform: platformOrNullSchema.parse(row.platform),
     readyAt: row.readyAt,
     lastActivityAt: row.lastActivityAt,

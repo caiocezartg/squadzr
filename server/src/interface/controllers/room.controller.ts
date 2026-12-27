@@ -195,7 +195,8 @@ export class RoomController {
 
       this.deps.deliverDiscordNoticesUseCase.execute({
         notifications: result.createdNotifications,
-        discordLink: room.discordLink,
+        readySquad: room,
+        departures: result.departures,
       })
     }
 

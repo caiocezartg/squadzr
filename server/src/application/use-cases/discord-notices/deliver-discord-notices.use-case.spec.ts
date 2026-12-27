@@ -13,10 +13,40 @@ import {
   createMockDiscordNoticeSettingsRepository,
   createMockDiscordNoticesLogger,
 } from '@test/mocks'
+import type { SquadDeparture } from '@domain/services/squad-release'
+import type { NotifiedSquads } from './helpers/to-discord-notice'
 import { DeliverDiscordNoticesUseCase } from './deliver-discord-notices.use-case'
 
 const INVITE = 'https://discord.gg/squadzr'
-const squad = { roomId: 'room-1', roomCode: 'ABC123', roomName: 'Ranked', gameName: 'VALORANT' }
+const COVER = 'https://images.igdb.com/valorant.jpg'
+const squad = {
+  roomId: 'room-1',
+  roomCode: 'ABC123',
+  roomName: 'Ranked',
+  gameName: 'VALORANT',
+  gameCoverUrl: COVER,
+}
+const readySquad = {
+  gameId: 'game-1',
+  maxPlayers: 5,
+  language: 'pt-br' as const,
+  discordLink: INVITE,
+}
+const departure: SquadDeparture = {
+  roomId: squad.roomId,
+  roomCode: squad.roomCode,
+  roomName: squad.roomName,
+  gameId: 'game-2',
+  gameName: squad.gameName,
+  maxPlayers: 4,
+  language: 'en',
+  outcome: 'updated',
+  removedUserIds: ['old-host', 'leaver'],
+  remainingUserIds: ['ana'],
+  previousHostId: 'old-host',
+  newHostId: 'ana',
+}
+const SQUADS: NotifiedSquads = { readySquad, departures: [departure] }
 const person = { name: 'Ana', image: null }
 
 const CONTENTS = {
@@ -73,9 +103,9 @@ function optIn(...userIds: string[]): void {
 
 async function deliver(
   notifications: UserNotification[],
-  discordLink: string | null = INVITE
+  squads: NotifiedSquads = SQUADS
 ): Promise<void> {
-  useCase.execute({ notifications, discordLink })
+  useCase.execute({ notifications, ...squads })
   await useCase.drain(1_000)
 }
 
@@ -96,7 +126,14 @@ describe('DeliverDiscordNoticesUseCase', () => {
   it.each<[keyof typeof CONTENTS, DiscordNotice]>([
     [
       'room_ready',
-      { type: 'room_ready', squadName: 'Ranked', gameName: 'VALORANT', discordLink: INVITE },
+      {
+        type: 'room_ready',
+        squadName: 'Ranked',
+        gameName: 'VALORANT',
+        squadCode: 'ABC123',
+        preview: { gameId: 'game-1', filled: 5, total: 5, language: 'pt-br' },
+        discordLink: INVITE,
+      },
     ],
     [
       'host_transferred',
@@ -105,15 +142,21 @@ describe('DeliverDiscordNoticesUseCase', () => {
         squadName: 'Ranked',
         gameName: 'VALORANT',
         squadCode: 'ABC123',
+        // The slots after the Squad Release: one member stayed.
+        preview: { gameId: 'game-2', filled: 1, total: 4, language: 'en' },
       },
     ],
-    ['room_closed', { type: 'room_closed', squadName: 'Ranked', gameName: 'VALORANT' }],
+    [
+      'room_closed',
+      { type: 'room_closed', squadName: 'Ranked', gameName: 'VALORANT', gameCoverUrl: COVER },
+    ],
     [
       'room_closed_by_admin',
       {
         type: 'room_closed_by_admin',
         squadName: 'Ranked',
         gameName: 'VALORANT',
+        gameCoverUrl: COVER,
         reason: 'Offensive name',
       },
     ],
@@ -123,6 +166,20 @@ describe('DeliverDiscordNoticesUseCase', () => {
     await deliver([notificationFor('ana', type)])
 
     expect(sender.send.mock.calls).toEqual([[{ dmChannelId: 'dm-ana' }, notice, 'en']])
+  })
+
+  it('sends a notice without what it is not told about the Squads', async () => {
+    optIn('ana')
+
+    await deliver(
+      [notificationFor('ana', 'room_ready'), notificationFor('ana', 'host_transferred')],
+      {}
+    )
+
+    expect(sender.send.mock.calls.map(([, notice]) => notice)).toEqual([
+      expect.objectContaining({ type: 'room_ready', preview: null, discordLink: null }),
+      expect.objectContaining({ type: 'host_transferred', preview: null }),
+    ])
   })
 
   it('keeps member_left in the bell', async () => {
@@ -201,7 +258,7 @@ describe('DeliverDiscordNoticesUseCase', () => {
 
   it('survives a database that cannot be read, or written after a refusal', async () => {
     settings.findEnabled.mockRejectedValueOnce(new Error('database down'))
-    useCase.execute({ notifications: [notificationFor('ana')], discordLink: INVITE })
+    useCase.execute({ notifications: [notificationFor('ana')], ...SQUADS })
     await vi.waitFor(() => expect(logger.error).toHaveBeenCalledOnce())
     expect(sender.send).not.toHaveBeenCalled()
 
@@ -249,7 +306,7 @@ describe('DeliverDiscordNoticesUseCase.drain', () => {
     optIn('ana')
     const answer = Promise.withResolvers<DiscordNoticeOutcome>()
     sender.send.mockReturnValue(answer.promise)
-    useCase.execute({ notifications: [notificationFor('ana')], discordLink: INVITE })
+    useCase.execute({ notifications: [notificationFor('ana')], ...SQUADS })
 
     let drained = false
     const drain = useCase.drain(60_000).then(() => {
@@ -271,7 +328,7 @@ describe('DeliverDiscordNoticesUseCase.drain', () => {
     sender.send.mockReturnValueOnce(answer.promise)
     useCase.execute({
       notifications: [notificationFor('ana'), notificationFor('bob')],
-      discordLink: INVITE,
+      ...SQUADS,
     })
 
     const drain = useCase.drain(5_000)
@@ -290,7 +347,7 @@ describe('DeliverDiscordNoticesUseCase.drain', () => {
     optIn('ana')
     await useCase.drain(1_000)
 
-    useCase.execute({ notifications: [notificationFor('ana')], discordLink: INVITE })
+    useCase.execute({ notifications: [notificationFor('ana')], ...SQUADS })
 
     expect(settings.findEnabled).not.toHaveBeenCalled()
   })

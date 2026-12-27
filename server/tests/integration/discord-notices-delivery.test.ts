@@ -14,6 +14,7 @@ let server: TestServer
 let sender: ReturnType<typeof createMockDiscordNoticeSender>
 let logs: LogCapture
 let gameId: string
+let coverUrl: string
 let closed: boolean
 
 beforeEach(async () => {
@@ -24,7 +25,7 @@ beforeEach(async () => {
     discordNoticeSender: sender,
     logger: logs.logger,
   })
-  gameId = (await insertGame(server, { name: 'VALORANT' })).id
+  ;({ id: gameId, coverUrl } = await insertGame(server, { name: 'VALORANT' }))
 })
 
 afterEach(async () => {
@@ -76,6 +77,8 @@ describe('Discord Notices of a completed Squad', () => {
       type: 'room_ready',
       squadName: 'Ranked',
       gameName: 'VALORANT',
+      squadCode: room.code,
+      preview: { gameId, filled: 3, total: 3, language: room.language },
       discordLink: DISCORD_INVITE,
     }
     expect(sent()).toEqual({
@@ -126,6 +129,8 @@ describe('Discord Notices of a completed Squad', () => {
             squadName: 'Inherited',
             gameName: 'VALORANT',
             squadCode: inherited.code,
+            // The owner and the other member left when Target filled: only the heir is still in.
+            preview: { gameId, filled: 1, total: 5, language: inherited.language },
           },
         },
       ],
@@ -133,7 +138,12 @@ describe('Discord Notices of a completed Squad', () => {
         {
           type: 'room_closed',
           locale: 'en',
-          notice: { type: 'room_closed', squadName: 'Orphan', gameName: 'VALORANT' },
+          notice: {
+            type: 'room_closed',
+            squadName: 'Orphan',
+            gameName: 'VALORANT',
+            gameCoverUrl: coverUrl,
+          },
         },
       ],
     })
@@ -167,6 +177,7 @@ describe('Discord Notices of an Admin Closure', () => {
       type: 'room_closed_by_admin',
       squadName: 'Ranked',
       gameName: 'VALORANT',
+      gameCoverUrl: coverUrl,
       reason: 'Offensive squad name',
     }
     expect(sent()).toEqual({

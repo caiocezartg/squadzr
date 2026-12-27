@@ -1,3 +1,4 @@
+import type { RoomLanguage } from '@squadzr/schemas'
 import { chooseNextHost, type HostCandidate } from './choose-next-host'
 
 /** An Open Squad that holds Memberships of the Squad that just became Ready. */
@@ -16,9 +17,12 @@ export interface SquadDeparture {
   readonly roomId: string
   readonly roomCode: string
   readonly roomName: string
+  readonly gameId: string
   readonly gameName: string
   /** Absent when the Squad's Game has no cover. */
   readonly gameCoverUrl?: string
+  readonly maxPlayers: number
+  readonly language: RoomLanguage
   readonly outcome: 'updated' | 'closed' | 'deleted'
   readonly removedUserIds: readonly string[]
   readonly remainingUserIds: readonly string[]

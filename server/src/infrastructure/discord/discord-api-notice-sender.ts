@@ -9,7 +9,7 @@ import type {
   DiscordOutage,
 } from '@domain/services/discord-notice-sender.interface'
 import { snowflake } from './discord-invite.schemas'
-import { discordNoticeText } from './discord-notice-text'
+import { discordNoticeCard } from './discord-notice-card'
 import {
   DISCORD_API_URL,
   DISCORD_TIMEOUT_MS,
@@ -21,8 +21,6 @@ import {
 
 /** Discord's codes for a direct message it will not deliver: the app is not installed, or DMs are closed. */
 const REFUSED_CODES: ReadonlySet<number> = new Set([50278, 50007])
-/** The message flag that keeps Discord from unfurling the links of a message. */
-const SUPPRESS_EMBEDS = 1 << 2
 
 const dmChannelSchema = z.object({ id: snowflake })
 const errorSchema = z.object({ code: z.number().int() })
@@ -36,7 +34,7 @@ export interface DiscordApiNoticeSenderOptions {
   readonly clientSecret: string
   /** The address the install returned to: Discord wants the very string the install URL carried. */
   readonly redirectUri: string
-  /** The origin the app is served from, for the links in a message. */
+  /** The origin the app is served from, for the links and images of a card. */
   readonly appUrl: string
   readonly fetchImpl?: FetchLike
   readonly timeoutMs?: number
@@ -126,10 +124,8 @@ export class DiscordApiNoticeSender implements DiscordNoticeSender {
     locale: Locale
   ): Promise<DiscordNoticeOutcome> {
     const answer = await this.askAsBot(`/channels/${encodeURIComponent(dmChannelId)}/messages`, {
-      content: discordNoticeText(notice, locale, this.options.appUrl),
+      ...discordNoticeCard(notice, locale, this.options.appUrl),
       allowed_mentions: { parse: [] },
-      // The reason is an admin's own words, sent as written: a link in it must not unfurl.
-      ...(notice.type === 'room_closed_by_admin' && { flags: SUPPRESS_EMBEDS }),
     })
     return answer.kind === 'accepted' ? { kind: 'delivered', dmChannelId } : answer
   }

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { DiscordNotice } from '@domain/services/discord-notice-sender.interface'
 import { DiscordApiNoticeSender } from './discord-api-notice-sender'
+import { discordNoticeCard } from './discord-notice-card'
 import type { FetchLike, Sleep } from './discord-request'
 
 const BOT_TOKEN = 'fake-bot-token'
@@ -13,6 +14,8 @@ const READY: DiscordNotice = {
   type: 'room_ready',
   squadName: '*Ranked*',
   gameName: 'VALORANT',
+  squadCode: 'ABC123',
+  preview: null,
   discordLink: INVITE,
 }
 
@@ -84,32 +87,19 @@ describe('DiscordApiNoticeSender.send', () => {
     expect(discord.urls()).toEqual([MESSAGES_URL])
   })
 
-  it('escapes the Squad name and allows no mention', async () => {
+  it('sends the card of the notice, mentioning nobody and with its embed shown', async () => {
     const discord = senderAnswering(message())
 
     await discord.sender.send(toChannel, READY, 'pt-BR')
 
-    expect(discord.body(0)).toEqual({
-      content: `Seu squad **\\*Ranked\\*** (VALORANT) completou! Entre na call: ${INVITE}`,
+    const body = discord.body(0)
+    expect(body).toEqual({
+      ...discordNoticeCard(READY, 'pt-BR', 'https://squadzr.app'),
       allowed_mentions: { parse: [] },
     })
-  })
-
-  it('suppresses the embeds of an admin reason', async () => {
-    const discord = senderAnswering(message())
-
-    await discord.sender.send(
-      toChannel,
-      {
-        type: 'room_closed_by_admin',
-        squadName: 'Ranked',
-        gameName: 'VALORANT',
-        reason: 'see squadzr.app/terms',
-      },
-      'en'
-    )
-
-    expect(discord.body(0)).toMatchObject({ flags: 4, allowed_mentions: { parse: [] } })
+    // The flag that suppresses embeds would hide the card.
+    expect(body).not.toHaveProperty('flags')
+    expect(body).toMatchObject({ embeds: [{ title: '\\*Ranked\\*' }] })
   })
 
   it.each([50278, 50007])('reports %d as refused when opening the channel', async (code) => {
