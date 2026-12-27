@@ -13,6 +13,8 @@ interface RequestConfig {
   readonly data?: unknown
   /** Lets the caller abandon the request, as a search that a newer term superseded. */
   readonly signal?: AbortSignal
+  /** Lets the request finish after the page that sent it is gone. */
+  readonly keepalive?: boolean
 }
 
 function absoluteUrl(path: string): string {
@@ -58,7 +60,7 @@ function retryAfterHeaderMs(response: Response): number | undefined {
  * leaves this module.
  */
 async function request<S extends z.ZodType>(
-  { method, url, data, signal }: RequestConfig,
+  { method, url, data, signal, keepalive }: RequestConfig,
   schema: S | undefined
 ): Promise<z.output<S> | void> {
   assertInBrowser()
@@ -67,6 +69,7 @@ async function request<S extends z.ZodType>(
     method,
     credentials: 'include',
     signal,
+    keepalive,
     headers: hasBody
       ? { Accept: 'application/json', 'Content-Type': 'application/json' }
       : { Accept: 'application/json' },
@@ -97,14 +100,20 @@ function get<S extends z.ZodType>(
 }
 
 function send(method: Exclude<Method, 'GET' | 'DELETE'>) {
-  function call(path: string, body?: unknown): Promise<void>
+  function call(
+    path: string,
+    body?: unknown,
+    schema?: undefined,
+    options?: Pick<RequestConfig, 'keepalive'>
+  ): Promise<void>
   function call<S extends z.ZodType>(path: string, body: unknown, schema: S): Promise<z.output<S>>
   function call<S extends z.ZodType>(
     path: string,
     body?: unknown,
-    schema?: S
+    schema?: S,
+    options?: Pick<RequestConfig, 'keepalive'>
   ): Promise<z.output<S> | void> {
-    return request({ method, url: path, data: body }, schema)
+    return request({ method, url: path, data: body, ...options }, schema)
   }
   return call
 }

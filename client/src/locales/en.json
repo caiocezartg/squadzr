@@ -189,7 +189,8 @@
       "signIn": "Sign in with Discord",
       "account": "Account menu",
       "createSignIn": "You can explore squads as a guest, but creating a squad requires signing in with Discord.",
-      "myProfile": "My profile"
+      "myProfile": "My profile",
+      "settings": "Settings"
     },
     "notifications": {
       "bell": "Notifications",
@@ -553,6 +554,78 @@
       "retry": "Try again"
     },
     "loading": "Loading the profile"
+  },
+  "settings": {
+    "title": "Settings",
+    "signInPrompt": {
+      "title": "Sign in to see your settings",
+      "description": "They live in your account. Sign in with Discord and you come right back here.",
+      "signIn": "Sign in with Discord",
+      "exploreSquads": "Explore squads"
+    },
+    "account": {
+      "title": "Account",
+      "followsDiscord": "Your name and picture come from Discord. Change them there and they change here the next time you sign in."
+    },
+    "notices": {
+      "title": "Discord notices",
+      "description": "Go ahead and close SQUADZR. The bot tells you in a Discord DM.",
+      "moments": {
+        "completed": {
+          "title": "When your squad fills up",
+          "text": "With the call link, so you can jump right in."
+        },
+        "host": {
+          "title": "When you become the host",
+          "text": "The host left and the squad is now yours."
+        },
+        "closed": {
+          "title": "When your squad is closed",
+          "text": "So you are not left waiting for nothing."
+        }
+      },
+      "on": "Notices are on",
+      "turnOn": "Turn on notices",
+      "turningOn": "Turning on…",
+      "turnOff": "Turn off notices",
+      "turningOff": "Turning off…",
+      "addBot": "Add the bot",
+      "tryAgain": "Try again",
+      "tryAgainInMinutes": "Try again in {count} min",
+      "tryAgainInSeconds": "Try again in {count} s",
+      "hintInstall": "Discord opens so you can add the SQUADZR bot to your account. Then you come back here.",
+      "hintDirect": "The bot sends you a message on Discord to confirm.",
+      "problems": {
+        "not_added": {
+          "title": "You did not add the bot",
+          "text": "Notices are still off."
+        },
+        "refused": {
+          "title": "Discord refused the bot's message",
+          "text": "Add the bot with the same Discord account you use here. If it is already there, check that you have not blocked it and that you accept direct messages."
+        },
+        "expired": {
+          "title": "The Discord authorization is no longer valid",
+          "text": "Add the bot again to turn on notices."
+        },
+        "wait": {
+          "title": "Too many tries in a short time",
+          "text": "Wait a little before trying again."
+        },
+        "failed": {
+          "title": "We could not turn on your notices",
+          "text": "Try again in a few seconds."
+        }
+      },
+      "loadError": "We could not load your notices.",
+      "removal": "Turning notices off does not take the bot out of your account. To remove it, open <path>User Settings → Authorized Apps</path> on Discord and deauthorize SQUADZR."
+    },
+    "offer": {
+      "label": "Discord notices",
+      "text": "Get a Discord message when this squad fills up.",
+      "open": "Turn on notices",
+      "dismiss": "Dismiss"
+    }
   },
   "admin": {
     "badge": "Admin",

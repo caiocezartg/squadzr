@@ -36,6 +36,14 @@ _Avoid_: Alert, toast, message
 A dialog (a bottom sheet below 768px) that shows a person's photo, name, when they joined, how many Squads they completed, in how many Games, their latest Squad and their five most played Games, each with a bar sized against the first. The URL carries it as `?player=<id>`, so it opens over whichever page is below it without leaving it (the Lobby keeps its live channel and Presence), a shared link opens it over the Squad Board, and Back closes it. It opens from a member's photo or name on a Lobby tile, in the member view and in the non-member one, and from "My profile" in the account menu; the Squad card's photos and the notifications do not open it. A profile already seen opens at once from the cache and is read again in the background; the skeleton is only for a person nobody read before, and hovering a tile reads the profile ahead. A person with no completed Squad shows only their identity and an invitation to find a Squad (their own profile) or a sentence (anyone else's); the viewer's own profile carries a YOU mark.
 _Avoid_: User page, public profile, player card
 
+**Settings**:
+The page `/settings`, opened from the account menu: who the viewer is here (name and picture, read-only, since both follow Discord at each sign-in) and the switch of their Discord Notices, a Server term. A visitor sees a sign-in prompt, and search engines never list it. The switch is one button with one next step. Off for a person who never had notices, or whose last message Discord refused: it leaves for Discord's page that adds the bot. Off because they turned it off: it turns on directly, and a refusal then offers that page. The return from Discord turns notices on by itself, once, and only with the `state` this tab sent; the query leaves the URL before anything is called, so a reload, Back or a pasted link never does. The section is absent when the server sends no notices. The language switch also saves the language the notices are written in.
+_Avoid_: Preferences, account page, profile
+
+**Notices Offer**:
+The line under the Lobby of an Open Squad that offers Discord Notices to a member who has them off, whatever the reason, and opens Settings. It waits for the snapshot and for the status, comes after everything else so it moves nothing, and stays dismissed on that browser.
+_Avoid_: Banner, popup, onboarding
+
 **Public Page**:
 A page made to be found in search: the landing, the Privacy Policy, the Terms of Use and the Game Pages. Each has one URL per language, English unprefixed and Portuguese under `/pt-br` (`/terms` and `/pt-br/terms`), and the URL alone decides its language; an unprefixed one sends a visitor whose choice (the language cookie, then the browser language) is Portuguese to its `/pt-br` twin. The app (the Squad Board, the Lobby, the admin panel) keeps one URL and renders in the visitor's choice.
 _Avoid_: Marketing page, static page, localized route
