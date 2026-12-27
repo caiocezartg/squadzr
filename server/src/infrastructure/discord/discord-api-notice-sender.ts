@@ -12,13 +12,17 @@ import { snowflake } from './discord-invite.schemas'
 import { discordNoticeCard } from './discord-notice-card'
 import {
   DISCORD_API_URL,
-  DISCORD_TIMEOUT_MS,
   askDiscord,
   sleepFor,
   type FetchLike,
   type Sleep,
 } from './discord-request'
 
+/**
+ * Longer than the invite lookup waits: Discord may take over 3 seconds to answer for a message it did
+ * deliver, and giving up on it would report a failure to someone who got the message.
+ */
+const NOTICE_TIMEOUT_MS = 8_000
 /** Discord's codes for a direct message it will not deliver: the app is not installed, or DMs are closed. */
 const REFUSED_CODES: ReadonlySet<number> = new Set([50278, 50007])
 
@@ -53,7 +57,7 @@ export class DiscordApiNoticeSender implements DiscordNoticeSender {
 
   constructor(private readonly options: DiscordApiNoticeSenderOptions) {
     this.fetchImpl = options.fetchImpl ?? fetch
-    this.timeoutMs = options.timeoutMs ?? DISCORD_TIMEOUT_MS
+    this.timeoutMs = options.timeoutMs ?? NOTICE_TIMEOUT_MS
     this.sleep = options.sleep ?? sleepFor
   }
 

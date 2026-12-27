@@ -177,6 +177,16 @@ describe('DiscordApiNoticeSender.send', () => {
     expect(discord.urls()).toHaveLength(2)
   })
 
+  it('waits 8 seconds for each answer, longer than the invite lookup', async () => {
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+    const discord = senderAnswering(json({ id: '1' }))
+
+    await discord.sender.send(toChannel, READY, 'en')
+
+    expect(timeout.mock.calls).toEqual([[8_000]])
+    timeout.mockRestore()
+  })
+
   it('abandons a request that takes longer than the timeout', async () => {
     const fetchImpl: FetchLike = (_url, init) =>
       new Promise((_resolve, reject) => {
