@@ -19,6 +19,7 @@ export class GetDiscordNoticesStatusUseCase implements IGetDiscordNoticesStatusU
   ) {}
 
   async execute({ userId }: GetDiscordNoticesStatusInput): Promise<DiscordNoticesStatusDto> {
+    if (!this.feature) return toDiscordNoticesStatus(null, null)
     return toDiscordNoticesStatus(this.feature, await this.settings.findByUserId(userId))
   }
 }

@@ -55,5 +55,6 @@ describe('GetDiscordNoticesStatusUseCase', () => {
       disabledReason: null,
       installUrl: null,
     })
+    expect(settings.findByUserId).not.toHaveBeenCalled()
   })
 })
