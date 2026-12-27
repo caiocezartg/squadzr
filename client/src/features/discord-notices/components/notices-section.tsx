@@ -1,14 +1,15 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { LoadError } from '@/components/ds/load-error'
+import { SettingsRow } from '@/components/ds/settings-row'
 import { useNoticesStatus } from '../notices-status'
 import { useNoticesActivation } from '../use-notices-activation'
-import { NoticesPanel } from './notices-panel'
+import { NoticesRow } from './notices-row'
+import { RowProblem } from './row-problem'
 
 /**
- * The Discord Notices section of the Settings page. The activation lives above the status, because a
- * return from Discord activates while a new document still reads it.
+ * Discord Notices on the Settings page. The activation lives above the status, because a return from
+ * Discord activates while a new document still reads it.
  */
 export function DiscordNoticesSection() {
   const t = useTranslations('settings.notices')
@@ -17,19 +18,22 @@ export function DiscordNoticesSection() {
 
   if (!status) {
     return isError ? (
-      <LoadError
-        message={t('loadError')}
-        retryLabel={t('tryAgain')}
-        onRetry={() => void refetch()}
-      />
+      <SettingsRow id="discord-notices" name={t('title')} description={t('description')}>
+        <div role="alert" className="col-span-full">
+          <RowProblem
+            text={t('loadError')}
+            action={t('tryAgain')}
+            onAction={() => void refetch()}
+          />
+        </div>
+      </SettingsRow>
     ) : (
-      <div
-        data-testid="discord-notices-skeleton"
-        className="bg-panel h-160 motion-safe:animate-pulse sm:h-90"
-      />
+      <div data-testid="discord-notices-skeleton" className="py-4.5">
+        <div className="bg-panel h-24 motion-safe:animate-pulse" />
+      </div>
     )
   }
   if (!status.available) return null
 
-  return <NoticesPanel status={status} activation={activation} />
+  return <NoticesRow status={status} activation={activation} />
 }

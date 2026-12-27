@@ -12,6 +12,7 @@ import AppLayout from '@/app/(app)/layout'
 import { SquadBoardPage } from '@/features/squad-board/page'
 import { boardSquads, createdSquad, memberSquad } from './fixtures'
 import { createTestQueryClient } from './harness'
+import { noticesOff, serveNoticesStatus } from './discord-notices-api'
 import { countHttpCalls, httpError, httpOk, onHttp } from './http-router'
 import { EnglishIntlProvider } from './intl'
 import { createHarnessNavigation } from './navigation'
@@ -55,6 +56,7 @@ beforeEach(() => {
   viewer.current = { ...viewer.current, cookie: null }
   onHttp('GET', '/api/rooms', () => httpOk(boardSquads))
   onHttp('GET', '/api/rooms/my', () => httpOk({ hosted: [createdSquad], joined: [memberSquad] }))
+  serveNoticesStatus(noticesOff)
 })
 
 describe('(app) layout server render', () => {
@@ -130,6 +132,44 @@ describe('(app) layout server render', () => {
     // The failed read is left out of what the browser receives, so its own read (my-squads.spec,
     // "reads the list in the browser") fetches the list.
     expect(countHttpCalls('GET', '/api/rooms/my')).toBe(1)
-    expect(state.queries.map((query) => query.queryKey)).toEqual([['squads']])
+    expect(state.queries.map((query) => query.queryKey)).toEqual([['squads'], ['discord-notices']])
+  })
+})
+
+describe('(app) layout, the status of Discord Notices', () => {
+  const NOTICES = '/api/discord-notices'
+
+  async function sentQueries(cookie: string | null) {
+    viewer.current = { ...viewer.current, cookie }
+    const layout = await AppLayout({ children: <p>The page</p> })
+    const { state } = layout.props as {
+      state: { queries: { queryKey: unknown[]; state: { data: unknown } }[] }
+    }
+    return state.queries
+  }
+
+  it('goes with the page to a signed-in viewer, so the Lobby paints knowing it', async () => {
+    const queries = await sentQueries(SESSION_COOKIE)
+
+    const sent = queries.find(({ queryKey }) => queryKey[0] === 'discord-notices')
+    expect(sent?.state.data).toEqual(noticesOff)
+  })
+
+  it.each([
+    ['a visitor', null],
+    ['a browser that dismissed the offer', `${SESSION_COOKIE}; squadzr-notices-offer=dismissed`],
+  ])('is not read for %s', async (_, cookie) => {
+    await sentQueries(cookie)
+
+    expect(countHttpCalls('GET', NOTICES)).toBe(0)
+  })
+
+  it('never holds the page: one slower than the sidebar is left to the browser', async () => {
+    onHttp('GET', NOTICES, () => new Promise(() => undefined))
+
+    const queries = await sentQueries(SESSION_COOKIE)
+
+    expect(countHttpCalls('GET', NOTICES)).toBe(1)
+    expect(queries.map(({ queryKey }) => queryKey[0])).not.toContain('discord-notices')
   })
 })

@@ -33,6 +33,11 @@ export interface LobbyView {
   /** The snapshot came from the socket, so what it says about readiness is what the viewer watched happen. */
   hasLiveSnapshot: boolean
   isReady: boolean
+  /**
+   * The Squad still has a slot. Before a snapshot the member view answers it, since a full Squad is Ready;
+   * it is false while neither says so.
+   */
+  isOpen: boolean
   connectionStatus: RealtimeStatus
   /** The code of the latest realtime error, translated by the page; null when none shows. */
   errorCode: string | null
@@ -105,6 +110,10 @@ export function useLobbyView(squadCode: string, channel: SquadChannel): LobbyVie
     [channel.snapshot]
   )
   const maxPlayers = squad?.maxPlayers ?? 5
+  const detailsHaveSlot =
+    details !== null &&
+    isRoomLobbyResponse(details) &&
+    details.players.length < details.room.maxPlayers
   const discordLink = channel.snapshot?.room.discordLink ?? null
   const discordCall = channel.snapshot?.room.discordCall ?? null
 
@@ -122,6 +131,7 @@ export function useLobbyView(squadCode: string, channel: SquadChannel): LobbyVie
     hasSnapshot: channel.snapshot !== null,
     hasLiveSnapshot: channel.snapshotIsLive,
     isReady: channel.snapshot?.readyAt != null,
+    isOpen: channel.snapshot ? channel.snapshot.readyAt == null : detailsHaveSlot,
     connectionStatus: channel.status,
     errorCode: channel.errorCode,
     dismissError: channel.dismissError,

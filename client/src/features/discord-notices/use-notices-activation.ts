@@ -9,7 +9,8 @@ import {
   retryWaitMs,
   type ActivationProblem,
 } from './activation-problem'
-import { NOTICES_PATH, noticesStatusQueryKey, useWriteNoticesStatus } from './notices-status'
+import { NOTICES_PATH, noticesStatusQueryKey } from './notices-contract'
+import { useWriteNoticesStatus } from './notices-status'
 import { useInstallReturn } from './use-install-return'
 
 /** What Discord returned after an install; empty when notices are turned back on. */

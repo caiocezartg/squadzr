@@ -3,7 +3,7 @@
  * from Discord. The page renders in the app shell's providers; HTTP answers from the route table.
  */
 
-import { act, fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { DiscordNoticesStatusDto } from '@squadzr/schemas'
 import { loadDocument } from '@/lib/load-document'
@@ -50,10 +50,22 @@ const activations = () =>
 
 const button = (name: string | RegExp) => screen.findByRole('button', { name })
 
-/** Presses the button that leaves for Discord and returns the state the page sent along. */
-async function leaveForDiscord(label: string): Promise<string> {
+const theSwitch = () => screen.findByRole('switch', { name: 'Discord notices' })
+
+/** Waits for the switch to rest where the server says notices are. */
+async function switchIs(position: 'on' | 'off'): Promise<HTMLElement> {
+  const found = await theSwitch()
+  await waitFor(() => {
+    expect(found).toHaveAttribute('aria-checked', String(position === 'on'))
+    expect(found).toHaveAttribute('aria-busy', 'false')
+  })
+  return found
+}
+
+/** Turns the switch on where that leaves for Discord, and returns the state the page sent along. */
+async function leaveForDiscord(): Promise<string> {
   const flow = renderSquadsFlow('/settings')
-  await flow.user.click(await button(label))
+  await flow.user.click(await switchIs('off'))
   const href = vi.mocked(loadDocument).mock.lastCall?.[0] ?? ''
   flow.unmount()
   return new URL(href).searchParams.get('state') ?? ''
@@ -66,7 +78,7 @@ async function returnFromDiscord(
   options?: RenderSquadsFlowOptions
 ) {
   serveNoticesStatus(status)
-  const state = await leaveForDiscord('Turn on notices')
+  const state = await leaveForDiscord()
   return renderSquadsFlow(`/settings?${query}&state=${state}`, options)
 }
 
@@ -85,7 +97,7 @@ describe('Settings, the account', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Settings' })).toBeInTheDocument()
     const account = screen.getByRole('region', { name: 'Account' })
     expect(account).toHaveTextContent('Caio Cezar')
-    expect(account).toHaveTextContent(/come from Discord/)
+    expect(account).toHaveTextContent('Name and picture come from Discord.')
     expect(account.querySelector('img')).not.toBeNull()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
@@ -106,22 +118,27 @@ describe('Settings, the account', () => {
     serveNoticesStatus(noticesOff)
     renderSquadsFlow('/settings')
 
-    await button('Turn on notices')
+    await switchIs('off')
     expect(screen.queryByText(/delete/i)).not.toBeInTheDocument()
   })
 })
 
 describe('Settings, Discord notices', () => {
-  it('says what arrives and how to remove the bot, on or off', async () => {
+  it('keeps what arrives and how to remove the bot in a closed disclosure, on or off', async () => {
     for (const status of [noticesOff, noticesOn]) {
       serveNoticesStatus(status)
-      const { unmount } = renderSquadsFlow('/settings')
+      const { user, unmount } = renderSquadsFlow('/settings')
 
-      const section = await screen.findByRole('region', { name: 'Discord notices' })
-      expect(section).toHaveTextContent('When your squad fills up')
-      expect(section).toHaveTextContent('When you become the host')
-      expect(section).toHaveTextContent('When your squad is closed')
-      expect(section).toHaveTextContent('Authorized Apps')
+      const summary = await screen.findByText('What do I get?')
+      const details = summary.closest('details') as HTMLDetailsElement
+      expect(details.open).toBe(false)
+      await user.click(summary)
+
+      expect(details.open).toBe(true)
+      expect(within(details).getAllByRole('listitem')).toHaveLength(3)
+      // The owner closing the Squad sends nothing, so the page must not promise it.
+      expect(details).toHaveTextContent('Your squad was closed by moderation or lost its host')
+      expect(details).toHaveTextContent('Authorized Apps')
       unmount()
     }
   })
@@ -132,24 +149,24 @@ describe('Settings, Discord notices', () => {
     renderSquadsFlow('/settings')
 
     expect(screen.getByTestId('discord-notices-skeleton')).toBeInTheDocument()
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
 
     await act(async () => status.resolve(httpOk(noticesOn)))
-    expect(await button('Turn off notices')).toBeEnabled()
+    await switchIs('on')
     expect(screen.queryByTestId('discord-notices-skeleton')).not.toBeInTheDocument()
   })
 
   it('shows a cached status at once on a second visit, while it is read again', async () => {
     serveNoticesStatus(noticesOn)
     const first = renderSquadsFlow('/settings')
-    await button('Turn off notices')
+    await switchIs('on')
     first.unmount()
     await first.queryClient.invalidateQueries()
     onHttp('GET', NOTICES, () => new Promise(() => undefined))
 
     renderSquadsFlow('/settings', { queryClient: first.queryClient })
 
-    expect(screen.getByRole('button', { name: 'Turn off notices' })).toBeInTheDocument()
+    expect(screen.getByRole('switch', { name: 'Discord notices' })).toBeChecked()
     expect(screen.queryByTestId('discord-notices-skeleton')).not.toBeInTheDocument()
   })
 
@@ -172,97 +189,146 @@ describe('Settings, Discord notices', () => {
     serveNoticesStatus(noticesOff)
     await user.click(await button('Try again'))
 
-    expect(await button('Turn on notices')).toBeEnabled()
+    await switchIs('off')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('sends a person who never had notices to Discord, without activating', async () => {
+  it('sends a person who never had notices to Discord, and says so before the click', async () => {
     serveNoticesStatus(noticesOff)
-    const state = await leaveForDiscord('Turn on notices')
+    const { unmount } = renderSquadsFlow('/settings')
+    expect(await theSwitch()).toHaveAccessibleDescription(/Turning it on opens Discord/)
+    unmount()
+
+    const state = await leaveForDiscord()
 
     expect(state).not.toBe('')
     expect(vi.mocked(loadDocument).mock.lastCall?.[0]).toBe(`${INSTALL_URL}&state=${state}`)
     expect(activations()).toEqual([])
   })
 
-  it('explains a refusal and sends the person back to Discord, without activating', async () => {
-    serveNoticesStatus({ ...noticesOff, disabledReason: 'refused' })
-    const { user } = renderSquadsFlow('/settings')
+  it.each(['switch', 'button'] as const)(
+    'explains a refusal in one sentence and goes back to Discord from its %s',
+    async (role) => {
+      serveNoticesStatus({ ...noticesOff, disabledReason: 'refused' })
+      const { user } = renderSquadsFlow('/settings')
 
-    expect(await screen.findByText(/Discord refused the bot's message/)).toBeInTheDocument()
-    await user.click(await button('Add the bot'))
+      expect(await screen.findByText(/Discord refused the bot's message/)).toBeInTheDocument()
+      await switchIs('off')
+      await user.click(
+        screen.getByRole(role, { name: role === 'switch' ? 'Discord notices' : 'Add it again' })
+      )
 
-    expect(loadDocument).toHaveBeenCalledOnce()
-    expect(activations()).toEqual([])
-  })
+      expect(loadDocument).toHaveBeenCalledOnce()
+      expect(activations()).toEqual([])
+    }
+  )
 
   it('turns notices the person turned off back on directly, with no code', async () => {
     serveNoticesStatus({ ...noticesOff, disabledReason: 'user' })
     answerActivation(() => httpOk(noticesOn))
     const { user } = renderSquadsFlow('/settings')
+    expect(await theSwitch()).not.toHaveAccessibleDescription(/opens Discord/)
 
-    await user.click(await button('Turn on notices'))
+    await user.click(await switchIs('off'))
 
-    expect(await button('Turn off notices')).toBeEnabled()
-    expect(screen.getByRole('status')).toHaveTextContent('Notices are on')
+    await switchIs('on')
     expect(activations()).toEqual([{ locale: 'en' }])
     expect(loadDocument).not.toHaveBeenCalled()
   })
 
-  it('keeps keyboard focus on the button from off to on', async () => {
-    const answer = deferred<MockHttpResponse>()
-    serveNoticesStatus({ ...noticesOff, disabledReason: 'user' })
-    answerActivation(() => answer.promise)
-    const { user } = renderSquadsFlow('/settings')
-    const turnOn = await button('Turn on notices')
+  it.each(['{Enter}', ' '])(
+    'works by keyboard (%s): busy and off, then on, with focus',
+    async (key) => {
+      const answer = deferred<MockHttpResponse>()
+      serveNoticesStatus({ ...noticesOff, disabledReason: 'user' })
+      answerActivation(() => answer.promise)
+      const { user } = renderSquadsFlow('/settings')
+      const found = await switchIs('off')
 
-    turnOn.focus()
-    await user.keyboard('{Enter}')
-    expect(await button('Turning on…')).toHaveFocus()
-    await act(async () => answer.resolve(httpOk(noticesOn)))
+      found.focus()
+      await user.keyboard(key)
+      await waitFor(() => expect(found).toHaveAttribute('aria-busy', 'true'))
+      expect(found).not.toBeChecked()
+      expect(screen.getByRole('status')).toHaveTextContent('Turning on…')
+      await act(async () => answer.resolve(httpOk(noticesOn)))
 
-    expect(await button('Turn off notices')).toHaveFocus()
-  })
+      expect(await switchIs('on')).toBe(found)
+      expect(found).toHaveFocus()
+    }
+  )
 
   it('offers the install page when turning them back on is refused', async () => {
     serveNoticesStatus({ ...noticesOff, disabledReason: 'user' })
     answerActivation(() => apiError(422, 'DISCORD_DM_REFUSED'))
     const { user } = renderSquadsFlow('/settings')
 
-    await user.click(await button('Turn on notices'))
-    await user.click(await button('Add the bot'))
+    await user.click(await switchIs('off'))
+    await user.click(await button('Add it again'))
 
+    await switchIs('off')
     expect(loadDocument).toHaveBeenCalledOnce()
     expect(activations()).toHaveLength(1)
   })
 
-  it('turns notices off, and then offers to turn them on directly', async () => {
+  it('turns notices off, and then turns them on directly', async () => {
+    const answer = deferred<MockHttpResponse>()
     serveNoticesStatus(noticesOn)
-    onHttp('DELETE', NOTICES, () => ({ status: 204 }))
+    onHttp('DELETE', NOTICES, () => answer.promise)
     answerActivation(() => httpOk(noticesOn))
     const { user } = renderSquadsFlow('/settings')
+    const found = await switchIs('on')
 
-    await user.click(await button('Turn off notices'))
-    await user.click(await button('Turn on notices'))
+    await user.click(found)
+    // Notices are on until the server says otherwise.
+    await waitFor(() => expect(found).toHaveAttribute('aria-busy', 'true'))
+    expect(found).toBeChecked()
+    await act(async () => answer.resolve({ status: 204 }))
+    await user.click(await switchIs('off'))
 
-    expect(await button('Turn off notices')).toBeEnabled()
+    await switchIs('on')
     expect(activations()).toEqual([{ locale: 'en' }])
   })
 
-  it('keeps notices on and says so when turning them off fails', async () => {
+  it('stays on and offers another try when turning them off fails', async () => {
     serveNoticesStatus(noticesOn)
     onHttp('DELETE', NOTICES, () => apiError(500, 'INTERNAL_ERROR'))
     const { user } = renderSquadsFlow('/settings')
 
-    await user.click(await button('Turn off notices'))
+    await user.click(await switchIs('on'))
+    expect(await screen.findByText('We could not turn off your notices.')).toBeInTheDocument()
+    await switchIs('on')
 
-    await waitFor(() => expect(toastStore.errorCalls).toHaveLength(1))
-    expect(await button('Turn off notices')).toBeEnabled()
+    onHttp('DELETE', NOTICES, () => ({ status: 204 }))
+    await user.click(await button('Try again'))
+    expect(await switchIs('off')).toHaveFocus()
   })
+
+  it.each([
+    ['on', 'POST', { ...noticesOff, disabledReason: 'user' }],
+    ['off', 'DELETE', noticesOn],
+  ] as const)(
+    'asks for a sign-in when the session ended before turning them %s',
+    async (_, method, status) => {
+      serveNoticesStatus(status)
+      onHttp(method, NOTICES, () => apiError(401, 'UNAUTHORIZED'))
+      const { user } = renderSquadsFlow('/settings')
+
+      await user.click(await theSwitch())
+      expect(await screen.findByText('Your session ended.')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /Try again/ })).not.toBeInTheDocument()
+      await user.click(await button('Sign in again'))
+
+      expect(authStore.signInSocialCalls).toEqual([
+        { provider: 'discord', callbackURL: `${window.location.origin}/settings` },
+      ])
+      expect(countHttpCalls(method, NOTICES)).toBe(1)
+    }
+  )
 
   it('stays put and says so when the browser cannot keep the state', async () => {
     serveNoticesStatus(noticesOff)
     const { user } = renderSquadsFlow('/settings')
-    const turnOn = await button('Turn on notices')
+    const turnOn = await switchIs('off')
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Blocked', 'SecurityError')
     })
@@ -281,43 +347,45 @@ describe('Settings, the return from Discord', () => {
     answerActivation(() => answer.promise)
     const { navigation } = await returnFromDiscord(noticesOff, 'code=abc', { strictMode })
 
-    const busy = await button('Turning on…')
+    const busy = await theSwitch()
+    await waitFor(() => expect(busy).toHaveAttribute('aria-busy', 'true'))
     expect(busy).toHaveAttribute('aria-disabled', 'true')
+    expect(busy).not.toBeChecked()
     fireEvent.click(busy)
     // The query is gone before the answer, so a reload in the meantime has nothing to repeat.
     expect(window.location.pathname + window.location.search).toBe('/settings')
     expect(navigation.history.location.search).toBe('')
 
     await act(async () => answer.resolve(httpOk(noticesOn)))
-    expect(await button('Turn off notices')).toBeEnabled()
+    await switchIs('on')
     expect(activations()).toEqual([{ locale: 'en', code: 'abc' }])
   })
 
   it('does not let an older status read overwrite the activation', async () => {
     const lateStatus = deferred<MockHttpResponse>()
     serveNoticesStatus(noticesOff)
-    const state = await leaveForDiscord('Turn on notices')
+    const state = await leaveForDiscord()
     onHttp('GET', NOTICES, () => lateStatus.promise)
     answerActivation(() => httpOk(noticesOn))
 
     renderSquadsFlow(`/settings?code=abc&state=${state}`)
-    await button('Turn off notices')
+    await switchIs('on')
     await act(async () => lateStatus.resolve(httpOk(noticesOff)))
 
-    expect(await button('Turn off notices')).toBeEnabled()
+    await switchIs('on')
   })
 
   it('never activates again: not on a reload, nor from the same link', async () => {
     answerActivation(() => httpOk(noticesOn))
     const first = await returnFromDiscord(noticesOff, 'code=abc')
     const spentLink = getHttpLog().length
-    await button('Turn off notices')
+    await switchIs('on')
     first.unmount()
     expect(spentLink).toBeGreaterThan(0)
 
     renderSquadsFlow('/settings').unmount()
     renderSquadsFlow('/settings?code=abc&state=spent')
-    await button('Turn on notices')
+    await switchIs('off')
     await settleNavigation()
 
     expect(activations()).toHaveLength(1)
@@ -328,7 +396,7 @@ describe('Settings, the return from Discord', () => {
     serveNoticesStatus(noticesOff)
     renderSquadsFlow('/settings?code=stolen&state=theirs')
 
-    await button('Turn on notices')
+    await switchIs('off')
     expect(activations()).toEqual([])
     expect(window.location.search).toBe('')
   })
@@ -341,8 +409,17 @@ describe('Settings, the return from Discord', () => {
     expect(window.location.search).toBe('')
 
     vi.mocked(loadDocument).mockClear()
-    await user.click(await button('Turn on notices'))
+    await user.click(await button('Add the bot'))
     expect(loadDocument).toHaveBeenCalledOnce()
+  })
+
+  it('says the bot was not added when the return has the right state but no code', async () => {
+    await returnFromDiscord(noticesOff, '')
+
+    expect(await screen.findByText(/You did not add the bot/)).toBeInTheDocument()
+    await switchIs('off')
+    expect(activations()).toEqual([])
+    expect(window.location.search).toBe('')
   })
 
   it('cleans the URL for a visitor whose session ended meanwhile, and calls nothing', async () => {
@@ -358,7 +435,8 @@ describe('Settings, the return from Discord', () => {
     await returnFromDiscord(noticesOff, 'code=abc')
 
     expect(await screen.findByText(/Discord refused the bot's message/)).toBeInTheDocument()
-    expect(await button('Add the bot')).toBeEnabled()
+    await switchIs('off')
+    expect(await button('Add it again')).toBeEnabled()
   })
 
   it('asks for a new install when Discord does not take the code', async () => {
@@ -366,7 +444,8 @@ describe('Settings, the return from Discord', () => {
     await returnFromDiscord(noticesOff, 'code=abc')
 
     expect(await screen.findByText(/no longer valid/)).toBeInTheDocument()
-    expect(await button('Add the bot')).toBeEnabled()
+    await switchIs('off')
+    expect(await button('Add it again')).toBeEnabled()
   })
 
   it('tries again with the same code after an outage', async () => {
@@ -377,7 +456,7 @@ describe('Settings, the return from Discord', () => {
     answerActivation(() => httpOk(noticesOn))
     await user.click(await button('Try again'))
 
-    expect(await button('Turn off notices')).toBeEnabled()
+    await switchIs('on')
     expect(activations()).toEqual([
       { locale: 'en', code: 'abc' },
       { locale: 'en', code: 'abc' },
@@ -385,35 +464,45 @@ describe('Settings, the return from Discord', () => {
   })
 
   it('hides the section when the server stopped sending notices meanwhile', async () => {
-    const flow = await returnFromDiscord(noticesOff, 'x=1')
-    await button('Turn on notices')
-    flow.unmount()
-
     serveNoticesStatus({ ...noticesOff, disabledReason: 'user' })
     answerActivation(() => {
       serveNoticesStatus(noticesUnavailable)
       return apiError(503, 'DISCORD_NOTICES_UNAVAILABLE')
     })
     const { user } = renderSquadsFlow('/settings')
-    await user.click(await button('Turn on notices'))
+    await user.click(await switchIs('off'))
 
     await waitFor(() => expect(screen.queryByText('Discord notices')).not.toBeInTheDocument())
   })
 })
 
 describe('Settings, too many activations', () => {
-  it('counts the wait down on the button and unlocks by itself', async () => {
-    serveNoticesStatus({ ...noticesOff, disabledReason: 'user' })
-    answerActivation(() => apiError(429, 'RATE_LIMITED', 90_000))
-    renderSquadsFlow('/settings')
-    const turnOn = await button('Turn on notices')
-
+  it('says the right wait from the first paint, counts it down and unlocks by itself', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     try {
+      serveNoticesStatus({ ...noticesOff, disabledReason: 'user' })
+      answerActivation(() => apiError(429, 'RATE_LIMITED', 90_000))
+      const painted: string[] = []
+      renderSquadsFlow('/settings')
+      const turnOn = await switchIs('off')
+      // The page stays open for a while before the first try.
+      await act(() => vi.advanceTimersByTimeAsync(300_000))
+      const observer = new MutationObserver(() => {
+        const action = screen.queryByRole('button', { name: /^Try again/ })
+        if (action) painted.push(action.textContent)
+      })
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true })
+
       fireEvent.click(turnOn)
-      const waiting = await button('Try again in 2 min')
+      const waiting = await button(/^Try again/)
+      await act(() => vi.advanceTimersByTimeAsync(0))
+      observer.disconnect()
+      expect(new Set(painted)).toEqual(new Set(['Try again in 2 min']))
       expect(waiting).toHaveAttribute('aria-disabled', 'true')
+      expect(turnOn).toHaveAttribute('aria-disabled', 'true')
+      expect(turnOn).not.toBeChecked()
       fireEvent.click(waiting)
+      fireEvent.click(turnOn)
       expect(screen.getByRole('status')).toHaveTextContent(/Too many tries/)
 
       await act(() => vi.advanceTimersByTimeAsync(60_000))
@@ -422,6 +511,7 @@ describe('Settings, too many activations', () => {
       await act(() => vi.advanceTimersByTimeAsync(31_000))
       expect(waiting).toHaveAccessibleName('Try again')
       expect(waiting).not.toHaveAttribute('aria-disabled')
+      expect(turnOn).not.toHaveAttribute('aria-disabled')
     } finally {
       vi.useRealTimers()
     }

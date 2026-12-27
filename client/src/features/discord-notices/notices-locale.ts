@@ -1,6 +1,6 @@
 import type { Locale } from '@squadzr/schemas'
 import { api } from '@/lib/api'
-import { NOTICES_PATH } from './notices-status'
+import { NOTICES_PATH } from './notices-contract'
 
 /**
  * Saves the language the viewer's Discord Notices are written in; the server ignores it for a person

@@ -565,60 +565,37 @@
     },
     "account": {
       "title": "Conta",
-      "followsDiscord": "Seu nome e sua foto vêm do Discord. Mudou lá, muda aqui no próximo login."
+      "followsDiscord": "Nome e foto vêm do Discord."
     },
     "notices": {
       "title": "Avisos no Discord",
-      "description": "Pode fechar o SQUADZR. O bot te avisa no privado do Discord.",
-      "moments": {
-        "completed": {
-          "title": "Quando seu squad completar",
-          "text": "Com o link da call, pra você entrar na hora."
-        },
-        "host": {
-          "title": "Quando você virar o dono",
-          "text": "O dono saiu e agora o squad é seu."
-        },
-        "closed": {
-          "title": "Quando seu squad for fechado",
-          "text": "Pra você não ficar esperando à toa."
-        }
-      },
-      "on": "Avisos ligados",
-      "turnOn": "Ligar avisos",
+      "description": "O bot te chama no privado quando seu squad completar.",
+      "installHint": "Ligar abre o Discord pra você adicionar o bot.",
       "turningOn": "Ligando…",
-      "turnOff": "Desligar avisos",
       "turningOff": "Desligando…",
       "addBot": "Adicionar o bot",
+      "addAgain": "Adicionar de novo",
+      "signInAgain": "Entrar de novo",
       "tryAgain": "Tentar de novo",
       "tryAgainInMinutes": "Tentar de novo em {count} min",
       "tryAgainInSeconds": "Tentar de novo em {count} s",
-      "hintInstall": "O Discord abre pra você adicionar o bot do SQUADZR à sua conta. Depois você volta pra cá.",
-      "hintDirect": "O bot te manda uma mensagem no Discord pra confirmar.",
       "problems": {
-        "not_added": {
-          "title": "Você não adicionou o bot",
-          "text": "Os avisos continuam desligados."
-        },
-        "refused": {
-          "title": "O Discord recusou a mensagem do bot",
-          "text": "Adicione o bot com a mesma conta do Discord que você usa aqui. Se ele já estiver lá, veja se você não bloqueou o bot e se aceita mensagens diretas."
-        },
-        "expired": {
-          "title": "A autorização do Discord não vale mais",
-          "text": "Adicione o bot de novo pra ligar os avisos."
-        },
-        "wait": {
-          "title": "Foram tentativas demais em pouco tempo",
-          "text": "Espere um pouco pra tentar de novo."
-        },
-        "failed": {
-          "title": "Não conseguimos ligar seus avisos",
-          "text": "Tente de novo em alguns segundos."
-        }
+        "not_added": "Você não adicionou o bot.",
+        "refused": "O Discord recusou a mensagem do bot. Veja se você não bloqueou o bot.",
+        "expired": "A autorização do Discord não vale mais.",
+        "wait": "Foram tentativas demais em pouco tempo.",
+        "signed_out": "Sua sessão acabou.",
+        "failed": "Não conseguimos ligar seus avisos.",
+        "turn_off_failed": "Não conseguimos desligar seus avisos."
       },
       "loadError": "Não conseguimos carregar seus avisos.",
-      "removal": "Desligar os avisos não tira o bot da sua conta. Pra tirar, abra o Discord em <path>Configurações do usuário → Aplicativos autorizados</path> e desautorize o SQUADZR."
+      "details": {
+        "summary": "O que eu recebo?",
+        "completed": "Seu squad completou, com o link da call",
+        "host": "Você virou o dono do squad",
+        "closed": "Seu squad foi fechado pela moderação ou ficou sem dono",
+        "removal": "Pra tirar o bot da sua conta, abra Configurações do usuário → Aplicativos autorizados no Discord."
+      }
     },
     "offer": {
       "label": "Avisos no Discord",

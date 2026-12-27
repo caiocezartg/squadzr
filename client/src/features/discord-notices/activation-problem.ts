@@ -1,17 +1,28 @@
-import type { DiscordNoticesDisabledReason } from '@squadzr/schemas'
+import type { DiscordNoticesStatusDto } from '@squadzr/schemas'
 import { ApiClientError } from '@/lib/api'
+import { isUnauthorized } from '@/lib/api-contract'
 
 /**
  * Why notices did not turn on. `not_added`: the person cancelled on Discord. `refused`: Discord refused
  * the bot's message. `expired`: Discord did not take the install's code. `wait`: too many tries, with the
- * time to wait. `failed`: anything another try can fix.
+ * time to wait. `signed_out`: the session ended. `failed`: anything another try can fix.
  */
-export type ActivationProblem = 'not_added' | 'refused' | 'expired' | 'wait' | 'failed'
+export type ActivationProblem =
+  | 'not_added'
+  | 'refused'
+  | 'expired'
+  | 'wait'
+  | 'signed_out'
+  | 'failed'
 
-/** What the button does: turn notices on, add the bot on Discord first, or repeat the failed call. */
-export type ActivationStep = 'activate' | 'install' | 'retry'
+/**
+ * What the switch does next: turn notices on or off, add the bot on Discord first, repeat the activation
+ * that failed, or sign in again.
+ */
+export type NoticesStep = 'activate' | 'install' | 'retry' | 'turn_off' | 'sign_in'
 
 export function activationProblem(error: Error): ActivationProblem {
+  if (isUnauthorized(error)) return 'signed_out'
   if (hasCode(error, 'DISCORD_DM_REFUSED')) return 'refused'
   if (hasCode(error, 'INVALID_DISCORD_CODE')) return 'expired'
   return retryWaitMs(error) > 0 ? 'wait' : 'failed'
@@ -36,9 +47,11 @@ function hasCode(error: Error, code: string): boolean {
  * Anyone else, and anyone Discord just refused, adds the bot first.
  */
 export function nextStep(
-  disabledReason: DiscordNoticesDisabledReason | null,
+  { enabled, disabledReason }: Pick<DiscordNoticesStatusDto, 'enabled' | 'disabledReason'>,
   problem: ActivationProblem | null
-): ActivationStep {
+): NoticesStep {
+  if (problem === 'signed_out') return 'sign_in'
+  if (enabled) return 'turn_off'
   if (problem === 'failed' || problem === 'wait') return 'retry'
   if (problem !== null) return 'install'
   return disabledReason === 'user' ? 'activate' : 'install'

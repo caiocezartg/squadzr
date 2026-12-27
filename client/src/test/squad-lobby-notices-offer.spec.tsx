@@ -1,4 +1,10 @@
-/** The Lobby's offer of Discord Notices (issue #261): who sees it, when, and how it goes away. */
+/**
+ * The Lobby's offer of Discord Notices (issue #261): who sees it, when, where, and how it goes away.
+ *
+ * An offer known when the Lobby paints is rendered twice, each copy hidden by CSS at the widths of the
+ * other: below the seats on the single-column Lobby, and below the panels beside the cover. The suite has
+ * no stylesheet, so it finds both.
+ */
 
 import { act, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -11,17 +17,36 @@ import {
   serveNoticesStatus,
 } from './discord-notices-api'
 import { lobbySnapshot, lobbySquad, lobbySquadResponse, readyLobbySnapshot } from './fixtures'
-import { renderSquadsFlow, type RenderSquadsFlowOptions } from './harness'
+import { createTestQueryClient, renderSquadsFlow, type RenderSquadsFlowOptions } from './harness'
 import { countHttpCalls, httpError, httpOk, onHttp, type MockHttpResponse } from './http-router'
 import { openLatestWebSocket, sendFromServer } from './ws-flows'
 
 const LOBBY = `/squads/${lobbySquad.code}`
 const { discordLink: _link, discordCall: _call, ...publicSquad } = lobbySquad
 
-const offer = () => screen.queryByRole('complementary', { name: 'Discord notices' })
+const offers = () => screen.queryAllByRole('complementary', { name: 'Discord notices' })
+
+const follows = (earlier: Element, later: Element) =>
+  Boolean(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING)
+
+/** Where each offer sits among the Lobby's panels. */
+const places = () => {
+  const seats = screen.getByRole('region', { name: 'Members' })
+  const invite = screen.getByRole('region', { name: 'Discord invite' })
+  return offers().map((offer) =>
+    follows(invite, offer) ? 'end' : follows(seats, offer) ? 'below the seats' : 'above'
+  )
+}
+
+/** The cache of a browser whose page came with the status, as the layout sends it. */
+function clientKnowing(status: DiscordNoticesStatusDto) {
+  const queryClient = createTestQueryClient()
+  queryClient.setQueryData(['discord-notices'], status)
+  return queryClient
+}
 
 beforeEach(() => {
-  window.localStorage.clear()
+  document.cookie = 'squadzr-notices-offer=; path=/; max-age=0'
   onHttp('GET', '/api/rooms/:code', () => httpOk(lobbySquadResponse))
 })
 
@@ -51,16 +76,38 @@ describe('the notices offer in the Lobby', () => {
     expect(navigation.calls).toEqual([{ method: 'push', href: '/settings' }])
   })
 
-  it('is not a dialog, and comes after the seats and the invite, so nothing above it moves', async () => {
+  it('is in place with the first paint of the Lobby, before the snapshot, and stays there', async () => {
+    renderSquadsFlow(LOBBY, { queryClient: clientKnowing(noticesOff) })
+    await screen.findByText(lobbySquad.name)
+
+    expect(places()).toEqual(['below the seats', 'end'])
+    const [first] = offers()
+    openLatestWebSocket()
+    sendFromServer({ type: 'room_snapshot', payload: lobbySnapshot() })
+    await screen.findByText('2/3 players')
+
+    expect(places()).toEqual(['below the seats', 'end'])
+    expect(offers()[0]).toBe(first)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('goes to the end of the page when the status arrives after the Lobby painted', async () => {
     serveNoticesStatus(noticesOff)
     await openLobby()
     await screen.findByRole('link', { name: 'Turn on notices' })
 
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    const invite = screen.getByRole('region', { name: 'Discord invite' })
-    expect(
-      invite.compareDocumentPosition(offer() as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy()
+    expect(places()).toEqual(['end'])
+  })
+
+  it('keeps its place, out of sight, when notices turn on elsewhere', async () => {
+    const queryClient = clientKnowing(noticesOff)
+    await openLobby(lobbySnapshot(), { queryClient })
+    const [first] = offers()
+
+    act(() => queryClient.setQueryData(['discord-notices'], noticesOn))
+
+    await waitFor(() => expect(first).toHaveClass('invisible'))
+    expect(first).toBeInTheDocument()
   })
 
   it.each([
@@ -72,7 +119,7 @@ describe('the notices offer in the Lobby', () => {
 
     await statusWasRead()
     await screen.findByText('2/3 players')
-    expect(offer()).not.toBeInTheDocument()
+    expect(offers()).toEqual([])
   })
 
   it('is hidden while the status is unknown, and when it cannot be read', async () => {
@@ -81,36 +128,35 @@ describe('the notices offer in the Lobby', () => {
     await openLobby()
 
     await statusWasRead()
-    expect(offer()).not.toBeInTheDocument()
+    expect(offers()).toEqual([])
 
     await act(async () =>
       status.resolve(httpError(500, { error: 'INTERNAL_ERROR', message: 'failed' }))
     )
-    expect(offer()).not.toBeInTheDocument()
+    expect(offers()).toEqual([])
   })
 
-  it('never shows before the snapshot says the Squad is still open', async () => {
-    serveNoticesStatus(noticesOff)
-    renderSquadsFlow(LOBBY)
+  it('never shows in a Squad whose details say it is full, before the snapshot either', async () => {
+    const full = { ...lobbySquadResponse.room, maxPlayers: 1 }
+    onHttp('GET', '/api/rooms/:code', () => httpOk({ ...lobbySquadResponse, room: full }))
+    renderSquadsFlow(LOBBY, { queryClient: clientKnowing(noticesOff) })
     await screen.findByText(lobbySquad.name)
 
-    expect(offer()).not.toBeInTheDocument()
+    expect(offers()).toEqual([])
     openLatestWebSocket()
     sendFromServer({ type: 'room_snapshot', payload: readyLobbySnapshot() })
 
     await screen.findByRole('heading', { name: "Let's go to Discord" })
-    expect(offer()).not.toBeInTheDocument()
-    expect(countHttpCalls('GET', '/api/discord-notices')).toBe(0)
+    expect(offers()).toEqual([])
   })
 
   it('leaves when the Squad becomes Ready', async () => {
-    serveNoticesStatus(noticesOff)
-    await openLobby()
-    await screen.findByRole('link', { name: 'Turn on notices' })
+    await openLobby(lobbySnapshot(), { queryClient: clientKnowing(noticesOff) })
+    expect(offers()).toHaveLength(2)
 
     sendFromServer({ type: 'room_snapshot', payload: readyLobbySnapshot() })
 
-    await waitFor(() => expect(offer()).not.toBeInTheDocument())
+    await waitFor(() => expect(offers()).toEqual([]))
   })
 
   it('is hidden for a non-member, who is not even asked about', async () => {
@@ -121,7 +167,7 @@ describe('the notices offer in the Lobby', () => {
     })
 
     await screen.findByRole('button', { name: 'Join squad' })
-    expect(offer()).not.toBeInTheDocument()
+    expect(offers()).toEqual([])
     expect(countHttpCalls('GET', '/api/discord-notices')).toBe(0)
   })
 
@@ -130,12 +176,12 @@ describe('the notices offer in the Lobby', () => {
     const first = await openLobby()
 
     await first.user.click(await screen.findByRole('button', { name: 'Dismiss' }))
-    expect(offer()).not.toBeInTheDocument()
+    expect(offers()).toEqual([])
     first.unmount()
 
     await openLobby()
     await screen.findByText('2/3 players')
-    expect(offer()).not.toBeInTheDocument()
+    expect(offers()).toEqual([])
     expect(countHttpCalls('GET', '/api/discord-notices')).toBe(1)
   })
 })

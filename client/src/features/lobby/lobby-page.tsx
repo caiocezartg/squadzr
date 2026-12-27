@@ -8,7 +8,7 @@ import { AlertBox } from '@/components/ui/alert-box'
 import { MotionProvider } from '@/components/ui/motion-provider'
 import { useSession } from '@/hooks/use-session'
 import { translateErrorCode } from '@/lib/error-messages'
-import { DiscordNoticesOffer } from '@/features/discord-notices'
+import { DiscordNoticesOffer, useNoticesOffer } from '@/features/discord-notices'
 import { useJoinSquad } from '@/features/squad-joining/join'
 import { SquadChatDock, useSquadTyping } from '@/features/squad-chat'
 import { LockedInvite, ReadyInvite } from './components/discord-invite'
@@ -138,23 +138,14 @@ function LobbyContent({ squadCode, channel }: LobbyContentProps) {
         <AlertBox message={translateErrorCode(lobby.errorCode, t)} onClose={lobby.dismissError} />
       )}
 
-      <LobbyColumns cover={<LobbyCover squad={lobby.squad} />}>
-        <MembersPanel
-          key={squadCode}
-          squadCode={squadCode}
-          players={lobby.players}
-          maxPlayers={lobby.maxPlayers}
-          presence={lobby.presence}
-          viewerId={session.user.id}
-          isReady={lobby.isReady}
-          pending={!lobby.hasSnapshot}
-          typingIds={typing.typingIds}
-        />
-        <MemberInvite squadCode={squadCode} lobby={lobby} entering={readyEntrance} />
-      </LobbyColumns>
-
-      {/* Only the snapshot tells an Open Squad from a Ready one, so the offer waits for it. */}
-      {lobby.hasSnapshot && !lobby.isReady && <DiscordNoticesOffer />}
+      <MemberPanels
+        key={`panels-${squadCode}`}
+        squadCode={squadCode}
+        lobby={lobby}
+        viewerId={session.user.id}
+        typingIds={typing.typingIds}
+        entering={readyEntrance}
+      />
 
       <SquadChatDock
         key={squadCode}
@@ -165,6 +156,44 @@ function LobbyContent({ squadCode, channel }: LobbyContentProps) {
         typers={typing.typers}
       />
     </div>
+  )
+}
+
+interface MemberPanelsProps {
+  squadCode: string
+  lobby: LobbyView
+  viewerId: string
+  typingIds: ReadonlySet<string>
+  entering: boolean
+}
+
+/**
+ * The cover, the seats and the invite, with the offer of Discord Notices. An offer known with the first
+ * paint goes below the seats where the panels stack, and below them all where they sit side by side. A
+ * late one goes last at every width, so nothing on screen moves.
+ */
+function MemberPanels({ squadCode, lobby, viewerId, typingIds, entering }: MemberPanelsProps) {
+  const offer = useNoticesOffer(lobby.isOpen)
+  const inPlace = offer?.timing === 'in_place'
+
+  return (
+    <>
+      <LobbyColumns cover={<LobbyCover squad={lobby.squad} />}>
+        <MembersPanel
+          squadCode={squadCode}
+          players={lobby.players}
+          maxPlayers={lobby.maxPlayers}
+          presence={lobby.presence}
+          viewerId={viewerId}
+          isReady={lobby.isReady}
+          pending={!lobby.hasSnapshot}
+          typingIds={typingIds}
+        />
+        {inPlace && <DiscordNoticesOffer offer={offer} className="lg:hidden" />}
+        <MemberInvite squadCode={squadCode} lobby={lobby} entering={entering} />
+      </LobbyColumns>
+      {offer && <DiscordNoticesOffer offer={offer} className={inPlace ? 'max-lg:hidden' : ''} />}
+    </>
   )
 }
 
