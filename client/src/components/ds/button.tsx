@@ -1,4 +1,4 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 import { AppLink } from '@/components/layout/app-link'
 import { cn } from '@/lib/utils'
 
@@ -111,7 +111,7 @@ type ActionButtonProps = ButtonOptions &
   Omit<
     ButtonHTMLAttributes<HTMLButtonElement>,
     'children' | 'className' | 'disabled' | 'aria-label'
-  > & { readonly href?: undefined }
+  > & { readonly href?: undefined; readonly ref?: Ref<HTMLButtonElement> }
 
 type LinkButtonProps = ButtonOptions &
   ButtonContent &

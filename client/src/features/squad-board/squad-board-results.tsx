@@ -2,10 +2,11 @@ import { useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
 import { useSession } from '@/hooks/use-session'
 import { useCreateSquadLauncher } from '@/components/layout/create-squad-launcher'
+import { EmptyState } from '@/components/ds/empty-state'
 import { Pagination } from '@/components/ds/pagination'
+import { SquadsIcon } from '@/components/icons/squad-icons'
 import { SquadGrid, querySquadList, type SquadListQuery } from '@/features/squad-list'
 import type { SquadJoining } from '@/features/squad-joining'
-import { EmptyState } from './components/empty-state'
 import { useSquadBoardSquads } from './use-squad-board-data'
 
 export interface SquadBoardResultsProps {
@@ -81,6 +82,7 @@ function BoardEmptyState({ searchActive }: { readonly searchActive: boolean }) {
 
   return (
     <EmptyState
+      icon={<SquadsIcon />}
       title={searchActive ? t('squads.page.emptyTitleFiltered') : t('squads.page.emptyTitle')}
       description={
         searchActive ? t('squads.page.emptyDescriptionFiltered') : t('squads.page.emptyDescription')

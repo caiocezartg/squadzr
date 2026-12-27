@@ -10,7 +10,7 @@ import { hasSessionCookie } from '@/lib/server/session-cookie'
 import { getRequestViewer } from '@/lib/server/viewer'
 
 /**
- * The shell of the app pages (Squad Board, Lobby). It starts the sidebar's reads on the server and
+ * The shell of the app pages (Squad Board, Games, Lobby). It starts the sidebar's reads on the server and
  * waits for them, two seconds each at most, so the counts are in the HTML; a failed read is left to
  * the browser. The viewer's squads are read only with a session cookie, since the read would answer
  * 401 without one. The layout stays mounted between pages, so it renders once per full load. A

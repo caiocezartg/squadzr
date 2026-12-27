@@ -20,6 +20,7 @@ import { AppShell } from '@/components/layout/app-shell'
 import { DocumentTitle } from '@/components/layout/document-title'
 import { RealtimeUpdateNotice } from '@/components/layout/realtime-update-notice'
 import { LobbyPage } from '@/features/lobby/page'
+import { GamesCatalogPage } from '@/features/games-catalog/page'
 import { SquadBoardPage } from '@/features/squad-board/page'
 import { EnglishIntlProvider } from './intl'
 import { createHarnessNavigation } from './navigation'
@@ -45,6 +46,7 @@ function SquadsScene() {
   const pathname = usePathname()
 
   if (pathname === '/squads') return <SquadBoardPage />
+  if (pathname === '/games') return <GamesCatalogPage />
 
   const code = /^\/squads\/([^/]+)$/.exec(pathname)?.[1]
   if (code) return <LobbyPage squadCode={decodeURIComponent(code)} />

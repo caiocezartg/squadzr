@@ -6,6 +6,7 @@
 
 import { normalizeSearchText } from '@squadzr/schemas'
 import { act, screen, waitFor, within } from '@testing-library/react'
+import type { UserEvent } from '@testing-library/user-event'
 import { focusManager } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WIDE_QUERY } from '@/components/layout/wide-query'
@@ -322,11 +323,56 @@ describe('?join=', () => {
   })
 })
 
+/** Opens the code field with the `#` button and gives it back. */
+async function openCodeField(user: UserEvent): Promise<HTMLElement> {
+  await user.click(sidebar().getByRole('button', { name: 'Join by code' }))
+  return sidebar().getByRole('textbox', { name: 'Squad code' })
+}
+
 describe('the code form', () => {
+  it('opens under the # button, focused, and closes with it', async () => {
+    const { user } = renderShell('/')
+    const toggle = sidebar().getByRole('button', { name: 'Join by code' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(sidebar().queryByRole('textbox')).not.toBeInTheDocument()
+
+    toggle.focus()
+    await user.keyboard('{Enter}')
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(sidebar().getByRole('textbox', { name: 'Squad code' })).toHaveFocus()
+
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(sidebar().queryByRole('textbox')).not.toBeInTheDocument()
+  })
+
+  it('stays open while it has text', async () => {
+    const { user } = renderShell('/')
+    const input = await openCodeField(user)
+    await user.type(input, 'abc')
+
+    await user.click(sidebar().getByRole('button', { name: 'Join by code' }))
+
+    expect(input).toHaveValue('abc')
+    expect(input).toHaveFocus()
+  })
+
+  it('closes with Escape, which gives the focus back to the # button', async () => {
+    const { user } = renderShell('/')
+    await user.type(await openCodeField(user), 'abc{Escape}')
+
+    expect(sidebar().queryByRole('textbox')).not.toBeInTheDocument()
+    expect(sidebar().getByRole('button', { name: 'Join by code' })).toHaveFocus()
+
+    expect(await openCodeField(user)).toHaveValue('')
+  })
+
   it('opens the Lobby of a valid code, in any case', async () => {
     const { user, navigation } = renderShell('/')
 
-    await user.type(sidebar().getByLabelText('Join by code'), 'abc123')
+    await user.type(await openCodeField(user), 'abc123')
     await user.click(sidebar().getByRole('button', { name: 'Join the squad with this code' }))
 
     expect(navigation.calls).toEqual([{ method: 'push', href: '/squads/ABC123' }])
@@ -335,7 +381,7 @@ describe('the code form', () => {
   it('accepts the code as it is shown, with its #', async () => {
     const { user, navigation } = renderShell('/')
 
-    await user.type(sidebar().getByLabelText('Join by code'), '#vlr77a{Enter}')
+    await user.type(await openCodeField(user), '#vlr77a{Enter}')
 
     expect(navigation.calls).toEqual([{ method: 'push', href: '/squads/VLR77A' }])
   })
@@ -346,7 +392,7 @@ describe('the code form', () => {
       const { user, navigation } = renderShell('/')
       await sidebar().findByText('3')
       const requestsBefore = countHttpCalls('GET', '/api/rooms')
-      const input = sidebar().getByLabelText('Join by code')
+      const input = await openCodeField(user)
 
       if (code) await user.type(input, code)
       await user.click(sidebar().getByRole('button', { name: 'Join the squad with this code' }))
@@ -362,10 +408,11 @@ describe('the code form', () => {
 
   it('takes the message away once the viewer edits the code', async () => {
     const { user } = renderShell('/')
-    await user.type(sidebar().getByLabelText('Join by code'), 'abc{Enter}')
+    const input = await openCodeField(user)
+    await user.type(input, 'abc{Enter}')
     expect(sidebar().getByRole('alert')).toBeInTheDocument()
 
-    await user.type(sidebar().getByLabelText('Join by code'), '1')
+    await user.type(input, '1')
 
     expect(sidebar().queryByRole('alert')).not.toBeInTheDocument()
   })
@@ -382,11 +429,36 @@ describe('the language switch', () => {
   })
 })
 
+describe('the current page', () => {
+  it.each([
+    ['/squads', /^All squads/],
+    ['/games', /^Games/],
+  ])('is marked on %s and nowhere else', (url, name) => {
+    renderShell(url)
+
+    const pages = within(sidebar().getByRole('navigation', { name: 'Navigation' }))
+    const marked = pages.getAllByRole('link').filter((link) => link.hasAttribute('aria-current'))
+    expect(marked).toEqual([pages.getByRole('link', { name })])
+  })
+})
+
 describe('the drawer', () => {
   /** The menu button of the top bar: the only way to the sidebar below 1024px. */
   function menuButton(): HTMLElement {
     return within(screen.getByRole('banner')).getByRole('button', { name: 'Open menu' })
   }
+
+  it('stays open when Escape closes its code field', async () => {
+    const { user } = renderShell('/')
+    await user.click(menuButton())
+    const drawer = within(await screen.findByRole('dialog', { name: 'Menu' }))
+    await user.click(drawer.getByRole('button', { name: 'Join by code' }))
+
+    await user.type(drawer.getByRole('textbox', { name: 'Squad code' }), 'abc{Escape}')
+
+    expect(drawer.queryByRole('textbox')).not.toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Menu' })).toBeInTheDocument()
+  })
 
   it('opens from the menu button with the sidebar in it, and closes with Escape', async () => {
     const { user } = renderShell('/')

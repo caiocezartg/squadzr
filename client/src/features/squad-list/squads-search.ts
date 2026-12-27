@@ -3,6 +3,7 @@
 import * as z from 'zod/mini'
 import { PLATFORMS } from '@squadzr/schemas'
 import { SQUAD_CODE_PATTERN } from '@/lib/squad-links'
+import { lenient } from '@/lib/url-search'
 import { normalizeTags } from './squad-tags'
 
 const filterSchema = z.enum(['all', 'has-space', 'almost-full'])
@@ -14,11 +15,6 @@ export type SquadStatusFilter = z.infer<typeof filterSchema>
 export type SquadSort = z.infer<typeof sortSchema>
 export type SquadLanguageFilter = z.infer<typeof languageSchema>
 export type SquadPlatformFilter = z.infer<typeof platformSchema>
-
-/** An invalid parameter drops out of the result, so its default applies. */
-function lenient<T extends z.ZodMiniType>(schema: T) {
-  return z.catch(z.optional(schema), undefined)
-}
 
 /**
  * A squad code as the contract writes it: six letters or digits. The server reads a code without
