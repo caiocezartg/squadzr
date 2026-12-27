@@ -152,6 +152,7 @@ describe('GET /api/discord/invites/:code rate limit', () => {
     expect(errorResponseSchema.parse(response.json())).toEqual({
       error: 'RATE_LIMITED',
       message: 'Too many requests. Try again shortly.',
+      retryAfterMs: expect.any(Number),
     })
     expect(Number(response.headers['retry-after'])).toBeGreaterThan(0)
     // The limited request never reached Discord.

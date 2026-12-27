@@ -1,8 +1,6 @@
-import { z } from 'zod'
+import type { Locale } from '@squadzr/schemas'
 
-export const localeSchema = z.enum(['en', 'pt-BR'])
-
-export type Locale = z.infer<typeof localeSchema>
+export type { Locale }
 
 /** A request with no usable choice and no supported language reads English. */
 export const DEFAULT_LOCALE: Locale = 'en'

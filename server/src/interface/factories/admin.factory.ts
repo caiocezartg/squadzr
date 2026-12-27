@@ -9,6 +9,7 @@ import { GetAdminSquadUseCase } from '@application/use-cases/admin/get-admin-squ
 import { GrantAdminUseCase } from '@application/use-cases/admin/grant-admin.use-case'
 import { ListAdminSquadsUseCase } from '@application/use-cases/admin/list-admin-squads.use-case'
 import { ListAuditEntriesUseCase } from '@application/use-cases/admin/list-audit-entries.use-case'
+import type { IDeliverDiscordNoticesUseCase } from '@application/use-cases/discord-notices/deliver-discord-notices.use-case'
 import { AdminAuditController } from '@interface/controllers/admin-audit.controller'
 import { AdminSquadsController } from '@interface/controllers/admin-squads.controller'
 
@@ -26,7 +27,8 @@ export function createGrantAdminUseCase(db: Database, clock: Clock): GrantAdminU
 export function createAdminSquadsController(
   db: Database,
   broadcaster: IRoomBroadcaster,
-  clock: Clock
+  clock: Clock,
+  deliverDiscordNoticesUseCase: IDeliverDiscordNoticesUseCase
 ): AdminSquadsController {
   const adminSquadRepository = new DrizzleAdminSquadRepository(db, clock)
 
@@ -34,6 +36,7 @@ export function createAdminSquadsController(
     listAdminSquadsUseCase: new ListAdminSquadsUseCase(adminSquadRepository),
     getAdminSquadUseCase: new GetAdminSquadUseCase(adminSquadRepository),
     closeSquadUseCase: new CloseSquadUseCase(adminSquadRepository),
+    deliverDiscordNoticesUseCase,
     broadcaster,
   })
 }

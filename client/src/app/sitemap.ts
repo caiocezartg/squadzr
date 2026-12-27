@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { connection } from 'next/server'
-import { localeSchema } from '@/i18n/locales'
+import { localeSchema } from '@squadzr/schemas'
 import { PUBLIC_PAGE_PATHS, type PublicPagePath } from '@/i18n/public-paths'
 import { indexableGamePagePaths } from '@/lib/indexable-games'
 import { loadIndexableGames } from '@/lib/server/games'

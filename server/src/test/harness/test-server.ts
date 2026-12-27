@@ -4,6 +4,7 @@ import { buildApp } from '@/app'
 import type { Clock } from '@domain/services/clock.interface'
 import type { IGameCatalogSource } from '@domain/services/game-catalog-source.interface'
 import type { DiscordInvitePreviewProvider } from '@domain/services/discord-invite-preview-provider.interface'
+import type { DiscordNoticeSender } from '@domain/services/discord-notice-sender.interface'
 import type { DiscordInviteRateLimit } from '@interface/routes/discord.routes'
 import { parseEnv, type Env } from '@config/env'
 import { createIsolatedDatabase } from './postgres'
@@ -28,6 +29,12 @@ export const KNOWN_INVITES: DiscordInvitePreviewProvider = {
 /** Better Auth secret of every test server; session cookies in tests are signed with it. */
 export const TEST_AUTH_SECRET = 'integration-test-secret-with-32-plus-chars'
 
+/** What turns Discord Notices on in a test server, next to a fake sender. */
+export const DISCORD_NOTICES_ENV = {
+  DISCORD_NOTICES_ENABLED: true,
+  DISCORD_BOT_TOKEN: 'integration-test-bot-token',
+} satisfies Partial<Env>
+
 export interface TestServer {
   app: FastifyInstance
   databaseUrl: string
@@ -40,6 +47,8 @@ export interface BuildTestServerOptions {
   clock?: Clock
   /** Replaces Discord's invite endpoint, which no test reaches. Defaults to a server that knows every invite. */
   discordPreviews?: DiscordInvitePreviewProvider
+  /** Replaces Discord for Discord Notices, which still need `DISCORD_NOTICES_ENV` to be on. */
+  discordNoticeSender?: DiscordNoticeSender
   /** Replaces the limit on the Discord invite check, so a test can shrink its window. */
   discordInviteRateLimit?: DiscordInviteRateLimit
   /** For tests that read request logs; the default stays quiet. */
@@ -80,6 +89,7 @@ export async function buildTestServer(
       logger: options.logger,
       clock: options.clock,
       discordPreviews: options.discordPreviews ?? KNOWN_INVITES,
+      discordNoticeSender: options.discordNoticeSender,
       discordInviteRateLimit: options.discordInviteRateLimit,
       catalogSource: options.catalogSource,
     })

@@ -253,3 +253,14 @@ export {
   type ChatMessageDto,
 } from './chat'
 export { containsLink } from './chat-link'
+export { localeSchema, type Locale } from './locale'
+export {
+  DISCORD_NOTICES_DISABLED_REASONS,
+  discordNoticesLocaleInputSchema,
+  discordNoticesStatusSchema,
+  enableDiscordNoticesInputSchema,
+  type DiscordNoticesDisabledReason,
+  type DiscordNoticesLocaleInput,
+  type DiscordNoticesStatusDto,
+  type EnableDiscordNoticesInput,
+} from './discord-notices'

@@ -96,7 +96,7 @@ describe('PostgreSQL 16 harness', () => {
     const [gameCount] = await server.app.db.select({ total: count() }).from(games)
 
     expect(Math.floor(Number(version.rows[0]?.server_version_num) / 10_000)).toBe(16)
-    expect(Number(migrations.rows[0]?.total)).toBe(21)
+    expect(Number(migrations.rows[0]?.total)).toBe(22)
     expect(gameCount?.total).toBe(0)
   })
 

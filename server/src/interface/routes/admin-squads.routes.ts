@@ -16,7 +16,8 @@ export async function adminSquadsRoutes(fastify: FastifyInstance): Promise<void>
   const squadsController = createAdminSquadsController(
     fastify.db,
     fastify.broadcaster,
-    fastify.clock
+    fastify.clock,
+    fastify.discordNotices.deliver
   )
 
   app.get('/api/admin/squads', {

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /** Discord's ids are decimal snowflakes and its image hashes are lowercase hex, optionally `a_`-prefixed. */
-const snowflake = z.string().regex(/^\d{1,32}$/)
+export const snowflake = z.string().regex(/^\d{1,32}$/)
 const imageHash = z.string().regex(/^(a_)?[0-9a-f]{1,64}$/)
 
 /**
@@ -37,8 +37,3 @@ export const discordInviteResponseSchema = z.object({
 })
 
 export type DiscordInviteResponse = z.infer<typeof discordInviteResponseSchema>
-
-/** What Discord's 429 body carries: how long to wait, in seconds (fractions allowed). */
-export const discordRateLimitResponseSchema = z.object({
-  retry_after: z.number().nonnegative().finite(),
-})

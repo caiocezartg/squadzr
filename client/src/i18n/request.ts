@@ -1,6 +1,7 @@
 import { cookies, headers } from 'next/headers'
 import { getRequestConfig } from 'next-intl/server'
-import { LOCALE_COOKIE, LOCALE_HEADER, localeSchema, type Locale } from './locales'
+import { localeSchema } from '@squadzr/schemas'
+import { LOCALE_COOKIE, LOCALE_HEADER, type Locale } from './locales'
 import { resolveLocale } from './resolve-locale'
 
 // One message file per locale: a request loads only the file it renders.

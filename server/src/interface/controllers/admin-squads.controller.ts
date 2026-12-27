@@ -9,6 +9,7 @@ import type { IRoomBroadcaster } from '@domain/services/room-broadcaster.interfa
 import type { ICloseSquadUseCase } from '@application/use-cases/admin/close-squad.use-case'
 import type { IGetAdminSquadUseCase } from '@application/use-cases/admin/get-admin-squad.use-case'
 import type { IListAdminSquadsUseCase } from '@application/use-cases/admin/list-admin-squads.use-case'
+import type { IDeliverDiscordNoticesUseCase } from '@application/use-cases/discord-notices/deliver-discord-notices.use-case'
 import { toAdminSquadDetailDto, toAdminSquadDto } from '@application/projections'
 
 type SquadsQuery = z.infer<typeof adminSquadsQuerySchema>
@@ -19,6 +20,7 @@ export interface AdminSquadsControllerDeps {
   readonly listAdminSquadsUseCase: IListAdminSquadsUseCase
   readonly getAdminSquadUseCase: IGetAdminSquadUseCase
   readonly closeSquadUseCase: ICloseSquadUseCase
+  readonly deliverDiscordNoticesUseCase: IDeliverDiscordNoticesUseCase
   readonly broadcaster: IRoomBroadcaster
 }
 
@@ -92,6 +94,10 @@ export class AdminSquadsController {
         )
       }
     }
+    this.deps.deliverDiscordNoticesUseCase.execute({
+      notifications: result.notifications,
+      discordLink: null,
+    })
 
     await reply.code(204).send()
   }

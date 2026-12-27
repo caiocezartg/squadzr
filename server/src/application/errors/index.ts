@@ -34,3 +34,8 @@ export {
 } from './catalog-import.error'
 export { DiscordUnavailableError } from './discord-unavailable.error'
 export { ChatMessageIdConflictError, ChatRateLimitedError } from './chat.error'
+export {
+  DiscordDmRefusedError,
+  DiscordNoticesUnavailableError,
+  InvalidDiscordCodeError,
+} from './discord-notices.error'

@@ -114,6 +114,28 @@ describe('DISCORD_BOT_TOKEN', () => {
   })
 })
 
+describe('DISCORD_NOTICES_ENABLED', () => {
+  const read = (value: string) =>
+    parseEnv({ ...REQUIRED_ENV, DISCORD_NOTICES_ENABLED: value }).DISCORD_NOTICES_ENABLED
+
+  it('is off by default, with a bot token too', () => {
+    expect(parseEnv(REQUIRED_ENV).DISCORD_NOTICES_ENABLED).toBe(false)
+    expect(
+      parseEnv({ ...REQUIRED_ENV, DISCORD_BOT_TOKEN: 'fake-token' }).DISCORD_NOTICES_ENABLED
+    ).toBe(false)
+  })
+
+  it('reads true, false and an empty value', () => {
+    expect(read('true')).toBe(true)
+    expect(read('false')).toBe(false)
+    expect(read('')).toBe(false)
+  })
+
+  it.each(['1', 'yes', 'TRUE'])('refuses %j', (value) => {
+    expect(() => read(value)).toThrow()
+  })
+})
+
 describe('abuse limits', () => {
   it('default to 300 requests a minute, 20 upgrades a minute and 10 sockets per address', () => {
     const env = parseEnv(REQUIRED_ENV)

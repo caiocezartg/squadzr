@@ -8,6 +8,7 @@ import type { IGetRoomByCodeUseCase } from '@application/use-cases/room/get-room
 import type { IJoinRoomUseCase } from '@application/use-cases/room/join-room.use-case'
 import type { ILeaveRoomUseCase } from '@application/use-cases/room/leave-room.use-case'
 import type { IGetMyRoomsUseCase } from '@application/use-cases/room/get-my-rooms.use-case'
+import type { IDeliverDiscordNoticesUseCase } from '@application/use-cases/discord-notices/deliver-discord-notices.use-case'
 import type { IRoomBroadcaster } from '@domain/services/room-broadcaster.interface'
 import { AppError } from '@application/errors'
 import { toMemberRoom, toPublicRoom, toRoomMemberDto } from '@application/projections'
@@ -22,6 +23,7 @@ export interface RoomControllerDeps {
   readonly joinRoomUseCase: IJoinRoomUseCase
   readonly leaveRoomUseCase: ILeaveRoomUseCase
   readonly getMyRoomsUseCase: IGetMyRoomsUseCase
+  readonly deliverDiscordNoticesUseCase: IDeliverDiscordNoticesUseCase
   readonly broadcaster: IRoomBroadcaster
 }
 
@@ -190,6 +192,11 @@ export class RoomController {
           )
         }
       }
+
+      this.deps.deliverDiscordNoticesUseCase.execute({
+        notifications: result.createdNotifications,
+        discordLink: room.discordLink,
+      })
     }
 
     await reply.send({

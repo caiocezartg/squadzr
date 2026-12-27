@@ -13,6 +13,7 @@ import type { Env } from '@config/env'
 import type { Clock } from '@domain/services/clock.interface'
 import type { IGameCatalogSource } from '@domain/services/game-catalog-source.interface'
 import type { DiscordInvitePreviewProvider } from '@domain/services/discord-invite-preview-provider.interface'
+import type { DiscordNoticeSender } from '@domain/services/discord-notice-sender.interface'
 import { SystemClock } from '@infrastructure/services/system-clock'
 import errorHandlerPlugin from '@infrastructure/plugins/error-handler.plugin'
 import responseCachingPlugin from '@infrastructure/plugins/response-caching.plugin'
@@ -25,10 +26,15 @@ import swaggerPlugin from '@infrastructure/plugins/swagger.plugin'
 import wsPlugin from '@infrastructure/websocket/ws.plugin'
 import roomCleanupPlugin from '@infrastructure/plugins/room-cleanup.plugin'
 import activitySamplerPlugin from '@infrastructure/plugins/activity-sampler.plugin'
+import discordNoticesPlugin from '@infrastructure/plugins/discord-notices.plugin'
 import catalogImportExecutorPlugin from '@infrastructure/plugins/catalog-import-executor.plugin'
 import type { DiscordInviteRateLimit } from '@interface/routes/discord.routes'
 import { registerRoutes } from '@interface/routes'
 import { createDiscordInvitePreviews } from '@interface/factories/discord-preview.factory'
+import {
+  createDeliverDiscordNoticesUseCase,
+  createDiscordNoticesFeature,
+} from '@interface/factories/discord-notices.factory'
 import { createRunActivitySampleUseCase } from '@interface/factories/activity-sampler.factory'
 import { createRealtime } from '@interface/factories/realtime.factory'
 import { createRoomCleanupUseCase } from '@interface/factories/room-cleanup.factory'
@@ -54,6 +60,11 @@ export interface BuildAppOptions {
   clock?: Clock
   /** Replaces Discord's public invite endpoint; tests inject a stub so none of them reaches the network. */
   discordPreviews?: DiscordInvitePreviewProvider
+  /**
+   * Replaces the sender of Discord Notices; tests inject a fake so none reaches Discord. The environment
+   * still decides whether this server sends any.
+   */
+  discordNoticeSender?: DiscordNoticeSender
   /** Replaces the limit on the Discord invite check; tests shrink its window so none of them waits a minute. */
   discordInviteRateLimit?: DiscordInviteRateLimit
   /**
@@ -139,6 +150,7 @@ export async function buildApp({
   logger,
   clock,
   discordPreviews,
+  discordNoticeSender,
   discordInviteRateLimit,
   catalogSource,
 }: BuildAppOptions): Promise<FastifyInstance> {
@@ -222,6 +234,16 @@ export async function buildApp({
       upgradesPerMinute: env.WS_UPGRADES_PER_MINUTE,
       connectionsPerAddress: env.WS_MAX_CONNECTIONS_PER_IP,
     },
+  })
+  const discordNotices = createDiscordNoticesFeature(env, discordNoticeSender)
+  await fastify.register(discordNoticesPlugin, {
+    feature: discordNotices,
+    deliver: createDeliverDiscordNoticesUseCase(
+      fastify.db,
+      fastify.clock,
+      discordNotices,
+      fastify.log
+    ),
   })
   await fastify.register(roomCleanupPlugin, {
     deleteExpiredRoomsUseCase: createRoomCleanupUseCase(fastify.db, fastify.clock),

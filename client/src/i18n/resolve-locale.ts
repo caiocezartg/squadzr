@@ -1,4 +1,5 @@
-import { DEFAULT_LOCALE, localeSchema, type Locale } from './locales'
+import { localeSchema } from '@squadzr/schemas'
+import { DEFAULT_LOCALE, type Locale } from './locales'
 
 export interface LocaleInputs {
   /** The raw `NEXT_LOCALE` cookie value, when the request carried one. */
