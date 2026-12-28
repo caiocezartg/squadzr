@@ -599,8 +599,8 @@
     },
     "offer": {
       "label": "Discord notices",
-      "title": "Know the moment your squad fills up",
-      "body": "The bot messages you privately on Discord, like this:",
+      "title": "Discord notices",
+      "body": "Squad full? The bot messages you like this:",
       "turnOn": "Turn on notices",
       "notNow": "Not now",
       "sample": {

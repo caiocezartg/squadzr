@@ -599,8 +599,8 @@
     },
     "offer": {
       "label": "Avisos no Discord",
-      "title": "Saiba na hora que seu squad completar",
-      "body": "O bot te chama no privado do Discord, assim:",
+      "title": "Avisos no Discord",
+      "body": "Seu squad completou? O bot te chama assim:",
       "turnOn": "Ligar avisos",
       "notNow": "Agora não",
       "sample": {

@@ -238,7 +238,7 @@ describe('who gets the notices offer', () => {
 describe('the notices offer on screen', () => {
   it('is announced once and takes no focus', async () => {
     const { user } = await openLobbyWithOffer()
-    const announcement = screen.getByText('Know the moment your squad fills up', { selector: 'p' })
+    const announcement = screen.getByText('Discord notices', { selector: 'p' })
 
     expect(announcement).toHaveAttribute('role', 'status')
     expect(document.body).toHaveFocus()
@@ -247,7 +247,7 @@ describe('the notices offer on screen', () => {
     // A dialog that covers the offer does not make it speak again: the words never leave the region.
     await user.click(screen.getByRole('button', { name: 'Chat' }))
     await waitFor(() => expect(offer()).not.toBeInTheDocument())
-    expect(announcement).toHaveTextContent('Know the moment your squad fills up')
+    expect(announcement).toHaveTextContent('Discord notices')
   })
 
   it('leaves when the Squad becomes Ready, which is no answer', async () => {
