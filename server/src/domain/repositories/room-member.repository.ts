@@ -50,6 +50,8 @@ export type JoinOpenRoomOutcome =
   | { readonly status: 'limit_reached' }
   | { readonly status: 'expired' }
   | { readonly status: 'not_found' }
+  /** The joining person's account was deleted. */
+  | { readonly status: 'user_not_found' }
 
 export interface LeaveOpenRoomInput {
   readonly roomId: string

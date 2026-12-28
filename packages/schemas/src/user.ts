@@ -15,6 +15,11 @@ export type UserDto = z.infer<typeof userSchema>
 
 export const userResponseSchema = z.object({ user: userSchema })
 
+// `DELETE /api/users/me`: an account that was not deleted answers an error instead.
+export const deleteAccountResponseSchema = z.object({ success: z.literal(true) })
+
+export type DeleteAccountResponse = z.infer<typeof deleteAccountResponseSchema>
+
 // Player Profile: what anyone may read about a person. It is public, so it never carries
 // the email, the verification flag, the Discord id or the list of Squads they played.
 export const PROFILE_TOP_GAMES_LIMIT = 5

@@ -26,6 +26,7 @@ export interface OpenSquadPage {
 
 export interface CloseOpenSquadInput {
   readonly roomId: string
+  readonly actorId: string
   /**
    * Pure builders called with the Squad as it stands under the lock, which must not do I/O: a failure
    * to persist what they return rolls the whole closure back.
@@ -45,6 +46,8 @@ export type CloseOpenSquadOutcome =
   | { readonly status: 'not_found' }
   /** The Squad is Ready or its Room Activity window ended. */
   | { readonly status: 'not_open' }
+  /** The account of the person closing it was deleted. */
+  | { readonly status: 'actor_not_found' }
 
 export interface IAdminSquadRepository {
   /** Open Squads (the validity rule of the Squad Limits) in the asked order. */

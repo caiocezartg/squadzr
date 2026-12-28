@@ -2,6 +2,7 @@ import type { FastifyBaseLogger } from 'fastify'
 import { SESSION_ENDED_CLOSE_CODE } from '@squadzr/schemas/ws'
 import type { Database } from '@infrastructure/database/drizzle'
 import type { Clock } from '@domain/services/clock.interface'
+import type { UserConnections } from '@domain/services/user-connections.interface'
 import { DrizzleRoomRepository } from '@infrastructure/repositories/drizzle-room.repository'
 import { DrizzleRoomMemberRepository } from '@infrastructure/repositories/drizzle-room-member.repository'
 import { DrizzleUserRepository } from '@infrastructure/repositories/drizzle-user.repository'
@@ -80,6 +81,18 @@ export function createRealtime(db: Database, clock: Clock, log: FastifyBaseLogge
     }
   }
 
+  function endSession(socket: WebSocket): void {
+    log.info({ category: 'transport', event: 'session_ended' }, 'WebSocket session ended')
+    disconnect(socket)
+    socket.close(SESSION_ENDED_CLOSE_CODE, 'Session ended')
+  }
+
+  const connections: UserConnections = {
+    closeAll: (userId) => {
+      for (const socket of [...(manager.getUserSockets(userId) ?? [])]) endSession(socket)
+    },
+  }
+
   async function sweep(): Promise<void> {
     if (stopped) return
     // Transport liveness must continue even while a database-backed snapshot waits.
@@ -103,9 +116,7 @@ export function createRealtime(db: Database, clock: Clock, log: FastifyBaseLogge
       )
       for (const { socket, sessionId } of sockets) {
         if (active.has(sessionId) || !manager.isConnected(socket)) continue
-        log.info({ category: 'transport', event: 'session_ended' }, 'WebSocket session ended')
-        disconnect(socket)
-        socket.close(SESSION_ENDED_CLOSE_CODE, 'Session ended')
+        endSession(socket)
       }
     } catch (error) {
       // The sockets stay as they are; the next check, 30 s later, tries again.
@@ -141,6 +152,7 @@ export function createRealtime(db: Database, clock: Clock, log: FastifyBaseLogge
     operations,
     inspect,
     disconnect,
+    connections,
     drain: () => operations.drain(),
     sweep,
     revalidateSessions,

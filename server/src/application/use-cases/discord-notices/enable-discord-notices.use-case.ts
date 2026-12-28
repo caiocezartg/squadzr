@@ -11,6 +11,7 @@ import {
   DiscordNoticesUnavailableError,
   DiscordUnavailableError,
   InvalidDiscordCodeError,
+  UserNotFoundError,
 } from '@application/errors'
 import type { DiscordNoticesFeature, DiscordNoticesLogger } from './helpers/discord-notices-feature'
 import { toDiscordNoticesStatus } from './helpers/discord-notices-status'
@@ -54,6 +55,7 @@ export class EnableDiscordNoticesUseCase implements IEnableDiscordNoticesUseCase
     const dmChannelId = await this.confirm(sender, discordUserId, locale)
 
     const enabled = await this.settings.enable({ userId, locale, dmChannelId })
+    if (!enabled) throw new UserNotFoundError(userId)
     return toDiscordNoticesStatus(this.feature, enabled)
   }
 

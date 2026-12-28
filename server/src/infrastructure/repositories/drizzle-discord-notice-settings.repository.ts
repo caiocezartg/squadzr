@@ -8,6 +8,7 @@ import type {
 import type { Clock } from '@domain/services/clock.interface'
 import type { Database } from '@infrastructure/database/drizzle'
 import { discordNoticeSettings } from '@infrastructure/database/schema/discord-notice-settings'
+import { holdUserRow } from './user-lock'
 
 /** The person's row while their notices are on: the only state turning off or changing language acts on. */
 const enabledRowOf = (userId: string) =>
@@ -42,7 +43,7 @@ export class DrizzleDiscordNoticeSettingsRepository implements IDiscordNoticeSet
     userId,
     locale,
     dmChannelId,
-  }: EnableDiscordNoticesData): Promise<DiscordNoticeSettings> {
+  }: EnableDiscordNoticesData): Promise<DiscordNoticeSettings | null> {
     const settings: DiscordNoticeSettings = {
       userId,
       enabled: true,
@@ -51,11 +52,14 @@ export class DrizzleDiscordNoticeSettingsRepository implements IDiscordNoticeSet
       disabledAt: null,
       disabledReason: null,
     }
-    await this.db
-      .insert(discordNoticeSettings)
-      .values(settings)
-      .onConflictDoUpdate({ target: discordNoticeSettings.userId, set: settings })
-    return settings
+    return this.db.transaction(async (tx) => {
+      if (!(await holdUserRow(tx, userId))) return null
+      await tx
+        .insert(discordNoticeSettings)
+        .values(settings)
+        .onConflictDoUpdate({ target: discordNoticeSettings.userId, set: settings })
+      return settings
+    })
   }
 
   async disable(userId: string, reason: DiscordNoticesDisabledReason): Promise<void> {

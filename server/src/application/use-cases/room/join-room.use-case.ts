@@ -11,6 +11,7 @@ import {
   RoomFullError,
   RoomJoinLimitReachedError,
   RoomReadyError,
+  UserNotFoundError,
 } from '@application/errors'
 import { buildRoomReadyNotifications } from './helpers/room-ready-notifications'
 import { buildSquadReleaseNotifications } from './helpers/squad-release-notifications'
@@ -109,6 +110,8 @@ export class JoinRoomUseCase implements IJoinRoomUseCase {
       case 'expired':
       case 'not_found':
         throw new RoomNotFoundError(input.code)
+      case 'user_not_found':
+        throw new UserNotFoundError(input.userId)
     }
   }
 }

@@ -22,6 +22,7 @@ import { rooms, type RoomRow } from '@infrastructure/database/schema/rooms'
 import { userNotifications } from '@infrastructure/database/schema/user-notifications'
 import { insertAuditEntry } from './audit-entry-writer'
 import { isValidOpenRoom, validOpenRoomCondition } from './open-room-rules'
+import { holdUserRow } from './user-lock'
 import { notificationInputToRow, mapUserNotificationRow } from './user-notification-mapping'
 
 /** Members of a Squad, counted inside the database so a page of Squads is still one query. */
@@ -175,6 +176,9 @@ export class DrizzleAdminSquadRepository implements IAdminSquadRepository {
       if (!isValidOpenRoom(room, now)) {
         return { status: 'not_open' }
       }
+      // Before the deletion below: an account deletion holds the actor's row while it deletes their
+      // Chat Messages, which may be in this Squad.
+      if (!(await holdUserRow(tx, input.actorId))) return { status: 'actor_not_found' }
 
       const squad = await readClosedSquad(tx, room)
 

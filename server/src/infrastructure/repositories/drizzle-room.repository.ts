@@ -212,7 +212,7 @@ export class DrizzleRoomRepository implements IRoomRepository {
           // host waits for it. This path only inserts a brand-new room row (never
           // locks an existing one), so its user-first order cannot cycle with the
           // order of `joinOpenRoom`; see `lockUserRow`.
-          await lockUserRow(tx, input.hostId)
+          if (!(await lockUserRow(tx, input.hostId))) return { status: 'user_not_found' }
 
           // Read once after the lock wait: the host-limit cutoff, room and host
           // Membership all use the current instant, including on code retries.

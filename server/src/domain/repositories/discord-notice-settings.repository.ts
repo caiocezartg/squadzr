@@ -12,8 +12,11 @@ export interface IDiscordNoticeSettingsRepository {
   findByUserId(userId: string): Promise<DiscordNoticeSettings | null>
   /** The settings of the people among `userIds` whose notices are on. */
   findEnabled(userIds: string[]): Promise<DiscordNoticeSettings[]>
-  /** Turns notices on, clearing when and why they were last turned off. */
-  enable(data: EnableDiscordNoticesData): Promise<DiscordNoticeSettings>
+  /**
+   * Turns notices on, clearing when and why they were last turned off. `null`, with nothing stored, when
+   * the person's account was deleted.
+   */
+  enable(data: EnableDiscordNoticesData): Promise<DiscordNoticeSettings | null>
   /** Turns notices off. Changes nothing when they are already off, so the first reason stays. */
   disable(userId: string, reason: DiscordNoticesDisabledReason): Promise<void>
   /** Changes the language. Changes nothing when notices are off. */
