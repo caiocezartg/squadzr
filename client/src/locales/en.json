@@ -189,7 +189,8 @@
       "signIn": "Sign in with Discord",
       "account": "Account menu",
       "createSignIn": "You can explore squads as a guest, but creating a squad requires signing in with Discord.",
-      "myProfile": "My profile"
+      "myProfile": "My profile",
+      "settings": "Settings"
     },
     "notifications": {
       "bell": "Notifications",
@@ -553,6 +554,66 @@
       "retry": "Try again"
     },
     "loading": "Loading the profile"
+  },
+  "settings": {
+    "title": "Settings",
+    "signInPrompt": {
+      "title": "Sign in to see your settings",
+      "description": "They live in your account. Sign in with Discord and you come right back here.",
+      "signIn": "Sign in with Discord",
+      "exploreSquads": "Explore squads"
+    },
+    "account": {
+      "title": "Account",
+      "followsDiscord": "Name and picture come from Discord."
+    },
+    "notices": {
+      "title": "Discord notices",
+      "description": "The bot messages you privately when your squad fills up.",
+      "installHint": "Turning it on opens Discord, so you can add the bot.",
+      "turningOn": "Turning on…",
+      "turningOff": "Turning off…",
+      "addBot": "Add the bot",
+      "addAgain": "Add it again",
+      "signInAgain": "Sign in again",
+      "tryAgain": "Try again",
+      "tryAgainInMinutes": "Try again in {count} min",
+      "tryAgainInSeconds": "Try again in {count} s",
+      "problems": {
+        "not_added": "You did not add the bot.",
+        "refused": "Discord refused the bot's message. Check that you have not blocked the bot.",
+        "expired": "The Discord authorization is no longer valid.",
+        "wait": "Too many tries in a short time.",
+        "signed_out": "Your session ended.",
+        "failed": "We could not turn on your notices.",
+        "turn_off_failed": "We could not turn off your notices."
+      },
+      "loadError": "We could not load your notices.",
+      "details": {
+        "summary": "What do I get?",
+        "completed": "Your squad filled up, with the call link",
+        "host": "You became the host of the squad",
+        "closed": "Your squad was closed by moderation or lost its host",
+        "removal": "To remove the bot from your account, open User Settings → Authorized Apps on Discord."
+      }
+    },
+    "offer": {
+      "label": "Discord notices",
+      "title": "Discord notices",
+      "body": "Squad full? The bot messages you like this:",
+      "turnOn": "Turn on notices",
+      "notNow": "Not now",
+      "sample": {
+        "alt": "Example of a message from the bot on Discord: Your squad is complete! Time to join the call. Friday ranked, Valorant, 5 of 5 players.",
+        "app": "APP",
+        "time": "9:04 PM",
+        "sentence": "<b>Your squad is complete!</b> Time to join the call.",
+        "squad": "Friday ranked",
+        "players": "5 of 5 players",
+        "joinCall": "Join the call",
+        "openSquad": "Open the squad"
+      }
+    }
   },
   "admin": {
     "badge": "Admin",

@@ -11,7 +11,9 @@ import { NextIntlClientProvider } from 'next-intl'
 import { LOCALE_COOKIE } from '@/i18n/locales'
 import { loadDocument } from '@/lib/load-document'
 import ptBR from '@/locales/pt-BR.json'
+import { getHttpLog, httpError, onHttp } from '@/test/http-router'
 import { createHarnessNavigation } from '@/test/navigation'
+import { signInAsFakeUser } from '@/test/stubs'
 import { LanguageToggle } from './language-toggle'
 import { readLocaleCookie } from '@/test/locale-cookie'
 
@@ -141,5 +143,57 @@ describe('LanguageToggle', () => {
     expect(screen.getByRole('group', { name: 'Language' })).toHaveClass('flex', 'w-full')
     expect(screen.getByRole('button', { name: 'PT' })).toHaveClass('flex-1')
     expect(screen.getByRole('button', { name: 'EN' })).toHaveClass('flex-1')
+  })
+})
+
+describe('LanguageToggle and the language of Discord Notices', () => {
+  const localeWrites = () =>
+    getHttpLog()
+      .filter(({ path }) => path === '/api/discord-notices/locale')
+      .map(({ method, body }) => ({ method, body }))
+
+  it.each(['/squads', '/terms'])('saves the choice of a signed-in viewer on %s', async (url) => {
+    onHttp('PUT', '/api/discord-notices/locale', () => ({ status: 204 }))
+    signInAsFakeUser()
+    createHarnessNavigation(url)
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
+    const user = userEvent.setup({ delay: null })
+    render(<LanguageToggle />)
+
+    await user.click(screen.getByRole('button', { name: 'PT' }))
+
+    expect(localeWrites()).toEqual([{ method: 'PUT', body: { locale: 'pt-BR' } }])
+    // A public page opens a new document, which would drop a request without `keepalive`.
+    expect(fetchSpy.mock.lastCall?.[1]).toMatchObject({ keepalive: true })
+    fetchSpy.mockRestore()
+  })
+
+  it('switches the language even when the choice cannot be saved', async () => {
+    onHttp('PUT', '/api/discord-notices/locale', () =>
+      httpError(500, { error: 'INTERNAL_ERROR', message: 'failed' })
+    )
+    signInAsFakeUser()
+    const navigation = createHarnessNavigation('/squads')
+    const user = userEvent.setup({ delay: null })
+    render(<LanguageToggle />)
+
+    await user.click(screen.getByRole('button', { name: 'PT' }))
+
+    expect(readLocaleCookie()).toBe('pt-BR')
+    expect(navigation.calls).toEqual([{ method: 'refresh' }])
+  })
+
+  it('saves nothing for a visitor, nor when the current language is chosen again', async () => {
+    createHarnessNavigation('/squads')
+    const user = userEvent.setup({ delay: null })
+    const { unmount } = render(<LanguageToggle />)
+    await user.click(screen.getByRole('button', { name: 'PT' }))
+    unmount()
+
+    signInAsFakeUser()
+    render(<LanguageToggle />)
+    await user.click(screen.getByRole('button', { name: 'EN' }))
+
+    expect(localeWrites()).toEqual([])
   })
 })

@@ -189,7 +189,8 @@
       "signIn": "Entrar com Discord",
       "account": "Menu da conta",
       "createSignIn": "Você pode explorar os squads como visitante, mas criar um squad exige entrar com o Discord.",
-      "myProfile": "Meu perfil"
+      "myProfile": "Meu perfil",
+      "settings": "Configurações"
     },
     "notifications": {
       "bell": "Notificações",
@@ -553,6 +554,66 @@
       "retry": "Tentar de novo"
     },
     "loading": "Carregando o perfil"
+  },
+  "settings": {
+    "title": "Configurações",
+    "signInPrompt": {
+      "title": "Entre para ver suas configurações",
+      "description": "Elas ficam na sua conta. Entre com o Discord e você volta direto pra cá.",
+      "signIn": "Entrar com Discord",
+      "exploreSquads": "Explorar squads"
+    },
+    "account": {
+      "title": "Conta",
+      "followsDiscord": "Nome e foto vêm do Discord."
+    },
+    "notices": {
+      "title": "Avisos no Discord",
+      "description": "O bot te chama no privado quando seu squad completar.",
+      "installHint": "Ligar abre o Discord pra você adicionar o bot.",
+      "turningOn": "Ligando…",
+      "turningOff": "Desligando…",
+      "addBot": "Adicionar o bot",
+      "addAgain": "Adicionar de novo",
+      "signInAgain": "Entrar de novo",
+      "tryAgain": "Tentar de novo",
+      "tryAgainInMinutes": "Tentar de novo em {count} min",
+      "tryAgainInSeconds": "Tentar de novo em {count} s",
+      "problems": {
+        "not_added": "Você não adicionou o bot.",
+        "refused": "O Discord recusou a mensagem do bot. Veja se você não bloqueou o bot.",
+        "expired": "A autorização do Discord não vale mais.",
+        "wait": "Foram tentativas demais em pouco tempo.",
+        "signed_out": "Sua sessão acabou.",
+        "failed": "Não conseguimos ligar seus avisos.",
+        "turn_off_failed": "Não conseguimos desligar seus avisos."
+      },
+      "loadError": "Não conseguimos carregar seus avisos.",
+      "details": {
+        "summary": "O que eu recebo?",
+        "completed": "Seu squad completou, com o link da call",
+        "host": "Você virou o dono do squad",
+        "closed": "Seu squad foi fechado pela moderação ou ficou sem dono",
+        "removal": "Pra tirar o bot da sua conta, abra Configurações do usuário → Aplicativos autorizados no Discord."
+      }
+    },
+    "offer": {
+      "label": "Avisos no Discord",
+      "title": "Avisos no Discord",
+      "body": "Seu squad completou? O bot te chama assim:",
+      "turnOn": "Ligar avisos",
+      "notNow": "Agora não",
+      "sample": {
+        "alt": "Exemplo de aviso do bot no Discord: Seu squad completou! Hora de entrar na call. Ranked de sexta, Valorant, 5 de 5 jogadores.",
+        "app": "APP",
+        "time": "21:04",
+        "sentence": "<b>Seu squad completou!</b> Hora de entrar na call.",
+        "squad": "Ranked de sexta",
+        "players": "5 de 5 jogadores",
+        "joinCall": "Entrar na call",
+        "openSquad": "Abrir o squad"
+      }
+    }
   },
   "admin": {
     "badge": "Admin",

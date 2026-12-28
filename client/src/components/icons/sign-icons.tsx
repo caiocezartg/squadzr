@@ -61,6 +61,10 @@ export const ShieldAlertIcon = pathSign(
   'shield-alert',
   'M12 3l8 3v6c0 4.5-3 7.5-8 9.5C7 19.5 4 16.5 4 12V6zM12 8v4M12 15.5v.01'
 )
+export const SettingsIcon = pathSign(
+  'settings',
+  'M12 2.500l8.200 4.750v9.500L12 21.500l-8.200-4.750v-9.500zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0z'
+)
 export const PhoneIcon = pathSign('phone', 'M6.5 3h11v18h-11zM11.5 17.5h1')
 export const SpeakerIcon = pathSign(
   'speaker',

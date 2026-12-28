@@ -1,6 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { useForgetNoticesStatus } from '@/features/discord-notices'
 import { PlayerProfileLauncher } from '@/features/player-profile'
 import { CreateSquadLauncher } from './create-squad-launcher'
 import { Sidebar } from './sidebar'
@@ -13,6 +14,8 @@ import { TopBar } from './top-bar'
  * the player profile, which any page opens with `?player=<id>`.
  */
 export function AppShell({ children }: { readonly children: ReactNode }) {
+  useForgetNoticesStatus()
+
   return (
     <CreateSquadLauncher>
       <PlayerProfileLauncher>

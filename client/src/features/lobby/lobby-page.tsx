@@ -8,6 +8,7 @@ import { AlertBox } from '@/components/ui/alert-box'
 import { MotionProvider } from '@/components/ui/motion-provider'
 import { useSession } from '@/hooks/use-session'
 import { translateErrorCode } from '@/lib/error-messages'
+import { DiscordNoticesOffer } from '@/features/discord-notices'
 import { useJoinSquad } from '@/features/squad-joining/join'
 import { SquadChatDock, useSquadTyping } from '@/features/squad-chat'
 import { LockedInvite, ReadyInvite } from './components/discord-invite'
@@ -151,6 +152,12 @@ function LobbyContent({ squadCode, channel }: LobbyContentProps) {
         />
         <MemberInvite squadCode={squadCode} lobby={lobby} entering={readyEntrance} />
       </LobbyColumns>
+
+      <DiscordNoticesOffer
+        key={`offer-${squadCode}`}
+        viewerId={session.user.id}
+        squadIsOpen={lobby.isMember && lobby.hasSnapshot && !lobby.isReady}
+      />
 
       <SquadChatDock
         key={squadCode}

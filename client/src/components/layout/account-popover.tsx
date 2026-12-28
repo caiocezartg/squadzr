@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
-import { ShieldCheckIcon } from '@/components/icons/sign-icons'
+import { SettingsIcon, ShieldCheckIcon } from '@/components/icons/sign-icons'
 import { LeaveIcon, ProfileIcon } from '@/components/icons/squad-icons'
 import { useTranslations } from 'next-intl'
 import { canAccessAdminPanel, type SessionDto } from '@squadzr/schemas'
@@ -23,7 +23,7 @@ export interface AccountPopoverProps {
 
 /**
  * The account menu: the account button with its popover, which holds the viewer's email, "My profile",
- * "Admin" for an admin only, and the sign-out action. It lives in its own module because the popover
+ * "Settings", "Admin" for an admin only, and the sign-out action. It lives in its own module because the popover
  * brings the floating-panel code, which the shell loads when the page is idle and no page needs sooner.
  *
  * Beside the fixed sidebar the menu opens to the right, level with the button's foot, so it never
@@ -75,6 +75,16 @@ export function AccountPopover({ user, defaultOpen, takeFocus }: AccountPopoverP
         className="justify-start"
       >
         {t('ds.shell.myProfile')}
+      </Button>
+      <Button
+        variant="ghost"
+        full
+        href="/settings"
+        icon={<SettingsIcon />}
+        onClick={() => setOpen(false)}
+        className="justify-start"
+      >
+        {t('ds.shell.settings')}
       </Button>
       {canAccessAdminPanel(user.role) && (
         <Button
