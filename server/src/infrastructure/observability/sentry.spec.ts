@@ -169,8 +169,12 @@ describe('what an event says about its error', () => {
       'no answer from https://discord.com/api/v10/invites/[code] or discord.gg/[code]',
     ],
     [
-      "undefined is not an object (evaluating 'room.members')",
-      "undefined is not an object (evaluating 'room.members')",
+      "null is not an object (evaluating 'null[0]') for 'planted' ok",
+      "null is not an object (evaluating '…') for '…' ok",
+    ],
+    [
+      "undefined is not a function (evaluating 'foo()') for 'planted' ok",
+      "undefined is not a function (evaluating '…') for '…' ok",
     ],
   ])('redacts %j', async (message, expected) => {
     expect((await reported(new Error(message)))[0]!.value).toBe(expected)

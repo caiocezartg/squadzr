@@ -7,7 +7,7 @@ globalThis.fetch = Object.assign(
   (input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input)
     if (url.hostname === '127.0.0.1') return realFetch(input, init)
-    return realFetch(`${origin}/outbound/${url.hostname}`, init)
+    return realFetch(`${origin}/outbound/${url.hostname}${url.pathname}`, init)
   },
   { preconnect: realFetch.preconnect }
 )

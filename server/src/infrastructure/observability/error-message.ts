@@ -15,9 +15,8 @@ const IPV4 = /\b\d{1,3}(?:\.\d{1,3}){3}\b/g
 const MAYBE_IPV6 = /[0-9a-f:]+(?:\.\d+)*/gi
 // A quote left open runs to the end of the message.
 const DOUBLE_QUOTED = /"(?:[^"\\]|\\.)*(?:"|$)/g
-// An apostrophe between letters (`can't`, `'O'Brien'`) neither opens nor closes a quote. What the engine says
-// it was `evaluating` is source code, not a value.
-const SINGLE_QUOTED = /(?<!\w)(?<!\(evaluating )'(?:[^'\\]|\\.|(?<=\w)'(?=\w))*(?:'|$)/g
+// An apostrophe between letters (`can't`, `'O'Brien'`) neither opens nor closes a quote.
+const SINGLE_QUOTED = /(?<!\w)'(?:[^'\\]|\\.|(?<=\w)'(?=\w))*(?:'|$)/g
 
 function isDatabaseError(error: Error): error is Error & { code: string } {
   return 'severity' in error && 'code' in error && typeof error.code === 'string'

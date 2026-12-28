@@ -45,7 +45,7 @@ const SPAN_FIELDS = [
 ]
 
 /** What the error handler, or the Better Auth route, logs next to an error of a request. */
-const EVENT_REQUEST_FIELDS = ['method', 'path', 'statusCode', 'reason']
+const EVENT_REQUEST_FIELDS = ['method', 'path', 'statusCode']
 
 function pick(
   source: Readonly<Record<string, unknown>> | undefined,

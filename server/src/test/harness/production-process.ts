@@ -29,11 +29,35 @@ export interface FakeNetwork {
   /** What the API sent to Discord, Twitch and IGDB, redirected here. */
   readonly outbound: OutboundRequest[]
   items(type: string): Record<string, unknown>[]
+  /** Runs `act` with another answer at one third-party address (`host/path`). */
+  answering<T>(address: string, answer: Answer, act: () => Promise<T>): Promise<T>
   close(): Promise<void>
 }
 
-/** A known invite with a voice channel, and a Twitch token. IGDB refuses every request (400). */
+interface Answer {
+  status: number
+  body: unknown
+}
+
+/**
+ * By host, or by host and path: a sign-in, a known invite with a voice channel, and a Twitch token. IGDB
+ * refuses every request (400).
+ */
 const THIRD_PARTY_ANSWERS: Record<string, unknown> = {
+  'discord.com/api/oauth2/token': {
+    access_token: 'fake',
+    token_type: 'Bearer',
+    expires_in: 604_800,
+    scope: 'identify email',
+  },
+  'discord.com/api/users/@me': {
+    id: '80351110224678912',
+    username: 'planted-player',
+    discriminator: '0',
+    avatar: null,
+    email: 'player@squadzr.test',
+    verified: true,
+  },
   'discord.com': {
     guild: { id: '1234567890123456', name: 'Fake Server' },
     channel: { id: '1234567890123457', name: 'Fake call', type: 2 },
@@ -57,19 +81,25 @@ export async function startFakeNetwork({ hang = false } = {}): Promise<FakeNetwo
   const envelopes: string[] = []
   const bodies: string[] = []
   const outbound: OutboundRequest[] = []
+  const overrides = new Map<string, Answer>()
 
   const server = createServer(async (request, response) => {
     const chunks: Buffer[] = []
     for await (const chunk of request) chunks.push(chunk as Buffer)
     const body = Buffer.concat(chunks).toString('utf8')
 
-    const [, kind, host] = (request.url ?? '').split('/')
+    const [, kind, host = '', ...path] = decodeURIComponent(request.url ?? '').split('/')
     if (kind === 'outbound') {
-      outbound.push({ host: host ?? '', headers: request.headers })
-      const answer = THIRD_PARTY_ANSWERS[host ?? '']
-      response.statusCode = answer ? 200 : 400
+      outbound.push({ host, headers: request.headers })
+      const address = [host, ...path].join('/')
+      const known = THIRD_PARTY_ANSWERS[address] ?? THIRD_PARTY_ANSWERS[host]
+      const { status, body } = overrides.get(address) ?? {
+        status: known ? 200 : 400,
+        body: known ?? {},
+      }
+      response.statusCode = status
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify(answer ?? {}))
+      response.end(JSON.stringify(body))
       return
     }
 
@@ -91,6 +121,14 @@ export async function startFakeNetwork({ hang = false } = {}): Promise<FakeNetwo
         .flatMap(parseEnvelope)
         .filter((item) => item.type === type)
         .map((item) => item.payload),
+    async answering(address, answer, act) {
+      overrides.set(address, answer)
+      try {
+        return await act()
+      } finally {
+        overrides.delete(address)
+      }
+    },
     async close() {
       server.closeAllConnections()
       server.close()
@@ -110,7 +148,11 @@ export interface ProductionProcess {
   stop(): Promise<{ code: number | null; ms: number }>
 }
 
-/** Starts `src/index.ts`, the module production runs, on a free port and waits until it is ready. */
+/**
+ * Starts `src/index.ts`, the module production runs, on a free port and waits until it is ready. On Windows
+ * about 1 start in 75 of Bun 1.3.8 never gets there: it spins while it loads modules, with or without
+ * Sentry. So start as few processes as the test needs. Linux, which production and CI run, does not do it.
+ */
 export async function startProductionProcess(
   env: Record<string, string>,
   network: FakeNetwork
@@ -144,11 +186,14 @@ export async function startProductionProcess(
   const url = `http://127.0.0.1:${port}`
   const deadline = Date.now() + 25_000
   for (;;) {
-    const ready = await fetch(`${url}/health/ready`).catch(() => null)
+    const ready = await fetch(`${url}/health/ready`, { signal: AbortSignal.timeout(2_000) }).catch(
+      () => null
+    )
     if (ready?.ok) break
     if (child.exitCode !== null || Date.now() > deadline) {
+      const state = child.exitCode === null ? 'still running after 25 s' : `exit ${child.exitCode}`
       child.kill('SIGKILL')
-      throw new Error(`The API did not start:\n${stdout}\n${stderr}`)
+      throw new Error(`The API did not start (${state}):\n${stdout}\n${stderr}`)
     }
     await new Promise((resolve) => setTimeout(resolve, 50))
   }

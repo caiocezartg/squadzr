@@ -218,18 +218,29 @@ describe('a Discord sign-in that does not succeed', () => {
   })
 
   it.each([
-    ['read', sql`ALTER TABLE account RENAME TO account_gone`, 'internal_server_error'],
+    [
+      'read',
+      sql`ALTER TABLE account RENAME TO account_gone`,
+      'internal_server_error',
+      'relation "account" does not exist',
+    ],
     [
       'stored',
       sql`ALTER TABLE "user" ADD CONSTRAINT refuse_everyone CHECK (name = '')`,
       'unable_to_create_user',
+      'violates check constraint "refuse_everyone"',
     ],
-  ])('logs one error when the user cannot be %s', async (_case, breakage, code) => {
+  ])('logs one error when the user cannot be %s', async (_case, breakage, code, cause) => {
     stubDiscord(() => PROFILE_BEFORE)
     await server.app.db.execute(breakage)
 
     expect(await callback()).toContain(`error=${code}`)
-    expect(errors()).toEqual([expect.objectContaining({ reason: code })])
+    expect(errors()).toEqual([
+      expect.objectContaining({
+        path: '/api/auth/callback/discord',
+        err: expect.objectContaining({ message: expect.stringContaining(cause) }),
+      }),
+    ])
   })
 
   it('logs one error, with its cause, when a session cannot be read', async () => {

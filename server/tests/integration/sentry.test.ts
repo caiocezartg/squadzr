@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { once } from 'node:events'
+import { get as httpGet, type IncomingMessage } from 'node:http'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { sql } from 'drizzle-orm'
 import { signIn } from '@test/harness/auth'
 import {
@@ -16,12 +18,26 @@ import { buildTestServer, type TestServer } from '@test/harness/test-server'
 
 const REVISION = 'a'.repeat(40)
 const EDGE_TOKEN = 'planted-edge-token-with-32-plus-characters'
+const EDGE = { 'x-squadzr-edge-auth': EDGE_TOKEN }
 const DATABASE_ERROR = 'planted-database-error'
 const CLIENT_IP = '203.0.113.77'
+const CLIENT_ORIGIN = 'http://localhost:5173'
 
 let database: TestServer
 let network: FakeNetwork
 let api: ProductionProcess | undefined
+
+async function openWorld(): Promise<void> {
+  database = await buildTestServer()
+  network = await startFakeNetwork()
+}
+
+async function closeWorld(): Promise<void> {
+  await api?.kill()
+  api = undefined
+  await network.close()
+  await database.close()
+}
 
 async function start(env: Record<string, string> = {}): Promise<ProductionProcess> {
   api = await startProductionProcess(
@@ -49,106 +65,142 @@ async function breakRoomCreation(): Promise<void> {
   )
 }
 
-async function failingRoomRequest(): Promise<{ init: RequestInit; userId: string }> {
+async function failingRoomRequest() {
   const player = await signIn(database, 'Planted Name')
   const game = await insertGame(database)
   return {
-    userId: player.id,
-    init: {
-      method: 'POST',
-      headers: { ...player.headers, 'content-type': 'application/json' },
-      body: JSON.stringify({
-        name: 'planted-body',
-        gameId: game.id,
-        discordLink: 'https://discord.gg/plantedinvite',
-      }),
-    },
+    method: 'POST',
+    headers: { ...player.headers, 'content-type': 'application/json' } as Record<string, string>,
+    body: JSON.stringify({
+      name: 'planted-body',
+      gameId: game.id,
+      discordLink: 'https://discord.gg/plantedinvite',
+    }),
   }
 }
 
-beforeEach(async () => {
-  database = await buildTestServer()
-  network = await startFakeNetwork()
-})
+interface SentEvent {
+  transaction: string
+  exception: { values: { value: string; stacktrace?: { frames: { filename: string }[] } }[] }
+  contexts: { request?: Record<string, unknown>; log?: Record<string, unknown> }
+}
 
-afterEach(async () => {
-  await api?.kill()
-  api = undefined
-  await network.close()
-  await database.close()
-})
+interface SentAttributes {
+  [key: string]: { value: unknown }
+}
 
-describe('privacy', () => {
-  it('sends none of the planted values in any error, log or span', async () => {
-    await breakRoomCreation()
-    const { init } = await failingRoomRequest()
-    const { url, stop, logLines } = await start({ EDGE_AUTH_TOKEN: EDGE_TOKEN })
+const events = () => network.items('event') as unknown as SentEvent[]
 
-    const response = await fetch(`${url}/api/rooms?secret=planted-query`, {
-      ...init,
-      headers: {
-        ...init.headers,
-        cookie: `${(init.headers as Record<string, string>).cookie}; other=planted-cookie`,
-        authorization: 'Bearer planted-authorization',
-        'x-squadzr-edge-auth': EDGE_TOKEN,
-        'cf-connecting-ip': CLIENT_IP,
-        'x-forwarded-for': CLIENT_IP,
-        'user-agent': 'planted-user-agent',
-        'x-other': 'planted-header',
-        referer: 'https://squadzr.app/planted-referer',
-        'sentry-trace': `${'b'.repeat(32)}-${'c'.repeat(16)}-1`,
-        baggage: `sentry-trace_id=${'b'.repeat(32)},sentry-release=planted-baggage`,
-      },
+const batched = <T>(type: 'log' | 'span') =>
+  network.items(type).flatMap((payload) => payload.items as T[])
+
+const valuesOf = (attributes: SentAttributes) =>
+  Object.fromEntries(Object.entries(attributes).map(([key, { value }]) => [key, value]))
+
+describe('a running API', () => {
+  const statuses: Record<string, number[]> = {}
+  let player: Awaited<ReturnType<typeof signIn>>
+
+  beforeAll(async () => {
+    await openWorld()
+    player = await signIn(database)
+    const admin = await signIn(database, 'Ada', { role: 'admin' })
+    const failing = await failingRoomRequest()
+    const { url, stop, logLines } = await start({
+      EDGE_AUTH_TOKEN: EDGE_TOKEN,
+      IGDB_CLIENT_ID: 'fake-id',
+      IGDB_CLIENT_SECRET: 'fake-secret',
     })
-    expect(response.status).toBe(500)
-    // Creating the squad looked the invite up, with a query string.
-    expect(network.outbound.map(({ host }) => host)).toEqual(['discord.com'])
-    await stop()
-
-    // The visitor's address stays on the host, for abuse investigation.
-    expect(logLines()).toContainEqual(
-      expect.objectContaining({ msg: 'request completed', remoteAddress: CLIENT_IP })
-    )
-    // All three kinds left, so the search below looks at real data.
-    expect(network.items('event')).toHaveLength(1)
-    expect(network.items('log')).not.toHaveLength(0)
-    expect(network.items('span')).not.toHaveLength(0)
-    const sent = network.envelopes.join('\n')
-    for (const planted of [
-      'planted',
-      EDGE_TOKEN,
-      CLIENT_IP,
-      '127.0.0.1:',
-      'session_token',
-      'Planted Name',
-      '@squadzr.test',
-      'postgresql://',
-      'with_counts',
-      'breadcrumbs',
-      'b'.repeat(32),
-    ]) {
-      expect(withoutIngestAddress(sent)).not.toContain(planted)
+    const request = async (step: string, path: string, init: RequestInit = {}) => {
+      const headers = { ...EDGE, 'cf-connecting-ip': CLIENT_IP, ...init.headers }
+      const { status } = await fetch(`${url}${path}`, { ...init, headers })
+      ;(statuses[step] ??= []).push(status)
     }
-  })
-})
 
-/** The fake ingest's own address is the `host` header of each envelope request, not something the API leaked. */
-const withoutIngestAddress = (sent: string) =>
-  sent.replaceAll(network.origin, '').replaceAll(new URL(network.origin).host, '')
+    await request('health', '/health')
+    await request('profile', `/api/users/${player.id}/profile?a=1`, { headers: player.headers })
+    const socket = new WebSocket(`${url.replace('http', 'ws')}/ws`, { headers: EDGE } as never)
+    await new Promise((resolve) => socket.addEventListener('message', resolve, { once: true }))
+    const closed = new Promise((resolve) => socket.addEventListener('close', resolve))
+    socket.close()
+    await closed
 
-describe('errors', () => {
-  it('sends one event per unhandled route error, with route, stack, trace and release', async () => {
-    await breakRoomCreation()
-    const { init } = await failingRoomRequest()
-    const { url, stop } = await start()
+    for (const path of ['/api/users/me', '/nowhere', '/api/games?limit=nope'])
+      await request('refused', path)
+    await request('invite', '/api/discord/invites/plantedcode', { headers: player.headers })
+
+    const forwarded = { 'x-forwarded-for': '198.51.100.44' }
+    for (const headers of [
+      { ...forwarded, 'x-squadzr-edge-auth': '' },
+      { ...forwarded, 'cf-connecting-ip': 'not-an-ip' },
+      forwarded,
+    ])
+      await request('addresses', '/api/games', { headers })
 
     // The same failure twice is two failures: neither is folded into the other.
-    for (let i = 0; i < 2; i++) expect((await fetch(`${url}/api/rooms`, init)).status).toBe(500)
-    await stop()
+    await breakRoomCreation()
+    for (let i = 0; i < 2; i++) {
+      await request('room', '/api/rooms?secret=planted-query', {
+        ...failing,
+        headers: {
+          ...failing.headers,
+          cookie: `${failing.headers.cookie}; other=planted-cookie`,
+          authorization: 'Bearer planted-authorization',
+          'x-forwarded-for': CLIENT_IP,
+          'user-agent': 'planted-user-agent',
+          'x-other': 'planted-header',
+          referer: 'https://squadzr.app/planted-referer',
+          'sentry-trace': `${'b'.repeat(32)}-${'c'.repeat(16)}-1`,
+          baggage: `sentry-trace_id=${'b'.repeat(32)},sentry-release=planted-baggage`,
+        },
+      })
+    }
 
-    const events = network.items('event')
-    expect(events).toHaveLength(2)
-    expect(events[0]).toMatchObject({
+    // Joining logs the failure and then rethrows it.
+    await database.app.db.execute(sql`ALTER TABLE rooms RENAME TO rooms_gone`)
+    await request('join', '/api/rooms/ABCDEF/join', { method: 'POST', headers: player.headers })
+    await database.app.db.execute(sql`ALTER TABLE rooms_gone RENAME TO rooms`)
+
+    await request('import', '/api/admin/catalog-import/runs', {
+      method: 'POST',
+      headers: admin.headers,
+    })
+    await vi.waitFor(
+      () => expect(logLines().filter((line) => line.level === 50)).toHaveLength(4),
+      10_000
+    )
+    await stop()
+  })
+
+  afterAll(closeWorld)
+
+  it('answers as it would without Sentry', () => {
+    expect(statuses).toEqual({
+      health: [200],
+      profile: [200],
+      refused: [401, 404, 400],
+      invite: [200],
+      addresses: [403, 200, 200],
+      room: [500, 500],
+      join: [500],
+      import: [202],
+    })
+  })
+
+  it('sends one event per failure, and none for a 4xx', () => {
+    expect(events().map((event) => event.transaction)).toEqual([
+      'POST /api/rooms',
+      'POST /api/rooms',
+      'POST /api/rooms/:code/join',
+      'POST /api/admin/catalog-import/runs',
+    ])
+    // The import runs on after its request was answered.
+    expect(events().at(-1)).not.toHaveProperty('contexts.request')
+  })
+
+  it('sends the route, stack, trace and release of an unhandled route error', () => {
+    const [event] = events()
+    expect(event).toMatchObject({
       release: REVISION,
       environment: 'production',
       level: 'error',
@@ -158,9 +210,7 @@ describe('errors', () => {
         request: { method: 'POST', path: '/api/rooms', statusCode: 500 },
       },
     })
-    const { values } = events[0]!.exception as {
-      values: { value: string; stacktrace: { frames: { filename: string }[] } }[]
-    }
+    const { values } = event!.exception
     expect(values.at(-1)!.value).toBe('Unhandled error (P0001)')
     // Bun gives a PostgreSQL error the driver's frames only.
     expect(
@@ -168,42 +218,72 @@ describe('errors', () => {
     ).toContainEqual(expect.stringMatching(/pg.+client\.js$/))
   })
 
-  it('sends one event for a failure that is logged and then rethrown', async () => {
-    const player = await signIn(database)
-    await database.app.db.execute(sql`ALTER TABLE rooms RENAME TO rooms_gone`)
-    const { url, stop } = await start()
+  it('sends the line and one span of each request, health checks and upgrades aside', () => {
+    const lines = api!.logLines().filter((line) => line.msg === 'request completed')
+    const logs = batched<{ body: string; attributes: SentAttributes }>('log').map((log) => ({
+      body: log.body,
+      ...valuesOf(log.attributes),
+    }))
+    const spans = batched<{ name: string; attributes: SentAttributes }>('span')
 
-    const response = await fetch(`${url}/api/rooms/ABCDEF/join`, {
-      method: 'POST',
-      headers: player.headers,
+    const answered = Object.values(statuses).flat().length - statuses.health!.length
+    expect(lines).toHaveLength(answered)
+    expect(logs).toHaveLength(answered)
+    expect(spans).toHaveLength(answered)
+    expect(logs[0]).toMatchObject({
+      body: 'request completed',
+      method: 'GET',
+      route: '/api/users/:id/profile',
+      path: `/api/users/${player.id}/profile`,
+      statusCode: 200,
+      durationMs: lines[0]!.durationMs,
+      reqId: lines[0]!.reqId,
+      userId: player.id,
+      'sentry.release': REVISION,
     })
-    await stop()
-
-    expect(response.status).toBe(500)
-    expect(network.items('event')).toHaveLength(1)
+    expect(spans[0]!.name).toBe('GET /api/users/:id/profile')
+    expect(valuesOf(spans[0]!.attributes)).toMatchObject({
+      'http.route': '/api/users/:id/profile',
+      'http.response.status_code': 200,
+      'sentry.op': 'http.server',
+    })
   })
 
-  it('sends one event for an error background work logs, and no trace headers to other hosts', async () => {
-    const admin = await signIn(database, 'Ada', { role: 'admin' })
-    const { url, stop, logLines } = await start({
-      IGDB_CLIENT_ID: 'fake-id',
-      IGDB_CLIENT_SECRET: 'fake-secret',
-    })
+  it('writes the address of every finished request to stdout alone', () => {
+    const lines = api!.logLines().filter((line) => line.msg === 'request completed')
 
-    await fetch(`${url}/api/discord/invites/squadzr`, { headers: admin.headers })
-    const requested = await fetch(`${url}/api/admin/catalog-import/runs`, {
-      method: 'POST',
-      headers: admin.headers,
-    })
-    expect(requested.status).toBeLessThan(300)
-    await vi.waitFor(
-      () => expect(logLines().filter((line) => line.level === 50)).toHaveLength(1),
-      10_000
-    )
-    await stop()
+    // The visitor's address stays on the host, for abuse investigation.
+    expect(
+      lines.filter((line) => line.path === '/api/games').map((line) => line.remoteAddress)
+    ).toEqual([CLIENT_IP, '198.51.100.44', '198.51.100.44', CLIENT_IP])
+    expect(lines.every((line) => typeof line.remoteAddress === 'string')).toBe(true)
+    expect(network.envelopes.join('\n')).not.toMatch(/198\.51\.100|203\.0\.113|remoteAddress/)
+  })
 
-    expect(network.items('event')).toHaveLength(1)
-    expect(network.items('event')[0]).not.toHaveProperty('contexts.request')
+  it('sends none of the planted values in any error, log or span', () => {
+    const sent = network.envelopes
+      .join('\n')
+      // The fake ingest's own address is the `host` header of each envelope request.
+      .replaceAll(new URL(network.origin).host, '')
+
+    expect(sent).toContain('"path":{"value":"/api/discord/invites/:code"')
+    for (const planted of [
+      'planted',
+      EDGE_TOKEN,
+      '127.0.0.1:',
+      'session_token',
+      'Planted Name',
+      '@squadzr.test',
+      'postgresql://',
+      'with_counts',
+      'breadcrumbs',
+      'b'.repeat(32),
+    ]) {
+      expect(sent).not.toContain(planted)
+    }
+  })
+
+  it('sends no trace headers to other hosts', () => {
     expect(network.outbound.map((request) => request.host)).toEqual(
       expect.arrayContaining([
         'discord.com',
@@ -219,28 +299,153 @@ describe('errors', () => {
       expect(Object.keys(headers)).not.toContain('traceparent')
     }
   })
+})
 
-  it('sends one event for a failure Better Auth catches, and none for a refused sign-in', async () => {
-    const { url, stop } = await start()
-    const signInRequest = () =>
-      fetch(`${url}/api/auth/sign-in/social`, {
-        method: 'POST',
-        headers: { origin: 'http://localhost:5173', 'content-type': 'application/json' },
-        body: JSON.stringify({ provider: 'discord', callbackURL: 'http://localhost:5173/planted' }),
-      })
+describe('Discord sign-in', () => {
+  beforeEach(openWorld)
+  afterEach(closeWorld)
 
-    const refused = await fetch(`${url}/api/auth/callback/discord?code=planted&state=planted`, {
+  /** Better Auth's limit is 3 sign-ins per address, so each request here comes from its own. */
+  let lastAddress = 0
+  const fromNewAddress = () => ({ 'x-forwarded-for': `198.51.100.${++lastAddress}` })
+
+  /** Starts a sign-in as the client does, and returns what the browser brings back from Discord. */
+  async function begin(urls: Record<string, string> = {}) {
+    const response = await fetch(`${api!.url}/api/auth/sign-in/social`, {
+      method: 'POST',
+      headers: { ...fromNewAddress(), origin: CLIENT_ORIGIN, 'content-type': 'application/json' },
+      body: JSON.stringify({ provider: 'discord', callbackURL: `${CLIENT_ORIGIN}/`, ...urls }),
+    })
+    if (response.status !== 200) return { status: response.status, state: '', cookie: '' }
+    const { url } = (await response.json()) as { url: string }
+    const cookies = response.headers.getSetCookie().map((cookie) => cookie.split(';')[0])
+    const state = new URL(url).searchParams.get('state')!
+    return { status: response.status, state, cookie: cookies.join('; ') }
+  }
+
+  /** Where the callback sends the browser, or the status when it sends it nowhere. */
+  async function visit(path: string, init: RequestInit = {}): Promise<string | number> {
+    const response = await fetch(`${api!.url}/api/auth${path}`, {
+      ...init,
+      headers: { ...fromNewAddress(), ...init.headers },
       redirect: 'manual',
     })
-    expect(refused.headers.get('location')).toContain('error=please_restart_the_process')
+    return response.headers.get('location') ?? response.status
+  }
 
-    await database.app.db.execute(sql`ALTER TABLE verification RENAME TO verification_gone`)
-    expect((await signInRequest()).status).toBe(500)
+  async function finish(
+    query = 'code=planted',
+    urls?: Record<string, string>,
+    provider = 'discord'
+  ) {
+    const { state, cookie } = await begin(urls)
+    return visit(`/callback/${provider}?${query}&state=${state}`, { headers: { cookie } })
+  }
+
+  it('sends no event for anything a visitor can send, or for a sign-in that succeeds', async () => {
+    const { stop } = await start()
+    const claimsFailure = `${CLIENT_ORIGIN}/?error=internal_server_error`
+    const json = { 'content-type': 'application/json' }
+    const post = (body: unknown) => ({ method: 'POST', headers: json, body: JSON.stringify(body) })
+
+    // A visitor who names a failure in the callback, or in an address the callback redirects to.
+    expect(await visit('/callback/discord', post({ error: 'internal_server_error' }))).toContain(
+      'error=internal_server_error'
+    )
+    expect(await finish('error=internal_server_error')).toContain('error=internal_server_error')
+    expect(await finish('', { errorCallbackURL: claimsFailure })).toContain('error=no_code')
+    expect(await finish('code=planted', {}, 'notaprovider')).toContain('oauth_provider_not_found')
+    expect(await finish('code=planted', { callbackURL: claimsFailure })).toBe(claimsFailure)
+
+    // Values the database or the parser refuses.
+    expect(await visit('/callback/discord?code=planted&state=%00')).toContain('error=')
+    expect(await visit('/callback/discord', post({ code: 1, state: {} }))).toBe(400)
+    expect(await visit('/reset-password', post({ newPassword: 'x'.repeat(9), token: '\0' }))).toBe(
+      500
+    )
+    expect(await visitWithHost('[')).toBeLessThan(500)
+
+    // Refusals.
+    const discordRefuses = { status: 400, body: { error: 'invalid_grant' } }
+    expect(
+      await network.answering('discord.com/api/oauth2/token', discordRefuses, () => finish())
+    ).toContain('error=invalid_code')
+    expect(await finish('error=access_denied')).toContain('error=access_denied')
+    const { state } = await begin()
+    expect(await visit(`/callback/discord?code=planted&state=${state}`)).toContain('error=')
+    const expired = await begin()
+    await database.app.db.execute(
+      sql`UPDATE verification SET value = jsonb_set(value::jsonb, '{expiresAt}', '0')::text`
+    )
+    expect(
+      await visit(`/callback/discord?code=planted&state=${expired.state}`, {
+        headers: { cookie: expired.cookie },
+      })
+    ).toContain('error=')
+    expect(await visit('/callback/discord?code=planted&state=forged')).toContain('error=')
+    expect(await visit('/callback/discord?code=planted')).toContain('/api/auth/error?')
+    expect(await visit('/nowhere')).toBe(404)
+
+    expect(await finish()).toBe(`${CLIENT_ORIGIN}/`)
     await stop()
 
-    const events = network.items('event')
-    expect(events).toHaveLength(1)
-    expect(events[0]).toMatchObject({
+    expect(events()).toEqual([])
+    expect(network.items('log')).not.toHaveLength(0)
+  })
+
+  it('sends one event, with its cause, for each failure of the server or of Discord', async () => {
+    const player = await signIn(database)
+    const { url, stop } = await start()
+    const { db } = database.app
+    const without = async (table: string, act: () => Promise<unknown>) => {
+      await db.execute(sql.raw(`ALTER TABLE "${table}" RENAME TO gone`))
+      const result = await act()
+      await db.execute(sql.raw(`ALTER TABLE gone RENAME TO "${table}"`))
+      return result
+    }
+    const refusingWrites = async (table: string, act: () => Promise<unknown>) => {
+      await db.execute(
+        sql.raw(`ALTER TABLE "${table}" ADD CONSTRAINT refuse CHECK (id = '') NOT VALID`)
+      )
+      const result = await act()
+      await db.execute(sql.raw(`ALTER TABLE "${table}" DROP CONSTRAINT refuse`))
+      return result
+    }
+    const answers = (address: string, status: number, body: unknown = {}) =>
+      network.answering(address, { status, body }, () => finish())
+
+    expect(await without('verification', async () => (await begin()).status)).toBe(500)
+    expect(
+      await answers('discord.com/api/oauth2/token', 401, { error: 'invalid_client' })
+    ).toContain('error=invalid_code')
+    expect(await answers('discord.com/api/users/@me', 500)).toContain('unable_to_get_user_info')
+    expect(await without('account', finish)).toContain('error=internal_server_error')
+    expect(await refusingWrites('user', finish)).toContain('error=unable_to_create_user')
+    expect(await refusingWrites('session', finish)).toBe(500)
+    // The account exists now, so this sign-in updates it.
+    expect(await refusingWrites('user', finish)).toBe(500)
+    const readSession = async (path: string) =>
+      (await fetch(`${url}${path}`, { headers: player.headers })).status
+    expect(await without('session', () => readSession('/api/auth/get-session'))).toBe(500)
+    expect(await without('session', () => readSession('/api/users/me'))).toBe(500)
+    await stop()
+
+    const refusedWrite = (table: string) =>
+      `new row for relation "${table}" violates check constraint "refuse" (23514)`
+    const missing = (table: string) => `relation "${table}" does not exist (42P01)`
+    expect(events().map((event) => event.exception.values.at(-1)!.value)).toEqual([
+      missing('verification'),
+      'Discord refused the token request with status 401',
+      'Unable to get user info',
+      missing('account'),
+      refusedWrite('user'),
+      refusedWrite('session'),
+      refusedWrite('user'),
+      missing('session'),
+      // Better Auth's own error, which the request's error handler logs; the cause is a warning on stdout.
+      'Failed to get session',
+    ])
+    expect(events()[0]).toMatchObject({
       transaction: 'POST /api/auth/*',
       contexts: {
         request: { method: 'POST', path: '/api/auth/sign-in/social' },
@@ -249,23 +454,24 @@ describe('errors', () => {
     })
     expect(network.envelopes.join('\n')).not.toContain('planted')
   })
+})
 
-  it('sends none for a 4xx', async () => {
-    const { url, stop } = await start()
+/** `fetch` does not let a caller choose the Host header. */
+async function visitWithHost(host: string): Promise<number> {
+  const { hostname, port } = new URL(api!.url)
+  const sent = httpGet({ hostname, port, path: '/api/auth/get-session', headers: { host } })
+  const [response] = (await once(sent, 'response')) as [IncomingMessage]
+  response.resume()
+  return response.statusCode!
+}
 
-    const statuses = []
-    for (const path of ['/api/users/me', '/nowhere', '/api/games?limit=nope'])
-      statuses.push((await fetch(`${url}${path}`)).status)
-    await stop()
-
-    expect(statuses).toEqual([401, 404, 400])
-    expect(network.items('event')).toEqual([])
-    expect(network.items('log')).not.toHaveLength(0)
-  })
+describe('limits, kill switch and failures of Sentry itself', () => {
+  beforeEach(openWorld)
+  afterEach(closeWorld)
 
   it('caps events per hour, telling stdout alone about the dropped ones', async () => {
     await breakRoomCreation()
-    const { init } = await failingRoomRequest()
+    const init = await failingRoomRequest()
     const { url, stop, logLines } = await start()
 
     for (let i = 0; i < 105; i++) await fetch(`${url}/api/rooms`, init)
@@ -279,106 +485,10 @@ describe('errors', () => {
     ])
     expect(network.envelopes.join('\n')).not.toContain('hourly cap')
   })
-})
 
-interface SentAttributes {
-  [key: string]: { value: unknown }
-}
-
-const valuesOf = (attributes: SentAttributes) =>
-  Object.fromEntries(Object.entries(attributes).map(([key, { value }]) => [key, value]))
-
-describe('request log and traces', () => {
-  it('sends the request line and one span per request, health checks and upgrades aside', async () => {
-    const player = await signIn(database)
-    const { url, stop, logLines } = await start()
-
-    await fetch(`${url}/health`)
-    await fetch(`${url}/api/users/${player.id}/profile?a=1`, { headers: player.headers })
-    const socket = new WebSocket(`${url.replace('http', 'ws')}/ws`)
-    await new Promise((resolve) => socket.addEventListener('message', resolve, { once: true }))
-    const closed = new Promise((resolve) => socket.addEventListener('close', resolve))
-    socket.close()
-    await closed
-    await stop()
-
-    const lines = logLines().filter((line) => line.msg === 'request completed')
-    expect(lines).toHaveLength(1)
-    const sentLogs = network
-      .items('log')
-      .flatMap((payload) => payload.items as { body: string; attributes: SentAttributes }[])
-      .map((log) => ({ body: log.body, ...valuesOf(log.attributes) }))
-    expect(sentLogs).toEqual([
-      expect.objectContaining({
-        body: 'request completed',
-        method: 'GET',
-        route: '/api/users/:id/profile',
-        path: `/api/users/${player.id}/profile`,
-        statusCode: 200,
-        durationMs: lines[0]!.durationMs,
-        reqId: lines[0]!.reqId,
-        userId: player.id,
-        'sentry.release': REVISION,
-      }),
-    ])
-
-    const spans = network
-      .items('span')
-      .flatMap((payload) => payload.items as { name: string; attributes: SentAttributes }[])
-    expect(spans).toHaveLength(1)
-    expect(spans[0]!.name).toBe('GET /api/users/:id/profile')
-    expect(valuesOf(spans[0]!.attributes)).toMatchObject({
-      'http.route': '/api/users/:id/profile',
-      'http.response.status_code': 200,
-      'sentry.op': 'http.server',
-    })
-  })
-})
-
-describe('client address and invite codes', () => {
-  it('writes the address of every finished request to stdout, and never sends it', async () => {
-    const { url, stop, logLines } = await start({ EDGE_AUTH_TOKEN: EDGE_TOKEN })
-    const edge = { 'x-squadzr-edge-auth': EDGE_TOKEN }
-    const forwarded = { 'x-forwarded-for': '198.51.100.44' }
-
-    const statuses = []
-    for (const headers of [
-      forwarded,
-      { ...forwarded, ...edge, 'cf-connecting-ip': 'not-an-ip' },
-      { ...forwarded, ...edge, 'cf-connecting-ip': CLIENT_IP },
-    ]) {
-      statuses.push((await fetch(`${url}/api/games`, { headers })).status)
-    }
-    await stop()
-
-    expect(statuses).toEqual([403, 200, 200])
-    const lines = logLines().filter((line) => line.msg === 'request completed')
-    expect(lines.map((line) => line.remoteAddress)).toEqual([
-      '198.51.100.44',
-      '198.51.100.44',
-      CLIENT_IP,
-    ])
-    expect(network.items('log')).not.toHaveLength(0)
-    expect(network.envelopes.join('\n')).not.toMatch(/198\.51\.100|203\.0\.113|remoteAddress/)
-  })
-
-  it('sends the route pattern in place of a path that carries an invite code', async () => {
-    const player = await signIn(database)
-    const { url, stop } = await start()
-
-    await fetch(`${url}/api/discord/invites/plantedcode`, { headers: player.headers })
-    await stop()
-
-    const sent = network.envelopes.join('\n')
-    expect(sent).toContain('"path":{"value":"/api/discord/invites/:code"')
-    expect(sent).not.toContain('plantedcode')
-  })
-})
-
-describe('kill switch and failures of Sentry itself', () => {
   it('sends nothing and does not load the SDK without a DSN', async () => {
     await breakRoomCreation()
-    const { init } = await failingRoomRequest()
+    const init = await failingRoomRequest()
     const { url, stop } = await start({ SENTRY_DSN: '' })
 
     expect((await fetch(`${url}/api/rooms`, init)).status).toBe(500)
@@ -393,7 +503,7 @@ describe('kill switch and failures of Sentry itself', () => {
       await network.close()
       network = await startFakeNetwork({ hang: true })
       await breakRoomCreation()
-      const { init } = await failingRoomRequest()
+      const init = await failingRoomRequest()
       // Nothing listens on port 1.
       const { url, stop } = await start(
         kind === 'unreachable' ? { SENTRY_DSN: 'http://publickey@127.0.0.1:1/1' } : {}

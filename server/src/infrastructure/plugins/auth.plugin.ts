@@ -41,7 +41,7 @@ export function authRequestHeaders(
 
 async function authPlugin(fastify: FastifyInstance, options: AuthPluginOptions): Promise<void> {
   const failures = createAuthFailures(fastify.log)
-  const auth = createAuth(fastify.db, options.config, failures.options)
+  const auth = createAuth(fastify.db, options.config, failures)
 
   fastify.decorate('auth', auth)
   fastify.decorateRequest('session', null)
@@ -52,7 +52,8 @@ async function authPlugin(fastify: FastifyInstance, options: AuthPluginOptions):
     schema: { hide: true },
     async handler(request: FastifyRequest, reply: FastifyReply) {
       try {
-        const url = new URL(request.url, `http://${request.headers.host}`)
+        // Not the Host header: a visitor writes it, and an invalid one would fail here.
+        const url = new URL(request.url, options.config.BETTER_AUTH_URL)
 
         const headers = authRequestHeaders(request.headers, request.ip)
 

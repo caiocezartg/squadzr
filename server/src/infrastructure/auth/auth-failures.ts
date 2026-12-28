@@ -3,28 +3,24 @@ import type { BetterAuthOptions } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import type { FastifyBaseLogger } from 'fastify'
 import { ZodError } from 'zod'
+import { reportingAdapter, type AuthDatabase } from './reporting-adapter'
 
-/** What Better Auth redirects a sign-in to its error page with when the server or Discord failed. */
-const FAILURE_REDIRECTS: ReadonlySet<string> = new Set([
-  'internal_server_error',
-  'oauth_provider_not_found',
-  'unable_to_create_session',
-  'unable_to_create_user',
-  'unable_to_get_user_info',
-  'unable_to_link_account',
-])
+/** Better Auth's whole report of a Discord profile request that failed. */
+const NO_PROFILE = 'Unable to get user info'
 
 /** Whether something Better Auth caught is a failure, and not the refusal of what a visitor sent. */
 function isServerFailure(caught: unknown): boolean {
   if (caught instanceof APIError) return caught.statusCode >= 500
   if (caught instanceof ZodError) return false
-  // An expired or foreign OAuth state. Better Auth does not export its `StateError`.
-  if (caught instanceof Error) return !('code' in caught && /^state_/.test(String(caught.code)))
-  // Discord's answer to the token request: `invalid_grant` is a code that was used, expired or made up.
-  return isProviderAnswer(caught) && caught.error !== 'invalid_grant'
+  // `state_*` is an expired or foreign OAuth state (Better Auth does not export its `StateError`); class 22
+  // is PostgreSQL refusing a value, such as a NUL byte in that state.
+  if (caught instanceof Error)
+    return !('code' in caught && /^(state_|22)/.test(String(caught.code)))
+  // Discord's answer to the token request. Any other status can follow from the code the visitor sent.
+  return isProviderAnswer(caught) && ([401, 429].includes(caught.status) || caught.status >= 500)
 }
 
-function isProviderAnswer(caught: unknown): caught is { status: number; error?: unknown } {
+function isProviderAnswer(caught: unknown): caught is { status: number } {
   return (
     typeof caught === 'object' &&
     caught !== null &&
@@ -39,17 +35,11 @@ function toError(caught: unknown): unknown {
     : caught
 }
 
-/** The failure a redirect to the error page names, unless the visitor's own request named it. */
-function failureRedirect(request: Request, response: Response): string | undefined {
-  const location = response.headers.get('location')
-  if (!location || new URL(request.url).searchParams.has('error')) return undefined
-  const reason = new URL(location, request.url).searchParams.get('error')
-  return reason !== null && FAILURE_REDIRECTS.has(reason) ? reason : undefined
-}
-
 export interface AuthFailures {
   /** Better Auth's own hooks for what it catches. */
   readonly options: Pick<BetterAuthOptions, 'logger' | 'onAPIError'>
+  /** Records what the database refuses during a request, which Better Auth can hide in a redirect. */
+  watch(database: AuthDatabase): AuthDatabase
   /** Answers a request with Better Auth, logging at most one error for it. */
   handle(
     request: Request,
@@ -60,22 +50,20 @@ export interface AuthFailures {
 
 /**
  * Better Auth catches its own errors, answers with a status or a redirect, and writes to the console: some
- * failures twice, a visitor's mistakes as errors too, and a few (while it stores the user) through a logger
- * no option replaces. So what it reports is collected per request and the answer is read as well, and a
- * failure becomes one `log.error`. Everything else it reports as an error is a warning.
+ * failures twice, and a visitor's mistakes as errors too. So the errors caught during a request are collected
+ * where they happen, and a failure among them becomes one `log.error`. The answer's address is never read: a
+ * visitor chooses part of it.
  */
 export function createAuthFailures(appLog: FastifyBaseLogger): AuthFailures {
   const requests = new AsyncLocalStorage<unknown[]>()
 
   function report(message: string, details: readonly unknown[]): void {
-    const failure = details.find(isServerFailure)
-    const failures = requests.getStore()
-    if (failure !== undefined && failures) {
-      failures.push(failure)
-      return
-    }
+    const caught = message === NO_PROFILE ? new Error(message) : details.find(isError)
+    const collected = requests.getStore()
+    if (caught !== undefined) collected?.push(caught)
+    if (collected && isServerFailure(caught)) return
     // Outside a request to Better Auth (a session read) the caller gets the error and logs it.
-    appLog.warn(failure === undefined ? {} : { err: toError(failure) }, `Better Auth: ${message}`)
+    appLog.warn(isServerFailure(caught) ? { err: toError(caught) } : {}, `Better Auth: ${message}`)
   }
 
   return {
@@ -89,23 +77,22 @@ export function createAuthFailures(appLog: FastifyBaseLogger): AuthFailures {
       },
       onAPIError: {
         onError(error) {
-          if (isServerFailure(error)) report('request failed', [error])
+          requests.getStore()?.push(error)
         },
       },
     },
+    watch: (database) => reportingAdapter(database, (error) => requests.getStore()?.push(error)),
     async handle(request, handler, log) {
-      const failures: unknown[] = []
-      const response = await requests.run(failures, () => handler(request))
-      const reason = failureRedirect(request, response)
-      if (failures.length > 0 || reason !== undefined || response.status >= 500) {
-        // The first one caught is the root cause; Better Auth wraps it in the next.
-        const [cause] = failures
+      const caught: unknown[] = []
+      const response = await requests.run(caught, () => handler(request))
+      // The first failure is the root cause; Better Auth wraps it in the next.
+      const failure = caught.find(isServerFailure)
+      if (failure !== undefined || (response.status >= 500 && caught.length === 0)) {
         log.error(
           {
-            ...(cause !== undefined && { err: toError(cause) }),
+            ...(failure !== undefined && { err: toError(failure) }),
             method: request.method,
             path: new URL(request.url).pathname,
-            reason,
           },
           'Better Auth failed a request'
         )
@@ -113,4 +100,8 @@ export function createAuthFailures(appLog: FastifyBaseLogger): AuthFailures {
       return response
     },
   }
+}
+
+function isError(detail: unknown): boolean {
+  return detail instanceof Error || isProviderAnswer(detail)
 }
