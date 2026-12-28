@@ -3,6 +3,7 @@ import type { BetterAuthOptions } from 'better-auth'
 import { APIError } from 'better-auth/api'
 import type { FastifyBaseLogger } from 'fastify'
 import { ZodError } from 'zod'
+import { AUTH_FAILURE_LINE } from './auth-failure-line'
 import { reportingAdapter, type AuthDatabase } from './reporting-adapter'
 
 /** Better Auth's whole report of a Discord profile request that failed. */
@@ -12,15 +13,20 @@ const NO_PROFILE = 'Unable to get user info'
 function isServerFailure(caught: unknown): boolean {
   if (caught instanceof APIError) return caught.statusCode >= 500
   if (caught instanceof ZodError) return false
-  // `state_*` is an expired or foreign OAuth state (Better Auth does not export its `StateError`); class 22
-  // is PostgreSQL refusing a value, such as a NUL byte in that state.
+  // `state_*` is an expired or foreign OAuth state (Better Auth does not export its `StateError`); 22021
+  // is PostgreSQL refusing a NUL byte, which a visitor can put in that state.
   if (caught instanceof Error)
-    return !('code' in caught && /^(state_|22)/.test(String(caught.code)))
-  // Discord's answer to the token request. Any other status can follow from the code the visitor sent.
-  return isProviderAnswer(caught) && ([401, 429].includes(caught.status) || caught.status >= 500)
+    return !('code' in caught && /^(state_|22021$)/.test(String(caught.code)))
+  // Discord's answer to the token request. Any other can follow from the code the visitor sent.
+  return (
+    isProviderAnswer(caught) &&
+    (caught.error === 'invalid_client' ||
+      [401, 403, 429].includes(caught.status) ||
+      caught.status >= 500)
+  )
 }
 
-function isProviderAnswer(caught: unknown): caught is { status: number } {
+function isProviderAnswer(caught: unknown): caught is { status: number; error?: unknown } {
   return (
     typeof caught === 'object' &&
     caught !== null &&
@@ -106,7 +112,7 @@ export function createAuthFailures(appLog: FastifyBaseLogger): AuthFailures {
             method: request.method,
             path: new URL(request.url).pathname,
           },
-          'Better Auth failed a request'
+          AUTH_FAILURE_LINE
         )
       }
       return response

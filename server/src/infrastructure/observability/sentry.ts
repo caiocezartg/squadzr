@@ -2,11 +2,14 @@ import { channel, tracingChannel } from 'node:diagnostics_channel'
 import * as Sentry from '@sentry/bun'
 import type { FastifyInstance } from 'fastify'
 import type { Env } from '@config/env'
+import { AUTH_FAILURE_LINE } from '@infrastructure/auth/auth-failure-line'
 import { isHealthPath } from '@infrastructure/plugins/edge-guard.plugin'
 import { createHourlyCap } from './hourly-cap'
 import { scrubEvent, scrubLog, scrubSpan } from './scrubbing'
 
 const MAX_EVENTS_PER_HOUR = 100
+/** Inside the total, so a visitor who provokes these cannot hide other errors. */
+const MAX_AUTH_EVENTS_PER_HOUR = 5
 const MAX_LOGS_PER_HOUR = 20_000
 const FLUSH_TIMEOUT_MS = 2_000
 
@@ -89,12 +92,13 @@ export function startSentry(
 ): Observability {
   let app: FastifyInstance | undefined
   // These lines stay on stdout: only the request log and errors leave.
-  const cap = (kind: 'events' | 'logs', limit: number) =>
+  const cap = (kind: 'events' | 'auth events' | 'logs', limit: number) =>
     createHourlyCap(limit, {
       firstDrop: () => app?.log.warn({ kind, limit }, 'Sentry hourly cap reached'),
       total: (dropped) => app?.log.warn({ kind, limit, dropped }, 'Sentry hourly cap total'),
     })
   const events = cap('events', MAX_EVENTS_PER_HOUR)
+  const authEvents = cap('auth events', MAX_AUTH_EVENTS_PER_HOUR)
   const logs = cap('logs', MAX_LOGS_PER_HOUR)
 
   Sentry.init({
@@ -125,7 +129,9 @@ export function startSentry(
     sendClientReports: false,
     beforeSend(event, hint) {
       const scrubbed = scrubEvent(event, hint)
-      return scrubbed && events.allow() ? scrubbed : null
+      if (!scrubbed) return null
+      if (scrubbed.contexts?.log?.line === AUTH_FAILURE_LINE && !authEvents.allow()) return null
+      return events.allow() ? scrubbed : null
     },
     beforeSendLog(log) {
       const scrubbed = scrubLog(log)
@@ -145,6 +151,7 @@ export function startSentry(
     async close() {
       channels.fastify.unsubscribe(onFastify)
       events.end()
+      authEvents.end()
       logs.end()
       await Sentry.close(FLUSH_TIMEOUT_MS)
     },

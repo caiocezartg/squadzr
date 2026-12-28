@@ -317,8 +317,9 @@ A message that can quote a value is replaced by its log line. Read the full erro
 also keeps the visitor's address (`remoteAddress`) for abuse investigation.
 `server/src/infrastructure/observability/scrubbing.ts` lists every field that may leave.
 
-Each process sends at most 100 events and 20,000 log records per hour. The lines `Sentry hourly cap reached` and
-`Sentry hourly cap total` (with the number dropped) appear on stdout only.
+Each process sends at most 100 events and 20,000 log records per hour. Of those 100, at most 5 can be sign-in failures
+(`Better Auth failed a request`), because a visitor can provoke some; stdout has every one. The lines
+`Sentry hourly cap reached` and `Sentry hourly cap total` (with the number dropped) appear on stdout only.
 
 ## Host files and credentials
 

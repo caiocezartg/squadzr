@@ -396,9 +396,9 @@ describe('Discord sign-in', () => {
     expect(network.items('log')).not.toHaveLength(0)
   })
 
-  it('sends one event, with its cause, for each failure of the server or of Discord', async () => {
+  it('logs each failure of the server or of Discord once, and sends 5 without hiding other errors', async () => {
     const player = await signIn(database)
-    const { url, stop } = await start()
+    const { url, stop, logLines } = await start()
     const { db } = database.app
     const without = async (table: string, act: () => Promise<unknown>) => {
       await db.execute(sql.raw(`ALTER TABLE "${table}" RENAME TO gone`))
@@ -436,7 +436,9 @@ describe('Discord sign-in', () => {
     const refusedWrite = (table: string) =>
       `new row for relation "${table}" violates check constraint "refuse" (23514)`
     const missing = (table: string) => `relation "${table}" does not exist (42P01)`
-    expect(events().map((event) => event.exception.values.at(-1)!.value)).toEqual([
+    // Better Auth's own error, which the request's error handler logs; the cause is a warning on stdout.
+    const outsideSignIn = 'Failed to get session'
+    const causes = [
       missing('verification'),
       'Discord refused the token request with status 401',
       'Unable to get user info',
@@ -445,8 +447,19 @@ describe('Discord sign-in', () => {
       refusedWrite('session'),
       refusedWrite('user'),
       missing('session'),
-      // Better Auth's own error, which the request's error handler logs; the cause is a warning on stdout.
-      'Failed to get session',
+    ]
+    const logged = logLines().filter((line) => line.level === 50)
+    const messages = logged.map((line) => (line.err as { message: string }).message)
+    expect(messages).toHaveLength(9)
+    messages.forEach((message, i) => expect([...causes, outsideSignIn][i]).toContain(message))
+    expect(events().map((event) => event.exception.values.at(-1)!.value)).toEqual([
+      ...causes.slice(0, 5),
+      outsideSignIn,
+    ])
+    const cap = { level: 40, kind: 'auth events', limit: 5 }
+    expect(logLines().filter((line) => String(line.msg).startsWith('Sentry'))).toEqual([
+      expect.objectContaining({ ...cap, msg: 'Sentry hourly cap reached' }),
+      expect.objectContaining({ ...cap, msg: 'Sentry hourly cap total', dropped: 3 }),
     ])
     expect(events()[0]).toMatchObject({
       transaction: 'POST /api/auth/*',

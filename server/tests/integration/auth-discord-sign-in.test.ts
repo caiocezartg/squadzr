@@ -192,6 +192,16 @@ describe('a Discord sign-in that does not succeed', () => {
       'invalid_code',
     ],
     [
+      'Discord refuses the credentials with a 400',
+      { token: () => Response.json({ error: 'invalid_client' }, { status: 400 }) },
+      'invalid_code',
+    ],
+    [
+      'Discord blocks the server',
+      { token: () => Response.json({ message: 'Forbidden' }, { status: 403 }) },
+      'invalid_code',
+    ],
+    [
       'Discord cannot be reached',
       {
         token: () => {
@@ -248,6 +258,23 @@ describe('a Discord sign-in that does not succeed', () => {
     expect(printed).not.toContain(PROFILE_BEFORE.email)
   })
 
+  it('logs one error when PostgreSQL refuses a value the visitor did not send', async () => {
+    stubDiscord(() => PROFILE_BEFORE)
+    await server.app.db.execute(sql`
+      CREATE FUNCTION refuse_date() RETURNS trigger AS $$
+      BEGIN RAISE EXCEPTION 'bad date' USING ERRCODE = '22007'; END;
+      $$ LANGUAGE plpgsql
+    `)
+    await server.app.db.execute(
+      sql`CREATE TRIGGER refuse_date BEFORE INSERT ON "user" FOR EACH ROW EXECUTE FUNCTION refuse_date()`
+    )
+
+    expect(await callback()).toContain('error=unable_to_create_user')
+    expect(errors()).toEqual([
+      expect.objectContaining({ err: expect.objectContaining({ code: '22007' }) }),
+    ])
+  })
+
   it('logs one error, with its cause, when a session cannot be read', async () => {
     const player = await signIn(server)
     await server.app.db.execute(sql`ALTER TABLE session RENAME TO session_gone`)
@@ -273,6 +300,8 @@ describe('a Discord sign-in that does not succeed', () => {
     expect(await callback('error=internal_server_error')).toContain('error=internal_server_error')
     await server.app.inject('/api/auth/callback/discord?code=a&state=forged')
     await server.app.inject('/api/auth/callback/discord?code=a')
+    // PostgreSQL refuses the NUL byte with 22021.
+    await server.app.inject('/api/auth/callback/discord?code=a&state=%00')
     await server.app.inject('/api/auth/nowhere')
 
     expect(errors()).toEqual([])
