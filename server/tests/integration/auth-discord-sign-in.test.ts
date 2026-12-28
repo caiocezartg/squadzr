@@ -1,3 +1,4 @@
+import { inspect } from 'node:util'
 import type { LightMyRequestResponse } from 'fastify'
 import { sql } from 'drizzle-orm'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -241,6 +242,10 @@ describe('a Discord sign-in that does not succeed', () => {
         err: expect.objectContaining({ message: expect.stringContaining(cause) }),
       }),
     ])
+    // The refused row, as PostgreSQL repeats it, reaches neither our log nor Better Auth's console.
+    const printed = capture.lines.join() + inspect(vi.mocked(console.error).mock.calls)
+    expect(printed).toContain(cause.split('"')[1])
+    expect(printed).not.toContain(PROFILE_BEFORE.email)
   })
 
   it('logs one error, with its cause, when a session cannot be read', async () => {

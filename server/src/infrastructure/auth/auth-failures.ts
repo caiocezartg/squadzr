@@ -35,6 +35,14 @@ function toError(caught: unknown): unknown {
     : caught
 }
 
+/**
+ * PostgreSQL's `detail` repeats the refused row: an email, or Discord's tokens. It goes before anything prints
+ * the error, Better Auth's own console logger included.
+ */
+function dropRowValues(error: unknown): void {
+  if (error instanceof Error && 'detail' in error) delete error.detail
+}
+
 export interface AuthFailures {
   /** Better Auth's own hooks for what it catches. */
   readonly options: Pick<BetterAuthOptions, 'logger' | 'onAPIError'>
@@ -81,7 +89,11 @@ export function createAuthFailures(appLog: FastifyBaseLogger): AuthFailures {
         },
       },
     },
-    watch: (database) => reportingAdapter(database, (error) => requests.getStore()?.push(error)),
+    watch: (database) =>
+      reportingAdapter(database, (error) => {
+        dropRowValues(error)
+        requests.getStore()?.push(error)
+      }),
     async handle(request, handler, log) {
       const caught: unknown[] = []
       const response = await requests.run(caught, () => handler(request))

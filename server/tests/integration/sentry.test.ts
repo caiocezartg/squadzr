@@ -113,15 +113,20 @@ describe('a running API', () => {
     })
     const request = async (step: string, path: string, init: RequestInit = {}) => {
       const headers = { ...EDGE, 'cf-connecting-ip': CLIENT_IP, ...init.headers }
-      const { status } = await fetch(`${url}${path}`, { ...init, headers })
+      const { status } = await fetch(`${url}${path}`, {
+        ...init,
+        headers,
+        signal: AbortSignal.timeout(10_000),
+      })
       ;(statuses[step] ??= []).push(status)
     }
 
     await request('health', '/health')
     await request('profile', `/api/users/${player.id}/profile?a=1`, { headers: player.headers })
     const socket = new WebSocket(`${url.replace('http', 'ws')}/ws`, { headers: EDGE } as never)
-    await new Promise((resolve) => socket.addEventListener('message', resolve, { once: true }))
-    const closed = new Promise((resolve) => socket.addEventListener('close', resolve))
+    const signal = AbortSignal.timeout(10_000)
+    await once(socket, 'message', { signal })
+    const closed = once(socket, 'close', { signal })
     socket.close()
     await closed
 
@@ -198,7 +203,7 @@ describe('a running API', () => {
     expect(events().at(-1)).not.toHaveProperty('contexts.request')
   })
 
-  it('sends the route, stack, trace and release of an unhandled route error', () => {
+  it('sends the route, trace and release of a failure, and its stack', () => {
     const [event] = events()
     expect(event).toMatchObject({
       release: REVISION,
@@ -210,12 +215,10 @@ describe('a running API', () => {
         request: { method: 'POST', path: '/api/rooms', statusCode: 500 },
       },
     })
-    const { values } = event!.exception
-    expect(values.at(-1)!.value).toBe('Unhandled error (P0001)')
-    // Bun gives a PostgreSQL error the driver's frames only.
-    expect(
-      values.flatMap((value) => value.stacktrace?.frames ?? []).map((frame) => frame.filename)
-    ).toContainEqual(expect.stringMatching(/pg.+client\.js$/))
+    expect(event!.exception.values.at(-1)!.value).toBe('Unhandled error (P0001)')
+    // Bun gives a PostgreSQL error the driver's frames at most, so the import's error shows the stack.
+    const frames = events().at(-1)!.exception.values.at(-1)!.stacktrace!.frames
+    expect(frames.at(-1)!.filename).toMatch(/igdb-client\.ts$/)
   })
 
   it('sends the line and one span of each request, health checks and upgrades aside', () => {

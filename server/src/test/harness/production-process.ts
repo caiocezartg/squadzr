@@ -214,7 +214,13 @@ export async function startProductionProcess(
       const startedAt = Date.now()
       // Windows cannot deliver SIGTERM, so the preload turns this line into the same event.
       child.stdin.write('SIGTERM\n')
-      const [code] = await exited
+      const stuck = AbortSignal.timeout(10_000)
+      const [code] = await Promise.race([
+        exited,
+        once(stuck, 'abort').then(() => {
+          throw new Error(`The API did not stop:\n${stdout}\n${stderr}`)
+        }),
+      ])
       return { code, ms: Date.now() - startedAt }
     },
   }
