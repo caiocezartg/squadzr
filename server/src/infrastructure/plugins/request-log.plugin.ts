@@ -23,6 +23,8 @@ async function requestLogPlugin(fastify: FastifyInstance): Promise<void> {
         statusCode: reply.statusCode,
         durationMs: Math.round(reply.elapsedTime),
         userId: request.session?.user.id,
+        // For abuse investigation on the host. Never sent to Sentry. A socket-less request has none.
+        remoteAddress: request.socket ? request.ip : undefined,
       },
       REQUEST_COMPLETED
     )

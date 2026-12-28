@@ -1,4 +1,4 @@
-import { betterAuth, type BetterAuthAdvancedOptions } from 'better-auth'
+import { betterAuth, type BetterAuthAdvancedOptions, type BetterAuthOptions } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import type { Database } from '@infrastructure/database/drizzle'
 import type { Env } from '@config/env'
@@ -14,8 +14,13 @@ export type AuthConfig = Pick<
   | 'DISCORD_CLIENT_SECRET'
 >
 
-export function createAuth(db: Database, config: AuthConfig) {
+export function createAuth(
+  db: Database,
+  config: AuthConfig,
+  reporting: Pick<BetterAuthOptions, 'logger' | 'onAPIError'>
+) {
   return betterAuth({
+    ...reporting,
     database: drizzleAdapter(db, {
       provider: 'pg',
     }),

@@ -44,8 +44,8 @@ const SPAN_FIELDS = [
   'sentry.sdk.version',
 ]
 
-/** What the error handler logs next to an error of a request. */
-const EVENT_REQUEST_FIELDS = ['method', 'path', 'statusCode']
+/** What the error handler, or the Better Auth route, logs next to an error of a request. */
+const EVENT_REQUEST_FIELDS = ['method', 'path', 'statusCode', 'reason']
 
 function pick(
   source: Readonly<Record<string, unknown>> | undefined,
@@ -56,13 +56,31 @@ function pick(
   )
 }
 
+function decoded(path: string): string {
+  try {
+    return decodeURIComponent(path)
+  } catch {
+    return path
+  }
+}
+
+/**
+ * The path, or the route pattern when the path carries a Discord invite code: whoever holds the code can
+ * enter the server. The router decodes a path before it matches, so an encoded one is recognized too.
+ */
+function withoutInviteCode(fields: Record<string, unknown>): Record<string, unknown> {
+  const { path } = fields
+  if (typeof path !== 'string' || !/\binvites?\//i.test(decoded(path))) return fields
+  return { ...fields, path: '/api/discord/invites/:code' }
+}
+
 /** Null for every line but the request log. */
 export function scrubLog(log: Log): Log | null {
   if (log.message !== REQUEST_COMPLETED) return null
   return {
     level: log.level,
     message: log.message,
-    attributes: pick(log.attributes, REQUEST_LOG_FIELDS),
+    attributes: withoutInviteCode(pick(log.attributes, REQUEST_LOG_FIELDS)),
   }
 }
 
@@ -122,7 +140,7 @@ export function scrubEvent(event: ErrorEvent, hint: EventHint): ErrorEvent | nul
   // A line logged without a message of its own gets the error's from Pino.
   const line = text === '' || chain.some((error) => error.message === text) ? 'Error' : text
 
-  const request = pick(logged, EVENT_REQUEST_FIELDS)
+  const request = withoutInviteCode(pick(logged, EVENT_REQUEST_FIELDS))
   const trace = event.contexts?.trace
   const exceptions = event.exception?.values
   return {

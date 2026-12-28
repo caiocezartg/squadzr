@@ -102,11 +102,14 @@ const envSchema = z.object({
   // The share of requests that send a trace, from 0 (none) to 1 (all).
   SENTRY_TRACES_SAMPLE_RATE: z.preprocess(
     emptyAsUnset,
-    z.coerce
-      .number({ error: 'SENTRY_TRACES_SAMPLE_RATE must be a number from 0 to 1' })
-      .min(0, 'SENTRY_TRACES_SAMPLE_RATE must be at least 0')
-      .max(1, 'SENTRY_TRACES_SAMPLE_RATE must be at most 1')
-      .default(0.25)
+    z
+      .string()
+      .regex(
+        /^(?:0(?:\.\d+)?|1(?:\.0+)?)$/,
+        'SENTRY_TRACES_SAMPLE_RATE must be a number from 0 to 1'
+      )
+      .default('0.25')
+      .transform(Number)
   ),
 })
 

@@ -7,12 +7,17 @@ import { IgdbRequestError } from '@infrastructure/igdb/igdb-client'
  */
 const VALUE_FREE_SQLSTATE = /^(?:08|23|25|40|42|53|55|57)/
 
-const QUERY_AND_FRAGMENT = /(\bhttps?:\/\/[^\s?#]*)[?#]\S*/gi
-const URL_CREDENTIALS = /(\b[a-z][a-z0-9+.-]*:\/\/)[^\s/@]*@/gi
+const URL_CREDENTIALS = /(\b[a-z][a-z0-9+.-]*:\/\/)\S*@/gi
+const QUERY_AND_FRAGMENT = /(\b[a-z][a-z0-9+.-]*:\/\/[^\s?#]*)[?#]\S*/gi
+const DISCORD_INVITE = /(\bdiscord\.gg\/|\binvites?\/)[^\s/?#"']+/gi
 const EMAIL = /[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}/gi
 const IPV4 = /\b\d{1,3}(?:\.\d{1,3}){3}\b/g
 const MAYBE_IPV6 = /[0-9a-f:]+(?:\.\d+)*/gi
-const QUOTED = /"[^"]*"/g
+// A quote left open runs to the end of the message.
+const DOUBLE_QUOTED = /"(?:[^"\\]|\\.)*(?:"|$)/g
+// An apostrophe between letters (`can't`, `'O'Brien'`) neither opens nor closes a quote. What the engine says
+// it was `evaluating` is source code, not a value.
+const SINGLE_QUOTED = /(?<!\w)(?<!\(evaluating )'(?:[^'\\]|\\.|(?<=\w)'(?=\w))*(?:'|$)/g
 
 function isDatabaseError(error: Error): error is Error & { code: string } {
   return 'severity' in error && 'code' in error && typeof error.code === 'string'
@@ -42,7 +47,9 @@ export function safeErrorMessage(error: Error): string | undefined {
     .replace(EMAIL, '[email]')
     .replace(IPV4, '[ip]')
     .replace(MAYBE_IPV6, (text) => (isIPv6(text) ? '[ip]' : text))
-    .replace(QUOTED, '"…"')
+    .replace(DISCORD_INVITE, '$1[code]')
+    .replace(DOUBLE_QUOTED, '"…"')
+    .replace(SINGLE_QUOTED, "'…'")
 }
 
 /** An error, its causes and the errors it groups. */

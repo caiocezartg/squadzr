@@ -107,7 +107,7 @@ describe('privacy', () => {
 
     // The visitor's address stays on the host, for abuse investigation.
     expect(logLines()).toContainEqual(
-      expect.objectContaining({ msg: 'request completed', clientIp: CLIENT_IP })
+      expect.objectContaining({ msg: 'request completed', remoteAddress: CLIENT_IP })
     )
     // All three kinds left, so the search below looks at real data.
     expect(network.items('event')).toHaveLength(1)
@@ -220,9 +220,38 @@ describe('errors', () => {
     }
   })
 
-  // Outside production the error handler also logs client errors.
-  it.each(['production', 'test'])('sends none for a 4xx (NODE_ENV=%s)', async (NODE_ENV) => {
-    const { url, stop } = await start({ NODE_ENV })
+  it('sends one event for a failure Better Auth catches, and none for a refused sign-in', async () => {
+    const { url, stop } = await start()
+    const signInRequest = () =>
+      fetch(`${url}/api/auth/sign-in/social`, {
+        method: 'POST',
+        headers: { origin: 'http://localhost:5173', 'content-type': 'application/json' },
+        body: JSON.stringify({ provider: 'discord', callbackURL: 'http://localhost:5173/planted' }),
+      })
+
+    const refused = await fetch(`${url}/api/auth/callback/discord?code=planted&state=planted`, {
+      redirect: 'manual',
+    })
+    expect(refused.headers.get('location')).toContain('error=please_restart_the_process')
+
+    await database.app.db.execute(sql`ALTER TABLE verification RENAME TO verification_gone`)
+    expect((await signInRequest()).status).toBe(500)
+    await stop()
+
+    const events = network.items('event')
+    expect(events).toHaveLength(1)
+    expect(events[0]).toMatchObject({
+      transaction: 'POST /api/auth/*',
+      contexts: {
+        request: { method: 'POST', path: '/api/auth/sign-in/social' },
+        log: { line: 'Better Auth failed a request' },
+      },
+    })
+    expect(network.envelopes.join('\n')).not.toContain('planted')
+  })
+
+  it('sends none for a 4xx', async () => {
+    const { url, stop } = await start()
 
     const statuses = []
     for (const path of ['/api/users/me', '/nowhere', '/api/games?limit=nope'])
@@ -303,6 +332,46 @@ describe('request log and traces', () => {
       'http.response.status_code': 200,
       'sentry.op': 'http.server',
     })
+  })
+})
+
+describe('client address and invite codes', () => {
+  it('writes the address of every finished request to stdout, and never sends it', async () => {
+    const { url, stop, logLines } = await start({ EDGE_AUTH_TOKEN: EDGE_TOKEN })
+    const edge = { 'x-squadzr-edge-auth': EDGE_TOKEN }
+    const forwarded = { 'x-forwarded-for': '198.51.100.44' }
+
+    const statuses = []
+    for (const headers of [
+      forwarded,
+      { ...forwarded, ...edge, 'cf-connecting-ip': 'not-an-ip' },
+      { ...forwarded, ...edge, 'cf-connecting-ip': CLIENT_IP },
+    ]) {
+      statuses.push((await fetch(`${url}/api/games`, { headers })).status)
+    }
+    await stop()
+
+    expect(statuses).toEqual([403, 200, 200])
+    const lines = logLines().filter((line) => line.msg === 'request completed')
+    expect(lines.map((line) => line.remoteAddress)).toEqual([
+      '198.51.100.44',
+      '198.51.100.44',
+      CLIENT_IP,
+    ])
+    expect(network.items('log')).not.toHaveLength(0)
+    expect(network.envelopes.join('\n')).not.toMatch(/198\.51\.100|203\.0\.113|remoteAddress/)
+  })
+
+  it('sends the route pattern in place of a path that carries an invite code', async () => {
+    const player = await signIn(database)
+    const { url, stop } = await start()
+
+    await fetch(`${url}/api/discord/invites/plantedcode`, { headers: player.headers })
+    await stop()
+
+    const sent = network.envelopes.join('\n')
+    expect(sent).toContain('"path":{"value":"/api/discord/invites/:code"')
+    expect(sent).not.toContain('plantedcode')
   })
 })
 

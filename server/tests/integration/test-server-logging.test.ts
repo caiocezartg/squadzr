@@ -41,7 +41,12 @@ it('writes one line per finished request, with the user only when a session was 
   await server.app.inject({ method: 'GET', url: '/api/auth/get-session', headers: player.headers })
   await server.app.inject({ method: 'GET', url: '/nowhere?probe=1' })
 
-  const base = { reqId: expect.any(String), durationMs: expect.any(Number), method: 'GET' }
+  const base = {
+    reqId: expect.any(String),
+    durationMs: expect.any(Number),
+    method: 'GET',
+    remoteAddress: '127.0.0.1',
+  }
   expect(completed()).toEqual([
     expect.objectContaining({
       ...base,
@@ -58,6 +63,21 @@ it('writes one line per finished request, with the user only when a session was 
   expect('route' in completed()[3]!).toBe(false)
   expect(capture.lines.join('\n')).not.toContain('incoming request')
   expect(capture.lines.join('\n')).not.toContain('probe')
+})
+
+// The edge proxy appends the address it saw to x-forwarded-for; anything to its left came from the
+// client and could be anything. Only the trusted hops are believed, so a client cannot pose as another.
+it('logs the address the trusted proxy saw, not one the client wrote in x-forwarded-for', async () => {
+  const { server, completed } = await startLogged()
+
+  await server.app.inject({
+    method: 'GET',
+    url: '/api/games',
+    remoteAddress: '10.0.0.2',
+    headers: { 'x-forwarded-for': '198.51.100.66, 203.0.113.9' },
+  })
+
+  expect(completed().map((line) => line.remoteAddress)).toEqual(['203.0.113.9'])
 })
 
 // The in-memory upgrade has no socket and so no peer address: the request log must not read one.

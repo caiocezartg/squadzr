@@ -55,9 +55,11 @@ beforeAll(async () => {
   })
   await app.register(requestLogPlugin)
   await app.register(errorHandlerPlugin, { config: { NODE_ENV: 'production' } })
-  app.get('/fail', async () => {
-    throw failure
-  })
+  for (const url of ['/fail', '/api/discord/invites/:code']) {
+    app.get(url, async () => {
+      throw failure
+    })
+  }
 })
 
 beforeEach(() => {
@@ -149,6 +151,32 @@ describe('what an event says about its error', () => {
     )
   })
 
+  it.each([
+    [
+      'connect failed: postgresql://u:pl/an@ted@db.internal:5432/app?password=planted',
+      'connect failed: postgresql://db.internal:5432/app',
+    ],
+    ['closed wss://api.squadzr.app/ws#planted now', 'closed wss://api.squadzr.app/ws now'],
+    ["Unexpected token 'planted' in header", "Unexpected token '…' in header"],
+    [
+      "can't read the users' key='planted' or ('O'planted')",
+      "can't read the users' key='…' or ('…')",
+    ],
+    ['cut off at "planted', 'cut off at "…"'],
+    ["cut off at 'planted", "cut off at '…'"],
+    [
+      'no answer from https://discord.com/api/v10/invites/planted or discord.gg/planted',
+      'no answer from https://discord.com/api/v10/invites/[code] or discord.gg/[code]',
+    ],
+    [
+      "undefined is not an object (evaluating 'room.members')",
+      "undefined is not an object (evaluating 'room.members')",
+    ],
+  ])('redacts %j', async (message, expected) => {
+    expect((await reported(new Error(message)))[0]!.value).toBe(expected)
+    expect(sent.join()).not.toContain('planted')
+  })
+
   it('names an error logged without an error object by its line', async () => {
     app.log.error({ category: 'planted' }, 'Realtime maintenance failed')
 
@@ -159,6 +187,40 @@ describe('what an event says about its error', () => {
     expect(sent.join()).not.toContain('planted')
   })
 })
+
+it('sends no event for a 4xx outside production, where the error handler logs it', async () => {
+  const development = Fastify({
+    disableRequestLogging: true,
+    logger: { level: 'info', stream: { write: (line: string) => void stdout.push(line) } },
+  })
+  await development.register(errorHandlerPlugin, { config: { NODE_ENV: 'test' } })
+  development.get('/refuse', async () => {
+    throw Object.assign(new Error('Refused'), { statusCode: 400 })
+  })
+
+  expect((await development.inject('/refuse')).statusCode).toBe(400)
+  await development.close()
+
+  expect(stdout.join()).toContain('"level":50')
+  expect(payloads('event')).toEqual([])
+})
+
+it.each(['/api/discord/invites/planted?x=1', '/api/discord/%69nvites/planted'])(
+  'sends the route pattern in place of a path with an invite code: %s',
+  async (url) => {
+    failure = new Error('No answer')
+    expect((await app.inject(url)).statusCode).toBe(500)
+
+    expect(payloads('event')).toEqual([
+      expect.objectContaining({
+        contexts: expect.objectContaining({
+          request: { method: 'GET', path: '/api/discord/invites/:code', statusCode: 500 },
+        }),
+      }),
+    ])
+    expect(sent.join()).not.toContain('planted')
+  }
+)
 
 // Last: it uses up the hour's log records.
 it('sends at most 20,000 log records per hour, and no other line', async () => {

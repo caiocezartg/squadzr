@@ -135,13 +135,15 @@ export function startSentry(
   })
 
   // Fastify announces each instance it creates, so `buildApp` needs to know nothing about Sentry.
-  channels.fastify.subscribe((message) => {
+  const onFastify = (message: unknown) => {
     app = (message as { fastify: FastifyInstance }).fastify
     traceRequests(app)
-  })
+  }
+  channels.fastify.subscribe(onFastify)
 
   return {
     async close() {
+      channels.fastify.unsubscribe(onFastify)
       events.end()
       logs.end()
       await Sentry.close(FLUSH_TIMEOUT_MS)

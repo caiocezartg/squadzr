@@ -275,6 +275,7 @@ describe('Sentry settings', () => {
     { SENTRY_TRACES_SAMPLE_RATE: '1.1' },
     { SENTRY_TRACES_SAMPLE_RATE: '-0.1' },
     { SENTRY_TRACES_SAMPLE_RATE: 'half' },
+    { SENTRY_TRACES_SAMPLE_RATE: '   ' },
   ])('refuses %o', (variables) => {
     expect(() => parseEnv({ ...REQUIRED_ENV, ...variables })).toThrow(Object.keys(variables)[0])
   })

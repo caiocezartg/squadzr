@@ -303,19 +303,22 @@ What is sent:
 
 - **Errors:** each `log.error` line is one event, background work included. It has the log line, the error's type,
   code, message and stack, and for a request its method, path, route and status. Client errors (4xx) send none.
+- **Sign-in:** a failure Better Auth catches itself is also one event, with the line `Better Auth failed a request`.
+  A refusal (cancelled, expired or forged sign-in) sends none and is at most a warning on stdout.
 - **Request log:** one record per finished request, with method, route pattern, path, status, duration, request id and
   the user id when a session was resolved. Successful health checks are left out. No other log line is sent.
 - **Traces:** one span per sampled request, with method, route and status. Health checks and WebSocket upgrades are
   left out. Requests to other hosts are not traced and carry no trace header.
 
 What is never sent: cookies, `Authorization`, the edge header, any other header, bodies, query strings, IP addresses,
-names, emails, tokens, connection strings, chat text, breadcrumbs, and the `detail`, `params` or response body of a
-database or upstream error. A message that can quote a value is replaced by its log line. Read the full
-error on stdout, where the request line also keeps the visitor's address (`clientIp`) for abuse investigation.
+names, emails, tokens, Discord invite codes, connection strings, chat text, breadcrumbs, and the `detail`, `params`
+or response body of a database or upstream error. A path that carries an invite code is sent as its route pattern.
+A message that can quote a value is replaced by its log line. Read the full error on stdout, where the request line
+also keeps the visitor's address (`remoteAddress`) for abuse investigation.
 `server/src/infrastructure/observability/scrubbing.ts` lists every field that may leave.
 
-Each process sends at most 100 events and 20,000 log records per hour. The lines `Sentry hourly cap reached`
-and `Sentry hourly cap total` (with the number dropped) appear on stdout only.
+Each process sends at most 100 events and 20,000 log records per hour. The lines `Sentry hourly cap reached` and
+`Sentry hourly cap total` (with the number dropped) appear on stdout only.
 
 ## Host files and credentials
 
