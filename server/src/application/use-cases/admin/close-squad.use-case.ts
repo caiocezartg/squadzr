@@ -1,6 +1,6 @@
 import type { UserNotification } from '@domain/entities/user-notification.entity'
 import type { IAdminSquadRepository } from '@domain/repositories/admin-squad.repository'
-import { RoomNotFoundError, RoomNotOpenError } from '@application/errors'
+import { RoomNotFoundError, RoomNotOpenError, UserNotFoundError } from '@application/errors'
 import {
   buildAdminClosureAuditEntry,
   buildAdminClosureNotifications,
@@ -36,6 +36,7 @@ export class CloseSquadUseCase implements ICloseSquadUseCase {
   async execute(input: CloseSquadInput): Promise<CloseSquadOutput> {
     const outcome = await this.adminSquadRepository.closeOpenSquad({
       roomId: input.roomId,
+      actorId: input.actor.id,
       buildNotifications: (squad) => buildAdminClosureNotifications(squad, input.reason),
       buildAuditEntry: buildAdminClosureAuditEntry(input.actor, input.reason),
     })
@@ -51,6 +52,8 @@ export class CloseSquadUseCase implements ICloseSquadUseCase {
         throw new RoomNotFoundError(input.roomId)
       case 'not_open':
         throw new RoomNotOpenError(input.roomId)
+      case 'actor_not_found':
+        throw new UserNotFoundError(input.actor.id)
     }
   }
 }

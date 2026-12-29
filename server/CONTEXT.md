@@ -29,7 +29,7 @@ A Squad that is accepting new memberships while it is being formed.
 _Avoid_: Open Room, waiting room, active room
 
 **Ready Squad**:
-A Squad that has reached its required capacity and no longer accepts membership changes. The join that fills it also writes its Squad Record and runs the Squad Release of its members. The cleanup deletes it 60 minutes after it became Ready; its Squad Record stays.
+A Squad that has reached its required capacity and no longer accepts membership changes. The one exception is an Account Deletion: it takes that member out, and the Squad stays Ready with one member fewer, keeps its timestamps and still accepts no join. The join that fills it also writes its Squad Record and runs the Squad Release of its members. The cleanup deletes it 60 minutes after it became Ready; its Squad Record stays.
 _Avoid_: Ready Room, completed room, waiting room
 
 **Squad Record**:
@@ -51,6 +51,10 @@ _Avoid_: Auto-leave, cleanup, kick
 **Host Transfer**:
 The handover of a Squad whose host left in a Squad Release. The remaining member who has been in it the longest (ties go to the smaller user id) and does not host another valid Open Squad becomes its host, so nobody ever hosts two; the Discord invite stays the same. When no remaining member is eligible, the Squad is closed: it is deleted and its remaining members are told. People are chosen Squad by Squad in ascending id order, and someone who just inherited one is no longer eligible for the next. It never happens when a host leaves by hand.
 _Avoid_: Host change, promotion, ownership transfer
+
+**Account Deletion**:
+A person deleting their own account (`DELETE /api/users/me`, for the user of the session only), for good: signing in again creates a new, empty account. In one transaction it deletes the Squads they host, Ready ones included, and with the user row their profile, sessions, Memberships, notifications, Chat Messages, Discord Notice settings and lines in the Squad Records. An Open Squad they had joined advances its Squad Activity, as in a leave; a Ready one changes only its roster (see **Ready Squad**), and one past its activity window is not reopened. What stays: Audit Entries and Catalog Import Runs, with the recorded name; the Squad Records, with the other members; and other people's notifications, with the name and photo they stored. The Owner is refused with 422 `OWNER_CANNOT_DELETE_ACCOUNT`, by the role read under the lock, and a join, a creation, a notices activation or an Admin Closure whose author is deleted while it waits answers 404 `USER_NOT_FOUND`. After commit each deleted Squad broadcasts a deletion and each other one an update; the remaining members get no User Notification, as when a host leaves by hand. The answer clears the session cookie as a sign-out does, and once it is sent every socket of the person closes with `SESSION_ENDED_CLOSE_CODE`. A broadcast or a close that fails is only logged. The order of its locks is in ADR 0003.
+_Avoid_: Deactivation, account removal, sign-out
 
 **User Notification**:
 A persisted message for one person about a Squad, one type per action. `room_ready` goes to every member of a Squad that became Ready and lists the other Squads they left; it is the only type that gets the Discord invite, resolved when it is read and never stored. `host_transferred` goes to the member who inherited a Squad. `member_left` goes to the host a Squad has after a Squad Release, once for each member who left and was not the old host. `room_closed` goes to every remaining member of a Squad closed for lack of an eligible host. `room_closed_by_admin` goes to every member of a Squad an Admin Closure closed, the host included, and quotes the reason (its payload never names the admin). Only `room_ready` is stored once per Squad and person; the others repeat, because a host is told again for each member who leaves. A Squad deleted for being left empty tells nobody.

@@ -3,6 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { requireAuth } from '@interface/hooks/auth.hook'
 import { createUserController } from '@interface/factories/user.factory'
 import {
+  deleteAccountResponseSchema,
   errorResponseSchema as errorResponse,
   listNotificationsQuerySchema,
   notificationChangeResponseSchema,
@@ -16,7 +17,11 @@ import {
 
 export async function userRoutes(fastify: FastifyInstance): Promise<void> {
   const app = fastify.withTypeProvider<ZodTypeProvider>()
-  const userController = createUserController(fastify.db, fastify.clock)
+  const userController = createUserController(fastify.db, fastify.clock, {
+    auth: fastify.auth,
+    broadcaster: fastify.broadcaster,
+    connections: fastify.realtime.connections,
+  })
 
   app.get('/api/users/me', {
     schema: {
@@ -32,6 +37,24 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
     },
     preHandler: requireAuth,
     handler: userController.me.bind(userController),
+  })
+
+  app.delete('/api/users/me', {
+    schema: {
+      tags: ['Users'],
+      summary: 'Delete the current user',
+      description:
+        'Deletes the account of the authenticated user, with the Squads they host (Ready ones included), their Memberships, notifications, Chat Messages, Discord Notice settings and place in the Squad Records. It clears the session cookie and closes the live connections of the user with the session-ended code. The Owner answers 422 `OWNER_CANNOT_DELETE_ACCOUNT`. Requires authentication.',
+      security: [{ session: [] }],
+      response: {
+        200: deleteAccountResponseSchema,
+        401: errorResponse,
+        404: errorResponse,
+        422: errorResponse,
+      },
+    },
+    preHandler: requireAuth,
+    handler: userController.deleteMe.bind(userController),
   })
 
   app.get('/api/users/:id/profile', {

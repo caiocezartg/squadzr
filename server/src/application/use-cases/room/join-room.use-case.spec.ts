@@ -5,6 +5,7 @@ import {
   RoomFullError,
   RoomJoinLimitReachedError,
   RoomReadyError,
+  UserNotFoundError,
 } from '@application/errors'
 import type { UserNotification } from '@domain/entities/user-notification.entity'
 import type { JoinOpenRoomInput } from '@domain/repositories/room-member.repository'
@@ -146,6 +147,16 @@ describe('JoinRoomUseCase', () => {
 
       await expect(useCase.execute({ code: 'ABC123', userId: 'user-1' })).rejects.toThrow(
         RoomNotFoundError
+      )
+    })
+
+    it('should throw UserNotFoundError when the account was deleted before the transaction', async () => {
+      mockRoomRepository.findByCode.mockResolvedValue(openRoom({ maxPlayers: 5 }))
+      mockRoomMemberRepository.findByRoomAndUser.mockResolvedValue(null)
+      mockRoomMemberRepository.joinOpenRoom.mockResolvedValue({ status: 'user_not_found' })
+
+      await expect(useCase.execute({ code: 'ABC123', userId: 'user-1' })).rejects.toThrow(
+        UserNotFoundError
       )
     })
 

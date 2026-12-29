@@ -13,6 +13,7 @@ import { roomMembers } from '@infrastructure/database/schema/room-members'
 import { rooms } from '@infrastructure/database/schema/rooms'
 import { isRoomExpired } from '@domain/services/room-lifecycle'
 import { ROOM } from '@config/constants'
+import { isDeadlock } from './deadlock'
 import { mapRoomColumns, mapRoomMemberRowToEntity } from './room-mapping'
 import { lockUserRow } from './user-lock'
 import {
@@ -31,13 +32,6 @@ import { releaseMembersFromOtherOpenRooms } from './squad-release-steps'
 
 /** A join PostgreSQL aborts for a deadlock runs again, this many attempts in all. */
 const JOIN_MAX_ATTEMPTS = 3
-const DEADLOCK_DETECTED = '40P01'
-
-function isDeadlock(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false
-  const candidate = error as { code?: unknown; cause?: unknown }
-  return candidate.code === DEADLOCK_DETECTED || isDeadlock(candidate.cause)
-}
 
 export class DrizzleRoomMemberRepository implements IRoomMemberRepository {
   constructor(
@@ -89,7 +83,7 @@ export class DrizzleRoomMemberRepository implements IRoomMemberRepository {
       // before the clock is read, so expiration and every lifecycle timestamp are current.
       const roomRow = await lockRoomRow(tx, input.roomId)
       if (!roomRow) return { status: 'not_found' }
-      await lockUserRow(tx, input.userId)
+      if (!(await lockUserRow(tx, input.userId))) return { status: 'user_not_found' }
       const now = this.clock.now()
       const room = mapRoomColumns(roomRow)
 

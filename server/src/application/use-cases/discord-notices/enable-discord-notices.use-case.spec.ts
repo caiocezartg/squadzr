@@ -139,6 +139,12 @@ describe('EnableDiscordNoticesUseCase', () => {
     ])
   })
 
+  it('answers USER_NOT_FOUND when the account was deleted meanwhile', async () => {
+    settings.enable.mockResolvedValue(null)
+
+    await expect(enable()).rejects.toMatchObject({ code: 'USER_NOT_FOUND', statusCode: 404 })
+  })
+
   it('refuses a person without a Discord account before spending the code', async () => {
     users.findDiscordAccountId.mockResolvedValue(null)
 

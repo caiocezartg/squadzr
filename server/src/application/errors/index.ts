@@ -27,6 +27,7 @@ export {
   RoleChangeForbiddenError,
 } from './role-change.error'
 export { RoomNotOpenError } from './room-not-open.error'
+export { OwnerCannotDeleteAccountError } from './owner-cannot-delete-account.error'
 export {
   CatalogImportManualLimitError,
   CatalogImportRunningError,

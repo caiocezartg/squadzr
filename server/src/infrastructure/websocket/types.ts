@@ -1,5 +1,6 @@
 import type { WsServerMessage } from '@squadzr/schemas/ws'
 import type { WebSocket } from '@fastify/websocket'
+import type { UserConnections } from '@domain/services/user-connections.interface'
 import type { IGetRealtimeSnapshotUseCase } from '@application/use-cases/room/get-realtime-snapshot.use-case'
 import type { ISubscribeRealtimeSnapshotUseCase } from '@application/use-cases/room/subscribe-realtime-snapshot.use-case'
 import type { WsConnectionManager } from './ws-connection-manager'
@@ -38,6 +39,7 @@ export interface Realtime {
   operations: OrderedOperations
   inspect: ConnectionInspection
   disconnect: (socket: WebSocket) => void
+  connections: UserConnections
   /** Resolves once every queued realtime operation has settled. */
   drain: () => Promise<void>
   sweep: () => Promise<void>
