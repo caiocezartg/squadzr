@@ -253,3 +253,30 @@ describe('IGDB settings of the manual Catalog Import', () => {
     expect(env.IGDB_CLIENT_SECRET).toBeUndefined()
   })
 })
+
+describe('Sentry settings', () => {
+  const DSN = 'https://0123456789abcdef@o1.ingest.sentry.io/2'
+
+  it('is off by default, and an empty DSN is off too', () => {
+    expect(parseEnv(REQUIRED_ENV)).toMatchObject({ SENTRY_TRACES_SAMPLE_RATE: 0.25 })
+    expect(parseEnv(REQUIRED_ENV).SENTRY_DSN).toBeUndefined()
+    expect(parseEnv({ ...REQUIRED_ENV, SENTRY_DSN: '' }).SENTRY_DSN).toBeUndefined()
+  })
+
+  it.each(['0', '0.5', '1'])('accepts a DSN and the sample rate %s', (rate) => {
+    expect(
+      parseEnv({ ...REQUIRED_ENV, SENTRY_DSN: DSN, SENTRY_TRACES_SAMPLE_RATE: rate })
+    ).toMatchObject({ SENTRY_DSN: DSN, SENTRY_TRACES_SAMPLE_RATE: Number(rate) })
+  })
+
+  it.each([
+    { SENTRY_DSN: 'sentry' },
+    { SENTRY_DSN: 'https://o1.ingest.sentry.io/2' },
+    { SENTRY_TRACES_SAMPLE_RATE: '1.1' },
+    { SENTRY_TRACES_SAMPLE_RATE: '-0.1' },
+    { SENTRY_TRACES_SAMPLE_RATE: 'half' },
+    { SENTRY_TRACES_SAMPLE_RATE: '   ' },
+  ])('refuses %o', (variables) => {
+    expect(() => parseEnv({ ...REQUIRED_ENV, ...variables })).toThrow(Object.keys(variables)[0])
+  })
+})

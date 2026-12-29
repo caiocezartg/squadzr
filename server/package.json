@@ -27,6 +27,7 @@
     "@fastify/swagger": "9.7.0",
     "@fastify/websocket": "^11.0.0",
     "@scalar/fastify-api-reference": "1.44.15",
+    "@sentry/bun": "11.29.0",
     "@squadzr/schemas": "workspace:*",
     "better-auth": "^1.0.0",
     "drizzle-orm": "^0.35.0",

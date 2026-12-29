@@ -18,6 +18,7 @@ import { SystemClock } from '@infrastructure/services/system-clock'
 import errorHandlerPlugin from '@infrastructure/plugins/error-handler.plugin'
 import responseCachingPlugin from '@infrastructure/plugins/response-caching.plugin'
 import edgeGuardPlugin from '@infrastructure/plugins/edge-guard.plugin'
+import requestLogPlugin from '@infrastructure/plugins/request-log.plugin'
 import requestRateLimitPlugin from '@infrastructure/plugins/request-rate-limit.plugin'
 import originGuardPlugin from '@infrastructure/plugins/origin-guard.plugin'
 import databasePlugin from '@infrastructure/plugins/database.plugin'
@@ -75,8 +76,9 @@ export interface BuildAppOptions {
 }
 
 /**
- * Drops the query string so secrets (the OAuth `code`) never reach the log. Otherwise mirrors
- * Fastify's default `req` serializer field for field.
+ * Drops the query string so secrets (the OAuth `code`) never reach the log through a line that logs `req`
+ * (the request log itself is `requestLogPlugin`). Otherwise mirrors Fastify's default `req` serializer
+ * field for field.
  */
 function serializeRequestUrl(req: FastifyRequest): {
   method?: string
@@ -163,6 +165,8 @@ export async function buildApp({
     // would hide the schemas' own bounds (a user id is at most 255 characters).
     routerOptions: { maxParamLength: 512 },
     logger: logger ?? defaultLogger(env),
+    // `requestLogPlugin` writes one line per request instead of Fastify's two.
+    disableRequestLogging: true,
   })
 
   drainHttpRequests(fastify)
@@ -180,6 +184,7 @@ export async function buildApp({
   fastify.setValidatorCompiler(validatorCompiler)
   fastify.setSerializerCompiler(serializerCompiler)
 
+  await fastify.register(requestLogPlugin)
   await fastify.register(errorHandlerPlugin, { config: env })
 
   await fastify.register(responseCachingPlugin)

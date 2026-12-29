@@ -2,6 +2,7 @@ import { betterAuth, type BetterAuthAdvancedOptions } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import type { Database } from '@infrastructure/database/drizzle'
 import type { Env } from '@config/env'
+import type { AuthFailures } from './auth-failures'
 
 export type AuthConfig = Pick<
   Env,
@@ -14,11 +15,14 @@ export type AuthConfig = Pick<
   | 'DISCORD_CLIENT_SECRET'
 >
 
-export function createAuth(db: Database, config: AuthConfig) {
+export function createAuth(
+  db: Database,
+  config: AuthConfig,
+  failures: Pick<AuthFailures, 'options' | 'watch'>
+) {
   return betterAuth({
-    database: drizzleAdapter(db, {
-      provider: 'pg',
-    }),
+    ...failures.options,
+    database: failures.watch(drizzleAdapter(db, { provider: 'pg' })),
     secret: config.BETTER_AUTH_SECRET,
     baseURL: config.BETTER_AUTH_URL,
     trustedOrigins: [config.CORS_ORIGIN, config.BETTER_AUTH_URL],
