@@ -19,7 +19,9 @@ export default defineConfig({
     // The cache outlives deploys: a key always renders the same picture, and a design change moves every
     // Squad to new keys (`SQUAD_PREVIEW_DESIGN_VERSION`), so an old entry is never served for a new design.
     cache: { enabled: true, crossVersionCache: true },
-    observability: { enabled: true },
+    // The same rule as `squadzr-web`: no query strings, and no invocation logs, which carry the request's
+    // headers and the visitor's address.
+    observability: { enabled: true, redactQueryString: true, logs: { invocationLogs: false } },
     env: {
       // Public game data only: the game's name and cover.
       API_URL: bindings.text('https://api.squadzr.app'),

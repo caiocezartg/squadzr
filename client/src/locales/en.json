@@ -1239,7 +1239,8 @@
             "To create and keep your account and to run Squads, their chat, notifications and your profile. Legal basis: performance of the contract with you (LGPD, art. 7, V).",
             "To send you Discord notices, only if you turn them on. Legal basis: your consent (LGPD, art. 7, I). You can withdraw it at any time by turning them off in Settings.",
             "To keep you signed in securely, prevent abuse and keep moderation accountable (sessions, IP address, user agent and audit records). Legal basis: our legitimate interest (LGPD, art. 7, IX).",
-            "To count visits and measure how fast the pages load, so we can improve Squadzr. Legal basis: our legitimate interest (LGPD, art. 7, IX)."
+            "To count visits and measure how fast the pages load, so we can improve Squadzr. Legal basis: our legitimate interest (LGPD, art. 7, IX).",
+            "To find and fix errors and slow requests. Legal basis: our legitimate interest (LGPD, art. 7, IX)."
           ],
           "notes": [
             "We do not sell your data, use it for advertising or build marketing profiles."
@@ -1254,13 +1255,15 @@
             "Cloudflare manages the domain and network edge, hosts the website on Cloudflare Workers and stores database backups in R2.",
             "Cloudflare Web Analytics: visit counts and page speed. A script on our pages tells Cloudflare which page you opened, which site brought you here, and your browser, device type and country. It uses no cookies, stores nothing in your browser and does not identify you.",
             "Hostinger hosts the API and the PostgreSQL database on a virtual private server (VPS).",
+            "Sentry helps us find errors and slow requests, and stores its reports in the European Union (Frankfurt, Germany). When something fails on a page, your browser connects directly to Sentry and sends the type of error, where in our code it happened, the version of the site, the time and the link of the page, with any Squad code or internal ID removed. Through that connection Sentry also receives your browser, your operating system and your IP address. It keeps your browser and operating system with the report. It does not keep the IP address, but it may keep what the address indicates: your approximate location and your internet provider.",
+            "Our API also reports to Sentry its errors and each request it receives: the path of the request (which part of the API was called), the result, how long it took and, if you are signed in, the internal ID of your account. The path may have the code of a Squad or the internal ID of an account in it. Reports from the site and from the API do not include your name, email address, messages, cookies or IP address.",
             "Discord: sign-in and, if you turn them on, Discord notices. Our bot sends you a direct message to confirm that notices are on, and then when your Squad fills, becomes yours, or is closed by moderation or for lack of a host. Depending on the notice, the message has the Squad's name, its game, how many slots are filled, an image, a link to the Squad, its Discord invite or the reason moderation gave for closing it. The messages stay in Discord, also after you turn notices off or delete your Squadzr account. Discord's own privacy policy applies to them and to your Discord account.",
             "IGDB (owned by Twitch): game names, covers, images and details, such as the summary and the release date. We send it no data about you, but your browser loads the pictures from its servers, which receive your IP address.",
             "YouTube (owned by Google): game trailers. YouTube’s player loads only when you play a trailer. From then on, YouTube receives your IP address and data about your browser, may store data in it, and Google’s privacy policy applies."
           ],
           "notes": [
             "Our previous provider still stores a copy of the database from the time of the migration. This copy is disconnected from Squadzr and receives no new data.",
-            "These providers may store and process data outside Brazil, including in the United States. Such transfers follow article 33 of the LGPD."
+            "These providers may store and process data outside Brazil, including in the United States and the European Union. Such transfers follow article 33 of the LGPD."
           ]
         },
         {
@@ -1289,6 +1292,7 @@
             "Notifications: until you delete them or your account is deleted. Your name and avatar in another person's notification stay until that person deletes it or their account.",
             "Admin audit records: kept for moderation accountability, also after the Squad or account they refer to is deleted. The same goes for the records of game catalog imports.",
             "Technical server logs: may contain the IP address and the internal ID of your account. They are not deleted together with the account.",
+            "Error and request reports in Sentry: deleted after 30 days. They are not deleted together with the account.",
             "Database backups: deleted after 30 days."
           ]
         },
@@ -1306,7 +1310,7 @@
             "You can delete your account at any time in Settings, under Delete account. You can also ask us to do it by email.",
             "To make a request, email {email} from the address linked to your Discord account. We answer within 15 days. You can also file a complaint with Brazil's National Data Protection Authority (ANPD).",
             "Deleting your account removes your profile, sessions, Memberships, notifications, chat messages, Discord notice settings and your place in the Squad history. It also deletes the Squads you host, for everyone in them. It cannot be undone: if you sign in again, you start with a new, empty account.",
-            "Some data stays after that: what admin audit records and catalog imports recorded about your account, such as your name; your name and avatar in notifications other people already received; the records of the Squads you completed, without you in them; technical server logs, which may contain the IP address and the internal ID of your account; backups for up to 30 days; and the old copy of the database described under Service providers, if your account existed at the time.",
+            "Some data stays after that: what admin audit records and catalog imports recorded about your account, such as your name; your name and avatar in notifications other people already received; the records of the Squads you completed, without you in them; technical server logs, which may contain the IP address and the internal ID of your account; error and request reports in Sentry, which may contain that same ID, for up to 30 days; backups for up to 30 days; and the old copy of the database described under Service providers, if your account existed at the time.",
             "You can also remove Squadzr's access to your Discord account at any time in Discord, under User Settings, Authorized Apps. The Squadzr bot, if you added it, is removed in the same place: turning notices off or deleting your Squadzr account does not remove it."
           ]
         },

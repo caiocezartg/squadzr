@@ -13,6 +13,9 @@ export default defineConfig({
       notFoundHandling: 'none',
       runWorkerFirst: ['/*', '!/_next/static/*', '!/*/_next/static/*'],
     },
+    // Only the app's own log lines are kept: an invocation log carries the request's headers and the
+    // visitor's address, so it is off, and a later export of the logs cannot include it.
+    observability: { enabled: true, redactQueryString: true, logs: { invocationLogs: false } },
     env: {
       ASSETS: bindings.assets(),
       // The edge secret the Next server sends to the API. Set once with `cf`, never in the repository.

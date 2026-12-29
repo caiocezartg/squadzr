@@ -82,7 +82,13 @@ describe('the Lobby loader for a viewer', () => {
 
     prefetchLobby(queryClient, viewer, lobbySquad.code)
 
-    await vi.waitFor(() => expect(consoleError).toHaveBeenCalled())
+    await vi.waitFor(() =>
+      expect(consoleError).toHaveBeenCalledWith(
+        expect.stringContaining('read failed'),
+        expect.stringMatching(/^ApiClientError: HTTP 500 INTERNAL\n/)
+      )
+    )
+    expect(JSON.stringify(consoleError.mock.calls)).not.toContain('boom')
     expect(queryClient.getQueryData(squadQueryKey(lobbySquad.code))).toBeUndefined()
   })
 })

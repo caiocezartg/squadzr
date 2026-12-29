@@ -7,6 +7,7 @@ import {
   type PopularGamesResponse,
 } from '@squadzr/schemas'
 import { ApiClientError, ApiContractError } from '@/lib/api-contract'
+import { describeError } from '@/lib/safe-error'
 import type { PopularGame } from '@/types'
 import { serverApi, type RequestPolicy } from './api'
 
@@ -39,7 +40,10 @@ export async function loadPopularGames(): Promise<PopularGamesResponse> {
   } catch (error) {
     if (error instanceof ApiContractError && error.status < 300) throw error
 
-    console.error('Popular games read failed; the landing renders without games:', error)
+    console.error(
+      'Popular games read failed; the landing renders without games:',
+      describeError(error)
+    )
     return { totalGames: 0, games: [] }
   }
 }
@@ -57,7 +61,7 @@ export const loadIndexableGames = cache(async (): Promise<readonly PopularGame[]
     )
     return games.slice(0, INDEXABLE_GAME_LIMIT)
   } catch (error) {
-    console.error('Indexable games read failed; no Game Page is indexable:', error)
+    console.error('Indexable games read failed; no Game Page is indexable:', describeError(error))
     return null
   }
 })

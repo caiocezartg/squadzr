@@ -208,7 +208,11 @@ describe('lobbyMetadata', () => {
     stubRead(jsonResponse({ error: 'INTERNAL', message: 'boom' }, 500))
 
     await expect(lobbyMetadata(lobbySquad.code)).resolves.toEqual(GENERIC)
-    expect(consoleError).toHaveBeenCalled()
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('Lobby metadata read failed'),
+      expect.stringMatching(/^ApiClientError: HTTP 500 INTERNAL\n/)
+    )
+    expect(JSON.stringify(consoleError.mock.calls)).not.toContain('boom')
   })
 
   it('gives the generic metadata for a code the contract rejects, without reading anything', async () => {

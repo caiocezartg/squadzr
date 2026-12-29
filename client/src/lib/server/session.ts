@@ -4,6 +4,7 @@ import { cache } from 'react'
 import { z } from 'zod'
 import { sessionResponseSchema, type SessionDto } from '@squadzr/schemas'
 import { ApiClientError, ApiContractError, isUnauthorized } from '@/lib/api-contract'
+import { describeError } from '@/lib/safe-error'
 import { serverApi } from './api'
 
 // `disableRefresh` leaves the renewal to the browser. Only the response to the browser's own call
@@ -42,7 +43,7 @@ async function loadSession(cookie: string | null): Promise<SessionDto | null> {
 
   console.error(
     'Session read failed; the page renders signed out until the browser checks it:',
-    lastFailure
+    describeError(lastFailure)
   )
   return null
 }

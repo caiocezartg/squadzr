@@ -132,6 +132,35 @@ To look at an image locally, put a placeholder `EDGE_AUTH_TOKEN` (32 visible cha
 `http://localhost:3002/og/squad/v1/<game id>/3-5/pt-br.jpg`. The API lets the call in without the real
 secret because the edge stamps it on requests from outside the zone.
 
+## Error reports and logs
+
+The deploy workflow reads these at build time. All are optional: without them the build and the site are the same
+as before, and nothing is sent.
+
+| Name                     | Kind                | Meaning                                                                                             |
+| ------------------------ | ------------------- | --------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SENTRY_DSN` | Repository variable | The kill switch. Empty, the browser never loads the SDK. A value that is not a DSN fails the build. |
+| `SENTRY_AUTH_TOKEN`      | Secret              | An organization token that can upload source maps. Empty, no source map is made.                    |
+| `SENTRY_ORG`             | Repository variable | The organization's slug, for the upload.                                                            |
+| `SENTRY_PROJECT`         | Repository variable | The site project's slug, for the upload.                                                            |
+
+The workflow sets `NEXT_PUBLIC_SQUADZR_REVISION`, the release of each report, to the commit it deploys.
+**To turn the reports off**, delete `NEXT_PUBLIC_SENTRY_DSN` and deploy again. A page already open keeps reporting
+until it is reloaded.
+
+- **What is reported:** uncaught errors, unhandled rejections and what the board's and the Lobby's error boundaries
+  catch, at most 10 per page load. Errors thrown by browser extensions are dropped.
+- **What a report holds:** the error's type, a fixed text about it, the stack, the release, the time and the page's
+  route with every code and id masked (`/squads/:id`). A message that is not one of the known fixed texts is sent as
+  `(message withheld)`: find it by its stack. `client/src/lib/error-reporting/scrubbing.ts` lists every field.
+- **What Sentry adds** from the connection: the browser, the operating system, and an approximate location (city) and
+  network operator looked up from the visitor's IP address. It does this even with "Prevent Storing of IP Addresses"
+  on. To drop the location, add the rule `[Remove] [Anything] from [$user.geo.**]` under Advanced Data Scrubbing.
+- **Source maps** go only to Sentry, matched by Debug ID. The build never writes one to the static assets. A failed
+  upload is a warning in the deploy log, and the deploy goes on.
+- **Worker logs:** both Workers keep their own log lines in Workers Logs, without query strings. Invocation logs are
+  off, because they carry the request's headers and the visitor's address. No export is configured.
+
 ## The `revalidate` cache without KV
 
 The Worker has no KV namespace. Next's `revalidate` cache therefore lives in each isolate's memory: the

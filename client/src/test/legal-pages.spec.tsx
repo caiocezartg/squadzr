@@ -29,7 +29,7 @@ describe('privacy policy page', () => {
 
     expect(html).toContain('<h1')
     expect(html).toContain('Privacy Policy')
-    expect(html).toContain('Last updated: December 28, 2026')
+    expect(html).toContain('Last updated: December 29, 2026')
     expect(html).toContain('href="mailto:support@squadzr.app"')
     // What Discord sends, by the scopes Better Auth requests: identify and email.
     expect(html).toContain('email address')
@@ -42,13 +42,19 @@ describe('privacy policy page', () => {
     expect(html).toContain('game names, covers, images and details')
     expect(html).toContain('player loads only when you play a trailer')
     expect(html).toContain('Cloudflare Web Analytics: visit counts')
+    // The provider, its region, the direct connection and the retention of error reports.
+    expect(html).toContain('stores its reports in the European Union (Frankfurt, Germany)')
+    expect(html).toContain('your browser connects directly to Sentry')
+    expect(html).toContain('It keeps your browser and operating system with the report')
+    expect(html).toContain('It does not keep the IP address, but it may keep what the address')
+    expect(html).toContain('Error and request reports in Sentry: deleted after 30 days')
   })
 
   it('renders the policy in Portuguese', () => {
     const html = renderIn('pt-BR', <PrivacyPage />)
 
     expect(html).toContain('Política de Privacidade')
-    expect(html).toContain('Última atualização: 28 de dezembro de 2026')
+    expect(html).toContain('Última atualização: 29 de dezembro de 2026')
     expect(html).toContain('LGPD')
     expect(html).toContain('Hostinger hospeda a API e o banco de dados PostgreSQL')
     expect(html).toContain('armazena os backups do banco de dados no R2')
@@ -57,6 +63,11 @@ describe('privacy policy page', () => {
     expect(html).toContain('nomes, capas, imagens e detalhes dos jogos')
     expect(html).toContain('só carrega quando você dá play em um trailer')
     expect(html).toContain('Cloudflare Web Analytics: contagem de visitas')
+    expect(html).toContain('guarda os relatórios na União Europeia (Frankfurt, Alemanha)')
+    expect(html).toContain('o seu navegador se conecta diretamente ao Sentry')
+    expect(html).toContain('Ele guarda o navegador e o sistema operacional com o relatório')
+    expect(html).toContain('Ele não guarda o endereço IP, mas pode guardar o que esse endereço')
+    expect(html).toContain('no Sentry: apagados depois de 30 dias')
   })
 
   it.each([
