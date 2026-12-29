@@ -280,12 +280,46 @@ flock -w 900 .env docker compose run --rm --no-deps --pull never -T games-import
 
 ## Abuse limits
 
-Check Cloudflare Security and API logs for HTTP 429 or socket closures with code
-1013. The default limits are 300 requests per minute (`RATE_LIMIT_MAX`), 20
+Check Cloudflare Security and API logs for HTTP 429 or socket closures with code 1013. The default limits are 300 requests per minute (`RATE_LIMIT_MAX`), 20
 socket upgrades per minute (`WS_UPGRADES_PER_MINUTE`) and 10 simultaneous sockets
 (`WS_MAX_CONNECTIONS_PER_IP`) per visitor address. Check the edge rules and
 client address handling before changing limits in `api.env`. Restart the API after
 changes and verify the rate-limit headers on a protected read.
+
+## Errors, request log and traces (Sentry)
+
+Three variables of the API control Sentry. Restart the API after changing one.
+
+| Variable                    | Meaning                                                                                              |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `SENTRY_DSN`                | The kill switch. Unset or empty, the API does not load the SDK and sends nothing.                    |
+| `SENTRY_TRACES_SAMPLE_RATE` | Share of requests that send a trace, from 0 to 1. The default is 0.25.                               |
+| `SQUADZR_REVISION`          | Baked into the image. It is the release of every error, log record and trace. Do not set it by hand. |
+
+**To turn Sentry off**, remove `SENTRY_DSN` and restart the API. If Sentry is down or slow, leave it: requests,
+start and shutdown do not wait for it. Shutdown gives the last reports at most 2 s of the 60 s grace period.
+
+What is sent:
+
+- **Errors:** each `log.error` line is one event, background work included. It has the log line, the error's type,
+  code, message and stack, and for a request its method, path, route and status. Client errors (4xx) send none.
+- **Sign-in:** a failure Better Auth catches itself is also one event, with the line `Better Auth failed a request`.
+  A refusal (cancelled, expired or forged sign-in) sends none and is at most a warning on stdout.
+- **Request log:** one record per finished request, with method, route pattern, path, status, duration, request id and
+  the user id when a session was resolved. Successful health checks are left out. No other log line is sent.
+- **Traces:** one span per sampled request, with method, route and status. Health checks and WebSocket upgrades are
+  left out. Requests to other hosts are not traced and carry no trace header.
+
+What is never sent: cookies, `Authorization`, the edge header, any other header, bodies, query strings, IP addresses,
+names, emails, tokens, Discord invite codes, connection strings, chat text, breadcrumbs, and the `detail`, `params`
+or response body of a database or upstream error. A path that carries an invite code is sent as its route pattern.
+A message that can quote a value is replaced by its log line. Read the full error on stdout, where the request line
+also keeps the visitor's address (`remoteAddress`) for abuse investigation.
+`server/src/infrastructure/observability/scrubbing.ts` lists every field that may leave.
+
+Each process sends at most 100 events and 20,000 log records per hour. Of those 100, at most 5 can be sign-in failures
+(`Better Auth failed a request`), because a visitor can provoke some; stdout has every one. The lines
+`Sentry hourly cap reached` and `Sentry hourly cap total` (with the number dropped) appear on stdout only.
 
 ## Host files and credentials
 
@@ -300,13 +334,13 @@ the five files at 0600 and grant the Bun UID read access to the API file only wi
 Use Bun-compatible literal values for the API, escaping interpolation where necessary.
 Keep protected copies of configuration and credentials separately from database dumps.
 
-| File in `secrets/` | Used for |
-| --- | --- |
-| `postgres.env` | Initial administrator and application passwords. `init.sql` creates the non-superuser owner on first boot. Changing a file alone does not rotate an existing database password. |
-| `api.env` | Database connection, HTTP settings, shared cookie domain, Better Auth, Discord, IGDB, rate limits and origin lock. Changing `BETTER_AUTH_SECRET` signs everyone out. |
-| `games-import.env` | Database connection and IGDB credentials. Keep these in sync with the API. |
-| `db-backup.env` | Database connection, R2 credentials, endpoint, bucket and `R2_PREFIX=hostinger/postgres`. |
-| `tunnel.env` | VPS connector token. |
+| File in `secrets/` | Used for                                                                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `postgres.env`     | Initial administrator and application passwords. `init.sql` creates the non-superuser owner on first boot. Changing a file alone does not rotate an existing database password. |
+| `api.env`          | Database connection, HTTP settings, shared cookie domain, Better Auth, Discord, IGDB, rate limits, origin lock and Sentry. Changing `BETTER_AUTH_SECRET` signs everyone out.    |
+| `games-import.env` | Database connection and IGDB credentials. Keep these in sync with the API.                                                                                                      |
+| `db-backup.env`    | Database connection, R2 credentials, endpoint, bucket and `R2_PREFIX=hostinger/postgres`.                                                                                       |
+| `tunnel.env`       | VPS connector token.                                                                                                                                                            |
 
 Dokploy reads the project at its host path. Its local jobs require the Docker
 socket and CLI, Bash and flock.

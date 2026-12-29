@@ -30,9 +30,11 @@ function logEnv(revision?: string): Env {
 interface CapturedLine {
   level: number
   reqId?: string
-  req?: { method?: string; url?: string }
-  res?: { statusCode?: number }
-  responseTime?: number
+  method?: string
+  route?: string
+  path?: string
+  statusCode?: number
+  durationMs?: number
   msg?: string
 }
 
@@ -139,22 +141,36 @@ describe('server request log (defaultLogger serializer)', () => {
     }
   }
 
-  it('records path-only requests with unchanged completion data', async () => {
+  it('writes one path-only line for a request', async () => {
     capture = await startLogCapture()
 
     const response = await capture.app.inject({ method: 'GET', url: CALLBACK_URL })
 
-    const incoming = capture.lines.filter((line) => line.msg === 'incoming request')
     const completed = capture.lines.filter((line) => line.msg === 'request completed')
-
-    expect(incoming).toHaveLength(1)
-    expect(completed).toHaveLength(1)
-    expect(incoming[0]?.req).toMatchObject({ method: 'GET', url: '/api/auth/callback/discord' })
-    expect(incoming[0]?.reqId).toEqual(expect.any(String))
-    expect(completed[0]?.res?.statusCode).toBe(response.statusCode)
-    expect(completed[0]?.responseTime).toEqual(expect.any(Number))
-    expect(completed[0]?.reqId).toBe(incoming[0]?.reqId)
+    expect(completed).toEqual([
+      expect.objectContaining({
+        reqId: expect.any(String),
+        method: 'GET',
+        route: '/api/auth/*',
+        path: '/api/auth/callback/discord',
+        statusCode: response.statusCode,
+        durationMs: expect.any(Number),
+      }),
+    ])
+    expect(capture.lines.filter((line) => line.msg === 'incoming request')).toEqual([])
     expectNoQueryLeak()
+  })
+
+  it('logs a health check only when it fails', async () => {
+    capture = await startLogCapture()
+
+    expect((await capture.app.inject('/health')).statusCode).toBe(200)
+    // No database listens on this app's port.
+    expect((await capture.app.inject('/health/ready')).statusCode).toBe(503)
+
+    expect(capture.lines.filter((line) => line.msg === 'request completed')).toEqual([
+      expect.objectContaining({ route: '/health/ready', statusCode: 503 }),
+    ])
   })
 
   it('never logs the query string or its values on any route at any level', async () => {
@@ -165,11 +181,12 @@ describe('server request log (defaultLogger serializer)', () => {
       url: `/health?code=${SECRET_CODE}&state=${SECRET_STATE}`,
     })
     await capture.app.inject({ method: 'GET', url: CALLBACK_URL })
+    await capture.app.inject({ method: 'GET', url: `/nowhere?code=${SECRET_CODE}` })
 
     expect(health.statusCode).toBe(200)
-
-    const incoming = capture.lines.filter((line) => line.msg === 'incoming request')
-    expect(incoming.map((line) => line.req?.url)).toEqual(['/health', '/api/auth/callback/discord'])
+    expect(
+      capture.lines.filter((line) => line.msg === 'request completed').map((line) => line.path)
+    ).toEqual(['/api/auth/callback/discord', '/nowhere'])
 
     expectNoQueryLeak()
   })

@@ -27,6 +27,14 @@ function wholeNumber(name: string, fallback: number, min = 0) {
     .pipe(z.number().min(min, `${name} must be at least ${min}`).max(Number.MAX_SAFE_INTEGER))
 }
 
+// A Sentry DSN: `https://<public key>@<host>/<project id>`.
+const sentryDsnSchema = z
+  .string()
+  .regex(
+    /^https?:\/\/\w+@[\w.:-]+(?:\/[\w.-]+)*\/\d+$/,
+    'SENTRY_DSN must look like https://<key>@<host>/<project id>'
+  )
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   SQUADZR_REVISION: z
@@ -88,6 +96,21 @@ const envSchema = z.object({
   // Same rules as the cron's (`catalog-import-env.ts`).
   IGDB_CLIENT_ID: optionalVariable(igdbClientIdSchema),
   IGDB_CLIENT_SECRET: optionalVariable(igdbClientSecretSchema),
+
+  // Sentry's kill switch: unset or empty, the SDK is not even loaded.
+  SENTRY_DSN: optionalVariable(sentryDsnSchema),
+  // The share of requests that send a trace, from 0 (none) to 1 (all).
+  SENTRY_TRACES_SAMPLE_RATE: z.preprocess(
+    emptyAsUnset,
+    z
+      .string()
+      .regex(
+        /^(?:0(?:\.\d+)?|1(?:\.0+)?)$/,
+        'SENTRY_TRACES_SAMPLE_RATE must be a number from 0 to 1'
+      )
+      .default('0.25')
+      .transform(Number)
+  ),
 })
 
 export type Env = z.infer<typeof envSchema>
