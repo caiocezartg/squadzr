@@ -59,7 +59,11 @@ afterEach(async () => {
 })
 
 function deleteAccount(as: TestUser | null, on = server): Promise<LightMyRequestResponse> {
-  return on.app.inject({ method: 'DELETE', url: '/api/users/me', headers: as?.headers ?? {} })
+  return on.app.inject({
+    method: 'DELETE',
+    url: `/api/users/me?expectedUserId=${as?.id ?? 'nobody'}`,
+    headers: as?.headers ?? {},
+  })
 }
 
 async function deleteAna(): Promise<void> {
@@ -267,7 +271,7 @@ describe('DELETE /api/users/me: the answer', () => {
   it('deletes only the user of the session, whatever the request names', async () => {
     const response = await server.app.inject({
       method: 'DELETE',
-      url: `/api/users/me?id=${bia.id}`,
+      url: `/api/users/me?expectedUserId=${ana.id}&id=${bia.id}`,
       headers: ana.headers,
       payload: { id: bia.id, userId: bia.id },
     })
@@ -276,6 +280,31 @@ describe('DELETE /api/users/me: the answer', () => {
     expect(deleteAccountResponseSchema.parse(response.json())).toEqual({ success: true })
     expect((await rowsOf(ana)).users).toBe(0)
     expect((await rowsOf(bia)).users).toBe(1)
+  })
+
+  it('deletes nobody when the session is not of the account that was confirmed', async () => {
+    const response = await server.app.inject({
+      method: 'DELETE',
+      url: `/api/users/me?expectedUserId=${ana.id}`,
+      headers: bia.headers,
+    })
+
+    expect(response.statusCode).toBe(409)
+    expect(errorResponseSchema.parse(response.json()).error).toBe('ACCOUNT_CHANGED')
+    expect(response.headers['set-cookie']).toBeUndefined()
+    expect(await rowsOf(ana)).toMatchObject({ users: 1, sessions: 1 })
+    expect(await rowsOf(bia)).toMatchObject({ users: 1, sessions: 1 })
+  })
+
+  it('refuses a request that does not name the account', async () => {
+    const response = await server.app.inject({
+      method: 'DELETE',
+      url: '/api/users/me',
+      headers: ana.headers,
+    })
+
+    expect(response.statusCode).toBe(400)
+    expect((await rowsOf(ana)).users).toBe(1)
   })
 
   it('refuses the old session afterwards', async () => {
@@ -305,7 +334,7 @@ describe('DELETE /api/users/me: the answer', () => {
 
       const deletion = await production.app.inject({
         method: 'DELETE',
-        url: '/api/users/me',
+        url: `/api/users/me?expectedUserId=${leaver.id}`,
         headers: { ...leaver.headers, origin: 'http://localhost:5173' },
       })
 

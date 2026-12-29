@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { OwnerCannotDeleteAccountError, UserNotFoundError } from '@application/errors'
+import {
+  AccountChangedError,
+  OwnerCannotDeleteAccountError,
+  UserNotFoundError,
+} from '@application/errors'
 import { createMockAccountRepository } from '@test/mocks'
 import { DeleteAccountUseCase } from './delete-account.use-case'
 
@@ -22,17 +26,24 @@ describe('DeleteAccountUseCase', () => {
       updatedSquads: [JOINED],
     })
 
-    await expect(useCase.execute({ userId: 'ana' })).resolves.toEqual({
+    await expect(useCase.execute({ userId: 'ana', expectedUserId: 'ana' })).resolves.toEqual({
       deletedSquads: [HOSTED],
       updatedSquads: [JOINED],
     })
     expect(accounts.delete.mock.calls).toEqual([['ana']])
   })
 
+  it('deletes nobody when the session belongs to someone else', async () => {
+    const attempt = useCase.execute({ userId: 'bia', expectedUserId: 'ana' })
+
+    await expect(attempt).rejects.toBeInstanceOf(AccountChangedError)
+    expect(accounts.delete).not.toHaveBeenCalled()
+  })
+
   it('refuses the Owner', async () => {
     accounts.delete.mockResolvedValue({ status: 'owner' })
 
-    const attempt = useCase.execute({ userId: 'ana' })
+    const attempt = useCase.execute({ userId: 'ana', expectedUserId: 'ana' })
 
     await expect(attempt).rejects.toBeInstanceOf(OwnerCannotDeleteAccountError)
     await expect(attempt).rejects.toMatchObject({
@@ -44,6 +55,8 @@ describe('DeleteAccountUseCase', () => {
   it('answers USER_NOT_FOUND when the account is already gone', async () => {
     accounts.delete.mockResolvedValue({ status: 'not_found' })
 
-    await expect(useCase.execute({ userId: 'ana' })).rejects.toBeInstanceOf(UserNotFoundError)
+    await expect(useCase.execute({ userId: 'ana', expectedUserId: 'ana' })).rejects.toBeInstanceOf(
+      UserNotFoundError
+    )
   })
 })

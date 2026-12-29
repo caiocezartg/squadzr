@@ -1,8 +1,15 @@
 import type { IAccountRepository, SquadReference } from '@domain/repositories/account.repository'
-import { OwnerCannotDeleteAccountError, UserNotFoundError } from '@application/errors'
+import {
+  AccountChangedError,
+  OwnerCannotDeleteAccountError,
+  UserNotFoundError,
+} from '@application/errors'
 
 export interface DeleteAccountInput {
+  /** The user of the session. */
   readonly userId: string
+  /** The account the person saw when they confirmed. */
+  readonly expectedUserId: string
 }
 
 export interface DeleteAccountOutput {
@@ -17,7 +24,9 @@ export interface IDeleteAccountUseCase {
 export class DeleteAccountUseCase implements IDeleteAccountUseCase {
   constructor(private readonly accountRepository: IAccountRepository) {}
 
-  async execute({ userId }: DeleteAccountInput): Promise<DeleteAccountOutput> {
+  async execute({ userId, expectedUserId }: DeleteAccountInput): Promise<DeleteAccountOutput> {
+    if (userId !== expectedUserId) throw new AccountChangedError()
+
     const outcome = await this.accountRepository.delete(userId)
 
     switch (outcome.status) {

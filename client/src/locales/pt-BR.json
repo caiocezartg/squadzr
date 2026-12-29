@@ -597,6 +597,38 @@
         "removal": "Pra tirar o bot da sua conta, abra Configurações do usuário → Aplicativos autorizados no Discord."
       }
     },
+    "deleteAccount": {
+      "title": "Excluir conta",
+      "description": "Apaga sua conta e seus dados do Squadzr de vez.",
+      "open": "Excluir",
+      "body": "Não dá pra desfazer. Se você entrar de novo, começa com uma conta nova e vazia.",
+      "removed": {
+        "title": "O que some",
+        "profile": "Seu perfil, notificações, mensagens do chat e configurações dos avisos",
+        "memberships": "Seu lugar nos squads e no histórico de squads",
+        "hosted": "Os squads em que você é o dono, para todo mundo"
+      },
+      "kept": {
+        "title": "O que fica",
+        "notifications": "Seu nome e foto em notificações que outras pessoas já receberam",
+        "records": "Seu nome em registros da moderação e da administração",
+        "logs": "Registros técnicos do servidor",
+        "backups": "Backups, por até 30 dias"
+      },
+      "bot": "Se você adicionou o bot, ele fica no seu Discord até você tirar em Configurações do usuário → Aplicativos autorizados.",
+      "policy": "Os detalhes estão na <link>Política de Privacidade</link>.",
+      "word": "EXCLUIR",
+      "wordLabel": "Digite <strong>{word}</strong> para confirmar",
+      "cancel": "Cancelar",
+      "confirm": "Excluir conta",
+      "confirming": "Excluindo…",
+      "problems": {
+        "owner": "Você é o dono do Squadzr, e ele não pode ficar sem dono. Esta conta não pode ser excluída.",
+        "signed_out": "Sua sessão acabou. Entre de novo para excluir a conta.",
+        "other_account": "Você entrou com outra conta em outra aba. Nada foi excluído. Recarregue a página para continuar.",
+        "unconfirmed": "Não conseguimos confirmar a exclusão. Veja sua conexão e tente de novo."
+      }
+    },
     "offer": {
       "label": "Avisos no Discord",
       "title": "Avisos no Discord",
@@ -1166,7 +1198,7 @@
         {
           "title": "Dados que recebemos do Discord",
           "paragraphs": [
-            "Você entra com a sua conta do Discord. Você digita a sua senha no discord.com, nunca no Squadzr. Pedimos ao Discord apenas as permissões \"identify\" e \"email\", que nos dão:"
+            "Você entra com a sua conta do Discord. Você digita a sua senha no discord.com, nunca no Squadzr. No login, pedimos ao Discord apenas as permissões \"identify\" e \"email\", que nos dão:"
           ],
           "items": [
             "o seu ID de usuário do Discord;",
@@ -1175,7 +1207,8 @@
             "o seu endereço de e-mail, e se o Discord o verificou."
           ],
           "notes": [
-            "O Discord também emite tokens de acesso para essas permissões. O nosso sistema de login os guarda junto com a sua conta; o Squadzr não os usa para ler mais nada da sua conta do Discord. O seu nome e o seu avatar são atualizados a partir do Discord a cada login."
+            "O Discord também emite tokens de acesso para essas permissões. O nosso sistema de login os guarda junto com a sua conta; o Squadzr não os usa para ler mais nada da sua conta do Discord. O seu nome e o seu avatar são atualizados a partir do Discord a cada login.",
+            "Se você ligar os avisos no Discord, o Discord também pede que você adicione o bot do Squadzr à sua conta (a permissão \"applications.commands\"). Ele devolve um código de uso único, que trocamos com o Discord para concluir a adição do bot. Não guardamos o código nem os tokens que vêm com ele."
           ]
         },
         {
@@ -1186,7 +1219,9 @@
             "Sessões: a cada login guardamos uma sessão com a data de expiração, o endereço IP e o user agent do navegador da requisição. Uma sessão para de funcionar cerca de uma semana depois do último uso, ou quando você sai.",
             "Squads: os Squads que você cria (nome, jogo, plataforma, tags, idioma e o convite do Discord que você adiciona) e os Squads em que você entra, com o horário em que entrou.",
             "Histórico de Squads: quando um Squad fecha, guardamos um registro dele (nome, jogo, plataforma, tamanho, host, membros e quando entraram). Ele monta o seu perfil: os Squads que você completou e os jogos que você mais jogou.",
-            "Notificações: as notificações sobre os seus Squads.",
+            "Chat: as mensagens que você envia no chat de um Squad, com o horário de envio.",
+            "Notificações: as notificações sobre os seus Squads. Algumas guardam os nomes e avatares de outras pessoas do Squad.",
+            "Avisos no Discord, se você os ligar: se estão ligados, o idioma deles, o ID do seu canal de mensagens diretas com o bot, e quando e por que foram desligados.",
             "Registros de auditoria: quando um moderador ou administrador age (por exemplo, fecha um Squad ou muda o papel de alguém), registramos quem agiu, sobre o quê, quando e por quê. Esses registros podem citar a sua conta. Quando um administrador inicia uma importação do catálogo de jogos, também registramos quem a iniciou.",
             "Contagens de atividade: a cada poucos minutos registramos quantas pessoas estão online e quantos Squads estão abertos. Esses números não estão ligados a ninguém."
           ]
@@ -1194,14 +1229,15 @@
         {
           "title": "O que outras pessoas podem ver",
           "paragraphs": [
-            "O seu perfil público mostra o seu nome, avatar, quando você entrou, os Squads que você completou e os jogos que você mais jogou, e qualquer pessoa que use o Squadzr pode abri-lo. As pessoas veem os nomes e avatares dos membros de um Squad, e os membros de um Squad cheio veem o convite do Discord dele. O seu endereço de e-mail nunca é mostrado a outras pessoas."
+            "O seu perfil público mostra o seu nome, avatar, quando você entrou, os Squads que você completou e os jogos que você mais jogou, e qualquer pessoa que use o Squadzr pode abri-lo. As pessoas veem os nomes e avatares dos membros de um Squad, e os membros de um Squad cheio veem o convite do Discord dele. Só os membros de um Squad podem ler o chat dele. O seu endereço de e-mail nunca é mostrado a outras pessoas."
           ]
         },
         {
           "title": "Por que usamos os seus dados",
           "paragraphs": [],
           "items": [
-            "Para criar e manter a sua conta e fazer funcionar os Squads, as notificações e o seu perfil. Base legal: execução do contrato com você (LGPD, art. 7º, V).",
+            "Para criar e manter a sua conta e fazer funcionar os Squads, o chat deles, as notificações e o seu perfil. Base legal: execução do contrato com você (LGPD, art. 7º, V).",
+            "Para enviar a você avisos no Discord, só se você os ligar. Base legal: o seu consentimento (LGPD, art. 7º, I). Você pode retirá-lo a qualquer momento, desligando os avisos em Configurações.",
             "Para manter o seu login seguro, evitar abusos e manter a moderação responsável (sessões, endereço IP, user agent e registros de auditoria). Base legal: o nosso legítimo interesse (LGPD, art. 7º, IX).",
             "Para contar as visitas e medir a velocidade das páginas, e assim melhorar o Squadzr. Base legal: o nosso legítimo interesse (LGPD, art. 7º, IX)."
           ],
@@ -1218,7 +1254,7 @@
             "A Cloudflare gerencia o domínio e a rede de borda, hospeda o site no Cloudflare Workers e armazena os backups do banco de dados no R2.",
             "Cloudflare Web Analytics: contagem de visitas e velocidade das páginas. Um script nas nossas páginas informa à Cloudflare qual página você abriu, qual site trouxe você até aqui, e o seu navegador, tipo de dispositivo e país. Ele não usa cookies, não guarda nada no seu navegador e não identifica você.",
             "A Hostinger hospeda a API e o banco de dados PostgreSQL em um servidor virtual privado (VPS).",
-            "Discord: o login. A política de privacidade do próprio Discord vale para a sua conta do Discord.",
+            "Discord: o login e, se você os ligar, os avisos no Discord. O nosso bot envia uma mensagem direta para confirmar que os avisos estão ligados e, depois, quando o seu Squad completa, passa a ser seu, ou é fechado pela moderação ou por ficar sem host. Conforme o aviso, a mensagem traz o nome do Squad, o jogo, quantas vagas estão preenchidas, uma imagem, um link para o Squad, o convite do Discord dele ou o motivo que a moderação deu para fechá-lo. As mensagens ficam no Discord, mesmo depois que você desliga os avisos ou apaga a sua conta do Squadzr. A política de privacidade do próprio Discord vale para elas e para a sua conta do Discord.",
             "IGDB (da Twitch): nomes, capas, imagens e detalhes dos jogos, como o resumo e a data de lançamento. Não enviamos a ele nenhum dado sobre você, mas o seu navegador carrega as imagens dos servidores dele, que recebem o seu endereço IP.",
             "YouTube (do Google): trailers dos jogos. O player do YouTube só carrega quando você dá play em um trailer. A partir daí, o YouTube recebe o seu endereço IP e dados do seu navegador, pode guardar dados nele, e vale a política de privacidade do Google."
           ],
@@ -1231,10 +1267,11 @@
           "title": "Cookies e armazenamento do navegador",
           "paragraphs": ["O Squadzr usa apenas o que precisa para funcionar:"],
           "items": [
-            "Cookie de sessão: mantém você logado. Ele é criado quando você entra e removido quando você sai ou a sessão expira.",
+            "Cookie de sessão: mantém você logado. Ele é criado quando você entra e removido quando você sai, apaga a sua conta ou a sessão expira.",
             "Cookies de login: cookies de curta duração que o nosso sistema de login pode criar enquanto o login pelo Discord acontece, para protegê-lo.",
             "Cookie de idioma (NEXT_LOCALE): lembra o idioma que você escolher, por um ano.",
-            "Armazenamento de sessão: o seu navegador guarda um horário para que o app não recarregue várias vezes seguidas depois de uma atualização."
+            "Armazenamento de sessão: o seu navegador guarda um horário para que o app não recarregue várias vezes seguidas depois de uma atualização. Enquanto você adiciona o bot no Discord, ele também guarda um código aleatório que prova que a volta veio do seu pedido. O código é apagado quando você volta, e os dois somem quando você fecha a aba.",
+            "Armazenamento local: o seu navegador lembra que você respondeu à nossa oferta de ligar os avisos no Discord, para não perguntarmos de novo. Isso fica até você limpar os dados do site no navegador."
           ],
           "notes": [
             "Não usamos cookies de análise, de publicidade nem de rastreamento, e não seguimos você em outros sites. Como tudo acima é estritamente necessário, não há banner de consentimento."
@@ -1245,10 +1282,14 @@
           "paragraphs": [],
           "items": [
             "Conta, perfil e histórico de Squads: enquanto a sua conta existir.",
+            "Mensagens do chat: apagadas com o Squad ou com a sua conta, o que acontecer primeiro.",
+            "Configurações dos avisos no Discord: até a sua conta ser apagada, mesmo com os avisos desligados.",
             "Sessões: apagadas quando você sai. Uma sessão da qual você nunca sai para de funcionar cerca de uma semana depois do último uso, e o registro dela, com o endereço IP e o user agent, pode ser guardado até a sua conta ser apagada.",
             "Squads: um Squad aberto é apagado após 24 horas sem atividade, e um Squad cheio 1 hora depois de fechar.",
-            "Notificações: até você apagá-las ou a sua conta ser apagada.",
-            "Registros de auditoria: guardados para a responsabilidade da moderação, mesmo depois que o Squad ou a conta a que se referem é apagado."
+            "Notificações: até você apagá-las ou a sua conta ser apagada. O seu nome e avatar na notificação de outra pessoa ficam até ela apagar a notificação ou a própria conta.",
+            "Registros de auditoria: guardados para a responsabilidade da moderação, mesmo depois que o Squad ou a conta a que se referem é apagado. O mesmo vale para os registros de importação do catálogo de jogos.",
+            "Registros técnicos do servidor (logs): podem conter o endereço IP e o código interno da sua conta. Eles não são apagados junto com a conta.",
+            "Backups do banco de dados: apagados depois de 30 dias."
           ]
         },
         {
@@ -1262,9 +1303,11 @@
             "informar com quais prestadores compartilhamos dados."
           ],
           "notes": [
+            "Você pode apagar a sua conta a qualquer momento em Configurações, na opção Excluir conta. Também pode nos pedir por e-mail.",
             "Para fazer um pedido, envie um e-mail para {email} a partir do endereço ligado à sua conta do Discord. Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).",
-            "Apagar a sua conta remove o seu perfil, sessões, participações, notificações e o seu lugar no histórico de Squads, e apaga os Squads em que você é host. Os registros de auditoria mantêm o nome que registraram.",
-            "Você também pode remover o acesso do Squadzr à sua conta do Discord a qualquer momento no Discord, em Configurações de Usuário, Aplicativos Autorizados."
+            "Apagar a sua conta remove o seu perfil, sessões, participações, notificações, mensagens do chat, configurações dos avisos no Discord e o seu lugar no histórico de Squads. Também apaga os Squads em que você é host, para todos os membros. Não dá para desfazer: se você entrar de novo, começa com uma conta nova e vazia.",
+            "Alguns dados ficam depois disso: o que os registros de auditoria e as importações do catálogo registraram sobre a sua conta, como o seu nome; o seu nome e avatar em notificações que outras pessoas já receberam; os registros dos Squads que você completou, sem você neles; os registros técnicos do servidor, que podem conter o endereço IP e o código interno da sua conta; os backups, por até 30 dias; e a cópia antiga do banco de dados descrita em Prestadores de serviço, se a sua conta já existia na época.",
+            "Você também pode remover o acesso do Squadzr à sua conta do Discord a qualquer momento no Discord, em Configurações de Usuário, Aplicativos Autorizados. O bot do Squadzr, se você o adicionou, é removido no mesmo lugar: desligar os avisos ou apagar a sua conta do Squadzr não o remove."
           ]
         },
         {
@@ -1346,7 +1389,7 @@
         {
           "title": "Encerrar o uso",
           "paragraphs": [
-            "Você pode parar de usar o Squadzr a qualquer momento e pedir que apaguemos a sua conta escrevendo para {email}, como a Política de Privacidade explica."
+            "Você pode parar de usar o Squadzr a qualquer momento. Você pode apagar a sua conta em Configurações, ou nos pedir escrevendo para {email}. Isso também apaga os Squads em que você é host e não pode ser desfeito. A Política de Privacidade explica o que é removido e o que fica."
           ]
         },
         {

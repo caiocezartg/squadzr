@@ -1,6 +1,7 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { z } from 'zod'
 import type {
+  deleteAccountQuerySchema,
   listNotificationsQuerySchema,
   notificationIdParamSchema,
   playerProfileParamsSchema,
@@ -43,10 +44,14 @@ export class UserController {
     await reply.send({ user: toUserDto(result.user) })
   }
 
-  async deleteMe(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+  async deleteMe(
+    request: FastifyRequest<{ Querystring: z.infer<typeof deleteAccountQuerySchema> }>,
+    reply: FastifyReply
+  ): Promise<void> {
     const { userId } = request
     const { deletedSquads, updatedSquads } = await this.deps.deleteAccountUseCase.execute({
       userId,
+      expectedUserId: request.query.expectedUserId,
     })
     request.server.log.info(
       { userId, deletedSquads: deletedSquads.length, updatedSquads: updatedSquads.length },

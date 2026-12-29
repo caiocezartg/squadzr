@@ -29,7 +29,7 @@ describe('privacy policy page', () => {
 
     expect(html).toContain('<h1')
     expect(html).toContain('Privacy Policy')
-    expect(html).toContain('Last updated: December 23, 2026')
+    expect(html).toContain('Last updated: December 28, 2026')
     expect(html).toContain('href="mailto:support@squadzr.app"')
     // What Discord sends, by the scopes Better Auth requests: identify and email.
     expect(html).toContain('email address')
@@ -48,7 +48,7 @@ describe('privacy policy page', () => {
     const html = renderIn('pt-BR', <PrivacyPage />)
 
     expect(html).toContain('Política de Privacidade')
-    expect(html).toContain('Última atualização: 23 de dezembro de 2026')
+    expect(html).toContain('Última atualização: 28 de dezembro de 2026')
     expect(html).toContain('LGPD')
     expect(html).toContain('Hostinger hospeda a API e o banco de dados PostgreSQL')
     expect(html).toContain('armazena os backups do banco de dados no R2')
@@ -57,6 +57,47 @@ describe('privacy policy page', () => {
     expect(html).toContain('nomes, capas, imagens e detalhes dos jogos')
     expect(html).toContain('só carrega quando você dá play em um trailer')
     expect(html).toContain('Cloudflare Web Analytics: contagem de visitas')
+  })
+
+  it.each([
+    [
+      'en',
+      [
+        'Our bot sends you a direct message',
+        'Legal basis: your consent (LGPD, art. 7, I)',
+        'The messages stay in Discord',
+        'Discord notice settings: until your account is deleted',
+        'Chat messages: deleted with the Squad or with your account',
+        'you answered our offer to turn on Discord notices',
+        'a random code that proves the return came from your request',
+        'You can delete your account at any time in Settings',
+        'what admin audit records and catalog imports recorded about your account',
+        'your name and avatar in notifications other people already received',
+        'Technical server logs: may contain the IP address and the internal ID of your account',
+        'backups for up to 30 days',
+      ],
+    ],
+    [
+      'pt-BR',
+      [
+        'O nosso bot envia uma mensagem direta',
+        'Base legal: o seu consentimento (LGPD, art. 7º, I)',
+        'As mensagens ficam no Discord',
+        'Configurações dos avisos no Discord: até a sua conta ser apagada',
+        'Mensagens do chat: apagadas com o Squad ou com a sua conta',
+        'você respondeu à nossa oferta de ligar os avisos no Discord',
+        'um código aleatório que prova que a volta veio do seu pedido',
+        'Você pode apagar a sua conta a qualquer momento em Configurações',
+        'o que os registros de auditoria e as importações do catálogo registraram sobre a sua conta',
+        'o seu nome e avatar em notificações que outras pessoas já receberam',
+        'Registros técnicos do servidor (logs): podem conter o endereço IP e o código interno da sua conta',
+        'os backups, por até 30 dias',
+      ],
+    ],
+  ] as const)('covers notices, chat and account deletion (%s)', (locale, statements) => {
+    const html = renderIn(locale, <PrivacyPage />)
+
+    for (const statement of statements) expect(html).toContain(statement)
   })
 
   it('has its own title and description in the request language', async () => {
@@ -169,8 +210,9 @@ describe('terms of use page', () => {
     const html = renderIn('en', <TermsPage />)
 
     expect(html).toContain('Terms of Use')
-    expect(html).toContain('Last updated: November 14, 2026')
+    expect(html).toContain('Last updated: December 28, 2026')
     expect(html).toContain('Brazil')
+    expect(html).toContain('You can delete your account in Settings')
     expect(html).toContain('href="mailto:support@squadzr.app"')
   })
 
@@ -179,6 +221,8 @@ describe('terms of use page', () => {
 
     expect(html).toContain('Termos de Uso')
     expect(html).toContain('Brasil')
+    expect(html).toContain('Última atualização: 28 de dezembro de 2026')
+    expect(html).toContain('Você pode apagar a sua conta em Configurações')
   })
 
   it('has its own title and description in the request language', async () => {
