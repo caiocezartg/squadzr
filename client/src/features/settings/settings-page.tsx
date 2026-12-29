@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { DiscordNoticesSection } from '@/features/discord-notices'
 import { useSession } from '@/hooks/use-session'
 import { AccountSection } from './account-section'
+import { DeleteAccountRow } from './delete-account-row'
 import { SettingsSignIn } from './settings-sign-in'
 
 /** The viewer's account and what they choose about it, one plain row under the other. */
@@ -19,6 +20,7 @@ export function SettingsPage() {
       <div className="divide-line border-line mt-5 max-w-180 divide-y border-y">
         <AccountSection user={session.user} />
         <DiscordNoticesSection key={session.user.id} viewerId={session.user.id} />
+        <DeleteAccountRow user={session.user} />
       </div>
     </div>
   )

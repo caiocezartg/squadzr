@@ -115,14 +115,6 @@ describe('Settings, the account', () => {
     ])
     expect(getHttpLog()).toEqual([])
   })
-
-  it('has no account deletion yet', async () => {
-    serveNoticesStatus(noticesOff)
-    renderSquadsFlow('/settings')
-
-    await switchIs('off')
-    expect(screen.queryByText(/delete/i)).not.toBeInTheDocument()
-  })
 })
 
 describe('Settings, Discord notices', () => {

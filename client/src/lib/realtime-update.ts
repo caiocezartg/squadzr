@@ -33,13 +33,34 @@ function claimReloadAttempt(now: number): boolean {
   }
 }
 
+let hold: { sessionEnded: boolean } | null = null
+
 /**
  * Reloads after the server closed the socket because the viewer's session ended (signed out in another
  * tab, or expired), so the page stops showing what only a signed-in member may see. The reloaded page
- * opens its socket without that session, so the server never ends it again: no loop is possible.
+ * opens its socket without that session, so the server never ends it again: no loop is possible. A flow
+ * that holds the reload (`holdSessionEndedReload`) is told instead.
  */
 export function reloadAfterSessionEnded(): void {
+  if (hold) {
+    hold.sessionEnded = true
+    return
+  }
   window.location.reload()
+}
+
+/**
+ * Keeps this tab from reloading when the server ends its session, for a flow that ends the session
+ * itself and leaves the page its own way. The server may close the socket before that flow has read its
+ * answer. The returned release says whether the session ended meanwhile.
+ */
+export function holdSessionEndedReload(): () => boolean {
+  const own = { sessionEnded: false }
+  hold = own
+  return () => {
+    if (hold === own) hold = null
+    return own.sessionEnded
+  }
 }
 
 /**
