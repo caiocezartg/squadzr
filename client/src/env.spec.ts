@@ -14,6 +14,7 @@ function loadEnv(value: string | undefined) {
 afterEach(() => {
   if (savedValue === undefined) delete process.env.NEXT_PUBLIC_API_URL
   else process.env.NEXT_PUBLIC_API_URL = savedValue
+  vi.unstubAllEnvs()
   vi.resetModules()
   vi.restoreAllMocks()
 })
@@ -35,5 +36,24 @@ describe('public env', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
 
     await expect(loadEnv('api.squadzr.app')).rejects.toThrow('Invalid environment variables')
+  })
+
+  it.each([undefined, ''])('has no DSN and no revision when they are %j', async (value) => {
+    vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', value)
+    vi.stubEnv('NEXT_PUBLIC_SQUADZR_REVISION', value)
+    const { env } = await loadEnv(undefined)
+
+    expect(env.NEXT_PUBLIC_SENTRY_DSN).toBeUndefined()
+    expect(env.NEXT_PUBLIC_SQUADZR_REVISION).toBeUndefined()
+  })
+
+  it.each([
+    ['NEXT_PUBLIC_SENTRY_DSN', 'https://sentry.test/42'],
+    ['NEXT_PUBLIC_SQUADZR_REVISION', 'main'],
+  ])('rejects %s set to %s', async (name, value) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.stubEnv(name, value)
+
+    await expect(loadEnv(undefined)).rejects.toThrow('Invalid environment variables')
   })
 })

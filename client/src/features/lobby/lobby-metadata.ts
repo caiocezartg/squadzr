@@ -10,6 +10,7 @@ import {
   type RoomLanguage,
   type SquadPreviewKey,
 } from '@squadzr/schemas'
+import { describeError } from '@/lib/safe-error'
 import { lobbyHref } from '@/lib/squad-links'
 import { DEFAULT_LOCALE } from '@/i18n/locales'
 import { defaultPreview, SITE_OPEN_GRAPH, siteTitle } from '@/lib/site-metadata'
@@ -43,7 +44,10 @@ export async function lobbyMetadata(squadCode: string): Promise<Metadata> {
 
     return invitePreview(details.room)
   } catch (error) {
-    console.error('Lobby metadata read failed; the link gets the generic metadata:', error)
+    console.error(
+      'Lobby metadata read failed; the link gets the generic metadata:',
+      describeError(error)
+    )
     return GENERIC_METADATA
   }
 }

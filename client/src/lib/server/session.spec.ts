@@ -168,6 +168,7 @@ describe('getRequestSession', () => {
     await expect(readSession('better-auth.session_token=abc')).resolves.toBeNull()
     expect(fetchMock).toHaveBeenCalledTimes(2)
     expect(errorSpy).toHaveBeenCalledTimes(1)
+    expect(errorSpy.mock.calls[0]?.[1]).toMatch(/^Api\w+Error: .*500/)
   })
 
   it('does not retry a 401', async () => {

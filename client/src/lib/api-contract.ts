@@ -1,5 +1,6 @@
 import type { z } from 'zod'
 import { describeContractIssues, type ContractIssue } from '@squadzr/schemas'
+import { maskPath } from './mask-path'
 
 /** An HTTP error response the server answered with its error contract. */
 export class ApiClientError extends Error {
@@ -53,10 +54,10 @@ export function parseApiResponse<S extends z.ZodType>(
   const result = schema.safeParse(data)
   if (result.success) return result.data
 
-  // The query string and the response body stay out of the diagnostics.
+  // The query string, the ids and codes of the path and the response body stay out of the diagnostics.
   const [pathname = path] = path.split('?')
   const issues = describeContractIssues(result.error)
-  console.error('Invalid API response:', { method, path: pathname, status, issues })
+  console.error('Invalid API response:', { method, path: maskPath(path), status, issues })
   throw new ApiContractError(method, pathname, status, issues)
 }
 

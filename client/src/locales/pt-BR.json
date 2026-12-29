@@ -1239,7 +1239,8 @@
             "Para criar e manter a sua conta e fazer funcionar os Squads, o chat deles, as notificações e o seu perfil. Base legal: execução do contrato com você (LGPD, art. 7º, V).",
             "Para enviar a você avisos no Discord, só se você os ligar. Base legal: o seu consentimento (LGPD, art. 7º, I). Você pode retirá-lo a qualquer momento, desligando os avisos em Configurações.",
             "Para manter o seu login seguro, evitar abusos e manter a moderação responsável (sessões, endereço IP, user agent e registros de auditoria). Base legal: o nosso legítimo interesse (LGPD, art. 7º, IX).",
-            "Para contar as visitas e medir a velocidade das páginas, e assim melhorar o Squadzr. Base legal: o nosso legítimo interesse (LGPD, art. 7º, IX)."
+            "Para contar as visitas e medir a velocidade das páginas, e assim melhorar o Squadzr. Base legal: o nosso legítimo interesse (LGPD, art. 7º, IX).",
+            "Para encontrar e corrigir erros e lentidão. Base legal: o nosso legítimo interesse (LGPD, art. 7º, IX)."
           ],
           "notes": [
             "Não vendemos os seus dados, não os usamos para publicidade e não montamos perfis de marketing."
@@ -1254,6 +1255,8 @@
             "A Cloudflare gerencia o domínio e a rede de borda, hospeda o site no Cloudflare Workers e armazena os backups do banco de dados no R2.",
             "Cloudflare Web Analytics: contagem de visitas e velocidade das páginas. Um script nas nossas páginas informa à Cloudflare qual página você abriu, qual site trouxe você até aqui, e o seu navegador, tipo de dispositivo e país. Ele não usa cookies, não guarda nada no seu navegador e não identifica você.",
             "A Hostinger hospeda a API e o banco de dados PostgreSQL em um servidor virtual privado (VPS).",
+            "O Sentry nos ajuda a encontrar erros e lentidão, e guarda os relatórios na União Europeia (Frankfurt, Alemanha). Quando algo falha em uma página, o seu navegador se conecta diretamente ao Sentry e envia o tipo do erro, o ponto do nosso código em que ele aconteceu, a versão do site, o horário e o endereço da página, sem os códigos ou IDs que ele contém. Por essa conexão, o Sentry vê o seu navegador, o seu sistema operacional e o seu endereço IP, que ele está configurado para não guardar.",
+            "A nossa API também informa ao Sentry os erros dela e cada requisição que recebe: o endereço, o resultado, quanto tempo levou e, se você estiver com a conta conectada, o código interno da sua conta. Esse endereço pode conter o código de um Squad ou o ID de uma conta. Os relatórios do site e da API não incluem o seu nome, e-mail, mensagens, cookies ou endereço IP.",
             "Discord: o login e, se você os ligar, os avisos no Discord. O nosso bot envia uma mensagem direta para confirmar que os avisos estão ligados e, depois, quando o seu Squad completa, passa a ser seu, ou é fechado pela moderação ou por ficar sem host. Conforme o aviso, a mensagem traz o nome do Squad, o jogo, quantas vagas estão preenchidas, uma imagem, um link para o Squad, o convite do Discord dele ou o motivo que a moderação deu para fechá-lo. As mensagens ficam no Discord, mesmo depois que você desliga os avisos ou apaga a sua conta do Squadzr. A política de privacidade do próprio Discord vale para elas e para a sua conta do Discord.",
             "IGDB (da Twitch): nomes, capas, imagens e detalhes dos jogos, como o resumo e a data de lançamento. Não enviamos a ele nenhum dado sobre você, mas o seu navegador carrega as imagens dos servidores dele, que recebem o seu endereço IP.",
             "YouTube (do Google): trailers dos jogos. O player do YouTube só carrega quando você dá play em um trailer. A partir daí, o YouTube recebe o seu endereço IP e dados do seu navegador, pode guardar dados nele, e vale a política de privacidade do Google."
@@ -1289,6 +1292,7 @@
             "Notificações: até você apagá-las ou a sua conta ser apagada. O seu nome e avatar na notificação de outra pessoa ficam até ela apagar a notificação ou a própria conta.",
             "Registros de auditoria: guardados para a responsabilidade da moderação, mesmo depois que o Squad ou a conta a que se referem é apagado. O mesmo vale para os registros de importação do catálogo de jogos.",
             "Registros técnicos do servidor (logs): podem conter o endereço IP e o código interno da sua conta. Eles não são apagados junto com a conta.",
+            "Relatórios de erros e de requisições no Sentry: apagados depois de 30 dias. Eles não são apagados junto com a conta.",
             "Backups do banco de dados: apagados depois de 30 dias."
           ]
         },
@@ -1306,7 +1310,7 @@
             "Você pode apagar a sua conta a qualquer momento em Configurações, na opção Excluir conta. Também pode nos pedir por e-mail.",
             "Para fazer um pedido, envie um e-mail para {email} a partir do endereço ligado à sua conta do Discord. Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).",
             "Apagar a sua conta remove o seu perfil, sessões, participações, notificações, mensagens do chat, configurações dos avisos no Discord e o seu lugar no histórico de Squads. Também apaga os Squads em que você é host, para todos os membros. Não dá para desfazer: se você entrar de novo, começa com uma conta nova e vazia.",
-            "Alguns dados ficam depois disso: o que os registros de auditoria e as importações do catálogo registraram sobre a sua conta, como o seu nome; o seu nome e avatar em notificações que outras pessoas já receberam; os registros dos Squads que você completou, sem você neles; os registros técnicos do servidor, que podem conter o endereço IP e o código interno da sua conta; os backups, por até 30 dias; e a cópia antiga do banco de dados descrita em Prestadores de serviço, se a sua conta já existia na época.",
+            "Alguns dados ficam depois disso: o que os registros de auditoria e as importações do catálogo registraram sobre a sua conta, como o seu nome; o seu nome e avatar em notificações que outras pessoas já receberam; os registros dos Squads que você completou, sem você neles; os registros técnicos do servidor, que podem conter o endereço IP e o código interno da sua conta; os relatórios de erros e de requisições no Sentry, que podem conter esse mesmo código, por até 30 dias; os backups, por até 30 dias; e a cópia antiga do banco de dados descrita em Prestadores de serviço, se a sua conta já existia na época.",
             "Você também pode remover o acesso do Squadzr à sua conta do Discord a qualquer momento no Discord, em Configurações de Usuário, Aplicativos Autorizados. O bot do Squadzr, se você o adicionou, é removido no mesmo lugar: desligar os avisos ou apagar a sua conta do Squadzr não o remove."
           ]
         },

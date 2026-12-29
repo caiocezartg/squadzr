@@ -1,6 +1,7 @@
 import { gameBySlugResponseSchema } from '@squadzr/schemas'
 import { isGamePageSlug } from '@/i18n/public-paths'
 import { api } from '@/lib/api'
+import { describeError } from '@/lib/safe-error'
 import type { Game } from '@/types'
 
 /** How long the create dialog waits for its game before it opens without one. */
@@ -22,7 +23,7 @@ export async function readGameBySlug(slug: string): Promise<Game | null> {
     )
     return game.game
   } catch (error) {
-    console.error('The game to create a Squad for could not be read:', error)
+    console.error('The game to create a Squad for could not be read:', describeError(error))
     return null
   }
 }

@@ -192,7 +192,7 @@ describe('sitemap with the popular games', () => {
       expect(await sitemap()).toEqual(FIXED_PAGES)
       expect(consoleError).toHaveBeenCalledWith(
         expect.stringContaining('Indexable games read failed'),
-        expect.anything()
+        expect.any(String)
       )
     })
   })

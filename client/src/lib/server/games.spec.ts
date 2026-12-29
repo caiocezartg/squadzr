@@ -26,6 +26,12 @@ describe('loadPopularGames', () => {
 
     await expect(loadPopularGames()).resolves.toEqual({ totalGames: 0, games: [] })
     expect(consoleError).toHaveBeenCalledTimes(1)
+    // A text, not the error object, whose message and fields can hold user data.
+    expect(consoleError).toHaveBeenCalledWith(
+      expect.stringContaining('Popular games read failed'),
+      expect.stringMatching(/^ApiClientError: HTTP 500 INTERNAL\n/)
+    )
+    expect(JSON.stringify(consoleError.mock.calls)).not.toContain('Database is down')
   })
 
   it('throws when a 2xx body breaks the contract, so the page does not render a bad list', async () => {
@@ -64,7 +70,7 @@ describe('loadIndexableGames', () => {
     await expect(loadIndexableGames()).resolves.toBeNull()
     expect(consoleError).toHaveBeenCalledWith(
       expect.stringContaining('Indexable games read failed'),
-      expect.anything()
+      expect.any(String)
     )
   })
 })

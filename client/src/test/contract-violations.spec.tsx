@@ -80,7 +80,7 @@ describe('board', () => {
     await waitFor(() =>
       expect(console.error).toHaveBeenCalledWith('Invalid API response:', {
         method: 'POST',
-        path: `/api/rooms/${openSquad.code}/join`,
+        path: '/api/rooms/:id/join',
         status: 200,
         issues: expect.arrayContaining([
           { path: 'message', code: 'invalid_type' },

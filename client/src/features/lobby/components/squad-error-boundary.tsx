@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { reportCaughtError } from '@/lib/error-reporting/reporter'
 
 interface SquadErrorBoundaryProps {
   /** A new value clears a failure, so a different Squad gets its own read. */
@@ -31,6 +32,10 @@ export class SquadErrorBoundary extends Component<
 
   static getDerivedStateFromError(): Partial<SquadErrorBoundaryState> {
     return { failed: true }
+  }
+
+  componentDidCatch(error: unknown): void {
+    reportCaughtError(error)
   }
 
   render(): ReactNode {

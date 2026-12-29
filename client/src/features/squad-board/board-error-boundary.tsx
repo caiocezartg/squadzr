@@ -1,4 +1,5 @@
 import { Component, type ReactNode } from 'react'
+import { reportCaughtError } from '@/lib/error-reporting/reporter'
 
 interface BoardErrorBoundaryProps {
   readonly fallback: ReactNode
@@ -21,6 +22,10 @@ export class BoardErrorBoundary extends Component<
 
   static getDerivedStateFromError(): BoardErrorBoundaryState {
     return { failed: true }
+  }
+
+  componentDidCatch(error: unknown): void {
+    reportCaughtError(error)
   }
 
   render(): ReactNode {

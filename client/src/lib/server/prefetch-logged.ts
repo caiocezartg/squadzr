@@ -1,5 +1,6 @@
 import 'server-only'
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
+import { describeError } from '@/lib/safe-error'
 
 /**
  * Reads one query in the request's query client and settles when the read has. It never rejects: a
@@ -17,7 +18,7 @@ export function prefetchLogged(
       try {
         return await load()
       } catch (error) {
-        console.error(`${what} read failed; the browser reads it instead:`, error)
+        console.error(`${what} read failed; the browser reads it instead:`, describeError(error))
         throw error
       }
     },

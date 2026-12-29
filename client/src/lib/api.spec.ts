@@ -141,7 +141,7 @@ describe('invalid responses', () => {
       expect((error as ApiContractError).issues).toEqual([{ path, code: expect.any(String) }])
       expect(console.error).toHaveBeenCalledWith('Invalid API response:', {
         method: 'GET',
-        path: '/api/rooms/LOBBY1',
+        path: '/api/rooms/:id',
         status: 200,
         issues: [{ path, code: expect.any(String) }],
       })
@@ -164,7 +164,7 @@ describe('invalid responses', () => {
     expect(console.error).toHaveBeenCalledTimes(1)
     expect(console.error).toHaveBeenCalledWith('Invalid API response:', {
       method: 'GET',
-      path: '/api/rooms/LOBBY1',
+      path: '/api/rooms/:id',
       status: 200,
       issues: [{ path: 'room.createdAt', code: 'invalid_format' }],
     })
@@ -266,7 +266,7 @@ describe('error responses and commands', () => {
       expect(console.error).toHaveBeenCalledTimes(1)
       expect(console.error).toHaveBeenCalledWith('Invalid API response:', {
         method: 'GET',
-        path: '/api/rooms/ABC123',
+        path: '/api/rooms/:id',
         status: 400,
         issues: [{ path, code: 'invalid_type' }],
       })
