@@ -35,8 +35,11 @@ function DeleteAccountDialog({ viewerId }: { readonly viewerId: string }) {
   const { deleting, problem, clearProblem, confirmDeletion } = useDeleteAccount(viewerId)
   const [open, setOpen] = useState(false)
 
-  const changeOpen = (next: boolean) => {
-    if (deleting) return
+  const changeOpen = (next: boolean, details?: { cancel: () => void }) => {
+    if (deleting) {
+      details?.cancel()
+      return
+    }
     if (next) clearProblem()
     setOpen(next)
   }

@@ -20,7 +20,7 @@ export function SettingsPage() {
       <div className="divide-line border-line mt-5 max-w-180 divide-y border-y">
         <AccountSection user={session.user} />
         <DiscordNoticesSection key={session.user.id} viewerId={session.user.id} />
-        <DeleteAccountRow user={session.user} />
+        <DeleteAccountRow key={`delete-${session.user.id}`} user={session.user} />
       </div>
     </div>
   )

@@ -625,6 +625,7 @@
       "problems": {
         "owner": "You are the owner of Squadzr, and it cannot be left without one. This account cannot be deleted.",
         "signed_out": "Your session ended. Sign in again to delete the account.",
+        "other_account": "You signed in to another account in another tab. Nothing was deleted. Reload the page to continue.",
         "unconfirmed": "We could not confirm the deletion. Check your connection and try again."
       }
     },

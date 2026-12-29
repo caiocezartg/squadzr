@@ -55,11 +55,9 @@ export function DeleteAccountForm({
         enterKeyHint="done"
         className="text-text mt-2 h-11 w-full bg-[#0c0d10] px-4 text-base font-medium shadow-[inset_0_0_0_1px_var(--color-line)] outline-none focus:shadow-[inset_0_0_0_1.5px_var(--color-mint)]"
       />
-      <div aria-live="polite">
+      <div role="alert">
         {problem && (
-          <p role="alert" className="text-danger pt-3 text-[13px] font-semibold">
-            {t(`problems.${problem}`)}
-          </p>
+          <p className="text-danger pt-3 text-[13px] font-semibold">{t(`problems.${problem}`)}</p>
         )}
       </div>
       <div className="flex flex-wrap justify-end gap-2 pt-6">

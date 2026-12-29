@@ -625,6 +625,7 @@
       "problems": {
         "owner": "Você é o dono do Squadzr, e ele não pode ficar sem dono. Esta conta não pode ser excluída.",
         "signed_out": "Sua sessão acabou. Entre de novo para excluir a conta.",
+        "other_account": "Você entrou com outra conta em outra aba. Nada foi excluído. Recarregue a página para continuar.",
         "unconfirmed": "Não conseguimos confirmar a exclusão. Veja sua conexão e tente de novo."
       }
     },

@@ -19,7 +19,7 @@ import {
   type MockHttpHandler,
   type MockHttpResponse,
 } from './http-router'
-import { authStore } from './stubs'
+import { authStore, signInAsFakeUser } from './stubs'
 import { latestWebSocket } from './ws-mock'
 import { openLatestWebSocket } from './ws-flows'
 
@@ -259,5 +259,35 @@ describe('Deleting the account, refused or failed', () => {
     await confirmDeletion()
 
     await waitFor(() => expect(reload).toHaveBeenCalledOnce())
+  })
+})
+
+describe('Delete account, after another tab signed in as someone else', () => {
+  const OTHER = { id: 'user-other', name: 'Bruno', email: 'bruno@squadzr.test', image: null }
+
+  it('deletes nobody when this tab has not noticed yet, and says so', async () => {
+    onHttp('DELETE', ACCOUNT, () => httpOk({ success: true }))
+    const { user } = await openDialog()
+    await user.type(wordField(), 'DELETE')
+
+    signInAsFakeUser(OTHER)
+    await user.click(confirmButton())
+
+    expect(await screen.findByText(/Nothing was deleted/)).toBeInTheDocument()
+    expect(countHttpCalls('DELETE', ACCOUNT)).toBe(0)
+  })
+
+  it('does not carry the open dialog and its typed word over to the other person', async () => {
+    const { user } = await openDialog()
+    await user.type(wordField(), 'DELETE')
+
+    signInAsFakeUser(OTHER)
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'))
+    })
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await user.click(trigger())
+    expect(wordField()).toHaveValue('')
   })
 })
