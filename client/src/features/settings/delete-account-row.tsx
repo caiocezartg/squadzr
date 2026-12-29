@@ -50,7 +50,7 @@ function DeleteAccountDialog({ viewerId }: { readonly viewerId: string }) {
       className="max-w-120 max-sm:[&_h2]:text-[34px]"
       trigger={
         <Button
-          variant="secondary"
+          variant="danger"
           aria-labelledby={`${ROW_ID}-name`}
           aria-describedby={`${ROW_ID}-description`}
         >

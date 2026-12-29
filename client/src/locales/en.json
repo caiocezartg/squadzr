@@ -612,6 +612,7 @@
         "title": "What stays",
         "notifications": "Your name and picture in notifications other people already got",
         "records": "Your name in moderation and administration records",
+        "logs": "Technical server logs",
         "backups": "Backups, for up to 30 days"
       },
       "bot": "If you added the bot, it stays on your Discord until you remove it in User Settings → Authorized Apps.",
@@ -1286,6 +1287,7 @@
             "Squads: an open Squad is deleted after 24 hours without activity, and a full Squad 1 hour after it fills.",
             "Notifications: until you delete them or your account is deleted. Your name and avatar in another person's notification stay until that person deletes it or their account.",
             "Admin audit records: kept for moderation accountability, also after the Squad or account they refer to is deleted. The same goes for the records of game catalog imports.",
+            "Technical server logs: may contain the IP address and the internal ID of your account. They are not deleted together with the account.",
             "Database backups: deleted after 30 days."
           ]
         },
@@ -1303,7 +1305,7 @@
             "You can delete your account at any time in Settings, under Delete account. You can also ask us to do it by email.",
             "To make a request, email {email} from the address linked to your Discord account. We answer within 15 days. You can also file a complaint with Brazil's National Data Protection Authority (ANPD).",
             "Deleting your account removes your profile, sessions, Memberships, notifications, chat messages, Discord notice settings and your place in the Squad history. It also deletes the Squads you host, for everyone in them. It cannot be undone: if you sign in again, you start with a new, empty account.",
-            "Some data stays after that: what admin audit records and catalog imports recorded about your account, such as your name; your name and avatar in notifications other people already received; the records of the Squads you completed, without you in them; backups for up to 30 days; and the old copy of the database described under Service providers, if your account existed at the time.",
+            "Some data stays after that: what admin audit records and catalog imports recorded about your account, such as your name; your name and avatar in notifications other people already received; the records of the Squads you completed, without you in them; technical server logs, which may contain the IP address and the internal ID of your account; backups for up to 30 days; and the old copy of the database described under Service providers, if your account existed at the time.",
             "You can also remove Squadzr's access to your Discord account at any time in Discord, under User Settings, Authorized Apps. The Squadzr bot, if you added it, is removed in the same place: turning notices off or deleting your Squadzr account does not remove it."
           ]
         },

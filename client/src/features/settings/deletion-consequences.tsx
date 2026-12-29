@@ -4,7 +4,7 @@ import { localizedPath } from '@/i18n/public-paths'
 
 const GROUPS = {
   removed: ['profile', 'memberships', 'hosted'],
-  kept: ['notifications', 'records', 'backups'],
+  kept: ['notifications', 'records', 'logs', 'backups'],
 } as const
 
 /** What goes and what stays. The policy opens in a new tab, so the dialog is still here after it. */

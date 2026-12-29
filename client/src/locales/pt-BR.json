@@ -612,6 +612,7 @@
         "title": "O que fica",
         "notifications": "Seu nome e foto em notificações que outras pessoas já receberam",
         "records": "Seu nome em registros da moderação e da administração",
+        "logs": "Registros técnicos do servidor",
         "backups": "Backups, por até 30 dias"
       },
       "bot": "Se você adicionou o bot, ele fica no seu Discord até você tirar em Configurações do usuário → Aplicativos autorizados.",
@@ -1286,6 +1287,7 @@
             "Squads: um Squad aberto é apagado após 24 horas sem atividade, e um Squad cheio 1 hora depois de fechar.",
             "Notificações: até você apagá-las ou a sua conta ser apagada. O seu nome e avatar na notificação de outra pessoa ficam até ela apagar a notificação ou a própria conta.",
             "Registros de auditoria: guardados para a responsabilidade da moderação, mesmo depois que o Squad ou a conta a que se referem é apagado. O mesmo vale para os registros de importação do catálogo de jogos.",
+            "Registros técnicos do servidor (logs): podem conter o endereço IP e o código interno da sua conta. Eles não são apagados junto com a conta.",
             "Backups do banco de dados: apagados depois de 30 dias."
           ]
         },
@@ -1303,7 +1305,7 @@
             "Você pode apagar a sua conta a qualquer momento em Configurações, na opção Excluir conta. Também pode nos pedir por e-mail.",
             "Para fazer um pedido, envie um e-mail para {email} a partir do endereço ligado à sua conta do Discord. Respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).",
             "Apagar a sua conta remove o seu perfil, sessões, participações, notificações, mensagens do chat, configurações dos avisos no Discord e o seu lugar no histórico de Squads. Também apaga os Squads em que você é host, para todos os membros. Não dá para desfazer: se você entrar de novo, começa com uma conta nova e vazia.",
-            "Alguns dados ficam depois disso: o que os registros de auditoria e as importações do catálogo registraram sobre a sua conta, como o seu nome; o seu nome e avatar em notificações que outras pessoas já receberam; os registros dos Squads que você completou, sem você neles; os backups, por até 30 dias; e a cópia antiga do banco de dados descrita em Prestadores de serviço, se a sua conta já existia na época.",
+            "Alguns dados ficam depois disso: o que os registros de auditoria e as importações do catálogo registraram sobre a sua conta, como o seu nome; o seu nome e avatar em notificações que outras pessoas já receberam; os registros dos Squads que você completou, sem você neles; os registros técnicos do servidor, que podem conter o endereço IP e o código interno da sua conta; os backups, por até 30 dias; e a cópia antiga do banco de dados descrita em Prestadores de serviço, se a sua conta já existia na época.",
             "Você também pode remover o acesso do Squadzr à sua conta do Discord a qualquer momento no Discord, em Configurações de Usuário, Aplicativos Autorizados. O bot do Squadzr, se você o adicionou, é removido no mesmo lugar: desligar os avisos ou apagar a sua conta do Squadzr não o remove."
           ]
         },
