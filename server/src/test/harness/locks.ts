@@ -46,3 +46,54 @@ export async function waitForLockedSessions(
   }
   throw new Error(`Not all ${expected} sessions reached the lock barrier`)
 }
+
+export interface TransactionPause {
+  /** Resolves once a transaction is parked at the pause, holding every lock it took before it. */
+  reached: () => Promise<void>
+  release: () => Promise<void>
+}
+
+/**
+ * Parks every transaction that writes a matching row until `release`, so another operation can be
+ * started against the locks it holds. `event` and `when` are the trigger's own SQL, such as
+ * `BEFORE DELETE ON "user"` and `OLD.id = '…'`. A test uses at most one pause at a time.
+ */
+export async function pauseTransactions(
+  control: pg.Client,
+  event: string,
+  when: string
+): Promise<TransactionPause> {
+  const barrierKey = 263
+  await control.query(`
+    CREATE OR REPLACE FUNCTION pause_transaction() RETURNS trigger AS $$
+    BEGIN
+      PERFORM pg_advisory_xact_lock_shared(${barrierKey});
+      IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+      RETURN NEW;
+    END;
+    $$ LANGUAGE plpgsql;
+    CREATE OR REPLACE TRIGGER pause_transaction ${event}
+    FOR EACH ROW WHEN (${when}) EXECUTE FUNCTION pause_transaction();
+  `)
+  await control.query(`SELECT pg_advisory_lock(${barrierKey})`)
+
+  return {
+    reached: async () => {
+      const deadline = performance.now() + COMPLETION_LIMIT_MS
+      while (performance.now() < deadline) {
+        const { rows } = await control.query<{ parked: number }>(
+          `SELECT count(*)::int AS parked FROM pg_locks
+           WHERE locktype = 'advisory' AND objid = $1 AND NOT granted
+             AND database = (SELECT oid FROM pg_database WHERE datname = current_database())`,
+          [barrierKey]
+        )
+        if ((rows[0]?.parked ?? 0) > 0) return
+        await new Promise((resolve) => setTimeout(resolve, 10))
+      }
+      throw new Error('No transaction reached the pause')
+    },
+    release: async () => {
+      await control.query(`SELECT pg_advisory_unlock(${barrierKey})`)
+    },
+  }
+}

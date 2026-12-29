@@ -184,6 +184,7 @@ export async function roomRoutes(fastify: FastifyInstance): Promise<void> {
         201: createRoomResponseSchema,
         400: errorResponse,
         401: errorResponse,
+        404: errorResponse,
         422: errorResponse,
         503: errorResponse,
       },

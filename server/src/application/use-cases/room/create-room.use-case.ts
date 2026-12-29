@@ -91,6 +91,9 @@ export class CreateRoomUseCase implements ICreateRoomUseCase {
     if (outcome.status === 'join_limit_reached') {
       throw new RoomJoinLimitReachedError(ROOM.JOIN_LIMIT)
     }
+    if (outcome.status === 'user_not_found') {
+      throw new UserNotFoundError(input.hostId)
+    }
 
     // The Game read to validate `gameId` is the one the response and the
     // `room_created` broadcast carry: the create path never reads it again.

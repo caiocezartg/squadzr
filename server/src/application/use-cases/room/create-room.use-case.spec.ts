@@ -267,6 +267,21 @@ describe('CreateRoomUseCase', () => {
       expect(mockRoomRepository.create).toHaveBeenCalledOnce()
     })
 
+    it('should throw UserNotFoundError when the account was deleted before the transaction', async () => {
+      mockGameRepository.findById.mockResolvedValue(createMockGame({ id: 'game-123' }))
+      mockRoomRepository.create.mockResolvedValue({ status: 'user_not_found' })
+
+      await expect(
+        useCase.execute({
+          name: 'Test Room',
+          hostId: 'host-123',
+          gameId: 'game-123',
+          discordLink: 'https://discord.gg/test',
+        })
+      ).rejects.toThrow(UserNotFoundError)
+      expect(mockRoomRepository.create).toHaveBeenCalledOnce()
+    })
+
     it('should throw RoomJoinLimitReachedError when the transaction reports the Membership limit', async () => {
       const game = createMockGame({ id: 'game-123' })
       mockGameRepository.findById.mockResolvedValue(game)

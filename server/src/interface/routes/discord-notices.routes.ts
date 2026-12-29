@@ -49,6 +49,7 @@ export async function discordNoticesRoutes(fastify: FastifyInstance): Promise<vo
         200: discordNoticesStatusSchema,
         400: errorResponse,
         401: errorResponse,
+        404: errorResponse,
         422: errorResponse,
         429: errorResponse,
         503: errorResponse,

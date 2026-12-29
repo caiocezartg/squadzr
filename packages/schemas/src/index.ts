@@ -49,10 +49,12 @@ export { PAGE_SIZE, pageQuerySchema, paginatedResponseSchema } from './paginatio
 export { sessionResponseSchema, type SessionDto } from './session'
 export {
   PROFILE_TOP_GAMES_LIMIT,
+  deleteAccountResponseSchema,
   playerProfileParamsSchema,
   playerProfileResponseSchema,
   playerProfileSchema,
   userResponseSchema,
+  type DeleteAccountResponse,
   type PlayerProfileDto,
   type ProfileGameDto,
   type UserDto,

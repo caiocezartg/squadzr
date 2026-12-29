@@ -16,6 +16,8 @@ export type CreateRoomOutcome =
   | ({ readonly status: 'created' } & CreatedRoom)
   | { readonly status: 'limit_reached' }
   | { readonly status: 'join_limit_reached' }
+  /** The host's account was deleted. */
+  | { readonly status: 'user_not_found' }
 
 export interface IRoomRepository {
   findByCode(code: string): Promise<Room | null>
