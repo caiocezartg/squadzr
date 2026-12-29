@@ -1,4 +1,4 @@
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyReply } from 'fastify'
 import { describe, expect, it, vi } from 'vitest'
 import { UserController, type UserControllerDeps } from './user.controller'
 
@@ -16,7 +16,11 @@ describe('UserController.deleteMe', () => {
     const send = vi.fn(() => sent.promise)
 
     const handled = controller.deleteMe(
-      { userId: 'ana', server: { log: { info: vi.fn() } } } as unknown as FastifyRequest,
+      {
+        userId: 'ana',
+        query: { expectedUserId: 'ana' },
+        server: { log: { info: vi.fn() } },
+      } as unknown as Parameters<UserController['deleteMe']>[0],
       { header: vi.fn(), send } as unknown as FastifyReply
     )
     await vi.waitFor(() => expect(send).toHaveBeenCalledOnce())

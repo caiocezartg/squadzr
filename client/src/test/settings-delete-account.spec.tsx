@@ -265,8 +265,13 @@ describe('Deleting the account, refused or failed', () => {
 describe('Delete account, after another tab signed in as someone else', () => {
   const OTHER = { id: 'user-other', name: 'Bruno', email: 'bruno@squadzr.test', image: null }
 
-  it('deletes nobody when this tab has not noticed yet, and says so', async () => {
-    onHttp('DELETE', ACCOUNT, () => httpOk({ success: true }))
+  it('names the person on screen, and says so when the server deleted nobody', async () => {
+    const asked: (string | null)[] = []
+    onHttp('DELETE', ACCOUNT, ({ query }) => {
+      asked.push(query.get('expectedUserId'))
+      return apiError(409, 'ACCOUNT_CHANGED')
+    })
+    accountIsGone()
     const { user } = await openDialog()
     await user.type(wordField(), 'DELETE')
 
@@ -274,7 +279,7 @@ describe('Delete account, after another tab signed in as someone else', () => {
     await user.click(confirmButton())
 
     expect(await screen.findByText(/Nothing was deleted/)).toBeInTheDocument()
-    expect(countHttpCalls('DELETE', ACCOUNT)).toBe(0)
+    expect(asked).toEqual(['user-1'])
   })
 
   it('does not carry the open dialog and its typed word over to the other person', async () => {
@@ -290,4 +295,23 @@ describe('Delete account, after another tab signed in as someone else', () => {
     await user.click(trigger())
     expect(wordField()).toHaveValue('')
   })
+})
+
+it('marks every way out as unavailable while the account is being deleted', async () => {
+  const answer = deferred<MockHttpResponse>()
+  onHttp('DELETE', ACCOUNT, () => answer.promise)
+  accountIsThere()
+  const { user } = await openDialog()
+  await user.type(wordField(), 'DELETE')
+  await user.click(confirmButton())
+
+  const dialog = within(screen.getByRole('dialog'))
+  expect(dialog.getByRole('button', { name: 'Close' })).toHaveAttribute('aria-disabled', 'true')
+  expect(dialog.getByRole('button', { name: 'Cancel' })).toHaveAttribute('aria-disabled', 'true')
+  await user.click(dialog.getByRole('button', { name: 'Close' }))
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+  await act(async () => answer.resolve(httpError(500, { error: 'INTERNAL_ERROR', message: 'x' })))
+  expect(await screen.findByText(UNCONFIRMED)).toBeInTheDocument()
+  expect(dialog.getByRole('button', { name: 'Close' })).not.toHaveAttribute('aria-disabled', 'true')
 })

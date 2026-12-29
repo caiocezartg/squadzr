@@ -49,6 +49,7 @@ function DeleteAccountDialog({ viewerId }: { readonly viewerId: string }) {
       title={t('title')}
       open={open}
       onOpenChange={changeOpen}
+      closeDisabled={deleting}
       // The English title takes a second line at 360px in the full size.
       className="max-w-120 max-sm:[&_h2]:text-[34px]"
       trigger={

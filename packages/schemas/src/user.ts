@@ -15,7 +15,11 @@ export type UserDto = z.infer<typeof userSchema>
 
 export const userResponseSchema = z.object({ user: userSchema })
 
-// `DELETE /api/users/me`: an account that was not deleted answers an error instead.
+// `DELETE /api/users/me` names the account the person confirmed. The session cookie is shared by every tab,
+// so another one may have signed in as someone else meanwhile, and that account must not be deleted.
+export const deleteAccountQuerySchema = z.object({ expectedUserId: z.string().min(1) })
+
+// An account that was not deleted answers an error instead.
 export const deleteAccountResponseSchema = z.object({ success: z.literal(true) })
 
 export type DeleteAccountResponse = z.infer<typeof deleteAccountResponseSchema>

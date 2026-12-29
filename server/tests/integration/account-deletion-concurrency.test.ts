@@ -75,7 +75,11 @@ const squadOf = (host: TestUser, maxPlayers = 5): Promise<RoomDto> =>
 const deletionOf =
   (person: TestUser): Operation =>
   async () =>
-    server.app.inject({ method: 'DELETE', url: '/api/users/me', headers: person.headers })
+    server.app.inject({
+      method: 'DELETE',
+      url: `/api/users/me?expectedUserId=${person.id}`,
+      headers: person.headers,
+    })
 
 const joinBy =
   (person: TestUser, squad: RoomDto): Operation =>

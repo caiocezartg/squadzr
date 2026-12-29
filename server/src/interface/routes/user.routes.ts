@@ -3,6 +3,7 @@ import type { ZodTypeProvider } from 'fastify-type-provider-zod'
 import { requireAuth } from '@interface/hooks/auth.hook'
 import { createUserController } from '@interface/factories/user.factory'
 import {
+  deleteAccountQuerySchema,
   deleteAccountResponseSchema,
   errorResponseSchema as errorResponse,
   listNotificationsQuerySchema,
@@ -44,12 +45,15 @@ export async function userRoutes(fastify: FastifyInstance): Promise<void> {
       tags: ['Users'],
       summary: 'Delete the current user',
       description:
-        'Deletes the account of the authenticated user, with the Squads they host (Ready ones included), their Memberships, notifications, Chat Messages, Discord Notice settings and place in the Squad Records. It clears the session cookie and closes the live connections of the user with the session-ended code. The Owner answers 422 `OWNER_CANNOT_DELETE_ACCOUNT`. Requires authentication.',
+        'Deletes the account of the authenticated user, with the Squads they host (Ready ones included), their Memberships, notifications, Chat Messages, Discord Notice settings and place in the Squad Records. It clears the session cookie and closes the live connections of the user with the session-ended code. `expectedUserId` is the account the person confirmed: when the session belongs to another one, nothing is deleted and the answer is 409 `ACCOUNT_CHANGED`. The Owner answers 422 `OWNER_CANNOT_DELETE_ACCOUNT`. Requires authentication.',
       security: [{ session: [] }],
+      querystring: deleteAccountQuerySchema,
       response: {
         200: deleteAccountResponseSchema,
+        400: errorResponse,
         401: errorResponse,
         404: errorResponse,
+        409: errorResponse,
         422: errorResponse,
       },
     },

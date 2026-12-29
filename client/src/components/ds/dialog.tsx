@@ -30,6 +30,8 @@ interface DialogProps {
   children: ReactNode
   /** Classes for the panel itself, e.g. a width. */
   className?: string
+  /** The close button stays in place and says it does nothing now; the parent cancels the close. */
+  closeDisabled?: boolean
   /** Classes for the close button, for a dialog whose header carries its own artwork. */
   closeClassName?: string
 }
@@ -56,6 +58,7 @@ export function Dialog({
   fullScreen = false,
   children,
   className,
+  closeDisabled,
   closeClassName,
 }: DialogProps) {
   const t = useTranslations('ds')
@@ -92,8 +95,9 @@ export function Dialog({
         >
           <BaseDialog.Close
             aria-label={t('close')}
+            aria-disabled={closeDisabled}
             className={cn(
-              'press bg-raised-2 text-text-3 hover-fine:text-text focus-visible:outline-text absolute top-3 right-3 z-10 flex size-11 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2',
+              'aria-disabled:cursor-not-allowed press bg-raised-2 text-text-3 hover-fine:text-text focus-visible:outline-text absolute top-3 right-3 z-10 flex size-11 items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-2',
               closeClassName
             )}
           >
