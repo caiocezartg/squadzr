@@ -120,7 +120,7 @@ describe('serverApi.get contracts', () => {
       .catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(ApiContractError)
-    expect(error).toMatchObject({ status: 200, path: '/api/public' })
+    expect(error).toMatchObject({ status: 200, path: '/api/:id' })
   })
 
   it('maps an error body in the shared error contract to ApiClientError', async () => {
@@ -145,7 +145,7 @@ describe('serverApi.get contracts', () => {
       .catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(ApiContractError)
-    expect(error).toMatchObject({ status: 200, path: '/api/public' })
+    expect(error).toMatchObject({ status: 200, path: '/api/:id' })
   })
 
   it('rethrows a body read that fails on a call with a timeout, so the caller can retry it', async () => {

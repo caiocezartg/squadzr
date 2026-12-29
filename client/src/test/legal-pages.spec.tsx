@@ -45,6 +45,8 @@ describe('privacy policy page', () => {
     // The provider, its region, the direct connection and the retention of error reports.
     expect(html).toContain('stores its reports in the European Union (Frankfurt, Germany)')
     expect(html).toContain('your browser connects directly to Sentry')
+    expect(html).toContain('It keeps your browser and operating system with the report')
+    expect(html).toContain('It does not keep the IP address, but it may keep what the address')
     expect(html).toContain('Error and request reports in Sentry: deleted after 30 days')
   })
 
@@ -63,6 +65,8 @@ describe('privacy policy page', () => {
     expect(html).toContain('Cloudflare Web Analytics: contagem de visitas')
     expect(html).toContain('guarda os relatórios na União Europeia (Frankfurt, Alemanha)')
     expect(html).toContain('o seu navegador se conecta diretamente ao Sentry')
+    expect(html).toContain('Ele guarda o navegador e o sistema operacional com o relatório')
+    expect(html).toContain('Ele não guarda o endereço IP, mas pode guardar o que esse endereço')
     expect(html).toContain('no Sentry: apagados depois de 30 dias')
   })
 

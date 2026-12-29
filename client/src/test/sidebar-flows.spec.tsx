@@ -12,6 +12,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WIDE_QUERY } from '@/components/layout/wide-query'
 import { LOCALE_COOKIE } from '@/i18n/locales'
 import { squadQueryKey } from '@/features/lobby/squad-details'
+// Loads the create dialog here, so its first import does not count in the wait of a test.
+import '@/features/squad-creation'
 import {
   boardGames,
   boardSquads,

@@ -5,6 +5,8 @@ import { BoardErrorBoundary } from '@/features/squad-board/board-error-boundary'
 import { SquadErrorBoundary } from '@/features/lobby/components/squad-error-boundary'
 import { ApiClientError, ApiContractError } from '@/lib/api-contract'
 import { startErrorReporting } from './start'
+// Loaded here, so no test waits for the SDK, which is slow to load on a busy machine.
+import './sentry'
 
 const DSN = 'https://publickey@sentry.test/42'
 const RELEASE = 'a'.repeat(40)
@@ -127,6 +129,11 @@ describe('privacy of a report', () => {
         `load (${ORIGIN}/_next/static/chunks/app.js?v=${PLANTED.query}:1:2)`
       )
     )
+    const fakeFrames = [
+      `at ${PLANTED.name} (${ORIGIN}/_next/static/chunks/a.js:1:1)`,
+      `at Planted (${ORIGIN}/_next/static/chunks/a.js:1:1)`,
+    ]
+    throwUncaught(withStack(new Error(`a\n    ${fakeFrames.join('\n    ')}`), `run (${page}:1:1)`))
     rejectUnhandled(PLANTED)
     rejectUnhandled(PLANTED.chat)
     throwUncaught(Object.assign(new TypeError(`"${PLANTED.name}" is not a function`)))
@@ -143,7 +150,8 @@ describe('privacy of a report', () => {
       </BoardErrorBoundary>
     )
 
-    const events = await waitForEvents(8)
+    const events = await waitForEvents(9)
+    expect(outgoing()).not.toContain('"Planted"')
     for (const value of Object.values(PLANTED)) {
       expect(outgoing()).not.toContain(value)
       expect(outgoing()).not.toContain(encodeURIComponent(value))

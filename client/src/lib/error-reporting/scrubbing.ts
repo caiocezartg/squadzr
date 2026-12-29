@@ -24,15 +24,34 @@ function scrubScriptUrl(address: string | undefined): string | undefined {
   return origin + (pathname.startsWith('/_next/static/') ? pathname : maskPath(pathname))
 }
 
-function scrubFrame({ filename, function: name, lineno, colno, in_app }: StackFrame): StackFrame {
-  return { filename: scrubScriptUrl(filename), function: name, lineno, colno, in_app }
+const FUNCTION_NAME = /^(?:(?:async|new) )?[\w$.<>#*/]+(?: \[as [\w$]+\])?$/
+
+/**
+ * A function's name, unless the message holds it too: the SDK reads a line of the message that looks like a
+ * frame as one. Sentry finds a name left out here in the source map.
+ */
+function scrubFunctionName(name: string | undefined, message: string): string | undefined {
+  return name && FUNCTION_NAME.test(name) && !message.includes(name) ? name : undefined
+}
+
+function scrubFrame(frame: StackFrame, message: string): StackFrame {
+  return {
+    filename: scrubScriptUrl(frame.filename),
+    function: scrubFunctionName(frame.function, message),
+    lineno: frame.lineno,
+    colno: frame.colno,
+    in_app: frame.in_app,
+  }
 }
 
 function scrubException({ stacktrace, mechanism }: Exception, error: unknown): Exception {
+  const message = error instanceof Error ? error.message : ''
   return {
     type: safeErrorName(error),
     value: safeErrorMessage(error),
-    ...(stacktrace && { stacktrace: { frames: stacktrace.frames?.map(scrubFrame) } }),
+    ...(stacktrace && {
+      stacktrace: { frames: stacktrace.frames?.map((frame) => scrubFrame(frame, message)) },
+    }),
     ...(mechanism && { mechanism: { type: mechanism.type, handled: mechanism.handled } }),
   }
 }

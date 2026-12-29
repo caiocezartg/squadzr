@@ -259,7 +259,7 @@ describe('error responses and commands', () => {
       expect(error).toMatchObject({
         code: 'INVALID_RESPONSE',
         method: 'GET',
-        path: '/api/rooms/ABC123',
+        path: '/api/rooms/:id',
         status: 400,
         issues: [{ path, code: 'invalid_type' }],
       })

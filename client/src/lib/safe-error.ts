@@ -1,5 +1,4 @@
 import { ApiClientError, ApiContractError } from './api-contract'
-import { maskPath } from './mask-path'
 
 /**
  * The texts of an error message that may leave the browser or enter a Worker log. An error message is free
@@ -41,7 +40,7 @@ export function safeErrorName(error: unknown): string {
 /** What an error may say about itself outside this app: the kind of failure, never the data in it. */
 export function safeErrorMessage(error: unknown): string {
   if (error instanceof ApiContractError) {
-    return `Invalid response for ${error.method} ${maskPath(error.path)} (HTTP ${error.status})`
+    return `Invalid response for ${error.method} ${error.path} (HTTP ${error.status})`
   }
   if (error instanceof ApiClientError) {
     const code = error.code !== undefined && ERROR_CODE.test(error.code) ? ` ${error.code}` : ''
@@ -51,15 +50,31 @@ export function safeErrorMessage(error: unknown): string {
   return KNOWN_TEXT.exec(error.message)?.[0] ?? MESSAGE_WITHHELD
 }
 
-/** The stack after the message it repeats, or nothing when the message is not found in it. */
-function stackFrames(error: Error): string {
-  const stack = error.stack ?? ''
-  const start = stack.indexOf(error.message)
-  return start === -1 ? '' : stack.slice(start + error.message.length)
+/**
+ * The place at the end of a stack line: `at fn (url:line:col)` in V8, `fn@url:line:col` in Firefox and Safari.
+ * It captures the script's file name, the line and the column.
+ */
+const FRAME_PLACE =
+  /^(?:\s*at |[^@]*@).*?(?<=[/\\(@])([\w.~[\]-]+\.[cm]?[jt]sx?)(?:\?[^\s:()]*)?:(\d+):(\d+)\)?$/
+
+/**
+ * Where the error was thrown, rebuilt from the script, line and column of each frame. A stack also repeats the
+ * name and the message, as they were when the error was created and over as many lines as they had, so no line
+ * is kept as it is.
+ */
+function stackPlaces(error: Error): string {
+  return (error.stack ?? '')
+    .split('\n')
+    .flatMap((line) => {
+      const place = FRAME_PLACE.exec(line)
+      if (!place || error.message.includes(line.trim())) return []
+      return [`\n    at ${place[1]}:${place[2]}:${place[3]}`]
+    })
+    .join('')
 }
 
 /** One text for a log line, in place of the error object, whose message and fields can hold user data. */
 export function describeError(error: unknown): string {
   const summary = `${safeErrorName(error)}: ${safeErrorMessage(error)}`
-  return error instanceof Error ? summary + stackFrames(error) : summary
+  return error instanceof Error ? summary + stackPlaces(error) : summary
 }

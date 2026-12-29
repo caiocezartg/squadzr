@@ -54,6 +54,8 @@ describe('browser entry', () => {
 
   it('reports an error with a DSN', async () => {
     await openPage('https://publickey@sentry.test/42')
+    // Loaded before the measured wait: the SDK is slow to load on a busy machine.
+    await import('./lib/error-reporting/sentry')
     window.dispatchEvent(new ErrorEvent('error', { error: new Error('x') }))
 
     await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1))

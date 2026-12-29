@@ -153,6 +153,9 @@ until it is reloaded.
 - **What a report holds:** the error's type, a fixed text about it, the stack, the release, the time and the page's
   route with every code and id masked (`/squads/:id`). A message that is not one of the known fixed texts is sent as
   `(message withheld)`: find it by its stack. `client/src/lib/error-reporting/scrubbing.ts` lists every field.
+- **What Sentry adds** from the connection: the browser, the operating system, and an approximate location (city) and
+  network operator looked up from the visitor's IP address. It does this even with "Prevent Storing of IP Addresses"
+  on. To drop the location, add the rule `[Remove] [Anything] from [$user.geo.**]` under Advanced Data Scrubbing.
 - **Source maps** go only to Sentry, matched by Debug ID. The build never writes one to the static assets. A failed
   upload is a warning in the deploy log, and the deploy goes on.
 - **Worker logs:** both Workers keep their own log lines in Workers Logs, without query strings. Invocation logs are

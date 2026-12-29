@@ -22,15 +22,17 @@ export class ApiClientError extends Error {
 export class ApiContractError extends Error {
   public readonly code = 'INVALID_RESPONSE'
   public readonly method: string
+  /** Masked, because the framework can log this error as it is. */
   public readonly path: string
   public readonly status: number
   public readonly issues: ContractIssue[]
 
   constructor(method: string, path: string, status: number, issues: ContractIssue[]) {
-    super(`Invalid response for ${method} ${path}`)
+    const maskedPath = maskPath(path)
+    super(`Invalid response for ${method} ${maskedPath}`)
     this.name = 'ApiContractError'
     this.method = method
-    this.path = path
+    this.path = maskedPath
     this.status = status
     this.issues = issues
   }
@@ -55,10 +57,10 @@ export function parseApiResponse<S extends z.ZodType>(
   if (result.success) return result.data
 
   // The query string, the ids and codes of the path and the response body stay out of the diagnostics.
-  const [pathname = path] = path.split('?')
   const issues = describeContractIssues(result.error)
-  console.error('Invalid API response:', { method, path: maskPath(path), status, issues })
-  throw new ApiContractError(method, pathname, status, issues)
+  const error = new ApiContractError(method, path, status, issues)
+  console.error('Invalid API response:', { method, path: error.path, status, issues })
+  throw error
 }
 
 /** A 401, whatever body it carried, is the API saying the viewer has no session. */
